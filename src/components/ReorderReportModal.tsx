@@ -71,15 +71,20 @@ const ReorderReportModal: React.FC<ReorderReportModalProps> = ({
       return (p && getCost(p)) || 0;
     });
     for (const [name, lines] of groups) {
-      const existing = getStoreData(useSuppliers.getState().byStore, storeId).suppliers.find(
-        (s) => s.name.toLowerCase() === name.toLowerCase()
-      );
+      const { suppliers } = getStoreData(useSuppliers.getState().byStore, storeId);
+      const same = (n: string): boolean => n.toLowerCase() === name.toLowerCase();
+      const existing =
+        suppliers.find((s) => same(s.name)) ?? suppliers.find((s) => s.aliases?.some(same));
       const supplier =
         existing ??
         (name === 'Unassigned'
           ? null
           : addSupplier(storeId, { name, contact: '', email: '', phone: '', notes: '' }));
-      addOrder(storeId, { supplierId: supplier?.id ?? null, supplierName: name, lines });
+      addOrder(storeId, {
+        supplierId: supplier?.id ?? null,
+        supplierName: supplier?.name ?? name,
+        lines,
+      });
     }
     setCreated(
       groups.size

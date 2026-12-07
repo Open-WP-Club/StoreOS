@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import PurchaseOrdersPage from '../PurchaseOrdersPage';
 import useSuppliers from '../../stores/suppliersStore';
+import useAppSettings from '../../stores/appSettingsStore';
 import { groupReorderBySupplier } from '../../utils/purchaseOrders';
 import { createMockStore, createMockProduct } from '../../__test_utils__';
 
@@ -130,6 +131,25 @@ describe('receiving failures and cost', () => {
     await user.click(screen.getByText(/Open PO-1/));
     await user.click(screen.getByText('Receive stock'));
     await waitFor(() => expect(m.updateCost).toHaveBeenCalledWith(7, 2.5));
+  });
+});
+
+describe('editing a supplier', () => {
+  it('saves in place and renames its purchase orders', async () => {
+    const user = userEvent.setup();
+    useAppSettings.setState({ language: 'en' });
+    const values = { name: 'Acme', contact: '', email: '', phone: '', notes: '' };
+    const { id } = useSuppliers.getState().addSupplier(store.id, values);
+    useSuppliers.getState().addOrder(store.id, { supplierId: id, supplierName: 'Acme', lines: [] });
+    render(<PurchaseOrdersPage />);
+    await user.click(screen.getByLabelText('Edit Acme'));
+    await user.type(screen.getByLabelText('Supplier name'), ' Ltd');
+    await user.click(screen.getByText('Save'));
+
+    const data = useSuppliers.getState().byStore[store.id]!;
+    expect(data.suppliers).toEqual([{ ...values, id, name: 'Acme Ltd', aliases: ['Acme'] }]);
+    expect(data.orders[0]!.supplierName).toBe('Acme Ltd');
+    expect(screen.getByLabelText('Supplier name')).toHaveValue('');
   });
 });
 
