@@ -21,12 +21,18 @@ export interface CustomerSegment {
   m: number;
   orders: number;
   revenue: number;
+  /** Orders / revenue since `since`; the fields above stay lifetime. */
+  periodOrders: number;
+  periodRevenue: number;
   lastOrderDate: string | null;
 }
 
 export interface SegmentSummary {
   segment: Segment;
   count: number;
+  /** Members with an order in the period. */
+  active: number;
+  /** Period revenue. */
   revenue: number;
   revenueShare: number;
 }
@@ -42,7 +48,7 @@ export interface CohortRow {
 export interface CustomerSegmentation {
   rows: CustomerSegment[];
   summary: SegmentSummary[];
-  /** Customers with 2+ orders / customers with 1+ orders. */
+  /** Of customers who ordered in the period, the share with 2+ lifetime orders. */
   repeatRate: number;
   cohorts: CohortRow[];
 }
@@ -74,12 +80,17 @@ const monthLabel = (idx: number): string =>
 /**
  * Computes RFM segments + cohorts in O(customers + orders): orders are indexed once by customer id
  * and normalized email (same matching rule as ordersForCustomer, without the per-customer scan).
+ *
+ * `since` (epoch ms) limits the period figures: active/revenue/share, repeat-rate base and which
+ * cohorts are listed. Segments, RFM scores and cohort retention always use the full history —
+ * cutting it would turn lapsed customers into non-buyers and returning ones into new ones.
  */
 export function segmentCustomers(
   customers: Customer[],
   orders: WooCommerceOrder[],
   now: number = Date.now(),
-  cohortMonths = 6
+  cohortMonths = 6,
+  since = 0
 ): CustomerSegmentation {
   const byId = new Map<number, WooCommerceOrder[]>();
   const byEmail = new Map<string, WooCommerceOrder[]>();
@@ -124,6 +135,9 @@ export function segmentCustomers(
     else if (r >= 4 && f >= 4 && m >= 4) segment = 'Champions';
     else if (r <= 2) segment = f >= 3 ? 'At risk' : 'Lost';
     else segment = 'Loyal';
+    const period = customerOrderStats(
+      b.counted.filter((o) => new Date(o.date_created).getTime() >= since)
+    );
     return {
       customer: b.customer,
       segment,
@@ -132,25 +146,27 @@ export function segmentCustomers(
       m,
       orders: b.stats.count,
       revenue: b.stats.lifetimeValue,
+      periodOrders: period.count,
+      periodRevenue: period.lifetimeValue,
       lastOrderDate: b.last,
     };
   });
 
-  const totalRevenue = rows.reduce((s, r) => s + r.revenue, 0);
+  const totalRevenue = rows.reduce((s, r) => s + r.periodRevenue, 0);
   const summary = SEGMENTS.map((segment) => {
     const inSeg = rows.filter((r) => r.segment === segment);
-    const revenue = inSeg.reduce((s, r) => s + r.revenue, 0);
+    const revenue = inSeg.reduce((s, r) => s + r.periodRevenue, 0);
     return {
       segment,
       count: inSeg.length,
+      active: inSeg.filter((r) => r.periodOrders > 0).length,
       revenue,
       revenueShare: totalRevenue ? revenue / totalRevenue : 0,
     };
   });
 
-  const repeatRate = active.length
-    ? active.filter((b) => b.stats.count > 1).length / active.length
-    : 0;
+  const buyers = rows.filter((r) => r.periodOrders > 0);
+  const repeatRate = buyers.length ? buyers.filter((r) => r.orders > 1).length / buyers.length : 0;
 
   // Cohorts: first revenue-order month; retention = share with an order k months later.
   const cohortMap = new Map<number, Set<number>[]>();
@@ -161,7 +177,10 @@ export function segmentCustomers(
     if (l) l.push(months);
     else cohortMap.set(start, [months]);
   }
+  const sinceDate = new Date(since);
+  const sinceMonth = sinceDate.getFullYear() * 12 + sinceDate.getMonth();
   const cohorts = [...cohortMap.entries()]
+    .filter(([start]) => start >= sinceMonth)
     .sort((a, b) => a[0] - b[0])
     .map(([start, members]) => ({
       month: monthLabel(start),
@@ -187,6 +206,8 @@ export function segmentCsvRows(
       segment: r.segment,
       orders: r.orders,
       revenue: r.revenue.toFixed(2),
+      periodOrders: r.periodOrders,
+      periodRevenue: r.periodRevenue.toFixed(2),
       lastOrder: r.lastOrderDate ?? '',
       r: r.r,
       f: r.f,
@@ -198,8 +219,10 @@ export const SEGMENT_CSV_COLUMNS = [
   { key: 'name', label: 'Name' },
   { key: 'email', label: 'Email' },
   { key: 'segment', label: 'Segment' },
-  { key: 'orders', label: 'Orders' },
-  { key: 'revenue', label: 'Revenue' },
+  { key: 'orders', label: 'Lifetime orders' },
+  { key: 'revenue', label: 'Lifetime revenue' },
+  { key: 'periodOrders', label: 'Orders in period' },
+  { key: 'periodRevenue', label: 'Revenue in period' },
   { key: 'lastOrder', label: 'Last order' },
   { key: 'r', label: 'R' },
   { key: 'f', label: 'F' },

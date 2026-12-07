@@ -196,6 +196,12 @@ interface TranslationStrings {
   restoreConfirmMessage: string;
   restorePartialSuccess: string;
   invalidBackupFile: string;
+
+  // Customer segments
+  segmentsActive: string;
+  segmentsRangeNote: string;
+  cohortsRangeNote: string;
+  cohortsEmptyRange: string;
 }
 
 type TranslationKey = keyof TranslationStrings;
@@ -351,6 +357,14 @@ const translations: Record<Language, TranslationStrings> = {
     restoreConfirmMessage: 'Това ще замени текущите настройки с тези от backup файла. Продължи?',
     restorePartialSuccess: 'Частично възстановяване: някои секции не бяха възстановени',
     invalidBackupFile: 'Невалиден backup файл',
+
+    // Customer segments
+    segmentsActive: 'Активни в периода',
+    segmentsRangeNote:
+      'Сегментите и броят клиенти се изчисляват от цялата история към днес. Активните, приходите и процентът повторни покупки са за избрания период.',
+    cohortsRangeNote:
+      'Показани са кохортите с първа поръчка в месеците от избрания период; задържането използва цялата история.',
+    cohortsEmptyRange: 'Няма нови клиенти в избрания период',
   },
 
   // English
@@ -500,6 +514,14 @@ const translations: Record<Language, TranslationStrings> = {
       'This will replace current settings with those from the backup file. Continue?',
     restorePartialSuccess: 'Partial restore: some sections were not restored',
     invalidBackupFile: 'Invalid backup file',
+
+    // Customer segments
+    segmentsActive: 'Active in period',
+    segmentsRangeNote:
+      'Segments and customer counts use full history as of today. Active, revenue and repeat-purchase rate cover the selected period.',
+    cohortsRangeNote:
+      'Cohorts whose first order falls in a month of the selected period; retention uses full history.',
+    cohortsEmptyRange: 'No new customers in the selected period',
   },
 
   // Add new languages here following the same structure
