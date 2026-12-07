@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import { fixupPluginRules } from '@eslint/compat';
 import reactPlugin from 'eslint-plugin-react';
 import reactHooksPlugin from 'eslint-plugin-react-hooks';
 import jsxA11yPlugin from 'eslint-plugin-jsx-a11y';
@@ -6,6 +7,10 @@ import tseslint from '@typescript-eslint/eslint-plugin';
 import tsparser from '@typescript-eslint/parser';
 import reactCompilerPlugin from 'eslint-plugin-react-compiler';
 import globals from 'globals';
+
+// Neither plugin supports ESLint 10 yet (removed context methods); compat shims them.
+const react = fixupPluginRules(reactPlugin);
+const jsxA11y = fixupPluginRules(jsxA11yPlugin);
 
 export default [
   // Base recommended config
@@ -34,9 +39,9 @@ export default [
       },
     },
     plugins: {
-      react: reactPlugin,
+      react,
       'react-hooks': reactHooksPlugin,
-      'jsx-a11y': jsxA11yPlugin,
+      'jsx-a11y': jsxA11y,
       'react-compiler': reactCompilerPlugin,
     },
     rules: {
@@ -80,9 +85,9 @@ export default [
     },
     plugins: {
       '@typescript-eslint': tseslint,
-      react: reactPlugin,
+      react,
       'react-hooks': reactHooksPlugin,
-      'jsx-a11y': jsxA11yPlugin,
+      'jsx-a11y': jsxA11y,
       'react-compiler': reactCompilerPlugin,
     },
     rules: {

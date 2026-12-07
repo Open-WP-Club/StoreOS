@@ -24,7 +24,7 @@ StoreOS - Built for WooCommerce is an Electron-based desktop application for man
 
 - **Electron 45.x** - Desktop application framework
 - **React 19.x** - UI library with hooks (React Compiler enabled via `babel-plugin-react-compiler`)
-- **TypeScript 6.x** - Strict mode (see `tsconfig.json` gotchas below)
+- **TypeScript 7.x** (`tsc`; TS 6 API kept for tooling) - Strict mode (see `tsconfig.json` gotchas below)
 - **electron-vite 6.x** (Vite 8) - Build tool/dev server for main, preload, and renderer processes
 - **Zustand 5.x** - Lightweight state management with persistence, split into domain stores
 - **Tailwind CSS 4.x** - Utility-first styling framework
@@ -45,9 +45,9 @@ StoreOS - Built for WooCommerce is an Electron-based desktop application for man
 
 - **Vitest 5.x** - Test runner (`jsdom` environment), **not Jest** — 188 test files, ~2,338 tests
 - **@testing-library/react** + **jest-dom** matchers + **user-event**
-- **ESLint 9.x** - Flat config (`eslint.config.js`, not `.eslintrc.json`), includes `eslint-plugin-react-compiler`
+- **ESLint 10.x** - Flat config (`eslint.config.js`, not `.eslintrc.json`), includes `eslint-plugin-react-compiler`
 - **Prettier** - Code formatting
-- **typescript-eslint 8.x** - blocks bumping `typescript` past `<6.1.0` (peer dep constraint); separately, `eslint-plugin-react`'s peer range (`^9.7`) blocks bumping `eslint` past 9.x — check before upgrading either
+- **typescript-eslint 8.x** - needs the TS 6 API (`<6.1.0`), hence the side-by-side aliases: `typescript` = `@typescript/typescript6` (tooling, bin `tsc6`), `@typescript/native` = `typescript@7` (bin `tsc`, used by `pnpm run typecheck`). Don't collapse them until typescript-eslint supports TS 7
 
 ## Codebase Structure
 
@@ -303,9 +303,9 @@ pnpm run typecheck:watch
 
 ### ESLint Configuration
 
-Flat config (`eslint.config.js`), ESLint 9.x — **not** `.eslintrc.json`. Includes `eslint-plugin-react`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y`, `typescript-eslint`, and `eslint-plugin-react-compiler` (warns when React Compiler has to skip optimizing a component due to disabled React rules).
+Flat config (`eslint.config.js`), ESLint 10.x — **not** `.eslintrc.json`. Includes `eslint-plugin-react`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y`, `typescript-eslint`, and `eslint-plugin-react-compiler` (warns when React Compiler has to skip optimizing a component due to disabled React rules).
 
-**Do not bump `eslint` past `9.x` or `typescript` past `6.0.x`** — `typescript-eslint@8.65.0`'s peer range is `typescript: '>=4.8.4 <6.1.0'`; a TS7 or ESLint 10 bump breaks lint parsing until `typescript-eslint` ships v9.
+`eslint-plugin-react` and `eslint-plugin-jsx-a11y` don't declare ESLint 10 support; they are wrapped in `fixupPluginRules` (`@eslint/compat`) and their peer warnings are allowed in `pnpm-workspace.yaml` (`peerDependencyRules`). Drop both once the plugins catch up.
 
 ### TypeScript Gotchas
 

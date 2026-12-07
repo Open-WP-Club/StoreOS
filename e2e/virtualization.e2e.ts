@@ -36,6 +36,11 @@ test('virtualized lists with 6000 rows', async () => {
   await page.waitForTimeout(5000);
 
   for (const route of (process.env.ROUTES ?? 'orders,products,inventory,customers').split(',')) {
+    // Leave the previous list first: it also says "of 6000" and has the same page-size select.
+    await page.evaluate(() => {
+      location.hash = '#/settings';
+    });
+    await expect(page.locator('#pagination-page-size')).toHaveCount(0);
     await page.evaluate((r) => {
       location.hash = `#/${r}`;
     }, route);

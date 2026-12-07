@@ -2,3 +2,10 @@ allowBuilds:
   core-js: true
   electron-winstaller: true
   esbuild: true
+peerDependencyRules:
+  allowedVersions:
+    # Plugins not yet declaring ESLint 10; shimmed via @eslint/compat in eslint.config.js
+    eslint-plugin-react>eslint: '10'
+    eslint-plugin-jsx-a11y>eslint: '10'
+    # Optional TS 7.1 peer; our @typescript/native alias is only used for `tsc`
+    '@typescript-eslint/typescript-estree>@typescript/native': '7.0'
