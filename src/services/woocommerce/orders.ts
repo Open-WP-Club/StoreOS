@@ -91,22 +91,6 @@ export class WooCommerceServiceOrders extends WooCommerceServiceBase {
     }
   }
 
-  async refundOrder(
-    orderId: number,
-    amount?: number,
-    reason?: string
-  ): Promise<ApiResponse<{ id: number; amount: string; reason: string }>> {
-    try {
-      const refundData: Record<string, unknown> = { reason: reason || 'POS Refund' };
-      if (amount !== undefined) refundData.amount = amount.toString();
-      const response: WooCommerceApiResponse<{ id: number; amount: string; reason: string }> =
-        await (await this.getApi()).post(`orders/${orderId}/refunds`, refundData);
-      return { success: true, data: response.data };
-    } catch (error) {
-      return this.fail(error);
-    }
-  }
-
   async getOrderRefunds(orderId: number): Promise<ApiResponse<OrderRefundDetail[]>> {
     try {
       const response: WooCommerceApiResponse<OrderRefundDetail[]> = await (
@@ -118,7 +102,7 @@ export class WooCommerceServiceOrders extends WooCommerceServiceBase {
     }
   }
 
-  /** Partial / per-line-item refund (see refundOrder for the POS amount-only variant). */
+  /** Refund an order: per line item, or amount-only with empty line_items. */
   async createRefund(
     orderId: number,
     request: CreateRefundRequest

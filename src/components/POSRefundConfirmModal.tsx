@@ -2,6 +2,7 @@ import { ReactElement } from 'react';
 import { RotateCcw, Loader2 } from 'lucide-react';
 import { formatPrice } from '../utils/currency';
 import type { RecentTransaction } from '../hooks/usePOSDailyReport';
+import { remainingSale } from '../utils/posReturn';
 import Modal from './Modal';
 
 interface POSRefundConfirmModalProps {
@@ -37,7 +38,7 @@ export function POSRefundConfirmModal({
         <p className="text-gray-600 dark:text-gray-400 mb-4">
           Сигурни ли сте, че искате да възстановите поръчка #{transaction.id} на стойност{' '}
           <span className="font-semibold text-gray-900 dark:text-white">
-            {formatPrice(transaction.total)}
+            {formatPrice(remainingSale(transaction).total)}
           </span>
           ?
         </p>

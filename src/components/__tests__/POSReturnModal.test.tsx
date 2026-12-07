@@ -7,6 +7,7 @@ const svc = vi.hoisted(() => ({
   getOrder: vi.fn(),
   getOrderRefunds: vi.fn(),
   createRefund: vi.fn(),
+  getOrders: vi.fn(),
 }));
 vi.mock('../../services/woocommerce', () => ({
   default: vi.fn(function () {
@@ -54,7 +55,9 @@ describe('POSReturnModal', () => {
 
   it('looks up an order and creates a refund with restock', async () => {
     render(<POSReturnModal recentTransactions={[]} onClose={vi.fn()} />);
-    fireEvent.change(screen.getByLabelText('Номер на поръчка'), { target: { value: '#55' } });
+    fireEvent.change(screen.getByLabelText('Номер на поръчка, име, имейл или телефон'), {
+      target: { value: '#55' },
+    });
     fireEvent.click(screen.getByRole('button', { name: /Търси/ }));
     const qty = await screen.findByLabelText('Количество за връщане: Widget');
     fireEvent.change(qty, { target: { value: '1' } });
@@ -68,6 +71,28 @@ describe('POSReturnModal', () => {
     expect(JSON.parse(localStorage.getItem('pos_returns')!)).toHaveLength(1);
   });
 
+  it.each(['Ivan Petrov', 'ivan@example.com', '0888123456'])(
+    'finds the sale by customer: %s',
+    async (term) => {
+      svc.getOrders.mockResolvedValue({
+        success: true,
+        data: [order, { ...order, id: 56, status: 'refunded' }],
+      });
+      render(<POSReturnModal recentTransactions={[]} onClose={vi.fn()} />);
+      fireEvent.change(screen.getByLabelText('Номер на поръчка, име, имейл или телефон'), {
+        target: { value: term },
+      });
+      fireEvent.click(screen.getByRole('button', { name: /Търси/ }));
+      const match = await screen.findByRole('button', { name: /#55/ });
+      expect(screen.queryByRole('button', { name: /#56/ })).toBeNull();
+      expect(svc.getOrders).toHaveBeenCalledWith({ search: term, per_page: 20 });
+      expect(svc.getOrder).not.toHaveBeenCalledWith(888123456);
+      fireEvent.click(match);
+      await screen.findByLabelText('Количество за връщане: Widget');
+      expect(svc.getOrder).toHaveBeenCalledWith(55);
+    }
+  );
+
   it('refuses to look up or refund while offline', () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     render(<POSReturnModal recentTransactions={[]} onClose={vi.fn()} />);
@@ -79,7 +104,9 @@ describe('POSReturnModal', () => {
   it('reconciles after a thrown createRefund and blocks resubmit until refreshed', async () => {
     svc.createRefund.mockRejectedValueOnce(new Error('timeout'));
     render(<POSReturnModal recentTransactions={[]} onClose={vi.fn()} />);
-    fireEvent.change(screen.getByLabelText('Номер на поръчка'), { target: { value: '55' } });
+    fireEvent.change(screen.getByLabelText('Номер на поръчка, име, имейл или телефон'), {
+      target: { value: '55' },
+    });
     fireEvent.click(screen.getByRole('button', { name: /Търси/ }));
     fireEvent.change(await screen.findByLabelText('Количество за връщане: Widget'), {
       target: { value: '1' },
@@ -99,7 +126,9 @@ describe('POSReturnModal', () => {
     const { decrementCachedStock } = await import('../../utils/posOfflineSale');
     vi.mocked(decrementCachedStock).mockRejectedValueOnce(new Error('idb'));
     render(<POSReturnModal recentTransactions={[]} onClose={vi.fn()} />);
-    fireEvent.change(screen.getByLabelText('Номер на поръчка'), { target: { value: '55' } });
+    fireEvent.change(screen.getByLabelText('Номер на поръчка, име, имейл или телефон'), {
+      target: { value: '55' },
+    });
     fireEvent.click(screen.getByRole('button', { name: /Търси/ }));
     fireEvent.change(await screen.findByLabelText('Количество за връщане: Widget'), {
       target: { value: '1' },

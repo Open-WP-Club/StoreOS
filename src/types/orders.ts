@@ -118,6 +118,8 @@ export interface OrderRefundDetail {
   id: number;
   reason: string;
   total: string;
+  /** Positive refunded amount (what the REST API actually returns). */
+  amount?: string;
   line_items: Array<{
     id: number;
     quantity: number;

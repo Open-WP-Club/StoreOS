@@ -28,9 +28,11 @@ global.URL.revokeObjectURL = vi.fn();
 
 describe('usePOSDailyReport', () => {
   const mockStore = createMockStore({ currencySymbol: '$' });
-  const mockRefundOrder = vi.fn();
+  const mockCreateRefund = vi.fn();
+  const mockGetOrderRefunds = vi.fn();
 
   beforeEach(() => {
+    mockGetOrderRefunds.mockResolvedValue({ success: true, data: [] });
     (useStoreConfig as unknown as Mock).mockImplementation(
       (selector?: (state: unknown) => unknown) => {
         const state = { getCurrentStore: () => mockStore };
@@ -53,7 +55,8 @@ describe('usePOSDailyReport', () => {
 
     (WooCommerceService as Mock).mockImplementation(function () {
       return {
-        refundOrder: mockRefundOrder,
+        createRefund: mockCreateRefund,
+        getOrderRefunds: mockGetOrderRefunds,
       };
     });
 
@@ -167,7 +170,7 @@ describe('usePOSDailyReport', () => {
   });
 
   it('should handle refund successfully', async () => {
-    mockRefundOrder.mockResolvedValue({ success: true, data: { id: 1, amount: '20.00' } });
+    mockCreateRefund.mockResolvedValue({ success: true, data: { id: 1 } });
 
     const { result } = renderHook(() => usePOSDailyReport());
 
@@ -181,13 +184,27 @@ describe('usePOSDailyReport', () => {
       await result.current.handleRefund(tx);
     });
 
-    expect(mockRefundOrder).toHaveBeenCalledWith(400, 20, 'POS Refund');
+    expect(mockCreateRefund).toHaveBeenCalledWith(400, {
+      amount: '20.00',
+      reason: 'POS Refund',
+      line_items: [],
+      api_restock: false,
+    });
+    expect(JSON.parse(localStorage.getItem('pos_returns')!)).toMatchObject([
+      { orderId: 400, total: 20, method: 'original', restocked: false, items: [{ quantity: 2 }] },
+    ]);
+    // Recorded once and the sale excluded once: nothing subtracted twice.
+    expect(result.current.getDailyReportStats()).toMatchObject({
+      totalSales: 0,
+      refundTotal: 20,
+      netSales: 0,
+    });
     expect(result.current.recentTransactions[0]!.refunded).toBe(true);
     expect(mockToast.success).toHaveBeenCalledWith(expect.stringContaining('400'));
   });
 
   it('should handle refund failure', async () => {
-    mockRefundOrder.mockResolvedValue({ success: false, error: 'Refund failed' });
+    mockCreateRefund.mockResolvedValue({ success: false, error: 'Refund failed' });
 
     const { result } = renderHook(() => usePOSDailyReport());
 
@@ -203,6 +220,53 @@ describe('usePOSDailyReport', () => {
 
     expect(result.current.recentTransactions[0]!.refunded).toBeFalsy();
     expect(mockToast.error).toHaveBeenCalledWith(expect.stringContaining('Refund failed'));
+  });
+
+  it('full refund after a partial return only refunds what is left', async () => {
+    mockCreateRefund.mockResolvedValue({ success: true, data: { id: 2 } });
+    mockGetOrderRefunds.mockResolvedValue({ success: true, data: [{ id: 1, amount: '5.00' }] });
+    const { result } = renderHook(() => usePOSDailyReport());
+    act(() => result.current.saveRecentTransaction(700));
+
+    await act(async () => {
+      await result.current.handleRefund(result.current.recentTransactions[0]!);
+    });
+
+    expect(mockCreateRefund).toHaveBeenCalledWith(
+      700,
+      expect.objectContaining({ amount: '15.00' })
+    );
+  });
+
+  it('does not refund or record when nothing is left', async () => {
+    mockCreateRefund.mockClear();
+    mockGetOrderRefunds.mockResolvedValue({ success: true, data: [{ id: 1, amount: '20.00' }] });
+    const { result } = renderHook(() => usePOSDailyReport());
+    act(() => result.current.saveRecentTransaction(701));
+
+    await act(async () => {
+      await result.current.handleRefund(result.current.recentTransactions[0]!);
+    });
+
+    expect(mockCreateRefund).not.toHaveBeenCalled();
+    expect(localStorage.getItem('pos_returns')).toBeNull();
+  });
+
+  it("subtracts today's refund of an older sale from net sales", async () => {
+    mockCreateRefund.mockResolvedValue({ success: true, data: { id: 3 } });
+    const old = { id: 800, total: 8, items: [], itemCount: 1, paymentMethod: 'cash' };
+    localStorage.setItem(
+      'pos_recent_transactions',
+      JSON.stringify([{ ...old, timestamp: '2020-01-01T10:00:00Z' }])
+    );
+    const { result } = renderHook(() => usePOSDailyReport());
+    act(() => result.current.saveRecentTransaction(801));
+
+    await act(async () => {
+      await result.current.handleRefund(result.current.recentTransactions[1]!);
+    });
+
+    expect(result.current.getDailyReportStats().netSales).toBe(12);
   });
 
   it('should toggle modals', () => {

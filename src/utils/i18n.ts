@@ -196,6 +196,13 @@ interface TranslationStrings {
   restoreConfirmMessage: string;
   restorePartialSuccess: string;
   invalidBackupFile: string;
+
+  // POS returns
+  posReturnSearchPlaceholder: string;
+  posReturnNoMatches: string;
+  posReturnSearchFailed: string;
+  posReturnQueryTooShort: string;
+  posRefundNothingLeft: string;
 }
 
 type TranslationKey = keyof TranslationStrings;
@@ -351,6 +358,11 @@ const translations: Record<Language, TranslationStrings> = {
     restoreConfirmMessage: 'Това ще замени текущите настройки с тези от backup файла. Продължи?',
     restorePartialSuccess: 'Частично възстановяване: някои секции не бяха възстановени',
     invalidBackupFile: 'Невалиден backup файл',
+    posReturnSearchPlaceholder: 'Номер на поръчка, име, имейл или телефон',
+    posReturnNoMatches: 'Няма намерени поръчки за този клиент',
+    posReturnSearchFailed: 'Грешка при търсене на поръчки',
+    posReturnQueryTooShort: 'Въведете номер на поръчка или поне 2 знака',
+    posRefundNothingLeft: 'Поръчката вече е изцяло възстановена',
   },
 
   // English
@@ -500,6 +512,11 @@ const translations: Record<Language, TranslationStrings> = {
       'This will replace current settings with those from the backup file. Continue?',
     restorePartialSuccess: 'Partial restore: some sections were not restored',
     invalidBackupFile: 'Invalid backup file',
+    posReturnSearchPlaceholder: 'Order number, name, email or phone',
+    posReturnNoMatches: 'No orders found for this customer',
+    posReturnSearchFailed: 'Order search failed',
+    posReturnQueryTooShort: 'Enter an order number or at least 2 characters',
+    posRefundNothingLeft: 'This order is already fully refunded',
   },
 
   // Add new languages here following the same structure
