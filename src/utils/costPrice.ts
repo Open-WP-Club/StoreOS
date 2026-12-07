@@ -14,3 +14,13 @@ export function getCost(product: {
 export function costMeta(value: string | number | null): { key: string; value: string } {
   return { key: META_COST, value: value === null ? '' : String(value).trim() };
 }
+
+/** Margin on the current price in percent, null when cost or price is unknown. */
+export function productMargin(product: {
+  price?: string;
+  meta_data?: Array<{ key: string; value: unknown }>;
+}): number | null {
+  const cost = getCost(product);
+  const price = parseFloat(product.price ?? '');
+  return cost === null || !(price > 0) ? null : ((price - cost) / price) * 100;
+}

@@ -11,6 +11,9 @@ import { useStoreConfig, useCache, useActivityLog, useSettings } from '../stores
 import WooCommerceService from '../services/woocommerce';
 import { batchErrorIds } from '../utils/batchResult';
 import { formatPrice } from '../utils/currency';
+import useAppSettings from '../stores/appSettingsStore';
+import { t } from '../utils/i18n';
+import MarginCell from '../components/MarginCell';
 import { exportToCSV } from '../utils/csvExport';
 import { exportTableToPDF } from '../utils/pdfExport';
 import { useVirtualRows } from '../hooks/useVirtualRows';
@@ -60,6 +63,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
   const logActivity = useActivityLog((state) => state.logActivity);
   const lowStockThreshold = useSettings((state) => state.lowStockThreshold);
   const currentStore = getCurrentStore();
+  const language = useAppSettings((state) => state.language);
   const { mutate: offlineMutate } = useOfflineMutation();
   const { toasts, showToast, removeToast } = useToast();
 
@@ -576,6 +580,12 @@ const InventoryPage: React.FC = (): React.ReactElement => {
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                   >
+                    {t('margin', language)}
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                  >
                     Stock Status
                   </th>
                   <th
@@ -601,7 +611,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
                 {paginatedProducts.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={7}
+                      colSpan={8}
                       className="px-6 py-8 text-center text-gray-500 dark:text-gray-400"
                     >
                       No products found
@@ -669,6 +679,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
                           {formatPrice(product.price)}
                         </td>
+                        <MarginCell product={product} className="px-6 py-4" />
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span
                             className={`px-2 py-1 text-xs font-semibold rounded-full ${

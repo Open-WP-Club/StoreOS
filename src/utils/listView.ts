@@ -10,6 +10,7 @@ export const ORDER_COLUMNS = [
 export const PRODUCT_COLUMNS = [
   { key: 'sku', label: 'SKU' },
   { key: 'price', label: 'Price' },
+  { key: 'margin', label: 'Margin' },
   { key: 'stockStatus', label: 'Stock Status' },
   { key: 'stockQty', label: 'Stock Qty' },
 ] as const;

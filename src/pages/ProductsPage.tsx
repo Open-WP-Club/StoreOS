@@ -4,6 +4,9 @@ import { Link } from 'react-router-dom';
 import DOMPurify from 'dompurify';
 import { useStoreConfig, useCache, useSettings } from '../stores';
 import { formatPrice } from '../utils/currency';
+import useAppSettings from '../stores/appSettingsStore';
+import { t } from '../utils/i18n';
+import MarginCell from '../components/MarginCell';
 import Pagination from '../components/Pagination';
 import LabelPrintModal from '../components/LabelPrintModal';
 import BulkEditModal from '../components/BulkEditModal';
@@ -37,6 +40,7 @@ function ProductsPage(): React.ReactElement {
   const productsFromCache = useCache((state) => state.cache.products?.data || EMPTY_PRODUCTS);
   const currentStore = getCurrentStore();
   const { toasts, showToast, removeToast } = useToast();
+  const language = useAppSettings((state) => state.language);
 
   const setCachedData = useCache((state) => state.setCachedData);
   const placeholders = usePlaceholders('product', currentStore?.id);
@@ -205,6 +209,14 @@ function ProductsPage(): React.ReactElement {
                       onSort={filtersHook.setSort}
                     />
                   )}
+                  {show('margin') && (
+                    <th
+                      scope="col"
+                      className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                    >
+                      {t('margin', language)}
+                    </th>
+                  )}
                   {show('stockStatus') && (
                     <th
                       scope="col"
@@ -365,6 +377,7 @@ function ProductsPage(): React.ReactElement {
                             )}
                           </td>
                         )}
+                        {show('margin') && <MarginCell product={product} className="px-4 py-4" />}
                         {show('stockStatus') && (
                           <td className="px-4 py-4 whitespace-nowrap">
                             <span

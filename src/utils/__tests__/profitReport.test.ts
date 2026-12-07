@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { computeProfit } from '../profitReport';
-import { getCost, costMeta, META_COST } from '../costPrice';
+import { getCost, costMeta, productMargin, META_COST } from '../costPrice';
 import type { Order } from '../../types';
 
 const order = (
@@ -58,5 +58,41 @@ describe('computeProfit', () => {
   });
   it('handles no sales', () => {
     expect(computeProfit([], [], since).margin).toBeNull();
+  });
+});
+
+describe('partial refunds', () => {
+  const since = new Date('2026-01-01');
+  const refunded = (status: string, refunds: string[]): Order => ({
+    ...order(status, [
+      [1, 1, '60'],
+      [2, 1, '40'],
+    ]),
+    total: '120',
+    total_tax: '20',
+    refunds: refunds.map((total, id) => ({ id, total, reason: '' })),
+  });
+  const products = [prod(1, '10'), prod(2, '10')];
+
+  it('subtracts refunds net of tax from revenue and leaves COGS', () => {
+    const r = computeProfit([refunded('completed', ['-12', '-12'])], products, since);
+    expect(r.revenue).toBeCloseTo(80);
+    expect(r.cogs).toBe(20);
+    expect(r.products.find((p) => p.productId === 1)?.revenue).toBeCloseTo(48);
+  });
+  it('never goes below zero and ignores fully refunded orders', () => {
+    expect(computeProfit([refunded('completed', ['-500'])], products, since).revenue).toBe(0);
+    const full = computeProfit([refunded('refunded', ['-120'])], products, since);
+    expect(full.revenue).toBe(0);
+    expect(full.cogs).toBe(0);
+  });
+});
+
+describe('productMargin', () => {
+  it('is null without cost or price', () => {
+    expect(productMargin({ ...prod(1, '4'), price: '10' })).toBe(60);
+    expect(productMargin({ ...prod(1, '15'), price: '10' })).toBe(-50);
+    expect(productMargin({ ...prod(1), price: '10' })).toBeNull();
+    expect(productMargin({ ...prod(1, '4'), price: '' })).toBeNull();
   });
 });

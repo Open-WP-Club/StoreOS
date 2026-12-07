@@ -178,6 +178,9 @@ interface TranslationStrings {
   inStock: string;
   outOfStock: string;
   lowStock: string;
+  margin: string;
+  profitMissingCost: string;
+  profitRefundNote: string;
 
   // Backup & Restore
   backupRestore: string;
@@ -332,6 +335,11 @@ const translations: Record<Language, TranslationStrings> = {
     inStock: 'В наличност',
     outOfStock: 'Изчерпан',
     lowStock: 'Малко наличност',
+    margin: 'Марж',
+    profitMissingCost:
+      'Продадени продукти без въведена себестойност: {count}. Разходът им се брои за 0.',
+    profitRefundNote:
+      'Частичните възстановявания намаляват приходите (приблизително), но не и себестойността.',
 
     // Backup & Restore
     backupRestore: 'Backup и възстановяване',
@@ -480,6 +488,9 @@ const translations: Record<Language, TranslationStrings> = {
     inStock: 'In Stock',
     outOfStock: 'Out of Stock',
     lowStock: 'Low Stock',
+    margin: 'Margin',
+    profitMissingCost: 'Sold products with no cost price: {count}. Their cost counts as 0.',
+    profitRefundNote: 'Partial refunds reduce revenue (estimated), but not COGS.',
 
     // Backup & Restore
     backupRestore: 'Backup & Restore',
