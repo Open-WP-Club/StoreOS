@@ -155,6 +155,27 @@ test(`IndexedDB v3 -> v5 migration (${N} orders)`, async () => {
   expect(after.legacyKeys).not.toContain('store-e2e_orders_recent'); // blob replaced by meta
   await page.screenshot({ path: `${ARTIFACTS}/3-after-migration.png` });
 
+  // The full fetch is saved after its last batch; wait for that (the `_old` meta is written last).
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const db = await new Promise<IDBDatabase>((res) => {
+            const r = indexedDB.open('woocommerce-cache');
+            r.onsuccess = () => res(r.result);
+          });
+          const found = await new Promise<number>((res) => {
+            const r = db.transaction('orders').objectStore('orders').count('meta:store-e2e_old');
+            r.onsuccess = () => res(r.result);
+          });
+          db.close();
+          return found;
+        }),
+      { timeout: 300_000 }
+    )
+    .toBe(1);
+  await page.waitForTimeout(2000);
+
   // Single edit => per-item put (not a 20k rewrite). Reset counters, change one order status.
   await page.evaluate(() => {
     const m = (

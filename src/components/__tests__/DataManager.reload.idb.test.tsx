@@ -100,6 +100,26 @@ describe('cache survives an app restart', () => {
     expect(await second.useCache.getState().getCachedData('products')).toHaveLength(2);
   });
 
+  it('keeps refreshing after a restart that was served from cache', async () => {
+    api.getAllOrders.mockImplementation(serve([order(1, 'completed')]));
+    const first = await boot();
+    render(<first.DataManager />);
+    await waitFor(() => expect(api.getAllProducts).toHaveBeenCalled());
+    await settle();
+
+    const second = await boot();
+    api.getAllOrders.mockClear();
+    render(<second.DataManager />);
+    await settle();
+    expect(api.getAllOrders).not.toHaveBeenCalled();
+
+    const later = Date.now() + 6 * 60 * 1000;
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(later);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await waitFor(() => expect(api.getAllOrders).toHaveBeenCalled());
+    clock.mockRestore();
+  });
+
   it.each(['orders', 'products'] as const)(
     'refetches %s when only half of the split cache is on disk',
     async (type) => {

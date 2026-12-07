@@ -452,6 +452,10 @@ function DataManager(): null {
     if ((!cachedProducts || cache.products?.partial) && !loadingRef.current.products) {
       loadProducts();
     }
+
+    // Served from cache: still start the staleness clock, or refreshStaleData never runs
+    lastFetchRef.current.orders ??= Date.now();
+    lastFetchRef.current.products ??= Date.now();
   }, [currentStore, getCachedData, loadOrders, loadProducts]);
 
   const refreshStaleData = useCallback(async (): Promise<void> => {

@@ -26,6 +26,10 @@ test('safeStorage encrypts credentials, survives restart, migrates plaintext', a
   // Restart on the same profile: must decrypt and still authenticate.
   mock.log.length = 0;
   app = await launchApp(profile);
+  // Orders/products come from the persisted cache now; coupons were never loaded, so this calls the API.
+  await app.page.evaluate(() => {
+    location.hash = '#/coupons';
+  });
   await expect.poll(() => mock.log.length, { timeout: 30_000 }).toBeGreaterThan(0);
   const raw2 = await app.page.evaluate(() => localStorage.getItem('woocommerce-stores'));
   expect(raw2).toMatch(/^enc:v1:/);
