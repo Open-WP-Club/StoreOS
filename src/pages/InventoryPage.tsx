@@ -431,8 +431,8 @@ const InventoryPage: React.FC = (): React.ReactElement => {
 
       {/* Filters and Bulk Actions */}
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 mb-6 transition-colors">
-        <div className="flex flex-col md:flex-row gap-4 mb-4">
-          <div className="flex-1">
+        <div className="flex flex-col md:flex-row md:flex-wrap gap-4 mb-4">
+          <div className="flex-1 md:min-w-64">
             <input
               type="text"
               placeholder="Search by product name or SKU..."
@@ -487,12 +487,12 @@ const InventoryPage: React.FC = (): React.ReactElement => {
 
         {/* Bulk Actions Toolbar */}
         {selectedProductIds.length > 0 && (
-          <div className="flex items-center justify-between p-3 bg-blue-50 border border-blue-200 rounded-md">
-            <span className="text-sm font-medium text-blue-900">
+          <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-md">
+            <span className="text-sm font-medium text-blue-900 dark:text-blue-200">
               {selectedProductIds.length} product
               {selectedProductIds.length !== 1 ? 's' : ''} selected
             </span>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button
                 onClick={handleBulkEdit}
                 className="flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700"
@@ -515,7 +515,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
               </button>
               <button
                 onClick={() => setSelectedProductIds([])}
-                className="px-3 py-1.5 bg-gray-200 text-gray-700 text-sm rounded-md hover:bg-gray-300"
+                className="px-3 py-1.5 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-100 text-sm rounded-md hover:bg-gray-300 dark:hover:bg-gray-500"
               >
                 Clear Selection
               </button>
@@ -684,10 +684,10 @@ const InventoryPage: React.FC = (): React.ReactElement => {
                           <span
                             className={`px-2 py-1 text-xs font-semibold rounded-full ${
                               product.stock_status === 'instock'
-                                ? 'bg-green-100 text-green-800'
+                                ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
                                 : product.stock_status === 'outofstock'
-                                  ? 'bg-red-100 text-red-800'
-                                  : 'bg-yellow-100 text-yellow-800'
+                                  ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300'
+                                  : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300'
                             }`}
                           >
                             {product.stock_status}

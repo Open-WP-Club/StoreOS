@@ -171,13 +171,13 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
       </section>
 
       <section className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 space-y-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <h3 className="font-semibold text-gray-900 dark:text-white">Orders</h3>
           <select
             aria-label="New order supplier"
             value={newPoSupplier}
             onChange={(e) => setNewPoSupplier(e.target.value)}
-            className={`ml-auto ${inputCls}`}
+            className={`ml-auto min-w-0 max-w-full ${inputCls}`}
           >
             <option value="">Unassigned</option>
             {data.suppliers.map((s) => (
@@ -206,7 +206,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
             No purchase orders yet. Create one here or from Inventory &gt; Reorder report.
           </p>
         ) : (
-          <table className="w-full text-sm text-gray-900 dark:text-gray-100">
+          <table className="w-full text-sm text-gray-900 dark:text-gray-100 [&_td+td]:pl-3 [&_th+th]:pl-3">
             <thead>
               <tr className="text-left text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700">
                 <th scope="col" className="py-2">
@@ -247,7 +247,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
           aria-label={`Purchase order ${open.number}`}
           className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 space-y-3"
         >
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-semibold text-gray-900 dark:text-white">
               PO-{open.number} - {open.supplierName} ({open.status})
             </h3>
@@ -277,7 +277,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
               </button>
             </div>
           </div>
-          <table className="w-full text-sm text-gray-900 dark:text-gray-100">
+          <table className="w-full text-sm text-gray-900 dark:text-gray-100 [&_td+td]:pl-3 [&_th+th]:pl-3">
             <thead>
               <tr className="text-left text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700">
                 <th scope="col" className="py-2">
@@ -366,12 +366,12 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
             </tbody>
           </table>
           {editable && (
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <select
                 aria-label="Add product"
                 value={addProduct}
                 onChange={(e) => setAddProduct(e.target.value)}
-                className={inputCls}
+                className={`min-w-0 max-w-full ${inputCls}`}
               >
                 <option value="">Add product...</option>
                 {products

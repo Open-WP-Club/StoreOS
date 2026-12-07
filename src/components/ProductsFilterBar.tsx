@@ -75,8 +75,8 @@ export function ProductsFilterBar({
     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 mb-6 transition-colors">
       <div className="flex flex-col gap-4">
         {/* Search Bar and Actions */}
-        <div className="flex gap-4">
-          <div className="flex-1">
+        <div className="flex flex-wrap gap-4">
+          <div className="flex-1 min-w-64">
             <input
               type="text"
               placeholder="Search by product name, SKU, or ID..."
@@ -278,11 +278,11 @@ export function ProductsFilterBar({
 
       {/* Bulk Actions Toolbar */}
       {selectedProductIds.length > 0 && (
-        <div className="flex items-center justify-between p-3 bg-blue-50 border border-blue-200 rounded-md">
-          <span className="text-sm font-medium text-blue-900">
+        <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-md">
+          <span className="text-sm font-medium text-blue-900 dark:text-blue-200">
             {selectedProductIds.length} product{selectedProductIds.length !== 1 ? 's' : ''} selected
           </span>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               onClick={onBulkEdit}
               className="flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700"
@@ -317,7 +317,7 @@ export function ProductsFilterBar({
             </button>
             <button
               onClick={onClearSelection}
-              className="px-3 py-1.5 bg-gray-200 text-gray-700 text-sm rounded-md hover:bg-gray-300"
+              className="px-3 py-1.5 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-100 text-sm rounded-md hover:bg-gray-300 dark:hover:bg-gray-500"
             >
               Clear Selection
             </button>

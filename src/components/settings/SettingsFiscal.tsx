@@ -127,8 +127,8 @@ const SettingsFiscal = memo(function SettingsFiscal() {
               Неиздадени фискални бонове: {pending.length}. Продажбите са запазени в магазина.
             </p>
             {pending.map((p) => (
-              <div key={p.id} className="flex items-center gap-2">
-                <span className="flex-1">
+              <div key={p.id} className="flex flex-wrap items-center gap-2">
+                <span className="flex-1 min-w-48">
                   {p.sale.lines.length} арт. - {p.error}
                   {p.ambiguous && ' (НЕЯСНО дали е отпечатан - провери устройството)'}
                 </span>

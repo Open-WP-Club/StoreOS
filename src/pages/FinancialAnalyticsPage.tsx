@@ -518,7 +518,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
                   <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     {title}
                   </h3>
-                  <table className="min-w-full text-sm divide-y divide-gray-200 dark:divide-gray-700">
+                  <table className="min-w-full text-sm divide-y divide-gray-200 dark:divide-gray-700 [&_td+td]:pl-3 [&_th+th]:pl-3">
                     <thead className="text-xs text-gray-500 dark:text-gray-400 uppercase">
                       <tr>
                         <th scope="col" className="py-2 text-left">
