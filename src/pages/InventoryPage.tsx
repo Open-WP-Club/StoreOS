@@ -68,7 +68,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
   const { toasts, showToast, removeToast } = useToast();
 
   const [products, setProducts] = useState<Product[]>(productsFromCache);
-  const [loading, setLoading] = useState<boolean>(productsFromCache.length === 0);
+  const [loading, setLoading] = useState<boolean>(productsFromCache === EMPTY_PRODUCTS);
   const [error] = useState<string>('');
   const [filter, setFilter] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState<string>('');
@@ -94,7 +94,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
   >(NOT_SYNCED);
   if (prevProductsFromCache !== productsFromCache) {
     setPrevProductsFromCache(productsFromCache);
-    if (productsFromCache.length > 0) {
+    if (productsFromCache !== EMPTY_PRODUCTS) {
       setProducts(productsFromCache);
       setLoading(false);
     }

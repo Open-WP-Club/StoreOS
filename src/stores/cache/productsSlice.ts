@@ -1,12 +1,12 @@
 import { stripPending } from '../../utils/offlinePlaceholders';
 import type { StateCreator } from 'zustand';
-import { saveToCache, getCollection, getFromCache, STORES } from '../../utils/indexedDBCache';
+import { saveToCache, getFromCache, STORES } from '../../utils/indexedDBCache';
 import { CACHE_EXPIRY, TIME } from '../../constants/config';
 import useStoreConfig from '../storeConfigStore';
 import useSettings from '../settingsStore';
 import type { WooCommerceProduct } from '../../types';
 import type { CacheStore, ProductsSlice } from './types';
-import { persistCollection } from './persist';
+import { persistCollection, loadCollection } from './persist';
 
 type Mutators = [['zustand/immer', never]];
 
@@ -37,7 +37,7 @@ export const createProductsSlice: StateCreator<CacheStore, Mutators, [], Product
     } else {
       // Try IndexedDB
       try {
-        recentProducts = (await getCollection(
+        recentProducts = (await loadCollection(
           STORES.PRODUCTS,
           `${currentStoreId}_recent`,
           CACHE_EXPIRY.PRODUCTS_RECENT
@@ -68,7 +68,7 @@ export const createProductsSlice: StateCreator<CacheStore, Mutators, [], Product
     } else {
       // Try IndexedDB
       try {
-        oldProducts = (await getCollection(
+        oldProducts = (await loadCollection(
           STORES.PRODUCTS,
           `${currentStoreId}_old`,
           CACHE_EXPIRY.PRODUCTS_OLD
@@ -111,6 +111,7 @@ export const createProductsSlice: StateCreator<CacheStore, Mutators, [], Product
 
       set((state) => {
         state.cache.products.data = merged;
+        state.cache.products.partial = !(recentProducts && oldProducts);
         state.cache.products.timestamp = now;
         state.cache.products.storeId = currentStoreId;
       });
@@ -141,14 +142,10 @@ export const createProductsSlice: StateCreator<CacheStore, Mutators, [], Product
       }
     }
 
-    const prev = get().cache;
-    const prevRecent =
-      prev.productsRecent.storeId === currentStoreId ? prev.productsRecent.data : null;
-    const prevOld = prev.productsOld.storeId === currentStoreId ? prev.productsOld.data : null;
-
     // Update memory cache
     set((state) => {
       state.cache.products.data = data;
+      state.cache.products.partial = false;
       state.cache.products.timestamp = now;
       state.cache.products.storeId = currentStoreId;
       state.cache.productsRecent = {
@@ -162,8 +159,8 @@ export const createProductsSlice: StateCreator<CacheStore, Mutators, [], Product
     // Persist to IndexedDB
     try {
       await Promise.all([
-        persistCollection(STORES.PRODUCTS, `${currentStoreId}_recent`, prevRecent, recentProducts),
-        persistCollection(STORES.PRODUCTS, `${currentStoreId}_old`, prevOld, oldProducts),
+        persistCollection(STORES.PRODUCTS, `${currentStoreId}_recent`, recentProducts),
+        persistCollection(STORES.PRODUCTS, `${currentStoreId}_old`, oldProducts),
       ]);
     } catch {
       // Error handled silently

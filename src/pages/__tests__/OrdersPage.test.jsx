@@ -487,7 +487,7 @@ describe('OrdersPage', () => {
         const state = {
           setCachedData: vi.fn(),
           cache: {
-            orders: { data: EMPTY_ORDERS_MOCK },
+            orders: { data: null },
           },
         };
         return selector(state);
@@ -495,7 +495,7 @@ describe('OrdersPage', () => {
 
       renderOrdersPage();
 
-      // Since orders is empty initially, loading should be true
+      // Nothing cached yet, loading should be true
       expect(screen.getByText('Loading orders...')).toBeInTheDocument();
     });
   });

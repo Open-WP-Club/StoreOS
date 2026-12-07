@@ -56,7 +56,7 @@ function OrdersPage(): React.ReactElement {
 
   const [orders, setOrders] = useState<Order[]>(ordersFromCache);
   const pendingOrders = usePlaceholders('order', currentStore?.id);
-  const [loading, setLoading] = useState<boolean>(ordersFromCache.length === 0);
+  const [loading, setLoading] = useState<boolean>(ordersFromCache === EMPTY_ORDERS);
 
   const { loadingState } = useProgressiveLoading();
   const [error] = useState<string>('');
@@ -88,8 +88,8 @@ function OrdersPage(): React.ReactElement {
     // Always sync orders with cache
     setOrders(ordersFromCache);
 
-    // Only mark as loaded when we have data
-    if (ordersFromCache.length > 0) {
+    // Loaded once the cache holds a list, even an empty one
+    if (ordersFromCache !== EMPTY_ORDERS) {
       setLoading(false);
     }
   }

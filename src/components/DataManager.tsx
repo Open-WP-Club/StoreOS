@@ -326,7 +326,13 @@ function DataManager(): null {
         };
 
         const cachedState = useCache.getState().cache.products;
-        if (cachedState?.lastSync) {
+        // A delta is only complete on top of this store's whole catalog
+        if (
+          cachedState?.lastSync &&
+          cachedState.storeId === currentStore.id &&
+          !cachedState.partial &&
+          cachedState.data?.length
+        ) {
           try {
             const deltaResult = await service.getProductsSince(cachedState.lastSync, {
               per_page: 100,
@@ -437,11 +443,13 @@ function DataManager(): null {
     const cachedOrders = await getCachedData('orders');
     const cachedProducts = await getCachedData('products');
 
-    if (!cachedOrders && !loadingRef.current.orders) {
+    // `partial`: one half of the split cache is missing or expired, so it must be refetched
+    const { cache } = useCache.getState();
+    if ((!cachedOrders || cache.orders?.partial) && !loadingRef.current.orders) {
       loadOrders();
     }
 
-    if (!cachedProducts && !loadingRef.current.products) {
+    if ((!cachedProducts || cache.products?.partial) && !loadingRef.current.products) {
       loadProducts();
     }
   }, [currentStore, getCachedData, loadOrders, loadProducts]);

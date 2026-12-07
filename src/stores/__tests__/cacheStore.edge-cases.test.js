@@ -1,6 +1,7 @@
 import { vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import useCache from '../cacheStore';
+import { forgetPersisted } from '../cache/persist';
 import * as indexedDBCache from '../../utils/indexedDBCache';
 import useStoreConfig from '../storeConfigStore';
 
@@ -43,6 +44,7 @@ describe('cacheStore - edge cases', () => {
     });
 
     vi.clearAllMocks();
+    forgetPersisted();
 
     indexedDBCache.saveCollection.mockResolvedValue(true);
     indexedDBCache.getCollection.mockResolvedValue(null);

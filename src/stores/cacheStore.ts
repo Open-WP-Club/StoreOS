@@ -7,6 +7,7 @@ import { createProductsSlice } from './cache/productsSlice';
 import { createOrdersSlice } from './cache/ordersSlice';
 import { createCustomersSlice } from './cache/customersSlice';
 import { createCouponsSlice } from './cache/couponsSlice';
+import { forgetPersisted } from './cache/persist';
 import {
   createEmptyCacheEntry,
   createEmptyProductsCacheEntry,
@@ -122,6 +123,7 @@ const useCache = create<CacheStore>()(
         },
       });
 
+      forgetPersisted();
       try {
         await clearAllCache();
       } catch {
@@ -153,6 +155,7 @@ const useCache = create<CacheStore>()(
         });
       }
 
+      forgetPersisted();
       try {
         const storeName = STORES[type.toUpperCase() as keyof typeof STORES];
         await clearCacheStore(storeName);

@@ -25,10 +25,10 @@ describe('persistCollection against IndexedDB', () => {
   it('<= 25% changed uses the delta path and persists exactly `next`', async () => {
     const { idb, persistCollection, save, delta } = await setup();
     const prev = mk(100);
-    await idb.saveCollection('orders', 's', prev);
+    await persistCollection('orders', 's', prev);
     save.mockClear();
     const next = prev.map((p) => (p.id <= 25 ? { ...p, v: 'b' } : p)); // exactly 25%
-    await persistCollection('orders', 's', prev, next);
+    await persistCollection('orders', 's', next);
     expect(delta).toHaveBeenCalledTimes(1);
     expect(save).not.toHaveBeenCalled();
     expect(await idb.getCollection('orders', 's', DAY)).toEqual(next);
@@ -37,12 +37,12 @@ describe('persistCollection against IndexedDB', () => {
   it('> 25% changed falls back to a full save that also drops stale records', async () => {
     const { idb, persistCollection, save, delta } = await setup();
     const prev = mk(100);
-    await idb.saveCollection('orders', 's', prev);
+    await persistCollection('orders', 's', prev);
     save.mockClear();
     const next = prev
       .filter((p) => p.id > 10) // 10 deletions
       .map((p) => (p.id <= 30 ? { ...p, v: 'b' } : p)); // 20 updates => 30% changed
-    await persistCollection('orders', 's', prev, next);
+    await persistCollection('orders', 's', next);
     expect(save).toHaveBeenCalledTimes(1);
     expect(delta).not.toHaveBeenCalled();
     const got = (await idb.getCollection<Item>('orders', 's', DAY))!;

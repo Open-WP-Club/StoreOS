@@ -6,7 +6,7 @@ import { startMockWoo, CK, CS } from './mockWoo';
 // during the upgrade, and per-item writes after a single edit.
 const N = Number(process.env.E2E_IDB_ORDERS ?? 20_000);
 
-test(`IndexedDB v3 -> v4 migration (${N} orders)`, async () => {
+test(`IndexedDB v3 -> v5 migration (${N} orders)`, async () => {
   const mock = await startMockWoo({ orders: N, products: 50, customers: 50 });
   const app = await launchApp(newProfile());
   const { page } = app;
@@ -150,7 +150,7 @@ test(`IndexedDB v3 -> v4 migration (${N} orders)`, async () => {
   });
   console.log('after migration', JSON.stringify(after));
   expect((m.upgrade as { oldVersion: number; newVersion: number }).oldVersion).toBe(3);
-  expect(after.version).toBe(4);
+  expect(after.version).toBe(5);
   expect(after.items).toBe(N);
   expect(after.legacyKeys).not.toContain('store-e2e_orders_recent'); // blob replaced by meta
   await page.screenshot({ path: `${ARTIFACTS}/3-after-migration.png` });

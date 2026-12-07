@@ -1,4 +1,4 @@
-import { saveCollection, applyCollectionDelta } from '../../utils/indexedDBCache';
+import { saveCollection, applyCollectionDelta, getCollection } from '../../utils/indexedDBCache';
 
 type Item = { id: string | number };
 type CollectionStore = Parameters<typeof saveCollection>[0];
@@ -7,24 +7,44 @@ type CollectionStore = Parameters<typeof saveCollection>[0];
 const DELTA_MAX_RATIO = 0.25;
 
 /**
+ * What IndexedDB currently holds, per collection. This is the only valid diff baseline: the
+ * in-memory cache can be ahead of disk (progressive loading fills it before anything is saved).
+ */
+const persisted = new Map<string, readonly Item[]>();
+
+/** Call whenever IndexedDB is cleared. */
+export const forgetPersisted = (): void => persisted.clear();
+
+/** getCollection that remembers what it read, so the next write can be a delta. */
+export const loadCollection = async <T extends Item>(
+  store: CollectionStore,
+  scope: string,
+  maxAge: number
+): Promise<T[] | null> => {
+  const items = await getCollection<T>(store, scope, maxAge);
+  if (items) persisted.set(`${store}/${scope}`, items);
+  return items;
+};
+
+/**
  * Persist `next` for a collection. Callers typically build `next` by mapping the previous
  * array and replacing one item, so unchanged items keep their object identity; we diff by
- * reference against `prev` (what is already persisted) and write only the changed items.
+ * reference against what is already persisted and write only the changed items.
  * Falls back to a full chunked save when there is no usable baseline or many items changed.
  */
 export const persistCollection = async <T extends Item>(
   store: CollectionStore,
   scope: string,
-  prev: readonly T[] | null,
   next: readonly T[]
 ): Promise<void> => {
+  const key = `${store}/${scope}`;
+  const prev = persisted.get(key) as readonly T[] | undefined;
   if (prev === next) return;
-  if (!prev || prev.length === 0) {
-    await saveCollection(store, scope, next);
-    return;
-  }
+  // Set before awaiting: writes are queued in call order, so the next diff builds on this one.
+  persisted.set(key, next);
+
   const prevById = new Map<string | number, T>();
-  for (const p of prev) prevById.set(p.id, p);
+  for (const p of prev ?? []) prevById.set(p.id, p);
 
   const puts: { item: T; index: number }[] = [];
   const seen = new Set<string | number>();
@@ -35,9 +55,12 @@ export const persistCollection = async <T extends Item>(
   const deletes: (string | number)[] = [];
   for (const id of prevById.keys()) if (!seen.has(id)) deletes.push(id);
 
-  if ((puts.length + deletes.length) / Math.max(next.length, prev.length) > DELTA_MAX_RATIO) {
-    await saveCollection(store, scope, next);
-  } else if (puts.length + deletes.length > 0) {
-    await applyCollectionDelta(store, scope, puts, deletes);
+  const changed = puts.length + deletes.length;
+  let ok: boolean | undefined = true;
+  if (!prev?.length || changed / Math.max(next.length, prev.length) > DELTA_MAX_RATIO) {
+    ok = await saveCollection(store, scope, next);
+  } else if (changed > 0) {
+    ok = await applyCollectionDelta(store, scope, puts, deletes);
   }
+  if (ok === false) persisted.delete(key); // unknown disk state: next write is a full save
 };

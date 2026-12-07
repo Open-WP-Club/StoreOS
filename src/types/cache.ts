@@ -11,6 +11,7 @@ export interface CacheEntry<T> {
 
 export interface ProductsCacheEntry extends CacheEntry<WooCommerceProduct[]> {
   lastSync: string | null;
+  partial?: boolean;
 }
 
 export interface OrdersCacheEntry extends CacheEntry<WooCommerceOrder[]> {

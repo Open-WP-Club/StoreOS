@@ -206,6 +206,6 @@ describe('indexedDBCache per-item collections', () => {
     expect(await getFromCache('products', 's1_lastSync', 60000)).toBe('2024-01-01');
     expect(await getFromCache('offline_queue', 'q', 60000)).toEqual([{ id: 'a' }]);
     expect(db.stores.get('orders').data.has('s1')).toBe(false);
-    expect(db.version).toBe(4);
+    expect(db.version).toBe(5);
   });
 });

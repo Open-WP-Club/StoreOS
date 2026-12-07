@@ -23,7 +23,8 @@ const DB_NAME = 'woocommerce-cache';
 // v4: orders/products/customers/coupons are stored one record per item in `<name>_items`
 // (keyPath `id`); the legacy out-of-line stores keep scalars (lastSync, offline queue) and
 // per-collection metadata. Old whole-array blobs are migrated on upgrade.
-const DB_VERSION = 4;
+// v5: v4 could leave collections half-written (diffed against memory, not disk); drop them.
+const DB_VERSION = 5;
 
 export const STORES = {
   PRODUCTS: 'products' as const,
@@ -226,6 +227,13 @@ const initDB = async (): Promise<IDBDatabase> => {
       }
       if (event.oldVersion > 0 && event.oldVersion < 4 && openReq.transaction) {
         migrateBlobsToItems(openReq.transaction);
+      }
+      // Cached API data and sync cursors only, so it is refetched. OFFLINE_QUEUE is not touched.
+      if (event.oldVersion === 4 && openReq.transaction) {
+        for (const name of COLLECTION_STORES) {
+          openReq.transaction.objectStore(name).clear();
+          openReq.transaction.objectStore(itemsStoreOf(name)).clear();
+        }
       }
 
       // Remove deprecated inventory store if it exists (migration)
