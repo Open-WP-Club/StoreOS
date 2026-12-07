@@ -1,5 +1,6 @@
 import type WooCommerceService from '../services/woocommerce';
 import type { ApiResponse, CreateRefundRequest, OrderLineItem, WooCommerceOrder } from '../types';
+import { allocate } from './refunds';
 import { buildReceipt, type Receipt } from './receipt';
 import { RECENT_TRANSACTIONS_KEY, POS_TX_EVENT } from './posOfflineSale';
 
@@ -57,7 +58,12 @@ export function toPosReturn(
       productId: byId.get(l.id)?.product_id ?? 0,
       name: byId.get(l.id)?.name ?? `#${l.id}`,
       quantity: l.quantity,
-      amount: parseFloat(l.refund_total) || 0,
+      // Incl. tax, so receipt lines add up to the refunded total.
+      amount:
+        [l, ...l.refund_tax].reduce(
+          (s, p) => s + Math.round((parseFloat(p.refund_total) || 0) * 100),
+          0
+        ) / 100,
     })),
   };
 }
@@ -156,7 +162,12 @@ export function remainingSale(
     return [{ productId: i.productId, name: i.name, quantity, amount }];
   });
   const total = prior.reduce((left, r) => left - r.total, tx.total);
-  return { total: Math.max(0, Math.round(total * 100) / 100), items };
+  const left = Math.max(0, Math.round(total * 100) / 100);
+  // A sale-level discount is not on the lines: scale them down to what is actually left.
+  const weights = items.map((i) => Math.round(i.amount * 100));
+  if (weights.reduce((s, w) => s + w, 0) <= Math.round(left * 100)) return { total: left, items };
+  const parts = allocate(Math.round(left * 100), weights);
+  return { total: left, items: items.map((i, n) => ({ ...i, amount: (parts[n] ?? 0) / 100 })) };
 }
 
 /** Refund receipt: negative amounts, flagged kind 'refund'. */

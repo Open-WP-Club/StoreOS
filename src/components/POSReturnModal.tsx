@@ -63,7 +63,7 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
   const offline = typeof navigator !== 'undefined' && !navigator.onLine;
 
   const rows = useMemo(
-    () => getRefundableItems(order?.line_items ?? [], refunds),
+    () => getRefundableItems(order?.line_items ?? [], refunds, order ?? undefined),
     [order, refunds]
   );
   const result = buildRefundRequest(rows, selections, {
