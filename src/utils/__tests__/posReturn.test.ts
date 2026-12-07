@@ -8,6 +8,7 @@ import {
   saveReturn,
   toPosReturn,
   POS_RETURNS_KEY,
+  remainingSale,
 } from '../posReturn';
 import { renderReceiptHtml } from '../receipt';
 import { RECENT_TRANSACTIONS_KEY } from '../posOfflineSale';
@@ -98,5 +99,14 @@ describe('posReturn', () => {
     saveReturn(toPosReturn(order, request, 1, 'cash', 'a'));
     window.removeEventListener('pos-transactions-changed', fn);
     expect(fn).toHaveBeenCalled();
+  });
+
+  it('scales remaining item amounts down to what was paid after a sale discount', () => {
+    const items = [
+      { productId: 1, name: 'A', quantity: 1, price: 30 },
+      { productId: 2, name: 'B', quantity: 1, price: 10 },
+    ];
+    const r = remainingSale({ id: 1, total: 36, items });
+    expect(r.items.map((i) => i.amount)).toEqual([27, 9]);
   });
 });

@@ -27,8 +27,8 @@ export function RefundModal({
   onSubmit,
 }: RefundModalProps): ReactElement {
   const rows = useMemo(
-    () => getRefundableItems(order.line_items || [], refunds ?? []),
-    [order.line_items, refunds]
+    () => getRefundableItems(order.line_items || [], refunds ?? [], order),
+    [order, refunds]
   );
   const [selections, setSelections] = useState<Record<number, RefundSelection>>({});
   const [restock, setRestock] = useState(true);
