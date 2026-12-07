@@ -11,7 +11,9 @@ import { DollarSign, TrendingUp, PieChart, CreditCard, ArrowUp, ArrowDown } from
 import ExportMenu from '../components/ExportMenu';
 import { useReportExport } from '../hooks/useReportExport';
 import type { Order, Product } from '../types';
-import { computeProfit, type ProfitReport } from '../utils/profitReport';
+import useAppSettings from '../stores/appSettingsStore';
+import { t } from '../utils/i18n';
+import { computeProfit, refundedAmount, type ProfitReport } from '../utils/profitReport';
 
 interface DailyRevenueData {
   date: string;
@@ -52,6 +54,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
     formatCurrency,
   } = useAnalyticsBase();
   const [profit, setProfit] = useState<ProfitReport | null>(null);
+  const language = useAppSettings((state) => state.language);
   const [financialData, setFinancialData] = useState<FinancialData>({
     totalRevenue: 0,
     netRevenue: 0,
@@ -97,10 +100,12 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
 
       // Calculate refunds
       const refundedOrders = filteredOrders.filter((o) => o.status === 'refunded');
-      const refunds = refundedOrders.reduce(
+      const fullRefunds = refundedOrders.reduce(
         (sum, order) => sum + parseFloat(order.total || '0'),
         0
       );
+      const partialRefunds = completedOrders.reduce((sum, o) => sum + refundedAmount(o), 0);
+      const refunds = fullRefunds + partialRefunds;
 
       // Calculate shipping, taxes, and discounts
       let shipping = 0;
@@ -113,8 +118,8 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
         discounts += parseFloat(order.discount_total || '0');
       });
 
-      // Net revenue (total revenue - refunds)
-      const netRevenue = totalRevenue - refunds;
+      // Fully refunded orders are not in totalRevenue, so only partial refunds are subtracted
+      const netRevenue = totalRevenue - partialRefunds;
 
       // Calculate growth rate
       const previousRevenue = previousPeriodOrders
@@ -482,10 +487,14 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
           </h2>
           <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
             Completed orders only (cancelled, refunded and failed excluded). Revenue is line totals
-            excl. tax; COGS uses the cost price set on each product.
-            {profit.missingCost > 0 &&
-              ` ${profit.missingCost} sold product(s) have no cost set and count as 0 cost.`}
+            excl. tax; COGS uses the cost price set on each product.{' '}
+            {t('profitRefundNote', language)}
           </p>
+          {profit.missingCost > 0 && (
+            <p role="status" className="text-sm text-amber-700 dark:text-amber-400 mb-4">
+              {t('profitMissingCost', language).replace('{count}', String(profit.missingCost))}
+            </p>
+          )}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             {[
               ['Revenue', formatCurrency(profit.revenue)],

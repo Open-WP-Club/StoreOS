@@ -7,6 +7,7 @@ import { createMockOrder, createMockBilling } from '../../__test_utils__';
 vi.mock('../../stores', () => ({
   useCache: vi.fn(),
   useStoreConfig: vi.fn(),
+  useAppSettings: (selector: (state: unknown) => unknown) => selector({ language: 'en' }),
   useTheme: vi.fn((selector?: (state: unknown) => unknown) =>
     selector ? selector({ theme: 'light' }) : { theme: 'light' }
   ),

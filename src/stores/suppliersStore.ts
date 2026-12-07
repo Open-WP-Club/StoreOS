@@ -8,6 +8,8 @@ export interface Supplier {
   email: string;
   phone: string;
   notes: string;
+  /** former names, so the reorder report still matches product metadata after a rename */
+  aliases?: string[];
 }
 
 export interface POLine {
@@ -92,9 +94,18 @@ const useSuppliers = create<SuppliersState>()(
           return supplier;
         },
         updateSupplier: (storeId, id, p) =>
-          patch(storeId, (d) => ({
-            suppliers: d.suppliers.map((s) => (s.id === id ? { ...s, ...p } : s)),
-          })),
+          patch(storeId, (d) => {
+            const old = d.suppliers.find((s) => s.id === id);
+            if (!old) return {};
+            const next = { ...old, ...p };
+            if (next.name !== old.name) next.aliases = [...(old.aliases ?? []), old.name];
+            return {
+              suppliers: d.suppliers.map((s) => (s.id === id ? next : s)),
+              orders: d.orders.map((o) =>
+                o.supplierId === id ? { ...o, supplierName: next.name } : o
+              ),
+            };
+          }),
         removeSupplier: (storeId, id) =>
           patch(storeId, (d) => ({ suppliers: d.suppliers.filter((s) => s.id !== id) })),
         addOrder: (storeId, o) => {

@@ -15,13 +15,14 @@ import {
   buildReturnReceipt,
   parseOrderNumber,
   RETURN_METHOD_LABEL,
-  saveReturn,
-  toPosReturn,
+  submitReturn,
   type PosReturn,
   type ReturnMethod,
 } from '../utils/posReturn';
 import { decrementCachedStock } from '../utils/posOfflineSale';
 import { printReceipt } from '../utils/printReceipt';
+import { t } from '../utils/i18n';
+import { getAppLocale } from '../utils/dateTime';
 import type { RecentTransaction } from '../hooks/usePOSDailyReport';
 import type { OrderRefundDetail, WooCommerceOrder } from '../types';
 import Modal from './Modal';
@@ -34,14 +35,19 @@ interface POSReturnModalProps {
 const inputCls =
   'px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white';
 
+/** Orders with nothing to give back are not offered in search results. */
+const NOT_RETURNABLE = new Set(['pending', 'cancelled', 'refunded', 'failed', 'trash']);
+
 /** POS "return item": look up an order, pick items/quantities, refund + optional restock. */
 export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalProps): ReactElement {
   const currentStore = useStoreConfig((s) => s.getCurrentStore());
   const defaultPrinter = useAppSettings((s) => s.defaultPrinter);
+  const language = useAppSettings((s) => s.language);
   const toast = useToast();
   const symbol = storeCurrencySymbol(currentStore);
 
   const [query, setQuery] = useState('');
+  const [matches, setMatches] = useState<WooCommerceOrder[]>([]);
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<WooCommerceOrder | null>(null);
   const [refunds, setRefunds] = useState<OrderRefundDetail[]>([]);
@@ -57,7 +63,7 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
   const offline = typeof navigator !== 'undefined' && !navigator.onLine;
 
   const rows = useMemo(
-    () => getRefundableItems(order?.line_items ?? [], refunds),
+    () => getRefundableItems(order?.line_items ?? [], refunds, order ?? undefined),
     [order, refunds]
   );
   const result = buildRefundRequest(rows, selections, {
@@ -72,6 +78,7 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
     setLoading(true);
     setError(null);
     setOrder(null);
+    setMatches([]);
     setSelections({});
     try {
       const service = new WooCommerceService(currentStore);
@@ -89,10 +96,41 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
     }
   };
 
+  const searchCustomer = async (term: string): Promise<void> => {
+    if (!currentStore) return;
+    if (offline) return setError('Няма връзка. Връщанията не се записват офлайн.');
+    setLoading(true);
+    setError(null);
+    setOrder(null);
+    setMatches([]);
+    setSelections({});
+    try {
+      // WooCommerce order search covers billing name, email and phone.
+      const r = await new WooCommerceService(currentStore).getOrders({
+        search: term,
+        per_page: 20,
+      });
+      if (!r.success) setError(`${t('posReturnSearchFailed', language)}: ${r.error}`);
+      else {
+        const found = r.data.filter((o) => !NOT_RETURNABLE.has(o.status));
+        setMatches(found);
+        if (found.length === 0) setError(t('posReturnNoMatches', language));
+      }
+    } catch {
+      setError(t('posReturnSearchFailed', language));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSearch = (): void => {
-    const id = parseOrderNumber(query);
-    if (id === null) return setError('Въведете валиден номер на поръчка');
-    void lookup(id);
+    if (loading || submitting) return;
+    const term = query.trim();
+    // A leading 0 (or +) is a phone number, not an order number.
+    const id = term.startsWith('0') ? null : parseOrderNumber(term);
+    if (id !== null) return void lookup(id);
+    if (term.length < 2) return setError(t('posReturnQueryTooShort', language));
+    void searchCustomer(term);
   };
 
   const setQty = (id: number, raw: string): void => {
@@ -144,9 +182,16 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
     if (offline) return setError('Няма връзка. Връщанията не се записват офлайн.');
     if (!result.ok) return setError(result.error);
     setSubmitting(true);
+    const fully = rows.every(
+      (r) => r.remainingQty === (selections[r.item.id]?.quantity ?? 0) || r.remainingQty === 0
+    );
     let res;
     try {
-      res = await new WooCommerceService(currentStore).createRefund(order.id, result.request);
+      res = await submitReturn(new WooCommerceService(currentStore), order, result.request, {
+        method,
+        storeId: currentStore.id,
+        fully,
+      });
     } catch {
       setError('Грешка при възстановяване');
       await reconcile();
@@ -160,14 +205,10 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
       return;
     }
     // Server accepted the refund: from here on nothing may be reported as a refund failure.
-    const record = toPosReturn(order, result.request, res.data.id, method, currentStore.id);
+    const record = res.data;
     setDone(record);
     setSubmitting(false);
     try {
-      const fully = rows.every(
-        (r) => r.remainingQty === (selections[r.item.id]?.quantity ?? 0) || r.remainingQty === 0
-      );
-      saveReturn(record, fully);
       toast.success(`Върнати ${formatPrice(record.total, symbol)} по поръчка #${order.id}`);
       if (restock) {
         // Server already restocked (api_restock); keep the local product cache in sync.
@@ -240,12 +281,11 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
           <div className="flex gap-2 mb-3">
             <input
               type="text"
-              inputMode="numeric"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              placeholder="Номер на поръчка"
-              aria-label="Номер на поръчка"
+              placeholder={t('posReturnSearchPlaceholder', language)}
+              aria-label={t('posReturnSearchPlaceholder', language)}
               className={`flex-1 ${inputCls} py-2`}
             />
             <button
@@ -262,7 +302,34 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
             </button>
           </div>
 
-          {!order && candidates.length > 0 && (
+          {!order && matches.length > 0 && (
+            <ul className="mb-3 max-h-56 overflow-y-auto divide-y divide-gray-200 dark:divide-gray-700 border border-gray-200 dark:border-gray-700 rounded-lg">
+              {matches.map((o) => (
+                <li key={o.id}>
+                  <button
+                    onClick={() => void lookup(o.id)}
+                    disabled={loading || offline}
+                    className="w-full flex justify-between gap-3 px-3 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50"
+                  >
+                    <span>
+                      #{o.id} · {o.billing.first_name} {o.billing.last_name}
+                      <span className="block text-xs text-gray-500 dark:text-gray-400">
+                        {[o.billing.email, o.billing.phone].filter(Boolean).join(' · ')}
+                      </span>
+                    </span>
+                    <span className="text-right">
+                      {formatPrice(parseFloat(o.total), symbol)}
+                      <span className="block text-xs text-gray-500 dark:text-gray-400">
+                        {new Date(o.date_created).toLocaleDateString(getAppLocale())}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {!order && matches.length === 0 && candidates.length > 0 && (
             <div className="mb-3">
               <p className="text-xs uppercase text-gray-500 dark:text-gray-400 mb-1">
                 Скорошни транзакции

@@ -1,4 +1,6 @@
-import type { CreateRefundRequest, OrderLineItem, WooCommerceOrder } from '../types';
+import type WooCommerceService from '../services/woocommerce';
+import type { ApiResponse, CreateRefundRequest, OrderLineItem, WooCommerceOrder } from '../types';
+import { allocate } from './refunds';
 import { buildReceipt, type Receipt } from './receipt';
 import { RECENT_TRANSACTIONS_KEY, POS_TX_EVENT } from './posOfflineSale';
 
@@ -36,7 +38,7 @@ export const apiRefundFor = (method: ReturnMethod): boolean => method === 'origi
 
 /** Summarise a built refund request into a stored return record. */
 export function toPosReturn(
-  order: WooCommerceOrder,
+  order: Pick<WooCommerceOrder, 'id' | 'line_items'>,
   request: CreateRefundRequest,
   refundId: number,
   method: ReturnMethod,
@@ -56,7 +58,12 @@ export function toPosReturn(
       productId: byId.get(l.id)?.product_id ?? 0,
       name: byId.get(l.id)?.name ?? `#${l.id}`,
       quantity: l.quantity,
-      amount: parseFloat(l.refund_total) || 0,
+      // Incl. tax, so receipt lines add up to the refunded total.
+      amount:
+        [l, ...l.refund_tax].reduce(
+          (s, p) => s + Math.round((parseFloat(p.refund_total) || 0) * 100),
+          0
+        ) / 100,
     })),
   };
 }
@@ -105,6 +112,62 @@ export function saveReturn(r: PosReturn, fullyRefunded = false): void {
   // Refresh in-memory lists before they can overwrite what we just wrote.
   window.dispatchEvent(new Event(POS_TX_EVENT));
   window.dispatchEvent(new Event(POS_RETURNS_EVENT));
+}
+
+/**
+ * The one way POS creates a refund: server first, then record it in `pos_returns`.
+ * Never queued offline. `items` overrides the record's items for amount-only refunds.
+ */
+export async function submitReturn(
+  service: Pick<WooCommerceService, 'createRefund'>,
+  order: Pick<WooCommerceOrder, 'id' | 'line_items'>,
+  request: CreateRefundRequest,
+  opts: { method: ReturnMethod; storeId: string; fully: boolean; items?: PosReturn['items'] }
+): Promise<ApiResponse<PosReturn>> {
+  const res = await service.createRefund(order.id, request);
+  if (!res.success) return res;
+  const record = toPosReturn(order, request, res.data.id, opts.method, opts.storeId);
+  if (opts.items) record.items = opts.items;
+  saveReturn(record, opts.fully);
+  return { success: true, data: record };
+}
+
+/** What a sale still has left after the returns recorded on this till. */
+export function remainingSale(
+  tx: {
+    id: number;
+    total: number;
+    storeId?: string;
+    items?: Array<{
+      productId: number;
+      name: string;
+      quantity: number;
+      price: number;
+      discount?: number;
+    }>;
+  },
+  storeId = tx.storeId
+): { total: number; items: PosReturn['items'] } {
+  const prior = loadReturns(storeId).filter((r) => r.orderId === tx.id);
+  const returned = new Map<number, number>();
+  for (const i of prior.flatMap((r) => r.items)) {
+    returned.set(i.productId, (returned.get(i.productId) ?? 0) + i.quantity);
+  }
+  const items = (tx.items ?? []).flatMap((i) => {
+    const used = Math.min(returned.get(i.productId) ?? 0, i.quantity);
+    returned.set(i.productId, (returned.get(i.productId) ?? 0) - used);
+    const quantity = i.quantity - used;
+    if (quantity <= 0) return [];
+    const amount = ((i.price * i.quantity - (i.discount ?? 0)) * quantity) / i.quantity;
+    return [{ productId: i.productId, name: i.name, quantity, amount }];
+  });
+  const total = prior.reduce((left, r) => left - r.total, tx.total);
+  const left = Math.max(0, Math.round(total * 100) / 100);
+  // A sale-level discount is not on the lines: scale them down to what is actually left.
+  const weights = items.map((i) => Math.round(i.amount * 100));
+  if (weights.reduce((s, w) => s + w, 0) <= Math.round(left * 100)) return { total: left, items };
+  const parts = allocate(Math.round(left * 100), weights);
+  return { total: left, items: items.map((i, n) => ({ ...i, amount: (parts[n] ?? 0) / 100 })) };
 }
 
 /** Refund receipt: negative amounts, flagged kind 'refund'. */

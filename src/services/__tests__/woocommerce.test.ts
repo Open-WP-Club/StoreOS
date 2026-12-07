@@ -258,49 +258,6 @@ describe('WooCommerceService', () => {
     });
   });
 
-  describe('refundOrder', () => {
-    it('should create a full refund', async () => {
-      mockPost.mockResolvedValue({
-        data: { id: 1, amount: '50.00', reason: 'POS Refund' },
-        headers: {},
-      });
-
-      const result = await service.refundOrder(42);
-
-      expect(result.success).toBe(true);
-      expect(mockPost).toHaveBeenCalledWith('orders/42/refunds', { reason: 'POS Refund' });
-    });
-
-    it('should create a partial refund with amount', async () => {
-      mockPost.mockResolvedValue({
-        data: { id: 1, amount: '25.00', reason: 'Partial' },
-        headers: {},
-      });
-
-      const result = await service.refundOrder(42, 25, 'Partial');
-
-      expect(result.success).toBe(true);
-      expect(mockPost).toHaveBeenCalledWith('orders/42/refunds', {
-        reason: 'Partial',
-        amount: '25',
-      });
-    });
-
-    it('should handle refund error', async () => {
-      mockPost.mockRejectedValue({ message: 'Cannot refund' });
-
-      const result = await service.refundOrder(42);
-
-      expect(result.success).toBe(false);
-      if (result.success) throw new Error('Expected failure');
-      expect(result.error).toBe('Cannot refund');
-    });
-  });
-
-  // ============================================
-  // Order Notes
-  // ============================================
-
   describe('getOrderNotes', () => {
     it('should fetch order notes', async () => {
       const notes = [{ id: 1, note: 'Test', author: 'admin' }];

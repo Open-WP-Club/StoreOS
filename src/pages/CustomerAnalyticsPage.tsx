@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { useCache, useTheme } from '../stores';
+import { useAppSettings, useCache, useTheme } from '../stores';
+import { t } from '../utils/i18n';
 import { getCurrencyCode } from '../utils/currency';
 import type { ChartOptions } from 'chart.js';
 import '../utils/chartSetup';
@@ -41,10 +42,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
   const theme = useTheme((state) => state.theme);
   const allCustomers = useCache((state) => state.cache.customers?.data) ?? EMPTY_CUSTOMERS;
   const allOrders = useCache((state) => state.cache.orders?.data) ?? EMPTY_ORDERS;
-  const segmentation = useMemo(
-    () => segmentCustomers(allCustomers, allOrders),
-    [allCustomers, allOrders]
-  );
+  const language = useAppSettings((state) => state.language);
 
   const [loading, setLoading] = useState<boolean>(true);
   const {
@@ -54,6 +52,11 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
     timeRangeLabel,
     formatCurrency,
   } = useAnalyticsBase();
+  const segmentation = useMemo(() => {
+    const since = new Date();
+    since.setDate(since.getDate() - selectedTimeRange);
+    return segmentCustomers(allCustomers, allOrders, undefined, 6, since.getTime());
+  }, [allCustomers, allOrders, selectedTimeRange]);
   const [customerData, setCustomerData] = useState<CustomerData>({
     totalCustomers: 0,
     newCustomers: 0,
@@ -386,11 +389,21 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
             </span>
           </span>
         </div>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+          {t('segmentsRangeNote', language)}
+        </p>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
             <thead className="bg-gray-50 dark:bg-gray-700/50">
               <tr>
-                {['Segment', 'Customers', 'Revenue', 'Revenue share', ''].map((h) => (
+                {[
+                  'Segment',
+                  'Customers',
+                  t('segmentsActive', language),
+                  'Revenue',
+                  'Revenue share',
+                  '',
+                ].map((h) => (
                   <th
                     key={h || 'export'}
                     scope="col"
@@ -408,6 +421,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
                     {s.segment}
                   </td>
                   <td className="px-6 py-3 text-sm text-gray-600 dark:text-gray-400">{s.count}</td>
+                  <td className="px-6 py-3 text-sm text-gray-600 dark:text-gray-400">{s.active}</td>
                   <td className="px-6 py-3 text-sm text-gray-600 dark:text-gray-400">
                     {formatCurrency(s.revenue)}
                   </td>
@@ -439,12 +453,15 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
 
       {/* Acquisition cohorts */}
       <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
           Cohort Retention (by first-order month)
         </h2>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+          {t('cohortsRangeNote', language)}
+        </p>
         {segmentation.cohorts.length === 0 ? (
           <div className="text-center text-gray-500 dark:text-gray-400 py-8">
-            No order data available
+            {t('cohortsEmptyRange', language)}
           </div>
         ) : (
           <div className="overflow-x-auto">

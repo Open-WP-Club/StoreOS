@@ -9,7 +9,16 @@ import { getAppLocale } from '../utils/dateTime';
 import { storeCurrencySymbol } from '../utils/currency';
 import { methodTotals, paymentTitle, type Payment } from '../utils/payments';
 import { RECENT_TRANSACTIONS_KEY, POS_TX_EVENT } from '../utils/posOfflineSale';
-import { loadReturns, returnsInRange, POS_RETURNS_EVENT, type PosReturn } from '../utils/posReturn';
+import useAppSettings from '../stores/appSettingsStore';
+import { t } from '../utils/i18n';
+import {
+  loadReturns,
+  remainingSale,
+  returnsInRange,
+  submitReturn,
+  POS_RETURNS_EVENT,
+  type PosReturn,
+} from '../utils/posReturn';
 
 interface TransactionItem {
   productId: number;
@@ -219,10 +228,12 @@ export function usePOSDailyReport(): UsePOSDailyReportResult {
       new Date(start).setDate(new Date(start).getDate() + 1)
     );
     const refundTotal = refunds.reduce((sum, r) => sum + r.total, 0);
-    // Sales already marked refunded are excluded from totalSales; don't subtract their returns twice.
+    // Today's sales marked refunded are already excluded from totalSales; don't subtract their
+    // returns twice. Older sales never were in today's totalSales, so their returns still count.
     const refundedIds = new Set(
       recentTransactions
-        .filter((t) => t.refunded && (!t.storeId || t.storeId === storeId))
+        .filter((t) => t.refunded && new Date(t.timestamp).getTime() >= start)
+        .filter((t) => !t.storeId || t.storeId === storeId)
         .map((t) => t.id)
     );
     const countedRefunds = refunds
@@ -289,29 +300,42 @@ export function usePOSDailyReport(): UsePOSDailyReportResult {
     downloadCSV(csv, `daily-report-${new Date().toISOString().split('T')[0]}.csv`);
   }, [getDailyReportStats, getTodayTransactions, currencySymbol]);
 
+  // Full refund of what is left on the sale. Amount-only (no restock), gateway refund as before.
   const handleRefund = async (transaction: RecentTransaction): Promise<void> => {
     if (!currentStore) return;
 
     try {
       setProcessingRefund(true);
       const service = new WooCommerceService(currentStore);
-      const result = await service.refundOrder(transaction.id, transaction.total, 'POS Refund');
+      // Server is the source of truth: refunds may exist from returns, other tills or the admin.
+      const prior = await service.getOrderRefunds(transaction.id);
+      if (!prior.success) {
+        toast.error('Грешка при възстановяване: ' + prior.error);
+        return;
+      }
+      const refunded = prior.data.reduce(
+        (sum, r) => sum + Math.abs(parseFloat(r.amount ?? r.total) || 0),
+        0
+      );
+      const amount = Math.round((transaction.total - refunded) * 100) / 100;
+      if (amount <= 0) {
+        toast.error(t('posRefundNothingLeft', useAppSettings.getState().language));
+        return;
+      }
+
+      const result = await submitReturn(
+        service,
+        { id: transaction.id, line_items: [] },
+        { amount: amount.toFixed(2), reason: 'POS Refund', line_items: [], api_restock: false },
+        {
+          method: 'original',
+          storeId: currentStore.id,
+          fully: true,
+          items: remainingSale(transaction, currentStore.id).items,
+        }
+      );
 
       if (result.success) {
-        const updated = recentTransactions.map((tx) =>
-          tx.id === transaction.id && tx.timestamp === transaction.timestamp
-            ? { ...tx, refunded: true }
-            : tx
-        );
-        setRecentTransactions(updated);
-
-        try {
-          localStorage.setItem(RECENT_TRANSACTIONS_KEY, JSON.stringify(updated));
-        } catch {
-          // eslint-disable-next-line no-console
-          console.warn('POS: could not persist recent transactions to localStorage');
-        }
-
         toast.success(`Поръчка #${transaction.id} е възстановена успешно!`);
       } else {
         toast.error('Грешка при възстановяване: ' + result.error);

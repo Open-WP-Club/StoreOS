@@ -178,6 +178,9 @@ interface TranslationStrings {
   inStock: string;
   outOfStock: string;
   lowStock: string;
+  margin: string;
+  profitMissingCost: string;
+  profitRefundNote: string;
 
   // Backup & Restore
   backupRestore: string;
@@ -196,6 +199,18 @@ interface TranslationStrings {
   restoreConfirmMessage: string;
   restorePartialSuccess: string;
   invalidBackupFile: string;
+
+  // POS returns
+  posReturnSearchPlaceholder: string;
+  posReturnNoMatches: string;
+  posReturnSearchFailed: string;
+  posReturnQueryTooShort: string;
+  posRefundNothingLeft: string;
+  // Customer segments
+  segmentsActive: string;
+  segmentsRangeNote: string;
+  cohortsRangeNote: string;
+  cohortsEmptyRange: string;
 }
 
 type TranslationKey = keyof TranslationStrings;
@@ -332,6 +347,11 @@ const translations: Record<Language, TranslationStrings> = {
     inStock: 'В наличност',
     outOfStock: 'Изчерпан',
     lowStock: 'Малко наличност',
+    margin: 'Марж',
+    profitMissingCost:
+      'Продадени продукти без въведена себестойност: {count}. Разходът им се брои за 0.',
+    profitRefundNote:
+      'Частичните възстановявания намаляват приходите (приблизително), но не и себестойността.',
 
     // Backup & Restore
     backupRestore: 'Backup и възстановяване',
@@ -351,6 +371,19 @@ const translations: Record<Language, TranslationStrings> = {
     restoreConfirmMessage: 'Това ще замени текущите настройки с тези от backup файла. Продължи?',
     restorePartialSuccess: 'Частично възстановяване: някои секции не бяха възстановени',
     invalidBackupFile: 'Невалиден backup файл',
+    posReturnSearchPlaceholder: 'Номер на поръчка, име, имейл или телефон',
+    posReturnNoMatches: 'Няма намерени поръчки за този клиент',
+    posReturnSearchFailed: 'Грешка при търсене на поръчки',
+    posReturnQueryTooShort: 'Въведете номер на поръчка или поне 2 знака',
+    posRefundNothingLeft: 'Поръчката вече е изцяло възстановена',
+
+    // Customer segments
+    segmentsActive: 'Активни в периода',
+    segmentsRangeNote:
+      'Сегментите и броят клиенти се изчисляват от цялата история към днес. Активните, приходите и процентът повторни покупки са за избрания период.',
+    cohortsRangeNote:
+      'Показани са кохортите с първа поръчка в месеците от избрания период; задържането използва цялата история.',
+    cohortsEmptyRange: 'Няма нови клиенти в избрания период',
   },
 
   // English
@@ -480,6 +513,9 @@ const translations: Record<Language, TranslationStrings> = {
     inStock: 'In Stock',
     outOfStock: 'Out of Stock',
     lowStock: 'Low Stock',
+    margin: 'Margin',
+    profitMissingCost: 'Sold products with no cost price: {count}. Their cost counts as 0.',
+    profitRefundNote: 'Partial refunds reduce revenue (estimated), but not COGS.',
 
     // Backup & Restore
     backupRestore: 'Backup & Restore',
@@ -500,6 +536,19 @@ const translations: Record<Language, TranslationStrings> = {
       'This will replace current settings with those from the backup file. Continue?',
     restorePartialSuccess: 'Partial restore: some sections were not restored',
     invalidBackupFile: 'Invalid backup file',
+    posReturnSearchPlaceholder: 'Order number, name, email or phone',
+    posReturnNoMatches: 'No orders found for this customer',
+    posReturnSearchFailed: 'Order search failed',
+    posReturnQueryTooShort: 'Enter an order number or at least 2 characters',
+    posRefundNothingLeft: 'This order is already fully refunded',
+
+    // Customer segments
+    segmentsActive: 'Active in period',
+    segmentsRangeNote:
+      'Segments and customer counts use full history as of today. Active, revenue and repeat-purchase rate cover the selected period.',
+    cohortsRangeNote:
+      'Cohorts whose first order falls in a month of the selected period; retention uses full history.',
+    cohortsEmptyRange: 'No new customers in the selected period',
   },
 
   // Add new languages here following the same structure

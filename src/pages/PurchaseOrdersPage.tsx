@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { ClipboardList } from 'lucide-react';
 import { useStoreConfig, useCache } from '../stores';
 import useSuppliers, { getStoreData, type PurchaseOrder } from '../stores/suppliersStore';
+import useAppSettings from '../stores/appSettingsStore';
+import { t } from '../utils/i18n';
 import { useStockUpdater } from '../hooks/useStockUpdater';
 import { useToast } from '../hooks/useToast';
 import { exportToCSV } from '../utils/csvExport';
@@ -35,6 +37,8 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
   });
 
   const [supplierForm, setSupplierForm] = useState(emptySupplier);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const language = useAppSettings((s) => s.language);
   const [newPoSupplier, setNewPoSupplier] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
   const [receiveQty, setReceiveQty] = useState<Record<number, string>>({});
@@ -46,6 +50,13 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
   const storeId = currentStore.id;
   const open = data.orders.find((o) => o.id === openId);
   const editable = open?.status === 'draft';
+
+  const resetSupplierForm = (): void => {
+    setEditingId(null);
+    setSupplierForm(emptySupplier);
+  };
+  // The edited supplier was deleted or the store was switched
+  if (editingId && !data.suppliers.some((s) => s.id === editingId)) resetSupplierForm();
 
   const setLines = (o: PurchaseOrder, lines: PurchaseOrder['lines']): void =>
     actions.updateOrder(storeId, o.id, { lines });
@@ -104,8 +115,10 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
           onSubmit={(e) => {
             e.preventDefault();
             if (!supplierForm.name.trim()) return;
-            actions.addSupplier(storeId, { ...supplierForm, name: supplierForm.name.trim() });
-            setSupplierForm(emptySupplier);
+            const values = { ...supplierForm, name: supplierForm.name.trim() };
+            if (editingId) actions.updateSupplier(storeId, editingId, values);
+            else actions.addSupplier(storeId, values);
+            resetSupplierForm();
           }}
         >
           {(['name', 'contact', 'email', 'phone', 'notes'] as const).map((k) => (
@@ -119,8 +132,13 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
             />
           ))}
           <button type="submit" className={primaryCls}>
-            Add supplier
+            {editingId ? t('save', language) : 'Add supplier'}
           </button>
+          {editingId && (
+            <button type="button" className={btnCls} onClick={resetSupplierForm}>
+              {t('cancel', language)}
+            </button>
+          )}
         </form>
         <ul className="text-sm text-gray-900 dark:text-gray-100 divide-y divide-gray-100 dark:divide-gray-700">
           {data.suppliers.map((s) => (
@@ -130,7 +148,18 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
                 {[s.contact, s.email, s.phone].filter(Boolean).join(' · ')}
               </span>
               <button
-                className="ml-auto text-red-600 dark:text-red-400"
+                className="ml-auto text-blue-600 dark:text-blue-400"
+                aria-label={`${t('edit', language)} ${s.name}`}
+                onClick={() => {
+                  const { name, contact, email, phone, notes } = s;
+                  setEditingId(s.id);
+                  setSupplierForm({ name, contact, email, phone, notes });
+                }}
+              >
+                {t('edit', language)}
+              </button>
+              <button
+                className="text-red-600 dark:text-red-400"
                 aria-label={`Delete supplier ${s.name}`}
                 onClick={() => actions.removeSupplier(storeId, s.id)}
               >
