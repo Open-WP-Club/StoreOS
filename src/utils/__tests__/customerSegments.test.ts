@@ -87,6 +87,27 @@ describe('segmentCustomers', () => {
     expect(r.cohorts[0]?.retention.slice(0, 3)).toEqual([1, 0.5, 0]);
   });
 
+  it('limits period figures to `since` but classifies from full history', () => {
+    const orders = [
+      order(1, '2025-01-05T00:00:00', '100'),
+      order(1, '2026-06-10T00:00:00', '10'),
+      order(2, '2025-01-20T00:00:00', '50'),
+      order(2, '2025-01-21T00:00:00', '50'),
+      order(3, '2026-06-12T00:00:00', '30'),
+    ];
+    const since = Date.parse('2026-05-16T00:00:00Z');
+    const r = segmentCustomers([1, 2, 3].map(cust), orders, NOW, 6, since);
+    // returning customer is not "New" just because only one order is in range
+    expect(seg(r, 1)).not.toBe('New');
+    expect(r.rows[0]).toMatchObject({ orders: 2, revenue: 110, periodRevenue: 10 });
+    // lapsed customer stays counted, just not active
+    const lapsed = r.summary.find((s) => s.segment === seg(r, 2));
+    expect(lapsed).toMatchObject({ count: 1, active: 0, revenue: 0 });
+    expect(r.summary.reduce((s, x) => s + x.revenue, 0)).toBe(40);
+    expect(r.repeatRate).toBe(0.5);
+    expect(r.cohorts.map((c) => c.month)).toEqual(['2026-06']);
+  });
+
   it('handles 5000 customers quickly', () => {
     const customers = Array.from({ length: 5000 }, (_, i) => cust(i + 1));
     const orders = customers.map((c) => order(c.id, '2026-05-01T00:00:00'));
