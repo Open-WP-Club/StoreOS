@@ -4,6 +4,7 @@ import WooCommerceService from '../services/woocommerce';
 import useOffline from '../stores/offlineStore';
 import { useToast } from '../contexts/ToastContext';
 import type { WooCommerceProduct } from '../types';
+import { findProductByCode } from '../utils/barcodeScanner';
 
 const PRODUCTS_PER_PAGE = 20;
 const EMPTY_PRODUCTS: WooCommerceProduct[] = [];
@@ -41,11 +42,12 @@ interface UsePOSProductsResult {
  * Hook for POS product loading, pagination, infinite scroll, search, categories, and retry logic.
  */
 export function usePOSProducts(
-  addToCart: (product: WooCommerceProduct) => void
+  addToCart: (product: WooCommerceProduct) => void,
+  /** Adds a locally matched code; the POS page passes the variation-aware handler. */
+  pick: (product: WooCommerceProduct) => void = addToCart
 ): UsePOSProductsResult {
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
   const productsFromCache = useCache((state) => state.cache.products?.data ?? EMPTY_PRODUCTS);
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
   const toast = useToast();
 
   const retryDelaySeconds = currentStore?.loadingSettings?.retryDelaySeconds ?? 60;
@@ -317,9 +319,9 @@ export function usePOSProducts(
       if (e.key !== 'Enter' || !searchTerm) return;
       const code = searchTerm.trim();
       const lower = code.toLowerCase();
-      const product = products.find((p) => p.sku?.toLowerCase() === lower);
+      const product = findProductByCode(products, code);
       if (product) {
-        addToCart(product);
+        pick(product);
         setSearchTerm('');
         return;
       }
@@ -346,7 +348,7 @@ export function usePOSProducts(
         setSearchTerm('');
       })();
     },
-    [searchTerm, products, addToCart, currentStore, toast]
+    [searchTerm, products, pick, addToCart, currentStore, toast]
   );
 
   return {

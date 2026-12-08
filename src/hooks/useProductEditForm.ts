@@ -12,6 +12,7 @@ import type {
   TaxStatus,
   StockStatus,
 } from '../types';
+import useCache from '../stores/cacheStore';
 
 export type EditorMode = 'visual' | 'code';
 
@@ -92,8 +93,7 @@ interface UseProductEditFormResult {
  * for the Product Edit page.
  */
 export function useProductEditForm(): UseProductEditFormResult {
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
   const { mutate } = useOfflineMutation();
 
   const [formData, setFormData] = useState<ProductFormData>(INITIAL_FORM_DATA);
@@ -222,8 +222,16 @@ export function useProductEditForm(): UseProductEditFormResult {
           if (!response.success) throw new Error(response.error || 'Failed to update product');
           return response.data;
         },
-        onSuccess: (data) => {
+        onSuccess: async (data) => {
           updated = data;
+          const { cache, setCachedData } = useCache.getState();
+          if (cache.products.storeId === currentStore.id && cache.products.data) {
+            await setCachedData(
+              'products',
+              cache.products.data.map((p) => (p.id === productId ? data : p)),
+              currentStore.id
+            );
+          }
           setSuccessMessage('Product updated successfully!');
           setTimeout(() => setSuccessMessage(''), 3000);
         },

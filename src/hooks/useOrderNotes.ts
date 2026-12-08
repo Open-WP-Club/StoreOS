@@ -26,8 +26,7 @@ export function useOrderNotes(
   order: Order | null,
   showToast: (message: string, type: 'success' | 'error' | 'info') => void
 ): UseOrderNotesResult {
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
-  const activeStore = getCurrentStore();
+  const activeStore = useStoreConfig((state) => state.getCurrentStore());
 
   const [notes, setNotes] = useState<OrderNote[]>([]);
   const [newNote, setNewNote] = useState<string>('');

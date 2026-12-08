@@ -27,7 +27,6 @@ function QuickSwitcher(): React.ReactElement | null {
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
   const productsFromCache = useCache(
     (state) => (state.cache.products?.data as WooCommerceProduct[] | undefined) || EMPTY_ARRAY
   );
@@ -37,7 +36,7 @@ function QuickSwitcher(): React.ReactElement | null {
   const recentSearches = useSearch((state) => state.recentSearches);
   const addRecentSearch = useSearch((state) => state.addRecentSearch);
 
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
 
   // Register keyboard shortcut
   useKeyboardShortcut(['cmd+k', 'ctrl+k'], () => {

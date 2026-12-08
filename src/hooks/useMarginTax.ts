@@ -11,7 +11,7 @@ export function useMarginTax(): {
   marginOf: (product: Product) => number | null;
   marginLabel: string;
 } {
-  const store = useStoreConfig((state) => state.getCurrentStore)();
+  const store = useStoreConfig((state) => state.getCurrentStore());
   const language = useAppSettings((state) => state.language);
   const [loaded, setLoaded] = useState<{ id: string; tax: MarginTax | null } | null>(null);
 

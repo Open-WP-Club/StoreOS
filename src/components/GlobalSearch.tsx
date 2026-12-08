@@ -40,7 +40,6 @@ function GlobalSearch({
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
   const productsFromCache = useCache(
     (state) => (state.cache.products?.data as WooCommerceProduct[]) || EMPTY_ARRAY
   );
@@ -54,7 +53,7 @@ function GlobalSearch({
   const addRecentSearch = useSearch((state) => state.addRecentSearch);
   const removeRecentSearch = useSearch((state) => state.removeRecentSearch);
 
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
 
   // Perform universal search
   const searchResults = useMemo(() => {

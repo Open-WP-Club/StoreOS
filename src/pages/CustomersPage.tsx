@@ -77,12 +77,11 @@ function Th({ children }: { children: React.ReactNode }): React.ReactElement {
 function CustomersPage(): React.ReactElement {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
   const getCachedData = useCache((state) => state.getCachedData);
   const setCachedData = useCache((state) => state.setCachedData);
   const clearCacheForType = useCache((state) => state.clearCacheForType);
   const customersFromCache = useCache((state) => state.cache.customers?.data || EMPTY_CUSTOMERS);
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
   const cachedOrders = useCache((state) => state.cache.orders?.data) ?? EMPTY_ORDERS;
   const notesByStore = useCustomerNotes((s) => s.byStore);
   const [tagFilter, setTagFilter] = useState('');
@@ -143,7 +142,7 @@ function CustomersPage(): React.ReactElement {
 
         if (result.success) {
           setCustomers(result.data);
-          await setCachedData('customers', result.data);
+          await setCachedData('customers', result.data, currentStore?.id);
         } else {
           showToast(result.error || 'Failed to load customers', 'error');
           setLoadError(result.error || 'Failed to load customers');
@@ -261,7 +260,7 @@ function CustomersPage(): React.ReactElement {
 
       if (result.success) {
         setCustomers(result.data);
-        await setCachedData('customers', result.data);
+        await setCachedData('customers', result.data, currentStore?.id);
         showToast('Customers refreshed', 'success');
       } else {
         showToast(result.error || 'Failed to refresh customers', 'error');

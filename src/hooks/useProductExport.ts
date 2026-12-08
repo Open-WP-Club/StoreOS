@@ -16,8 +16,7 @@ interface UseProductExportResult {
  * Hook for exporting product data to CSV and PDF.
  */
 export function useProductExport(): UseProductExportResult {
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
   const { marginOf, marginLabel } = useMarginTax();
   const marginColumn = {
     key: 'margin',

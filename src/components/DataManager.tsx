@@ -13,6 +13,7 @@ import type { OrdersSync } from '../stores/cache/types';
 import type { NotificationType } from '../stores/notificationStore';
 
 import type { OrderCelebrationData } from '../stores/notificationStore';
+import { isStaleStore } from '../stores/cache/staleStore';
 
 function sendNotification(
   type: NotificationType,
@@ -145,11 +146,10 @@ function showLoadFailure(
  * doesn't interrupt or restart data loading.
  */
 function DataManager(): null {
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
   const getCachedData = useCache((state) => state.getCachedData);
   const setCachedData = useCache((state) => state.setCachedData);
   const setProductsLastSync = useCache((state) => state.setProductsLastSync);
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
   const toast = useToast();
 
   const { startLoading, updateProgress, finishLoading, isCancelled } = useProgressiveLoading();
@@ -181,6 +181,7 @@ function DataManager(): null {
       loadingRef.current.orders = true;
       useSettings.getState().setLoadError('orders');
       lastFetchRef.current.orders = Date.now();
+      const stale = (): boolean => isStaleStore(currentStore.id);
 
       try {
         const service = new WooCommerceService(currentStore);
@@ -204,6 +205,7 @@ function DataManager(): null {
             lastSync: null,
           };
         }
+        if (stale()) return;
         const { at, lastSync } = ordersSyncRef.current;
         if (
           lastSync &&
@@ -223,7 +225,8 @@ function DataManager(): null {
                   ...delta.data.filter((o) => !known.has(o.id)),
                   ...cachedData.map((o) => updated.get(o.id) ?? o),
                 ];
-                await setCachedData('orders', merged);
+                await setCachedData('orders', merged, currentStore.id);
+                if (stale()) return;
                 detectNewOrders(merged, knownOrderIdsRef, currentStore.id);
                 ordersSyncRef.current = {
                   storeId: currentStore.id,
@@ -242,7 +245,7 @@ function DataManager(): null {
         const result = await service.getAllOrders(
           { per_page: loadingSettings.batchSize },
           (progressInfo: BatchLoadProgress<WooCommerceOrder>) => {
-            if (isCancelled()) return;
+            if (isCancelled() || stale()) return;
 
             // Split by status: active orders need frequent updates, final orders don't
             const FINAL_STATUSES = ['completed', 'cancelled', 'refunded', 'failed', 'trash'];
@@ -286,14 +289,16 @@ function DataManager(): null {
           },
           {
             batchDelay: loadingSettings.batchDelay,
-            cancelCheck: isCancelled,
+            cancelCheck: () => isCancelled() || stale(),
           }
         );
 
+        if (stale()) return;
         if (!result.success) {
           showLoadFailure(toast, 'orders', result, currentStore.id);
         } else if (!('cancelled' in result && result.cancelled)) {
-          await setCachedData('orders', result.data);
+          await setCachedData('orders', result.data, currentStore.id);
+          if (stale()) return;
 
           detectNewOrders(result.data as WooCommerceOrder[], knownOrderIdsRef, currentStore.id);
           ordersSyncRef.current = {
@@ -305,14 +310,18 @@ function DataManager(): null {
         }
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Unknown error';
+        if (stale()) return;
         useSettings.getState().setLoadError('orders', {
           storeId: currentStore.id,
           message: loadFailureMessage('orders', {}),
         });
         toast.error(`Failed to load orders. Please try again. (${message})`);
       } finally {
-        loadingRef.current.orders = false;
-        finishLoading();
+        // A switch already reset the flags; they may now belong to the next store's load.
+        if (!stale()) {
+          loadingRef.current.orders = false;
+          finishLoading();
+        }
       }
     },
     [currentStore, setCachedData, startLoading, updateProgress, finishLoading, isCancelled, toast]
@@ -325,6 +334,7 @@ function DataManager(): null {
       loadingRef.current.products = true;
       useSettings.getState().setLoadError('products');
       lastFetchRef.current.products = Date.now();
+      const stale = (): boolean => isStaleStore(currentStore.id);
 
       try {
         const service = new WooCommerceService(currentStore);
@@ -364,12 +374,12 @@ function DataManager(): null {
               }, cachedState.lastSync);
 
               // setCachedData now handles split caching automatically
-              await setCachedData('products', merged);
+              await setCachedData('products', merged, currentStore.id);
               // Persist lastSync to IndexedDB for cross-session recovery
-              await setProductsLastSync(latestModified);
+              await setProductsLastSync(latestModified, currentStore.id);
+              if (stale()) return;
               notifyLowStockCrossings(merged, currentStore.id);
 
-              loadingRef.current.products = false;
               return;
             }
           } catch {
@@ -382,7 +392,7 @@ function DataManager(): null {
         const result = await service.getAllProducts(
           { per_page: loadingSettings.batchSize },
           (progressInfo: BatchLoadProgress<WooCommerceProduct>) => {
-            if (isCancelled()) return;
+            if (isCancelled() || stale()) return;
 
             useCache.setState((state) => ({
               cache: {
@@ -403,10 +413,11 @@ function DataManager(): null {
           },
           {
             batchDelay: loadingSettings.batchDelay,
-            cancelCheck: isCancelled,
+            cancelCheck: () => isCancelled() || stale(),
           }
         );
 
+        if (stale()) return;
         if (!result.success) {
           showLoadFailure(toast, 'products', result, currentStore.id);
         } else if (!('cancelled' in result && result.cancelled)) {
@@ -416,25 +427,30 @@ function DataManager(): null {
           }, null);
 
           // setCachedData now handles split caching automatically
-          await setCachedData('products', result.data);
+          await setCachedData('products', result.data, currentStore.id);
           // Persist lastSync to IndexedDB for cross-session recovery
           if (latestModified) {
-            await setProductsLastSync(latestModified);
+            await setProductsLastSync(latestModified, currentStore.id);
           }
+          if (stale()) return;
 
           // Check for low stock items
           notifyLowStockCrossings(result.data as WooCommerceProduct[], currentStore.id);
         }
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Unknown error';
+        if (stale()) return;
         useSettings.getState().setLoadError('products', {
           storeId: currentStore.id,
           message: loadFailureMessage('products', {}),
         });
         toast.error(`Failed to load products. Please try again. (${message})`);
       } finally {
-        loadingRef.current.products = false;
-        finishLoading();
+        // A switch already reset the flags; they may now belong to the next store's load.
+        if (!stale()) {
+          loadingRef.current.products = false;
+          finishLoading();
+        }
       }
     },
     [
@@ -493,6 +509,7 @@ function DataManager(): null {
 
   // Use refs to store the latest load functions to avoid infinite loops
   const loadOrdersRef = useRef(loadOrders);
+  const finishLoadingRef = useRef(finishLoading);
   const loadProductsRef = useRef(loadProducts);
   const loadAllDataRef = useRef(loadAllData);
   const refreshStaleDataRef = useRef(refreshStaleData);
@@ -501,10 +518,11 @@ function DataManager(): null {
   // as an effect after every commit instead.
   useEffect(() => {
     loadOrdersRef.current = loadOrders;
+    finishLoadingRef.current = finishLoading;
     loadProductsRef.current = loadProducts;
     loadAllDataRef.current = loadAllData;
     refreshStaleDataRef.current = refreshStaleData;
-  }, [loadOrders, loadProducts, loadAllData, refreshStaleData]);
+  }, [loadOrders, loadProducts, loadAllData, refreshStaleData, finishLoading]);
 
   // Set refresh functions once on mount
   useEffect(() => {
@@ -519,7 +537,17 @@ function DataManager(): null {
     });
   }, []); // Empty dependency - only run once on mount
 
+  const previousStoreIdRef = useRef(currentStore?.id);
+
   useEffect(() => {
+    // New store: forget the previous one's in-flight loads, staleness clock and seen orders.
+    if (previousStoreIdRef.current !== currentStore?.id) {
+      previousStoreIdRef.current = currentStore?.id;
+      loadingRef.current = { orders: false, products: false };
+      lastFetchRef.current = { orders: null, products: null };
+      knownOrderIdsRef.current = null;
+      finishLoadingRef.current();
+    }
     if (!currentStore?.id) return;
 
     loadAllDataRef.current();

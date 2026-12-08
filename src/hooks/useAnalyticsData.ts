@@ -102,7 +102,11 @@ interface UseAnalyticsDataOptions {
   currentStore: ReturnType<() => import('../types').WooCommerceStore | undefined>;
   selectedTimeRange: number;
   getCachedData: (type: 'orders' | 'products') => Promise<Order[] | Product[] | null>;
-  setCachedData: (type: 'orders' | 'products', data: Order[] | Product[]) => Promise<void>;
+  setCachedData: (
+    type: 'orders' | 'products',
+    data: Order[] | Product[],
+    storeId?: string
+  ) => Promise<void>;
 }
 
 export function useAnalyticsData({
@@ -247,7 +251,7 @@ export function useAnalyticsData({
         );
         if (result.success) {
           orders = result.data as Order[];
-          await setCachedData('orders', orders);
+          await setCachedData('orders', orders, currentStore?.id);
         }
         finishLoading();
       }
@@ -265,7 +269,7 @@ export function useAnalyticsData({
         );
         if (result.success) {
           products = result.data as Product[];
-          await setCachedData('products', products);
+          await setCachedData('products', products, currentStore?.id);
         }
         finishLoading();
       }

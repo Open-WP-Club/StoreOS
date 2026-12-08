@@ -33,11 +33,10 @@ import { usePlaceholders } from '../utils/offlinePlaceholders';
 import { EMPTY_PRODUCTS } from '../constants';
 
 function ProductsPage(): React.ReactElement {
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
   const refreshProducts = useSettings((state) => state.refreshProducts);
   const lowStockThreshold = useSettings((state) => state.lowStockThreshold);
   const productsFromCache = useCache((state) => state.cache.products?.data || EMPTY_PRODUCTS);
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
   const { toasts, showToast, removeToast } = useToast();
 
   const setCachedData = useCache((state) => state.setCachedData);
@@ -52,9 +51,9 @@ function ProductsPage(): React.ReactElement {
   // Provide a setProducts that updates the cache store
   const setProducts = useCallback(
     (updatedProducts: Product[]) => {
-      setCachedData('products', updatedProducts);
+      setCachedData('products', updatedProducts, currentStore?.id);
     },
-    [setCachedData]
+    [setCachedData, currentStore?.id]
   );
 
   const { loadingState } = useProgressiveLoading();

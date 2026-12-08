@@ -358,7 +358,11 @@ describe('DataManager', () => {
       render(<DataManager />);
 
       await waitFor(() => {
-        expect(mockSetCachedData).not.toHaveBeenCalledWith('orders', expect.anything());
+        expect(mockSetCachedData).not.toHaveBeenCalledWith(
+          'orders',
+          expect.anything(),
+          expect.anything()
+        );
       });
     });
   });

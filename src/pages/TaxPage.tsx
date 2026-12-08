@@ -41,8 +41,7 @@ const defaultRateForm: TaxRateFormData = {
 };
 
 function TaxPage(): React.ReactElement {
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
   const { toasts, showToast, removeToast } = useToast();
 
   const [loadedRates, setTaxRates] = useState<WooCommerceTaxRate[]>([]);

@@ -22,8 +22,7 @@ interface UsePOSVariantsResult {
 export function usePOSVariants(
   addToCart: (product: WooCommerceProduct) => void
 ): UsePOSVariantsResult {
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
   const toast = useToast();
 
   const requestId = useRef(0);

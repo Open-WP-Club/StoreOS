@@ -22,8 +22,7 @@ import OrderSidebar from '../components/OrderSidebar';
 function OrderDetailPage(): ReactElement {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
-  const activeStore = getCurrentStore();
+  const activeStore = useStoreConfig((state) => state.getCurrentStore());
 
   const {
     order,

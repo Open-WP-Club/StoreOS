@@ -7,6 +7,7 @@ import WooCommerceService from '../../services/woocommerce';
 import { useStoreConfig } from '../../stores';
 import useOffline from '../../stores/offlineStore';
 import { tempIdFor } from '../../utils/offlinePlaceholders';
+import useCache from '../../stores/cacheStore';
 
 // ============================================
 // Mocks
@@ -271,6 +272,26 @@ describe('useProductEditForm', () => {
   });
 
   describe('handleSave', () => {
+    it('writes the saved product into the cached list', async () => {
+      const original = createMockProduct({ id: 42, name: 'Original' });
+      const updated = createMockProduct({ id: 42, name: 'Updated' });
+      mockUpdateProduct.mockResolvedValue({ success: true, data: updated });
+      const setCachedData = vi.fn();
+      const storeId = mockActiveStore!.id;
+      const spy = vi.spyOn(useCache, 'getState').mockReturnValue({
+        cache: { products: { storeId, data: [original] } },
+        setCachedData,
+      } as unknown as ReturnType<typeof useCache.getState>);
+
+      const { result } = renderHook(() => useProductEditForm());
+      await act(async () => {
+        await result.current.handleSave(42);
+      });
+
+      expect(setCachedData).toHaveBeenCalledWith('products', [updated], storeId);
+      spy.mockRestore();
+    });
+
     it('saves product and returns updated data', async () => {
       const updatedProduct = createMockProduct({ id: 42, name: 'Updated' });
       mockUpdateProduct.mockResolvedValue({ success: true, data: updatedProduct });

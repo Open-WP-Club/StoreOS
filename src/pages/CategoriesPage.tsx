@@ -42,8 +42,7 @@ const defaultFormData: CategoryFormData = {
 };
 
 function CategoriesPage(): React.ReactElement {
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
   const { toasts, showToast, removeToast } = useToast();
 
   const [loadedCategories, setCategories] = useState<WooCommerceProductCategory[]>([]);

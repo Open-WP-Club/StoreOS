@@ -203,7 +203,7 @@ describe('OrdersPage', () => {
     vi.clearAllMocks();
 
     // Default mock implementations
-    useStoreConfig.mockReturnValue(vi.fn(() => mockStore));
+    useStoreConfig.mockImplementation((selector) => selector({ getCurrentStore: () => mockStore }));
     useSettings.mockReturnValue(vi.fn());
     useActivityLog.mockImplementation((selector) => {
       const state = { logActivity: vi.fn() };
@@ -232,7 +232,7 @@ describe('OrdersPage', () => {
 
   describe('No Store Selected', () => {
     it('should show empty state when no store is configured', () => {
-      useStoreConfig.mockReturnValue(vi.fn(() => null));
+      useStoreConfig.mockImplementation((selector) => selector({ getCurrentStore: () => null }));
 
       renderOrdersPage();
 

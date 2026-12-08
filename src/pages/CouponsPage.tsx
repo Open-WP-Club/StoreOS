@@ -58,13 +58,12 @@ interface CouponStats {
 
 function CouponsPage(): React.ReactElement {
   const [searchParams, setSearchParams] = useSearchParams();
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
   const getCachedData = useCache((state) => state.getCachedData);
   const setCachedData = useCache((state) => state.setCachedData);
   const clearCacheForType = useCache((state) => state.clearCacheForType);
   const couponsFromCache = useCache((state) => state.cache.coupons?.data || EMPTY_COUPONS);
   const logActivity = useActivityLog((state) => state.logActivity);
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
   const toast = useToast();
   const { mutate: offlineMutate } = useOfflineMutation();
 
@@ -97,7 +96,7 @@ function CouponsPage(): React.ReactElement {
     coupons,
     onSuccess: async (updatedCoupons) => {
       setCoupons(updatedCoupons);
-      await setCachedData('coupons', updatedCoupons);
+      await setCachedData('coupons', updatedCoupons, currentStore?.id);
     },
     onClose: handleCloseModal,
     toast,
@@ -123,7 +122,7 @@ function CouponsPage(): React.ReactElement {
         const result = await service.getAllCoupons({ per_page: 50 });
         if (result.success) {
           setCoupons(result.data);
-          await setCachedData('coupons', result.data);
+          await setCachedData('coupons', result.data, currentStore?.id);
         } else {
           toast.showToast(result.error || 'Failed to load coupons', 'error');
           setLoadError(result.error || 'Failed to load coupons');
@@ -226,7 +225,7 @@ function CouponsPage(): React.ReactElement {
       const result = await service.getAllCoupons({ per_page: 50 });
       if (result.success) {
         setCoupons(result.data);
-        await setCachedData('coupons', result.data);
+        await setCachedData('coupons', result.data, currentStore?.id);
         toast.showToast('Coupons refreshed', 'success');
       } else {
         toast.showToast(result.error || 'Failed to refresh coupons', 'error');
@@ -316,7 +315,7 @@ function CouponsPage(): React.ReactElement {
         onSuccess: async (result) => {
           const updated = [result.data, ...coupons];
           setCoupons(updated);
-          await setCachedData('coupons', updated);
+          await setCachedData('coupons', updated, currentStore?.id);
           logActivity({
             action: 'coupon_created',
             entityType: 'coupon',
@@ -352,7 +351,7 @@ function CouponsPage(): React.ReactElement {
         onSuccess: async () => {
           const updated = coupons.filter((c) => c.id !== couponId);
           setCoupons(updated);
-          await setCachedData('coupons', updated);
+          await setCachedData('coupons', updated, currentStore?.id);
           logActivity({
             action: 'coupon_deleted',
             entityType: 'coupon',
@@ -389,7 +388,7 @@ function CouponsPage(): React.ReactElement {
         const deletedIds = ids.filter((id) => !failedIds.includes(id));
         const updated = coupons.filter((c) => !deletedIds.includes(c.id));
         setCoupons(updated);
-        await setCachedData('coupons', updated);
+        await setCachedData('coupons', updated, currentStore?.id);
         logActivity({
           action: 'coupon_deleted',
           entityType: 'coupon',
@@ -413,7 +412,7 @@ function CouponsPage(): React.ReactElement {
       // Optimistic: drop from the list now, the queued batch deletes them on reconnect.
       const updated = coupons.filter((c) => !ids.includes(c.id));
       setCoupons(updated);
-      await setCachedData('coupons', updated);
+      await setCachedData('coupons', updated, currentStore?.id);
       setSelectedIds([]);
     }
   }, [selectedIds, currentStore, coupons, setCachedData, logActivity, toast, offlineMutate]);
@@ -770,7 +769,7 @@ function CouponsPage(): React.ReactElement {
           onGenerated={async (newCoupons) => {
             const updated = [...newCoupons, ...coupons];
             setCoupons(updated);
-            await setCachedData('coupons', updated);
+            await setCachedData('coupons', updated, currentStore?.id);
             toast.showToast(`${newCoupons.length} coupons generated successfully`, 'success');
           }}
         />

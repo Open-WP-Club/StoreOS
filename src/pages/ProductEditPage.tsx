@@ -37,11 +37,10 @@ const NOT_SYNCED = Symbol('not-synced');
 export default function ProductEditPage(): ReactElement {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
   const productsFromCache = useCache(
     (state) => state.cache.products?.data as WooCommerceProduct[] | undefined
   );
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
 
   // `/products/-123`: a product created offline that is still only in the queue.
   const isPending = isPlaceholderId(Number(id));

@@ -75,8 +75,7 @@ function formatBytes(bytes: number): string {
 }
 
 function StoreHealthPage(): ReactElement | null {
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
-  const activeStore = getCurrentStore();
+  const activeStore = useStoreConfig((state) => state.getCurrentStore());
   const toast = useToast();
   const navigate = useNavigate();
 

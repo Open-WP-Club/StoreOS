@@ -23,8 +23,7 @@ interface UseReportExportResult {
 export function useReportExport<T extends Record<string, unknown>>(
   config: ReportConfig<T>
 ): UseReportExportResult {
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
 
   const handleExportCSV = (): void => {
     if (!config.data || config.data.length === 0) return;

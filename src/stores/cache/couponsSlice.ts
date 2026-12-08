@@ -5,6 +5,7 @@ import { CACHE_EXPIRY } from '../../constants/config';
 import type { WooCommerceCoupon } from '../../types';
 import { persistCollection, loadCollection } from './persist';
 import type { CacheStore, CouponsSlice } from './types';
+import { isStaleStore } from './staleStore';
 
 type Mutators = [['zustand/immer', never]];
 
@@ -34,6 +35,7 @@ export const createCouponsSlice: StateCreator<CacheStore, Mutators, [], CouponsS
         currentStoreId,
         CACHE_EXPIRY.COUPONS
       )) as WooCommerceCoupon[] | null;
+      if (isStaleStore(currentStoreId)) return null;
       if (coupons) {
         set((state) => {
           state.cache.coupons = {

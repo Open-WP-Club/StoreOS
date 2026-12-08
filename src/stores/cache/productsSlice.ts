@@ -7,6 +7,7 @@ import useSettings from '../settingsStore';
 import type { WooCommerceProduct } from '../../types';
 import type { CacheStore, ProductsSlice } from './types';
 import { persistCollection, loadCollection } from './persist';
+import { isStaleStore } from './staleStore';
 
 type Mutators = [['zustand/immer', never]];
 
@@ -42,6 +43,7 @@ export const createProductsSlice: StateCreator<CacheStore, Mutators, [], Product
           `${currentStoreId}_recent`,
           CACHE_EXPIRY.PRODUCTS_RECENT
         )) as WooCommerceProduct[] | null;
+        if (isStaleStore(currentStoreId)) return null;
         if (recentProducts) {
           set((state) => {
             state.cache.productsRecent = {
@@ -73,6 +75,7 @@ export const createProductsSlice: StateCreator<CacheStore, Mutators, [], Product
           `${currentStoreId}_old`,
           CACHE_EXPIRY.PRODUCTS_OLD
         )) as WooCommerceProduct[] | null;
+        if (isStaleStore(currentStoreId)) return null;
         if (oldProducts) {
           set((state) => {
             state.cache.productsOld = {
@@ -95,7 +98,7 @@ export const createProductsSlice: StateCreator<CacheStore, Mutators, [], Product
           `${currentStoreId}_lastSync`,
           365 * 24 * 60 * 60 * 1000 // 1 year - lastSync should persist long
         )) as string | null;
-        if (savedLastSync) {
+        if (savedLastSync && !isStaleStore(currentStoreId)) {
           set((state) => {
             state.cache.products.lastSync = savedLastSync;
           });
@@ -104,6 +107,8 @@ export const createProductsSlice: StateCreator<CacheStore, Mutators, [], Product
         // Error handled silently
       }
     }
+
+    if (isStaleStore(currentStoreId)) return null;
 
     // Merge and return
     if (recentProducts || oldProducts) {
@@ -168,8 +173,9 @@ export const createProductsSlice: StateCreator<CacheStore, Mutators, [], Product
   },
 
   /** Update product lastSync timestamp for delta sync; also persists to IndexedDB. */
-  setProductsLastSync: async (timestamp: string) => {
+  setProductsLastSync: async (timestamp: string, storeId?: string) => {
     const currentStoreId = useStoreConfig.getState().currentStoreId;
+    if (storeId && storeId !== currentStoreId) return;
 
     set((state) => {
       state.cache.products.lastSync = timestamp;

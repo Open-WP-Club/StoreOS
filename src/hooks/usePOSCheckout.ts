@@ -44,8 +44,7 @@ interface UsePOSCheckoutResult {
 export function usePOSCheckout(
   saveRecentTransaction: (orderId: number, pendingClientId?: string) => void
 ): UsePOSCheckoutResult {
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
   const toast = useToast();
 
   const {

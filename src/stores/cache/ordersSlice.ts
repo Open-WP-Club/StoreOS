@@ -4,6 +4,7 @@ import { CACHE_EXPIRY } from '../../constants/config';
 import type { WooCommerceOrder } from '../../types';
 import type { CacheStore, OrdersSlice, OrdersSync } from './types';
 import { persistCollection, loadCollection } from './persist';
+import { isStaleStore } from './staleStore';
 
 type Mutators = [['zustand/immer', never]];
 
@@ -62,6 +63,7 @@ export const createOrdersSlice: StateCreator<CacheStore, Mutators, [], OrdersSli
           `${currentStoreId}_recent`,
           CACHE_EXPIRY.ORDERS_RECENT
         )) as WooCommerceOrder[] | null;
+        if (isStaleStore(currentStoreId)) return null;
         if (recentOrders) {
           set((state) => {
             state.cache.ordersRecent = {
@@ -93,6 +95,7 @@ export const createOrdersSlice: StateCreator<CacheStore, Mutators, [], OrdersSli
           `${currentStoreId}_old`,
           CACHE_EXPIRY.ORDERS_COMPLETED
         )) as WooCommerceOrder[] | null;
+        if (isStaleStore(currentStoreId)) return null;
         if (oldOrders) {
           set((state) => {
             state.cache.ordersOld = {
@@ -106,6 +109,8 @@ export const createOrdersSlice: StateCreator<CacheStore, Mutators, [], OrdersSli
         // Error handled silently
       }
     }
+
+    if (isStaleStore(currentStoreId)) return null;
 
     // Merge and return
     if (recentOrders || oldOrders) {

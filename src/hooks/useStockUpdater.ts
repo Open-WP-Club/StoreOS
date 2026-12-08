@@ -55,7 +55,7 @@ export function useStockUpdater({ getProducts, setProducts, showToast }: Options
           // Latest list as base so sequential updates don't overwrite each other
           const updated = getProducts().map((p) => (p.id === productId ? result.data : p));
           setProducts(updated);
-          await setCachedData('products', updated);
+          await setCachedData('products', updated, currentStore?.id);
           logActivity({
             action: 'stock_updated',
             entityType: 'product',
@@ -103,7 +103,7 @@ export function useStockUpdater({ getProducts, setProducts, showToast }: Options
       onSuccess: async (result) => {
         const updated = getProducts().map((p) => (p.id === productId ? result.data : p));
         setProducts(updated);
-        await setCachedData('products', updated);
+        await setCachedData('products', updated, currentStore?.id);
       },
       onError: (error) => showToast(`Failed to update cost: ${error}`, 'error'),
     });

@@ -4,6 +4,7 @@ import { CACHE_EXPIRY } from '../../constants/config';
 import type { WooCommerceCustomer } from '../../types';
 import { persistCollection, loadCollection } from './persist';
 import type { CacheStore, CustomersSlice } from './types';
+import { isStaleStore } from './staleStore';
 
 type Mutators = [['zustand/immer', never]];
 
@@ -33,6 +34,7 @@ export const createCustomersSlice: StateCreator<CacheStore, Mutators, [], Custom
         currentStoreId,
         CACHE_EXPIRY.CUSTOMERS
       )) as WooCommerceCustomer[] | null;
+      if (isStaleStore(currentStoreId)) return null;
       if (customers) {
         set((state) => {
           state.cache.customers = {

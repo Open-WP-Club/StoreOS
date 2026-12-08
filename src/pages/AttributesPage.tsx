@@ -56,8 +56,7 @@ const defaultTermForm: TermFormData = {
 };
 
 function AttributesPage(): React.ReactElement {
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
   const { toasts, showToast, removeToast } = useToast();
 
   const [loadedAttributes, setAttributes] = useState<WooCommerceProductAttribute[]>([]);

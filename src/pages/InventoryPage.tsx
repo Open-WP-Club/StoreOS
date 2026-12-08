@@ -57,7 +57,6 @@ const NOT_SYNCED = Symbol('not-synced');
 const NO_ORDERS: Order[] = [];
 
 const InventoryPage: React.FC = (): React.ReactElement => {
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
   const clearCacheForType = useCache((state) => state.clearCacheForType);
   const setCachedData = useCache((state) => state.setCachedData);
   const productsFromCache = useCache((state) => state.cache.products?.data || EMPTY_PRODUCTS);
@@ -65,7 +64,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
   const logActivity = useActivityLog((state) => state.logActivity);
   const lowStockThreshold = useSettings((state) => state.lowStockThreshold);
   const refreshProducts = useSettings((state) => state.refreshProducts);
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
   const { marginOf, marginLabel } = useMarginTax();
   const [sort, setSort] = useState<SortState | null>(null);
   const { mutate: offlineMutate } = useOfflineMutation();
@@ -276,7 +275,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
     const applyDeleted = async (deletedIds: number[]): Promise<void> => {
       const updatedProducts = products.filter((p) => !deletedIds.includes(p.id));
       setProducts(updatedProducts);
-      await setCachedData('products', updatedProducts);
+      await setCachedData('products', updatedProducts, currentStore?.id);
       logActivity({
         action: 'product_deleted',
         entityType: 'product',
@@ -353,7 +352,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
           if (index !== -1) updatedProducts[index] = updatedProduct;
         });
         setProducts(updatedProducts);
-        await setCachedData('products', updatedProducts);
+        await setCachedData('products', updatedProducts, currentStore?.id);
         logActivity({
           action: 'product_bulk_updated',
           entityType: 'product',
@@ -388,7 +387,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
                   if (idx !== -1) restoredProducts[idx] = prev;
                 });
                 setProducts(restoredProducts);
-                await setCachedData('products', restoredProducts);
+                await setCachedData('products', restoredProducts, currentStore?.id);
                 if (undoFailed.length > 0) {
                   showToast(
                     `${undoFailed.length} of ${undoUpdates.length} products failed to revert`,

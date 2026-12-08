@@ -4,6 +4,7 @@ import WooCommerceService from '../services/woocommerce';
 import { batchErrorIds } from '../utils/batchResult';
 import { useOfflineMutation } from './useOfflineMutation';
 import type { Product, StockStatus, ProductUpdateData, BatchProductUpdate } from '../types';
+import { isStaleStore } from '../stores/cache/staleStore';
 
 interface EditData {
   name: string;
@@ -68,11 +69,10 @@ interface UseProductActionsResult {
 export function useProductActions(
   showToast: (message: string, type: 'success' | 'error' | 'info' | 'warning') => void
 ): UseProductActionsResult {
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
   const refreshProducts = useSettings((state) => state.refreshProducts);
   const setCachedData = useCache((state) => state.setCachedData);
   const logActivity = useActivityLog((state) => state.logActivity);
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
   const { mutate } = useOfflineMutation();
 
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -141,19 +141,21 @@ export function useProductActions(
           product.id === selectedProduct.id ? data : product
         ) as Product[];
         setProducts(updatedProducts);
-        await setCachedData('products', updatedProducts);
+        await setCachedData('products', updatedProducts, currentStore?.id);
 
         const latestModified = data.date_modified_gmt || data.date_modified;
-        useCache.setState((state) => ({
-          cache: {
-            ...state.cache,
-            products: {
-              ...state.cache.products,
-              data: updatedProducts,
-              lastSync: latestModified,
+        if (!isStaleStore(currentStore!.id)) {
+          useCache.setState((state) => ({
+            cache: {
+              ...state.cache,
+              products: {
+                ...state.cache.products,
+                data: updatedProducts,
+                lastSync: latestModified,
+              },
             },
-          },
-        }));
+          }));
+        }
 
         setEditMode(false);
         setSelectedProduct(null);
@@ -184,7 +186,7 @@ export function useProductActions(
     const applyLocal = async (): Promise<void> => {
       const updatedProducts = products.filter((product) => product.id !== productId);
       setProducts(updatedProducts);
-      await setCachedData('products', updatedProducts);
+      await setCachedData('products', updatedProducts, currentStore?.id);
       setSelectedProduct(null);
       setEditMode(false);
       logActivity({
@@ -250,7 +252,7 @@ export function useProductActions(
       onSuccess: async (created) => {
         const updatedProducts = [created, ...products];
         setProducts(updatedProducts);
-        await setCachedData('products', updatedProducts);
+        await setCachedData('products', updatedProducts, currentStore?.id);
         logActivity({
           action: 'product_created',
           entityType: 'product',
@@ -291,19 +293,21 @@ export function useProductActions(
             product.id === productId ? data : product
           ) as Product[];
           setProducts(updatedProducts);
-          await setCachedData('products', updatedProducts);
+          await setCachedData('products', updatedProducts, currentStore?.id);
 
           const latestModified = data.date_modified_gmt || data.date_modified;
-          useCache.setState((state) => ({
-            cache: {
-              ...state.cache,
-              products: {
-                ...state.cache.products,
-                data: updatedProducts,
-                lastSync: latestModified,
+          if (!isStaleStore(currentStore!.id)) {
+            useCache.setState((state) => ({
+              cache: {
+                ...state.cache,
+                products: {
+                  ...state.cache.products,
+                  data: updatedProducts,
+                  lastSync: latestModified,
+                },
               },
-            },
-          }));
+            }));
+          }
 
           setQuickEditId(null);
           setQuickEditPrice('');
@@ -348,7 +352,7 @@ export function useProductActions(
       const deletedSet = new Set(deletedIds);
       const updatedProducts = products.filter((p) => !deletedSet.has(p.id));
       setProducts(updatedProducts);
-      await setCachedData('products', updatedProducts);
+      await setCachedData('products', updatedProducts, currentStore?.id);
       logActivity({
         action: 'product_deleted',
         entityType: 'product',
@@ -422,7 +426,7 @@ export function useProductActions(
           });
 
           setProducts(updatedProducts);
-          await setCachedData('products', updatedProducts);
+          await setCachedData('products', updatedProducts, currentStore?.id);
         }
         logActivity({
           action: 'product_bulk_updated',

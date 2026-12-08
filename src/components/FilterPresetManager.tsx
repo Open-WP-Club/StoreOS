@@ -36,13 +36,12 @@ function FilterPresetManager({
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   const [saveAsGlobal, setSaveAsGlobal] = useState<boolean>(false);
 
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
   const getFilterPresetsForType = useSearch((state) => state.getFilterPresetsForType);
   const addFilterPreset = useSearch((state) => state.addFilterPreset);
   const deleteFilterPreset = useSearch((state) => state.deleteFilterPreset);
   const renameFilterPreset = useSearch((state) => state.renameFilterPreset);
 
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
   const presets = getFilterPresetsForType(type, currentStore?.id ?? null);
 
   const handleSavePreset = (): void => {

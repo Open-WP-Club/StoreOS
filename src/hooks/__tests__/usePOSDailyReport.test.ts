@@ -172,7 +172,6 @@ describe('usePOSDailyReport', () => {
             { productId: 2, name: 'B', quantity: 1, price: 10 },
           ],
           timestamp: new Date().toISOString(),
-          storeId: 'store-1',
         },
       ])
     );

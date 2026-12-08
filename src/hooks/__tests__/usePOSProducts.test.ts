@@ -294,6 +294,27 @@ describe('usePOSProducts', () => {
     expect(mockAddToCart).toHaveBeenCalledWith(expect.objectContaining({ sku: 'BAR123' }));
   });
 
+  it('Enter in the search box matches a barcode stored in product meta', async () => {
+    const scanned = createMockProduct({
+      id: 7,
+      sku: 'S7',
+      meta_data: [{ id: 1, key: '_ean', value: '4006381333931' }],
+    });
+    const data = [scanned];
+    (useCache as unknown as Mock).mockImplementation((selector?: (state: unknown) => unknown) => {
+      const state = { cache: { products: { data } } };
+      return selector ? selector(state) : state;
+    });
+    const pick = vi.fn();
+    const { result } = renderHook(() => usePOSProducts(mockAddToCart, pick));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    act(() => result.current.setSearchTerm('4006381333931'));
+    act(() =>
+      result.current.handleSearchKeyDown({ key: 'Enter' } as KeyboardEvent<HTMLInputElement>)
+    );
+    expect(pick).toHaveBeenCalledWith(scanned);
+  });
+
   describe('barcode API fallback', () => {
     const scan = async (code: string): Promise<void> => {
       const { result } = renderHook(() => usePOSProducts(mockAddToCart));

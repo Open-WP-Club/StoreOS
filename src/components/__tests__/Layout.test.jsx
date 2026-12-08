@@ -6,6 +6,7 @@ import Layout from '../Layout';
 
 // Mock the store hooks
 vi.mock('../../stores', () => ({
+  useStoreConfig: vi.fn((selector) => selector({ currentStoreId: 's1' })),
   useTheme: vi.fn(() => ({
     theme: 'light',
     toggleTheme: vi.fn(),

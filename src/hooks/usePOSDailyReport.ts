@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useStoreConfig } from '../stores';
 import { useToast } from '../contexts/ToastContext';
 import { usePOSStore } from '../stores/posStore';
@@ -86,8 +86,7 @@ interface UsePOSDailyReportResult {
  * Hook for POS transaction history, daily report stats, CSV export, and refunds.
  */
 export function usePOSDailyReport(): UsePOSDailyReportResult {
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
   const toast = useToast();
   const currencySymbol = storeCurrencySymbol(currentStore);
   const storeId = currentStore?.id;
@@ -113,7 +112,12 @@ export function usePOSDailyReport(): UsePOSDailyReportResult {
       return [];
     }
   };
-  const [recentTransactions, setRecentTransactions] = useState<RecentTransaction[]>(readStored);
+  const [allTransactions, setRecentTransactions] = useState<RecentTransaction[]>(readStored);
+  // Order ids repeat across stores, so never list (or refund) another store's sale.
+  const recentTransactions = useMemo(
+    () => allTransactions.filter((t) => !t.storeId || t.storeId === storeId),
+    [allTransactions, storeId]
+  );
 
   // Offline-queue replay reconciles pending sales in localStorage and fires this event.
   useEffect(() => {
@@ -241,7 +245,6 @@ export function usePOSDailyReport(): UsePOSDailyReportResult {
     const refundedIds = new Set(
       recentTransactions
         .filter((t) => t.refunded && new Date(t.timestamp).getTime() >= start)
-        .filter((t) => !t.storeId || t.storeId === storeId)
         .map((t) => t.id)
     );
     const countedRefunds = refunds
@@ -258,7 +261,7 @@ export function usePOSDailyReport(): UsePOSDailyReportResult {
       refundTotal,
       netSales: totalSales - countedRefunds,
     };
-  }, [getTodayTransactions, returns, recentTransactions, storeId]);
+  }, [getTodayTransactions, returns, recentTransactions]);
 
   const exportDailyReportCSV = useCallback(() => {
     const stats = getDailyReportStats();

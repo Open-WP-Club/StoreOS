@@ -143,7 +143,7 @@ describe('CouponsPage bulk delete', () => {
     await selectAndDelete();
     expect(window.confirm).toHaveBeenCalled();
     expect(batchCoupons).toHaveBeenCalledWith({ delete: [1, 2] });
-    expect(setCachedData).toHaveBeenCalledWith('coupons', [coupons[2]]);
+    expect(setCachedData).toHaveBeenCalledWith('coupons', [coupons[2]], expect.any(String));
     expect(logActivity).toHaveBeenCalledWith(expect.objectContaining({ action: 'coupon_deleted' }));
     expect(showToast).toHaveBeenCalledWith('Deleted 2 coupons', 'success');
   });
@@ -166,7 +166,11 @@ describe('CouponsPage bulk delete', () => {
       data: { delete: [{ id: 1 }, { id: 2, error: { code: 'x', message: 'no' } }] },
     });
     await selectAndDelete();
-    expect(setCachedData).toHaveBeenCalledWith('coupons', [coupons[1], coupons[2]]);
+    expect(setCachedData).toHaveBeenCalledWith(
+      'coupons',
+      [coupons[1], coupons[2]],
+      expect.any(String)
+    );
     expect(showToast).toHaveBeenCalledWith('1 of 2 coupons failed to delete', 'warning');
   });
 

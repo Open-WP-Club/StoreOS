@@ -142,7 +142,11 @@ describe('useProductActions', () => {
 
       expect(mockUpdateProduct).toHaveBeenCalledWith(product.id, expect.any(Object));
       expect(setProducts).toHaveBeenCalled();
-      expect(mockSetCachedData).toHaveBeenCalledWith('products', expect.any(Array));
+      expect(mockSetCachedData).toHaveBeenCalledWith(
+        'products',
+        expect.any(Array),
+        expect.any(String)
+      );
       expect(mockLogActivity).toHaveBeenCalledWith(
         expect.objectContaining({
           action: 'product_updated',

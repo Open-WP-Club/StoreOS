@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import type { WooCommerceProduct } from '../types';
 import useAppSettings from './appSettingsStore';
+import useStoreConfig from './storeConfigStore';
 import { computeTotals, fromCents, type Discount, type PricedTotals } from '../utils/posPricing';
 import { summarizePayments, type Payment, type PaymentSummary } from '../utils/payments';
 
@@ -232,3 +233,10 @@ export const usePOSStore = create<POSState>()(
     },
   }))
 );
+
+// A cart holds one store's product ids: drop it when the selected store changes.
+useStoreConfig.subscribe?.((state, prev) => {
+  if (prev.currentStoreId && state.currentStoreId !== prev.currentStoreId) {
+    usePOSStore.getState().clearCart();
+  }
+});

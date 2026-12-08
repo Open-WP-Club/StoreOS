@@ -25,6 +25,17 @@ import type { CacheStore, CacheType, CacheStoreState, CacheStoreActions } from '
 // Store
 // ============================================
 
+const emptyCache = () => ({
+  products: createEmptyProductsCacheEntry(),
+  productsRecent: createEmptyCacheEntry<WooCommerceProduct[]>(),
+  productsOld: createEmptyCacheEntry<WooCommerceProduct[]>(),
+  orders: createEmptyOrdersCacheEntry(),
+  ordersRecent: createEmptyCacheEntry<WooCommerceOrder[]>(),
+  ordersOld: createEmptyCacheEntry<WooCommerceOrder[]>(),
+  customers: createEmptyCacheEntry<WooCommerceCustomer[]>(),
+  coupons: createEmptyCacheEntry<WooCommerceCoupon[]>(),
+});
+
 /**
  * Cache Store
  *
@@ -84,11 +95,13 @@ const useCache = create<CacheStore>()(
      */
     setCachedData: async (
       type: CacheType,
-      data: WooCommerceProduct[] | WooCommerceOrder[] | WooCommerceCustomer[] | WooCommerceCoupon[]
+      data: WooCommerceProduct[] | WooCommerceOrder[] | WooCommerceCustomer[] | WooCommerceCoupon[],
+      storeId?: string
     ) => {
       const currentStoreId = useStoreConfig.getState().currentStoreId;
       const now = Date.now();
-      if (!currentStoreId) return;
+      // A response that arrives after a store switch belongs to the previous store: drop it.
+      if (!currentStoreId || (storeId && storeId !== currentStoreId)) return;
 
       if (type === 'orders' && Array.isArray(data)) {
         await get().setCachedOrders(data as WooCommerceOrder[], currentStoreId, now);
@@ -110,18 +123,7 @@ const useCache = create<CacheStore>()(
 
     /** Clear all cache (memory + IndexedDB). */
     clearCache: async () => {
-      set({
-        cache: {
-          products: createEmptyProductsCacheEntry(),
-          productsRecent: createEmptyCacheEntry<WooCommerceProduct[]>(),
-          productsOld: createEmptyCacheEntry<WooCommerceProduct[]>(),
-          orders: createEmptyOrdersCacheEntry(),
-          ordersRecent: createEmptyCacheEntry<WooCommerceOrder[]>(),
-          ordersOld: createEmptyCacheEntry<WooCommerceOrder[]>(),
-          customers: createEmptyCacheEntry<WooCommerceCustomer[]>(),
-          coupons: createEmptyCacheEntry<WooCommerceCoupon[]>(),
-        },
-      });
+      set({ cache: emptyCache() });
 
       forgetPersisted();
       try {
@@ -187,6 +189,13 @@ const useCache = create<CacheStore>()(
     },
   }))
 );
+
+// The memory cache holds one store at a time; IndexedDB stays, scoped per store.
+useStoreConfig.subscribe?.((state, prev) => {
+  if (prev.currentStoreId && state.currentStoreId !== prev.currentStoreId) {
+    useCache.setState({ cache: emptyCache() });
+  }
+});
 
 export default useCache;
 

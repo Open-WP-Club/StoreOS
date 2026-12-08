@@ -45,12 +45,11 @@ interface OrderStats {
 
 function OrdersPage(): React.ReactElement {
   const [searchParams, setSearchParams] = useSearchParams();
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
   const refreshOrders = useSettings((state) => state.refreshOrders);
   const setCachedData = useCache((state) => state.setCachedData);
   const ordersFromCache = useCache((state) => state.cache.orders?.data || EMPTY_ORDERS);
   const logActivity = useActivityLog((state) => state.logActivity);
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
   const { toasts, showToast, removeToast } = useToast();
   const { mutate: offlineMutate, isOnline } = useOfflineMutation();
 
@@ -135,7 +134,7 @@ function OrdersPage(): React.ReactElement {
         return result;
       },
       onSuccess: async () => {
-        await setCachedData('orders', updatedOrders);
+        await setCachedData('orders', updatedOrders, currentStore?.id);
         logActivity({
           action: 'order_status_changed',
           entityType: 'order',
@@ -245,7 +244,7 @@ function OrdersPage(): React.ReactElement {
     const idSet = new Set(ids);
     const updatedOrders = orders.map((o) => (idSet.has(o.id) ? { ...o, status } : o));
     setOrders(updatedOrders);
-    await setCachedData('orders', updatedOrders);
+    await setCachedData('orders', updatedOrders, currentStore?.id);
     setSelectedOrderIds([]);
   };
 
@@ -282,7 +281,7 @@ function OrdersPage(): React.ReactElement {
         okSet.has(order.id) ? { ...order, status: newStatus } : order
       );
       setOrders(updatedOrders);
-      await setCachedData('orders', updatedOrders);
+      await setCachedData('orders', updatedOrders, currentStore?.id);
       logActivity({
         action: 'order_status_changed',
         entityType: 'order',
@@ -316,7 +315,7 @@ function OrdersPage(): React.ReactElement {
                   : order;
               });
               setOrders(restoredOrders);
-              await setCachedData('orders', restoredOrders);
+              await setCachedData('orders', restoredOrders, currentStore?.id);
               if (undoFailed.length > 0) {
                 showToast(
                   `${undoFailed.length} от ${toUndo.length} статуса не бяха възстановени`,
@@ -370,7 +369,7 @@ function OrdersPage(): React.ReactElement {
           okSet.has(o.id) ? { ...o, status: 'completed' as OrderStatus } : o
         );
         setOrders(updatedOrders);
-        await setCachedData('orders', updatedOrders);
+        await setCachedData('orders', updatedOrders, currentStore?.id);
         logActivity({
           action: 'order_status_changed',
           entityType: 'order',
@@ -449,7 +448,7 @@ function OrdersPage(): React.ReactElement {
       const idSet = new Set(ids);
       const remaining = orders.filter((o) => !idSet.has(o.id));
       setOrders(remaining);
-      await setCachedData('orders', remaining);
+      await setCachedData('orders', remaining, currentStore?.id);
       setSelectedOrderIds([]);
       return;
     }
@@ -474,7 +473,7 @@ function OrdersPage(): React.ReactElement {
       const deletedSet = new Set(deletedIds);
       const remainingOrders = orders.filter((order) => !deletedSet.has(order.id));
       setOrders(remainingOrders);
-      await setCachedData('orders', remainingOrders);
+      await setCachedData('orders', remainingOrders, currentStore?.id);
       logActivity({
         action: 'order_updated',
         entityType: 'order',

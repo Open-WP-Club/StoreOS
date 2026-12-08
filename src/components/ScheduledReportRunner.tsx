@@ -17,7 +17,12 @@ function collectRows(type: string, start: number, end: number): ReportRow[] {
     } catch {
       // corrupt history: report is simply empty
     }
-    return posReportRows(txs, start, end);
+    const storeId = useStoreConfig.getState().currentStoreId;
+    return posReportRows(
+      txs.filter((t) => !t.storeId || t.storeId === storeId),
+      start,
+      end
+    );
   }
   return orderReportRows(useCache.getState().cache.orders?.data ?? [], start, end);
 }

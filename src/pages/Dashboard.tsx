@@ -21,7 +21,6 @@ import { DollarSign, Users } from 'lucide-react';
 import { EMPTY_ARRAY } from '../constants';
 
 function Dashboard(): React.ReactElement {
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
   const clearCacheForType = useCache((state) => state.clearCacheForType);
   const orders = useCache(
     (state) => (state.cache.orders?.data as WooCommerceOrder[] | undefined) || EMPTY_ARRAY
@@ -29,7 +28,7 @@ function Dashboard(): React.ReactElement {
   const products = useCache(
     (state) => (state.cache.products?.data as WooCommerceProduct[] | undefined) || EMPTY_ARRAY
   );
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
 
   const {
     stats,

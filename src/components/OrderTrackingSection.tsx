@@ -16,7 +16,7 @@ const inputCls = 'input w-full';
 
 /** Save tracking number + carrier as order meta and post it as a customer note. */
 export default function OrderTrackingSection({ order, showToast, onSaved }: Props): ReactElement {
-  const activeStore = useStoreConfig((s) => s.getCurrentStore)();
+  const activeStore = useStoreConfig((s) => s.getCurrentStore());
   const existing = order.meta_data?.find((m) => m.key === TRACKING_META_KEY)?.value as
     { number?: string; carrier?: string } | undefined;
   const [number, setNumber] = useState(existing?.number ?? '');

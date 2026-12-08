@@ -51,8 +51,7 @@ type SortBy = 'date' | 'rating_high' | 'rating_low';
 
 function ReviewsPage(): React.ReactElement {
   const [searchParams, setSearchParams] = useSearchParams();
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
   const { toasts, showToast, removeToast } = useToast();
   const { mutate, mutateApi } = useOfflineMutation();
 

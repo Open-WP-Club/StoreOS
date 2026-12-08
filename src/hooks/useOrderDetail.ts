@@ -26,12 +26,11 @@ interface UseOrderDetailResult {
  */
 export function useOrderDetail(id: string | undefined): UseOrderDetailResult {
   const navigate = useNavigate();
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
   const ordersFromCache = useCache(
     (state) => state.cache.orders?.data as WooCommerceOrder[] | undefined
   );
   const logActivity = useActivityLog((state) => state.logActivity);
-  const activeStore = getCurrentStore();
+  const activeStore = useStoreConfig((state) => state.getCurrentStore());
 
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState<boolean>(true);

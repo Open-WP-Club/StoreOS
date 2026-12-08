@@ -22,7 +22,7 @@ export interface ProductsSlice {
     currentStoreId: string,
     now: number
   ) => Promise<void>;
-  setProductsLastSync: (timestamp: string) => Promise<void>;
+  setProductsLastSync: (timestamp: string, storeId?: string) => Promise<void>;
   getProductsLastSync: () => string | null;
 }
 
@@ -68,7 +68,8 @@ export interface CacheStoreActions
   >;
   setCachedData: (
     type: CacheType,
-    data: WooCommerceProduct[] | WooCommerceOrder[] | WooCommerceCustomer[] | WooCommerceCoupon[]
+    data: WooCommerceProduct[] | WooCommerceOrder[] | WooCommerceCustomer[] | WooCommerceCoupon[],
+    storeId?: string
   ) => Promise<void>;
   clearCache: () => Promise<void>;
   clearCacheForType: (type: CacheType) => Promise<void>;

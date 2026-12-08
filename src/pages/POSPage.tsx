@@ -36,8 +36,7 @@ const SCRATCHPAD_KEY = 'pos_scratchpad_note';
 
 export default function POSPage(): ReactElement {
   const navigate = useNavigate();
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
   const currencySymbol = storeCurrencySymbol(currentStore);
 
   // POS Store
@@ -70,8 +69,8 @@ export default function POSPage(): ReactElement {
   // Hooks
   const dailyReport = usePOSDailyReport();
   const checkout = usePOSCheckout(dailyReport.saveRecentTransaction);
-  const productsHook = usePOSProducts(addToCart);
   const variants = usePOSVariants(addToCart);
+  const productsHook = usePOSProducts(addToCart, variants.handleProductClick);
 
   // Hardware barcode scanner: fast keyboard burst + Enter, looked up by SKU / barcode meta
   const toast = useToast();

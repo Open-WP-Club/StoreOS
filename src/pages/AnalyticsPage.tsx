@@ -15,9 +15,8 @@ import { Calendar } from 'lucide-react';
 const AnalyticsPage: React.FC = () => {
   const getCachedData = useCache((state) => state.getCachedData);
   const setCachedData = useCache((state) => state.setCachedData);
-  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
   const theme = useTheme((state) => state.theme);
-  const currentStore = getCurrentStore();
+  const currentStore = useStoreConfig((state) => state.getCurrentStore());
 
   const [selectedTimeRange, setSelectedTimeRange] = useState(30);
 

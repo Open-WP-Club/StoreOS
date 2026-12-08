@@ -1,5 +1,5 @@
 import { isLowButInStock, isOutOfStock } from '../utils/stock';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Sun,
@@ -40,7 +40,7 @@ import QuickSwitcher from './QuickSwitcher';
 import NotificationCenter from './NotificationCenter';
 import KeyboardShortcutsModal from './KeyboardShortcutsModal';
 import ErrorBoundary from './ErrorBoundary';
-import { useTheme, useSettings, useCache, useShallow } from '../stores';
+import { useTheme, useSettings, useCache, useShallow, useStoreConfig } from '../stores';
 import { prefetchAnalyticsPages } from '../App';
 import type { WooCommerceProduct, WooCommerceOrder } from '../types';
 import StoreLogo from './StoreLogo';
@@ -65,6 +65,16 @@ interface NavItem {
 function Layout(): React.ReactElement {
   const location = useLocation();
   const navigate = useNavigate();
+  const currentStoreId = useStoreConfig((state) => state.currentStoreId);
+  const shownStoreId = useRef(currentStoreId);
+
+  // A product/order id means something else in another store: go back to its list.
+  useEffect(() => {
+    if (shownStoreId.current === currentStoreId) return;
+    shownStoreId.current = currentStoreId;
+    const detail = /^\/(products|orders)\/./.exec(location.pathname);
+    if (detail) navigate(`/${detail[1]}`, { replace: true });
+  }, [currentStoreId, location.pathname, navigate]);
 
   // Consolidated store selectors with useShallow for optimal re-renders
   const { clearCacheForType, getCachedData } = useCache(
@@ -524,7 +534,8 @@ function Layout(): React.ReactElement {
         {/* Main Content Area */}
         <main className="flex-1 overflow-y-auto bg-gray-100 dark:bg-gray-900">
           <div className="p-6">
-            <ErrorBoundary>
+            {/* Keyed by store: no page keeps another store's lists, forms or load errors. */}
+            <ErrorBoundary key={currentStoreId}>
               <Outlet />
             </ErrorBoundary>
           </div>
