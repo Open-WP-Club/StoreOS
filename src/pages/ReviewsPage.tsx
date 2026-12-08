@@ -598,7 +598,7 @@ function ReviewsPage(): React.ReactElement {
                         {renderStars(review.rating, 'md')}
                         <button
                           onClick={() => setExpandedReview(isExpanded ? null : review.id)}
-                          className="btn-icon p-1"
+                          className="btn-icon btn-icon-sm"
                         >
                           {isExpanded ? (
                             <ChevronUp className="w-5 h-5" />

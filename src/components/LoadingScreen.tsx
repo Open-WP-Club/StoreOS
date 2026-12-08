@@ -67,7 +67,7 @@ export default function LoadingScreen({
         {/* Logo / Icon */}
         <div className="mb-8">
           <div
-            className={`w-24 h-24 mx-auto rounded-2xl flex items-center justify-center border ${
+            className={`w-24 h-24 mx-auto rounded-xl flex items-center justify-center border ${
               isDark ? 'bg-gray-800 border-gray-700' : 'bg-gray-100 border-gray-200'
             }`}
           >

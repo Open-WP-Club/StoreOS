@@ -7,6 +7,7 @@ import React, {
   ReactElement,
   ChangeEvent,
 } from 'react';
+import { confirmAction } from './confirmAction';
 import { Plus, Trash2, Save, Loader2, ChevronDown, ChevronUp, Layers } from 'lucide-react';
 import { useOfflineMutation } from '../hooks/useOfflineMutation';
 import ConfirmDialog from './ConfirmDialog';
@@ -186,7 +187,12 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
   // Delete a variation
   const handleDelete = useCallback(
     async (variationId: number): Promise<void> => {
-      if (!confirm('Delete this variation? This cannot be undone.')) return;
+      const ok = await confirmAction({
+        title: 'Delete variation',
+        message: 'Delete this variation? This cannot be undone.',
+        confirmLabel: 'Delete',
+      });
+      if (!ok) return;
 
       setDeletingId(variationId);
       const res = await mutateApi(
@@ -651,7 +657,7 @@ const VariationRow = React.memo(function VariationRow({
             onClick={onToggle}
             aria-label={expanded ? 'Collapse variation' : 'Expand variation'}
             aria-expanded={expanded}
-            className="btn-icon p-1"
+            className="btn-icon btn-icon-sm"
           >
             {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
@@ -705,7 +711,7 @@ const VariationRow = React.memo(function VariationRow({
               <button
                 onClick={onSave}
                 disabled={saving}
-                className="btn-icon p-1.5"
+                className="btn-icon btn-icon-sm"
                 title="Save changes"
               >
                 {saving ? (
@@ -718,7 +724,7 @@ const VariationRow = React.memo(function VariationRow({
             <button
               onClick={onDelete}
               disabled={deleting}
-              className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1.5"
+              className="btn-icon btn-icon-sm hover:text-red-600 dark:hover:text-red-400"
               title="Delete variation"
             >
               {deleting ? (

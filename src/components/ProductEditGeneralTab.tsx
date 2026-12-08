@@ -234,7 +234,7 @@ export function ProductEditGeneralTab({
             name="featured"
             checked={formData.featured}
             onChange={onInputChange}
-            className="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500 dark:bg-gray-700"
+            className="rounded-lg border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500 dark:bg-gray-700"
           />
           <span className="text-sm text-gray-700 dark:text-gray-300">Featured product</span>
         </label>

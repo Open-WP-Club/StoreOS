@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { confirmAction } from '../components/confirmAction';
 import { useStoreConfig } from '../stores';
 import WooCommerceService from '../services/woocommerce';
 import { Store, Trash2, Edit2, Plus, X, ExternalLink, CheckCircle } from 'lucide-react';
@@ -105,8 +106,13 @@ function SetupPage(): React.ReactElement {
     }
   };
 
-  const handleDeleteStore = (id: string): void => {
-    if (window.confirm('Are you sure you want to remove this store?')) {
+  const handleDeleteStore = async (id: string): Promise<void> => {
+    const ok = await confirmAction({
+      title: 'Remove store',
+      message: 'Are you sure you want to remove this store?',
+      confirmLabel: 'Remove',
+    });
+    if (ok) {
       removeStore(id);
     }
   };

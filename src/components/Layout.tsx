@@ -36,7 +36,6 @@ import {
 } from 'lucide-react';
 import StoreSelector from './StoreSelector';
 import GlobalSearch from './GlobalSearch';
-import QuickSwitcher from './QuickSwitcher';
 import NotificationCenter from './NotificationCenter';
 import KeyboardShortcutsModal from './KeyboardShortcutsModal';
 import ErrorBoundary from './ErrorBoundary';
@@ -288,7 +287,6 @@ function Layout(): React.ReactElement {
   return (
     <div className="flex flex-col h-screen bg-gray-50 dark:bg-gray-900 transition-colors overflow-hidden">
       {/* Quick Switcher (CMD+K / CTRL+K) */}
-      <QuickSwitcher />
 
       {/* Keyboard Shortcuts Modal (? / Ctrl+/) */}
       <KeyboardShortcutsModal isOpen={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
@@ -306,7 +304,7 @@ function Layout(): React.ReactElement {
 
           {/* API Status Indicator */}
           <div
-            className={`flex items-center gap-1.5 px-2 py-1 rounded text-xs font-medium ${
+            className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium ${
               healthIndicators.apiStatus === 'online'
                 ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
                 : healthIndicators.apiStatus === 'degraded'
@@ -330,7 +328,7 @@ function Layout(): React.ReactElement {
 
         {/* Center - Global Search */}
         <div className="flex-1 max-w-md mx-4">
-          <GlobalSearch placeholder="Search... (⌘K)" compact={true} />
+          <GlobalSearch placeholder="Search..." compact={true} />
         </div>
 
         {/* Title Bar Controls */}
@@ -343,7 +341,7 @@ function Layout(): React.ReactElement {
           {/* Auto-Refresh Toggle */}
           <button
             onClick={() => setAutoRefresh(!autoRefresh)}
-            className={`p-1.5 rounded transition-colors ${
+            className={`p-1.5 rounded-lg transition-colors ${
               autoRefresh
                 ? 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/30'
                 : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
@@ -358,7 +356,7 @@ function Layout(): React.ReactElement {
           {/* Keyboard Shortcuts Help */}
           <button
             onClick={() => setShortcutsOpen(true)}
-            className="p-1.5 rounded text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            className="btn-icon btn-icon-sm"
             title="Keyboard shortcuts (?)"
             aria-label="Show keyboard shortcuts"
           >
@@ -372,7 +370,7 @@ function Layout(): React.ReactElement {
               e.stopPropagation();
               toggleTheme();
             }}
-            className="p-1.5 rounded text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            className="btn-icon btn-icon-sm"
             title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
             aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
           >
@@ -406,7 +404,7 @@ function Layout(): React.ReactElement {
                       onClick={() => toggleMenu(item.id!)}
                       onMouseEnter={item.id === 'analytics' ? prefetchAnalyticsPages : undefined}
                       aria-expanded={isExpanded}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                         isAnySubmenuActive
                           ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
                           : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
@@ -432,7 +430,7 @@ function Layout(): React.ReactElement {
                             <Link
                               key={subItem.path}
                               to={subItem.path!}
-                              className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                              className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                                 isActive
                                   ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
                                   : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
@@ -455,7 +453,7 @@ function Layout(): React.ReactElement {
                 <Link
                   key={item.path}
                   to={item.path!}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                  className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                     isActive
                       ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
                       : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
@@ -474,7 +472,7 @@ function Layout(): React.ReactElement {
             {healthIndicators.pendingOrders > 0 && (
               <button
                 onClick={() => navigate('/orders?status=pending')}
-                className="w-full flex items-center gap-2 px-3 py-2 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-md text-xs font-medium hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
+                className="w-full flex items-center gap-2 px-3 py-2 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-lg text-xs font-medium hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
                 title="Pending Orders"
               >
                 <ShoppingCart className="w-4 h-4" />
@@ -485,7 +483,7 @@ function Layout(): React.ReactElement {
             {healthIndicators.lowStock > 0 && (
               <button
                 onClick={() => navigate('/inventory?filter=low')}
-                className="w-full flex items-center gap-2 px-3 py-2 bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 rounded-md text-xs font-medium hover:bg-yellow-100 dark:hover:bg-yellow-900/50 transition-colors"
+                className="w-full flex items-center gap-2 px-3 py-2 bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 rounded-lg text-xs font-medium hover:bg-yellow-100 dark:hover:bg-yellow-900/50 transition-colors"
                 title="Low Stock Alert"
               >
                 <AlertTriangle className="w-4 h-4" />
@@ -502,7 +500,7 @@ function Layout(): React.ReactElement {
                 <button
                   onClick={() => handleSync('orders')}
                   disabled={syncingType === 'orders'}
-                  className="w-full flex items-center gap-2 px-2 py-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 rounded hover:bg-blue-100 dark:hover:bg-blue-900/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="w-full flex items-center gap-2 px-2 py-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   title="Refresh orders data"
                 >
                   <ShoppingCart className="w-3.5 h-3.5" />
@@ -511,7 +509,7 @@ function Layout(): React.ReactElement {
                 <button
                   onClick={() => handleSync('products')}
                   disabled={syncingType === 'products'}
-                  className="w-full flex items-center gap-2 px-2 py-1.5 text-xs font-medium text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/30 rounded hover:bg-green-100 dark:hover:bg-green-900/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="w-full flex items-center gap-2 px-2 py-1.5 text-xs font-medium text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/30 rounded-lg hover:bg-green-100 dark:hover:bg-green-900/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   title="Refresh products data"
                 >
                   <ShoppingBag className="w-3.5 h-3.5" />
@@ -520,7 +518,7 @@ function Layout(): React.ReactElement {
                 <button
                   onClick={() => handleSync('inventory')}
                   disabled={syncingType === 'inventory'}
-                  className="w-full flex items-center gap-2 px-2 py-1.5 text-xs font-medium text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/30 rounded hover:bg-purple-100 dark:hover:bg-purple-900/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="w-full flex items-center gap-2 px-2 py-1.5 text-xs font-medium text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/30 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   title="Refresh inventory data"
                 >
                   <Package className="w-3.5 h-3.5" />

@@ -96,7 +96,7 @@ export default function OrderFunnel({ orders }: OrderFunnelProps): React.ReactEl
               {/* Funnel bar — centered, shrinks for lower stages */}
               <div className="flex-1 flex justify-center">
                 <div
-                  className={`h-9 rounded-md flex items-center justify-between px-3 transition-all duration-500 ${stage.bgColor} bg-opacity-80`}
+                  className={`h-9 rounded-lg flex items-center justify-between px-3 transition-all duration-500 ${stage.bgColor} bg-opacity-80`}
                   style={{ width: `${widthPct}%`, minWidth: '120px' }}
                 >
                   <span className="text-white text-sm font-semibold truncate">{stage.label}</span>

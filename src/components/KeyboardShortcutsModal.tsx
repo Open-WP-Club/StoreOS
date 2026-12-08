@@ -48,11 +48,7 @@ interface KeyboardShortcutsModalProps {
 }
 
 function Kbd({ children }: { children: React.ReactNode }): React.ReactElement {
-  return (
-    <kbd className="inline-flex items-center px-1.5 py-0.5 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-500 rounded text-xs font-mono text-gray-700 dark:text-gray-300">
-      {children}
-    </kbd>
-  );
+  return <kbd className="kbd inline-flex font-mono">{children}</kbd>;
 }
 
 function KeyboardShortcutsModal({

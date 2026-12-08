@@ -40,12 +40,6 @@ vi.mock('../GlobalSearch', () => ({
   },
 }));
 
-vi.mock('../QuickSwitcher', () => ({
-  default: function MockQuickSwitcher() {
-    return <div data-testid="quick-switcher">Quick Switcher</div>;
-  },
-}));
-
 // Mock prefetchAnalyticsPages
 vi.mock('../../App', () => ({
   prefetchAnalyticsPages: vi.fn(),
@@ -113,12 +107,6 @@ describe('Layout', () => {
       await renderLayout();
 
       expect(screen.getByTestId('global-search')).toBeInTheDocument();
-    });
-
-    it('should render the quick switcher', async () => {
-      await renderLayout();
-
-      expect(screen.getByTestId('quick-switcher')).toBeInTheDocument();
     });
 
     it('should render API status indicator', async () => {

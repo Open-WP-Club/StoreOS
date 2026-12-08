@@ -1,4 +1,5 @@
 import { memo, useState } from 'react';
+import { confirmAction } from '../confirmAction';
 import { Receipt } from 'lucide-react';
 import useAppSettings from '../../stores/appSettingsStore';
 import {
@@ -110,9 +111,15 @@ const SettingsFiscal = memo(function SettingsFiscal() {
           <button
             className={btn}
             disabled={busy || !fiscal.port}
-            onClick={() => {
-              if (window.confirm('Z отчетът приключва фискалния ден. Продължи?'))
-                void report('Z')();
+            onClick={async () => {
+              const ok = await confirmAction({
+                title: 'Z отчет',
+                message: 'Z отчетът приключва фискалния ден. Продължи?',
+                confirmLabel: 'Продължи',
+                cancelLabel: 'Отказ',
+                variant: 'warning',
+              });
+              if (ok) void report('Z')();
             }}
           >
             Z отчет
@@ -133,12 +140,16 @@ const SettingsFiscal = memo(function SettingsFiscal() {
                 {p.ambiguous && (
                   <button
                     className={btn}
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          'Проверих устройството: бонът НЕ е отпечатан. Позволи повторен опит?'
-                        )
-                      ) {
+                    onClick={async () => {
+                      const ok = await confirmAction({
+                        title: 'Повторен опит',
+                        message:
+                          'Проверих устройството: бонът НЕ е отпечатан. Позволи повторен опит?',
+                        confirmLabel: 'Позволи',
+                        cancelLabel: 'Отказ',
+                        variant: 'warning',
+                      });
+                      if (ok) {
                         confirmNotPrinted(p.id);
                         setPending(loadPending());
                       }

@@ -407,7 +407,7 @@ function AttributesPage(): React.ReactElement {
                 id="has_archives"
                 checked={attrForm.has_archives}
                 onChange={(e) => setAttrForm({ ...attrForm, has_archives: e.target.checked })}
-                className="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500"
+                className="rounded-lg border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500"
               />
               <label htmlFor="has_archives" className="text-sm text-gray-700 dark:text-gray-300">
                 Enable archives
@@ -572,7 +572,7 @@ function AttributesPage(): React.ReactElement {
                     <button
                       onClick={() => handleEditAttr(attr)}
                       aria-label={`Edit attribute ${attr.name}`}
-                      className="btn-icon p-1.5"
+                      className="btn-icon btn-icon-sm"
                     >
                       <Edit className="w-4 h-4" />
                     </button>
@@ -586,7 +586,7 @@ function AttributesPage(): React.ReactElement {
                         })
                       }
                       aria-label={`Delete attribute ${attr.name}`}
-                      className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1.5"
+                      className="btn-icon btn-icon-sm hover:text-red-600 dark:hover:text-red-400"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -619,7 +619,7 @@ function AttributesPage(): React.ReactElement {
                               {term._pending && <PendingBadge />}
                               <span className="text-xs text-gray-500">({term.slug})</span>
                               {term.count > 0 && (
-                                <span className="text-xs bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400 px-1.5 py-0.5 rounded">
+                                <span className="text-xs bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400 px-1.5 py-0.5 rounded-full">
                                   {term.count} products
                                 </span>
                               )}
@@ -628,7 +628,7 @@ function AttributesPage(): React.ReactElement {
                               <button
                                 onClick={() => handleEditTerm(attr.id, term)}
                                 aria-label={`Edit term ${term.name}`}
-                                className="btn-icon p-1"
+                                className="btn-icon btn-icon-sm"
                               >
                                 <Edit className="w-3.5 h-3.5" />
                               </button>
@@ -642,7 +642,7 @@ function AttributesPage(): React.ReactElement {
                                   })
                                 }
                                 aria-label={`Delete term ${term.name}`}
-                                className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1"
+                                className="btn-icon btn-icon-sm hover:text-red-600 dark:hover:text-red-400"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>

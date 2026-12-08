@@ -52,7 +52,7 @@ export function OrderNotesSection({
               aria-label="Шаблон за бележка"
               value=""
               onChange={(e) => e.target.value && onNewNoteChange(e.target.value)}
-              className="input flex-1 py-1"
+              className="input flex-1 input-sm"
             >
               <option value="">Шаблон...</option>
               {templates.map((t) => (
@@ -83,7 +83,7 @@ export function OrderNotesSection({
                 type="checkbox"
                 checked={isCustomerNote}
                 onChange={(e) => onIsCustomerNoteChange(e.target.checked)}
-                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
               />
               Видима за клиента
             </label>
@@ -136,7 +136,7 @@ export function OrderNotesSection({
                   <button
                     onClick={() => onDeleteNote(note.id)}
                     disabled={deletingNoteId === note.id}
-                    className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1"
+                    className="btn-icon btn-icon-sm hover:text-red-600 dark:hover:text-red-400"
                     title="Изтрий бележката"
                   >
                     {deletingNoteId === note.id ? (

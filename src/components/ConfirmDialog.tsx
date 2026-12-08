@@ -43,7 +43,8 @@ const ConfirmDialog = memo(function ConfirmDialog({
       if (e.key === 'Escape') {
         e.preventDefault();
         onCancel();
-      } else if (e.key === 'Enter' && !isLoading) {
+      } else if (e.key === 'Enter' && !isLoading && !(e.target instanceof HTMLButtonElement)) {
+        // a focused button handles Enter itself, so Enter on Cancel never confirms
         e.preventDefault();
         onConfirm();
       }

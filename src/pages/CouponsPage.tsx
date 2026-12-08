@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo, useCallback, ChangeEvent } from 'react';
+import { confirmAction } from '../components/confirmAction';
 import { useSearchParams } from 'react-router-dom';
 import { useStoreConfig, useCache, useActivityLog } from '../stores';
 import { batchErrorIds } from '../utils/batchResult';
@@ -335,7 +336,15 @@ function CouponsPage(): React.ReactElement {
 
   const handleDeleteCoupon = useCallback(
     async (couponId: number): Promise<void> => {
-      if (!window.confirm('Are you sure you want to delete this coupon?') || !currentStore) return;
+      if (
+        !currentStore ||
+        !(await confirmAction({
+          title: 'Delete coupon',
+          message: 'Are you sure you want to delete this coupon?',
+          confirmLabel: 'Delete',
+        }))
+      )
+        return;
       const deleted = coupons.find((c) => c.id === couponId);
 
       await offlineMutate({
@@ -370,7 +379,12 @@ function CouponsPage(): React.ReactElement {
 
   const handleBulkDelete = useCallback(async (): Promise<void> => {
     if (selectedIds.length === 0 || !currentStore) return;
-    if (!window.confirm(`Are you sure you want to delete ${selectedIds.length} coupons?`)) return;
+    const ok = await confirmAction({
+      title: 'Delete coupons',
+      message: `Are you sure you want to delete ${selectedIds.length} coupons?`,
+      confirmLabel: 'Delete',
+    });
+    if (!ok) return;
     const ids = selectedIds;
 
     const res = await offlineMutate({

@@ -402,7 +402,7 @@ function ActivityRow({
 
           {/* Expanded: show changes */}
           {expanded && entry.changes && Object.keys(entry.changes).length > 0 && (
-            <div className="mt-2 p-2 bg-gray-50 dark:bg-gray-900 rounded text-xs space-y-1">
+            <div className="mt-2 p-2 bg-gray-50 dark:bg-gray-900 rounded-lg text-xs space-y-1">
               {Object.entries(entry.changes).map(([field, change]) => (
                 <div key={field} className="flex items-center gap-2">
                   <span className="text-gray-500 dark:text-gray-400 font-medium">{field}:</span>

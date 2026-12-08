@@ -120,7 +120,7 @@ export function ProductEditShippingTab({
             name="virtual"
             checked={formData.virtual}
             onChange={onInputChange}
-            className="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500 dark:bg-gray-700"
+            className="rounded-lg border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500 dark:bg-gray-700"
           />
           <span className="text-sm text-gray-700 dark:text-gray-300">Virtual product</span>
         </label>
@@ -131,7 +131,7 @@ export function ProductEditShippingTab({
             name="downloadable"
             checked={formData.downloadable}
             onChange={onInputChange}
-            className="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500 dark:bg-gray-700"
+            className="rounded-lg border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500 dark:bg-gray-700"
           />
           <span className="text-sm text-gray-700 dark:text-gray-300">Downloadable product</span>
         </label>

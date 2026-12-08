@@ -47,7 +47,7 @@ function StoreSelector(): React.ReactElement | null {
       </select>
       <button
         onClick={handleAddStore}
-        className="p-1.5 rounded text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors"
+        className="p-1.5 rounded-lg text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors"
         title="Add Store"
         aria-label="Add new store"
       >

@@ -566,7 +566,7 @@ function BulkGenerateCouponsModal({
                   type="checkbox"
                   checked={formData.individual_use}
                   onChange={(e) => updateFormData({ individual_use: e.target.checked })}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
                 />
                 <span className="text-sm text-gray-700 dark:text-gray-300">
                   Individual use only
@@ -577,7 +577,7 @@ function BulkGenerateCouponsModal({
                   type="checkbox"
                   checked={formData.free_shipping}
                   onChange={(e) => updateFormData({ free_shipping: e.target.checked })}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
                 />
                 <span className="text-sm text-gray-700 dark:text-gray-300">
                   Allow free shipping
@@ -588,7 +588,7 @@ function BulkGenerateCouponsModal({
                   type="checkbox"
                   checked={formData.exclude_sale_items}
                   onChange={(e) => updateFormData({ exclude_sale_items: e.target.checked })}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
                 />
                 <span className="text-sm text-gray-700 dark:text-gray-300">Exclude sale items</span>
               </label>

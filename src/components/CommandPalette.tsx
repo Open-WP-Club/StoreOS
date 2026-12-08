@@ -532,8 +532,7 @@ function CommandPalette(): React.ReactElement | null {
         </button>
         <div className="flex-1" />
         <div className="px-4 text-xs text-gray-500 dark:text-gray-400">
-          <kbd className="px-1.5 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-xs">Tab</kbd> to
-          switch
+          <kbd className="kbd">Tab</kbd> to switch
         </div>
       </div>
 
@@ -616,9 +615,7 @@ function CommandPalette(): React.ReactElement | null {
                         {item.shortcut.split(' ').map((key, i) => (
                           <React.Fragment key={i}>
                             {i > 0 && <ArrowRight className="w-3 h-3 text-gray-300" />}
-                            <kbd className="px-1.5 py-0.5 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded text-xs text-gray-500 dark:text-gray-400">
-                              {key}
-                            </kbd>
+                            <kbd className="kbd">{key}</kbd>
                           </React.Fragment>
                         ))}
                       </div>
@@ -636,28 +633,20 @@ function CommandPalette(): React.ReactElement | null {
         <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-white dark:bg-gray-600 border border-gray-300 dark:border-gray-500 rounded text-xs">
-                ↑↓
-              </kbd>
+              <kbd className="kbd">↑↓</kbd>
               Navigate
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-white dark:bg-gray-600 border border-gray-300 dark:border-gray-500 rounded text-xs">
-                ↵
-              </kbd>
+              <kbd className="kbd">↵</kbd>
               Select
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-white dark:bg-gray-600 border border-gray-300 dark:border-gray-500 rounded text-xs">
-                ESC
-              </kbd>
+              <kbd className="kbd">ESC</kbd>
               Close
             </span>
           </div>
           <span className="flex items-center gap-1">
-            <kbd className="px-1.5 py-0.5 bg-white dark:bg-gray-600 border border-gray-300 dark:border-gray-500 rounded text-xs">
-              {getShortcutDisplay(['cmd+k', 'ctrl+k'])}+K
-            </kbd>
+            <kbd className="kbd">{getShortcutDisplay(['cmd+k', 'ctrl+k'])}+K</kbd>
           </span>
         </div>
       </div>

@@ -1,6 +1,11 @@
 import '@testing-library/jest-dom/vitest';
 import { vi } from 'vitest';
 
+// ConfirmDialog is awaited imperatively; page/hook tests answer it through window.confirm.
+vi.mock('./src/components/confirmAction', () => ({
+  confirmAction: async (o: { message?: string }) => window.confirm(o.message),
+}));
+
 // Ensure TextEncoder/TextDecoder survive jsdom environment
 if (typeof globalThis.TextEncoder === 'undefined') {
   const { TextEncoder, TextDecoder } = await import('util');
@@ -102,14 +107,25 @@ Object.defineProperty(window, 'location', {
 // jsdom emits these via window._virtualConsole as "jsdomError" events.
 const originalConsoleError = console.error;
 console.error = (...args: unknown[]) => {
-  const message = typeof args[0] === 'string' ? args[0] : args[0] instanceof Error ? args[0].message : String(args[0]);
+  const message =
+    typeof args[0] === 'string'
+      ? args[0]
+      : args[0] instanceof Error
+        ? args[0].message
+        : String(args[0]);
   if (message.includes('Not implemented: navigation')) return;
   originalConsoleError.apply(console, args);
 };
 
 // Also suppress at the jsdom virtual console level
-if (typeof window !== 'undefined' && (window as unknown as Record<string, unknown>)._virtualConsole) {
-  const vc = (window as unknown as Record<string, unknown>)._virtualConsole as { on: (event: string, handler: (error: Error) => void) => void; removeAllListeners: (event: string) => void };
+if (
+  typeof window !== 'undefined' &&
+  (window as unknown as Record<string, unknown>)._virtualConsole
+) {
+  const vc = (window as unknown as Record<string, unknown>)._virtualConsole as {
+    on: (event: string, handler: (error: Error) => void) => void;
+    removeAllListeners: (event: string) => void;
+  };
   vc.removeAllListeners('jsdomError');
   vc.on('jsdomError', (error: Error) => {
     if (error.message?.includes('Not implemented: navigation')) return;

@@ -225,7 +225,7 @@ function TaxRatesTab({
                   type="checkbox"
                   checked={rateForm.compound}
                   onChange={(e) => onRateFormChange({ ...rateForm, compound: e.target.checked })}
-                  className="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500"
+                  className="rounded-lg border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500"
                 />
                 Compound
               </label>
@@ -234,7 +234,7 @@ function TaxRatesTab({
                   type="checkbox"
                   checked={rateForm.shipping}
                   onChange={(e) => onRateFormChange({ ...rateForm, shipping: e.target.checked })}
-                  className="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500"
+                  className="rounded-lg border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500"
                 />
                 Apply to shipping
               </label>
@@ -337,7 +337,7 @@ function TaxRatesTab({
                     {rate._pending && <PendingBadge />}
                   </td>
                   <td className="px-4 py-3">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300">
                       {rate.class || 'standard'}
                     </span>
                   </td>
@@ -347,12 +347,12 @@ function TaxRatesTab({
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
                       {rate.compound && (
-                        <span className="text-xs bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 px-1.5 py-0.5 rounded">
+                        <span className="text-xs bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 px-1.5 py-0.5 rounded-full">
                           Compound
                         </span>
                       )}
                       {rate.shipping && (
-                        <span className="text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 px-1.5 py-0.5 rounded">
+                        <span className="text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 px-1.5 py-0.5 rounded-full">
                           Shipping
                         </span>
                       )}
@@ -360,12 +360,12 @@ function TaxRatesTab({
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
-                      <button onClick={() => onEditRate(rate)} className="btn-icon p-1.5">
+                      <button onClick={() => onEditRate(rate)} className="btn-icon btn-icon-sm">
                         <Edit className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => onDeleteRate(rate.id)}
-                        className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1.5"
+                        className="btn-icon btn-icon-sm hover:text-red-600 dark:hover:text-red-400"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

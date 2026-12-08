@@ -227,7 +227,7 @@ export function POSCart({
                 <button
                   onClick={() => removeFromCart(item.product.id)}
                   aria-label={`Премахни ${item.product.name}`}
-                  className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1"
+                  className="btn-icon btn-icon-sm hover:text-red-600 dark:hover:text-red-400"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -276,7 +276,7 @@ export function POSCart({
                     })
                   }
                   placeholder="Отстъпка арт."
-                  className="input flex-1 min-w-0 text-xs py-1"
+                  className="input flex-1 min-w-0 text-xs input-sm"
                 />
                 <select
                   aria-label="Тип отстъпка за артикул"
@@ -287,7 +287,7 @@ export function POSCart({
                       value: item.discount?.value ?? 0,
                     })
                   }
-                  className="input text-xs py-1"
+                  className="input text-xs input-sm"
                 >
                   <option value="percent">%</option>
                   <option value="fixed">{currencySymbol || 'fixed'}</option>

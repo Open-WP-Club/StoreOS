@@ -119,7 +119,7 @@ function CustomerProfileExtras({ customer, storeId, orders }: Props): React.Reac
             value={tag}
             onChange={(e) => setTag(e.target.value)}
             placeholder="Add tag"
-            className="input flex-1 py-1"
+            className="input flex-1 input-sm"
           />
           <button type="submit" className="btn btn-sm btn-primary">
             Add
@@ -137,7 +137,7 @@ function CustomerProfileExtras({ customer, storeId, orders }: Props): React.Reac
           onChange={(e) => setNotes(storeId, customer.id, e.target.value)}
           onBlur={push}
           rows={3}
-          className="input w-full py-1"
+          className="input w-full input-sm"
         />
       </div>
     </div>

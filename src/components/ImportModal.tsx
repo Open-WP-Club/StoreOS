@@ -210,7 +210,7 @@ export default function ImportModal({
                       <td className="py-2 pr-3">{d.line}</td>
                       <td className="pr-3 break-all">{d.sku}</td>
                       <td className="pr-3">
-                        <span className={`px-2 py-0.5 rounded text-xs ${BADGE[d.action]}`}>
+                        <span className={`px-2 py-0.5 rounded-full text-xs ${BADGE[d.action]}`}>
                           {d.action}
                         </span>
                       </td>
@@ -244,9 +244,9 @@ export default function ImportModal({
 
         {progress && (
           <div>
-            <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded">
+            <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded-lg">
               <div
-                className="h-2 bg-blue-600 rounded"
+                className="h-2 bg-blue-600 rounded-lg"
                 style={{ width: `${(progress.done / Math.max(progress.total, 1)) * 100}%` }}
               />
             </div>

@@ -51,7 +51,7 @@ export function ImageLightbox({ images, initialIndex, onClose }: ImageLightboxPr
     >
       <button
         onClick={onClose}
-        className="absolute top-2 right-2 z-10 p-2 bg-black/50 rounded-full text-white hover:bg-black/70 transition-colors"
+        className="absolute top-2 right-2 z-10 p-2 bg-black/50 rounded-lg text-white hover:bg-black/70 transition-colors"
         aria-label="Close lightbox"
       >
         <X className="w-6 h-6" />

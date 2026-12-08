@@ -158,7 +158,7 @@ const SettingsBackup = memo(function SettingsBackup({ language, showToast }: Set
               aria-label={t('includeProducts', language)}
               checked={includeProducts}
               onChange={(e) => setIncludeProducts(e.target.checked)}
-              className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              className="w-4 h-4 rounded-lg border-gray-300 text-blue-600 focus:ring-blue-500"
             />
             <div>
               <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
