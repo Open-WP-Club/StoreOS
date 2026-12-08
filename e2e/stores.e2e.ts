@@ -42,10 +42,7 @@ test('setup form: bad key is rejected, then add, edit and remove a store', async
   await mock.close();
 });
 
-// APP BUG: DataManager and the pages select the stable `getCurrentStore` function from
-// useStoreConfig, not `currentStoreId`, so changing the header "Store:" select re-renders neither.
-// Store B is never requested and Store A's catalog stays on screen under Store B's name.
-test.fixme("switching stores shows that store's products and writes go to it only", async () => {
+test("switching stores shows that store's products and writes go to it only", async () => {
   const a = await startMockWoo({ orders: 1, products: 2, customers: 1 });
   const b = await startMockWoo({ orders: 1, products: 2, customers: 1 });
   a.seed.products[0]!.name = 'Alpha Widget';

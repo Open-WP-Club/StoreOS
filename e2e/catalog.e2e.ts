@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { test } from './app';
 import { open, goto, body } from './journey';
 import type { Item } from './mockWoo';
@@ -25,9 +25,7 @@ test('product edit page: change name, price, SKU and stock', async () => {
   await done();
 });
 
-// APP BUG: useProductEditForm saves to the server but never writes the response to useCache, so the
-// Products list keeps the old name/price/SKU until a later sync.
-test.fixme('products list shows what was just saved on the edit page', async () => {
+test('products list shows what was just saved on the edit page', async () => {
   const { page, done } = await open();
   await goto(page, 'products/1');
   await page.getByLabel(/Product Name/).fill('Edited Widget');
@@ -160,24 +158,17 @@ test('attributes: create attribute and term, rename and delete them', async () =
   await expect(page.getByText('(red)')).toBeVisible();
   const term = mock.terms[attr.id!]![0]!;
 
-  // The row icon buttons have no accessible name; pick the innermost row, edit then delete.
-  const rowOf = (marker: Locator) =>
-    page
-      .locator('div')
-      .filter({ has: marker })
-      .filter({ has: page.getByRole('button') })
-      .last();
-  await rowOf(page.getByText('(red)')).getByRole('button').first().click();
+  await page.getByRole('button', { name: 'Edit term Red' }).click();
   await page.getByPlaceholder('e.g., Red, Large').fill('Crimson');
   await page.getByRole('button', { name: 'Update', exact: true }).click();
   expect(await body(mock, 'PUT', `${termsPath}/${term.id}`)).toMatchObject({ name: 'Crimson' });
   const crimson = page.getByText('Crimson', { exact: true });
   await expect(crimson).toBeVisible();
-  await rowOf(crimson).getByRole('button').last().click();
+  await page.getByRole('button', { name: 'Delete term Crimson' }).click();
   await page.getByRole('button', { name: 'Delete', exact: true }).last().click();
   await expect.poll(() => mock.terms[attr.id!]).toHaveLength(0);
 
-  await header.getByRole('button').last().click();
+  await page.getByRole('button', { name: 'Delete attribute Color' }).click();
   await page.getByRole('button', { name: 'Delete', exact: true }).last().click();
   await expect(page.getByText('Attribute deleted')).toBeVisible();
   expect(mock.attributes).toHaveLength(0);

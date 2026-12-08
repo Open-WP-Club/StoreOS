@@ -569,7 +569,11 @@ function AttributesPage(): React.ReactElement {
                         Term
                       </button>
                     )}
-                    <button onClick={() => handleEditAttr(attr)} className="btn-icon p-1.5">
+                    <button
+                      onClick={() => handleEditAttr(attr)}
+                      aria-label={`Edit attribute ${attr.name}`}
+                      className="btn-icon p-1.5"
+                    >
                       <Edit className="w-4 h-4" />
                     </button>
                     <button
@@ -581,6 +585,7 @@ function AttributesPage(): React.ReactElement {
                           termId: null,
                         })
                       }
+                      aria-label={`Delete attribute ${attr.name}`}
                       className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1.5"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -622,6 +627,7 @@ function AttributesPage(): React.ReactElement {
                             <div className="flex items-center gap-1">
                               <button
                                 onClick={() => handleEditTerm(attr.id, term)}
+                                aria-label={`Edit term ${term.name}`}
                                 className="btn-icon p-1"
                               >
                                 <Edit className="w-3.5 h-3.5" />
@@ -635,6 +641,7 @@ function AttributesPage(): React.ReactElement {
                                     termId: term.id,
                                   })
                                 }
+                                aria-label={`Delete term ${term.name}`}
                                 className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />

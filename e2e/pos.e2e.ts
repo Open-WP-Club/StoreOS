@@ -121,10 +121,7 @@ test('POS: barcode scan, variation picker and variation SKU search sell the righ
   await done();
 });
 
-// APP BUG: the POS search box is autofocused, useBarcodeScanner ignores bursts typed into text
-// inputs, and the box's Enter handler matches SKU only. So on a freshly opened POS, scanning a
-// product whose barcode is in meta (_barcode/_ean/...) reports "not found".
-test.fixme('POS: scanning a meta barcode works with the search box focused', async () => {
+test('POS: scanning a meta barcode works with the search box focused', async () => {
   const { page, done } = await openPos((m) => {
     m.seed.products[0]!.meta_data = [{ key: '_barcode', value: '4006381333931' }];
   });
