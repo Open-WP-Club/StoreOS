@@ -1,5 +1,6 @@
 import type { ApiResponse } from '../types';
 import type WooCommerceService from '../services/woocommerce';
+import { tx } from './i18n';
 
 type Result = { success: boolean; error?: string };
 type Meta = Array<{ key?: string; value?: unknown }> | undefined;
@@ -60,7 +61,7 @@ export async function createProductOnce(
   const clientId = clientIdOf(d.meta_data as Meta);
   const sku = typeof d.sku === 'string' ? d.sku.trim() : '';
   if (!sku && !clientId) {
-    return { success: false, error: 'Refusing unguarded product create (no SKU or client id)' };
+    return { success: false, error: tx('settings.refusingUnguardedProductCreateNo') };
   }
   if (sku) {
     const r = await service.getProducts({ sku });
@@ -157,7 +158,7 @@ export async function createOrderOnce(
   queuedAt: number
 ): Promise<Result> {
   const clientId = clientIdOf(d.meta_data as Meta);
-  if (!clientId) return { success: false, error: 'Refusing unguarded order create (no client id)' };
+  if (!clientId) return { success: false, error: tx('settings.refusingUnguardedOrderCreateNo') };
   const after = new Date(queuedAt - MARGIN_MS).toISOString();
   const r = await findByClientId(
     (page) => service.getOrders({ after, per_page: PAGE, page, orderby: 'date', order: 'desc' }),

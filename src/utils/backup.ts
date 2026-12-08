@@ -21,6 +21,7 @@ import useTheme from '../stores/themeStore';
 import useSearch from '../stores/searchStore';
 import useOffline from '../stores/offlineStore';
 import useCache from '../stores/cacheStore';
+import { tx } from './i18n';
 
 // ============================================
 // Types
@@ -98,7 +99,7 @@ export async function encryptCredentials(
   backup: BackupData,
   passphrase: string
 ): Promise<BackupData> {
-  if (!passphrase) throw new Error('Passphrase required');
+  if (!passphrase) throw new Error(tx('settings.passphraseRequired'));
   const creds: Credentials = {};
   for (const st of useStoreConfig.getState().stores) {
     creds[st.id] = { consumerKey: st.consumerKey, consumerSecret: st.consumerSecret };
@@ -144,7 +145,7 @@ export async function decryptCredentials(
     );
     creds = JSON.parse(new TextDecoder().decode(plain)) as Credentials;
   } catch {
-    throw new Error('Wrong passphrase or corrupted backup');
+    throw new Error(tx('settings.wrongPassphraseOrCorruptedBackup'));
   }
   const stores = (backup.data.storeConfig.stores as Array<{ id: string }>).map((st) => ({
     ...st,
@@ -273,12 +274,12 @@ export function readBackupFile(file: File): Promise<BackupData> {
         const validated = validateBackup(parsed);
         resolve(validated);
       } catch (error) {
-        reject(error instanceof Error ? error : new Error('Failed to parse backup file'));
+        reject(error instanceof Error ? error : new Error(tx('settings.failedToParseBackupFile')));
       }
     };
 
     reader.onerror = () => {
-      reject(new Error('Failed to read file'));
+      reject(new Error(tx('settings.failedToReadFile')));
     };
 
     reader.readAsText(file);
@@ -304,21 +305,21 @@ function sameOrigin(a: unknown, b: unknown): boolean {
 
 function validateBackup(data: unknown): BackupData {
   if (!data || typeof data !== 'object') {
-    throw new Error('Invalid backup: not an object');
+    throw new Error(tx('settings.invalidBackupNotAnObject'));
   }
 
   const obj = data as Record<string, unknown>;
 
   if (obj.appName !== 'StoreOS - Built for WooCommerce') {
-    throw new Error('Invalid backup: wrong application');
+    throw new Error(tx('settings.invalidBackupWrongApplication'));
   }
 
   if (!obj.version || typeof obj.version !== 'string') {
-    throw new Error('Invalid backup: missing version');
+    throw new Error(tx('settings.invalidBackupMissingVersion'));
   }
 
   if (!obj.data || typeof obj.data !== 'object') {
-    throw new Error('Invalid backup: missing data section');
+    throw new Error(tx('settings.invalidBackupMissingDataSection'));
   }
 
   return data as BackupData;
@@ -337,12 +338,12 @@ export async function verifyBackupText(
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new Error('Invalid backup: not valid JSON');
+    throw new Error(tx('settings.invalidBackupNotValidJson'));
   }
   let backup = validateBackup(parsed);
   const encrypted = !!backup.data.encryptedCredentials;
   if (encrypted) {
-    if (!passphrase) throw new Error('Passphrase required to verify encrypted backup');
+    if (!passphrase) throw new Error(tx('settings.passphraseRequiredToVerifyEncrypted'));
     backup = await decryptCredentials(backup, passphrase);
   }
   return { createdAt: backup.createdAt, storesCount: backup.storesCount, encrypted };

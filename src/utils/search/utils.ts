@@ -2,6 +2,7 @@ import type { WooCommerceProduct, WooCommerceOrder, WooCommerceCustomer } from '
 import { searchProducts } from './products';
 import { searchOrders } from './orders';
 import { searchCustomers } from './customers';
+import { tx } from '../i18n';
 
 /**
  * Universal search result item with type information
@@ -41,7 +42,7 @@ export function universalSearch(
       id: p.id,
       type: 'product' as const,
       title: p.name,
-      subtitle: p.sku ? `SKU: ${p.sku}` : `$${p.price}`,
+      subtitle: p.sku ? tx('orders.sku', p.sku) : `$${p.price}`,
       score: p._searchScore,
       data: p,
     }));

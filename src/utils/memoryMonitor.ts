@@ -7,6 +7,7 @@
 
 import useCache from '../stores/cacheStore';
 import useNotifications from '../stores/notificationStore';
+import { tx } from './i18n';
 
 // Memory thresholds (in bytes)
 const MB = 1024 * 1024;
@@ -105,15 +106,15 @@ export function startMemoryMonitor(): void {
     if (status === 'critical') {
       useNotifications.getState().addNotification({
         type: 'info',
-        title: 'High Memory Usage',
-        body: `Memory at ${formatBytes(currentMemory.usedJSHeapSize)} — old cache cleared automatically.`,
+        title: tx('settings.highMemoryUsage'),
+        body: tx('settings.memoryAtOldCacheCleared', formatBytes(currentMemory.usedJSHeapSize)),
       });
       await clearOldCache(true);
     } else if (status === 'high') {
       useNotifications.getState().addNotification({
         type: 'info',
-        title: 'Memory Pressure',
-        body: `Memory at ${formatBytes(currentMemory.usedJSHeapSize)} — clearing stale cache.`,
+        title: tx('settings.memoryPressure'),
+        body: tx('settings.memoryAtClearingStaleCache', formatBytes(currentMemory.usedJSHeapSize)),
       });
       await clearOldCache(false);
     }

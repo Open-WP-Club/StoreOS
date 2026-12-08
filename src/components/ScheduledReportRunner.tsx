@@ -6,6 +6,7 @@ import { exportReportToPDF, type PDFColumn } from '../utils/pdfExport';
 import { isDue, lastSlot, reportPeriod } from '../utils/reportSchedule';
 import { orderReportRows, posReportRows, type ReportRow } from '../utils/reportRows';
 import type { RecentTransaction } from '../hooks/usePOSDailyReport';
+import { tx } from '../utils/i18n';
 
 const CHECK_MS = 60_000;
 const POS_KEY = 'pos_recent_transactions'; // same storage usePOSDailyReport reads
@@ -28,10 +29,30 @@ function collectRows(type: string, start: number, end: number): ReportRow[] {
 }
 
 const COLUMNS: PDFColumn<ReportRow>[] = [
-  { key: 'ref', label: 'Order' },
-  { key: 'time', label: 'Time' },
-  { key: 'detail', label: 'Status / Payment' },
-  { key: 'total', label: 'Total' },
+  {
+    key: 'ref',
+    get label() {
+      return tx('settings.order');
+    },
+  },
+  {
+    key: 'time',
+    get label() {
+      return tx('settings.time');
+    },
+  },
+  {
+    key: 'detail',
+    get label() {
+      return tx('settings.statusPayment');
+    },
+  },
+  {
+    key: 'total',
+    get label() {
+      return tx('pos.total');
+    },
+  },
 ];
 
 async function runOnce(now: Date): Promise<void> {
@@ -62,8 +83,8 @@ async function runOnce(now: Date): Promise<void> {
       rows,
       COLUMNS,
       [
-        { label: 'Orders', value: String(rows.length) },
-        { label: 'Revenue', value: revenue.toFixed(2) },
+        { label: tx('pos.orders2'), value: String(rows.length) },
+        { label: tx('analytics.revenue'), value: revenue.toFixed(2) },
       ],
       {
         title,
@@ -80,7 +101,9 @@ async function runOnce(now: Date): Promise<void> {
   if (cfg.notify) {
     api.showNotification({
       title,
-      body: res.success ? `Saved ${name}` : `Report failed: ${res.error ?? 'unknown error'}`,
+      body: res.success
+        ? tx('settings.saved', name)
+        : tx('settings.reportFailed', res.error ?? 'unknown error'),
     });
   }
 }

@@ -9,6 +9,7 @@ import type {
   OnBatchLoaded,
 } from '../../types';
 import { normalizeStoreUrl } from '../../utils/urlPatterns';
+import { tx } from '../../utils/i18n';
 
 // ============================================
 // Internal Types
@@ -77,7 +78,7 @@ export class WooCommerceServiceBase {
   protected readonly BATCH_SIZE = 100;
 
   constructor(storeConfig: WooCommerceStore) {
-    if (!storeConfig) throw new Error('Store configuration is required');
+    if (!storeConfig) throw new Error(tx('settings.storeConfigurationIsRequired'));
     this.storeConfig = storeConfig;
   }
 
@@ -106,13 +107,21 @@ export class WooCommerceServiceBase {
     const e = error as WooCommerceApiError;
     const status = e?.response?.status;
     if (status === 401 || status === 403) {
-      return { success: false, error: 'Invalid credentials', code: 'invalid_credentials' };
+      return {
+        success: false,
+        error: tx('settings.invalidCredentials'),
+        code: 'invalid_credentials',
+      };
     }
     if (e?.code === 'ECONNABORTED' || e?.code === 'ETIMEDOUT') {
-      return { success: false, error: 'Request timed out', code: 'timeout' };
+      return { success: false, error: tx('settings.requestTimedOut'), code: 'timeout' };
     }
     if (!e?.response && (e?.code === 'ERR_NETWORK' || e?.message === 'Network Error')) {
-      return { success: false, error: 'Network error - check your connection', code: 'offline' };
+      return {
+        success: false,
+        error: tx('settings.networkErrorCheckYourConnection'),
+        code: 'offline',
+      };
     }
     return { success: false, error: this.getErrorMessage(e) };
   }
@@ -171,7 +180,7 @@ export class WooCommerceServiceBase {
 
       do {
         if (cancelCheck && cancelCheck()) {
-          return { success: false, error: 'Loading cancelled', cancelled: true };
+          return { success: false, error: tx('settings.loadingCancelled'), cancelled: true };
         }
 
         const response: WooCommerceApiResponse<T[]> = await api.get(endpoint, {
@@ -179,7 +188,7 @@ export class WooCommerceServiceBase {
           page,
         });
 
-        if (!response.data) return { success: false, error: 'No data received' };
+        if (!response.data) return { success: false, error: tx('settings.noDataReceived') };
 
         allItems = [...allItems, ...response.data];
 

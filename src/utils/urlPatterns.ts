@@ -1,4 +1,4 @@
-/**
+import { tx } from './i18n'; /**
  * URL Pattern Utilities
  * Uses the native URLPattern API (Node.js 24+, Chromium 144+) for efficient URL validation
  * and parsing of WooCommerce API endpoints.
@@ -49,7 +49,7 @@ export function validateStoreUrl(url: string): StoreUrlValidation {
     if (!result) {
       return {
         isValid: false,
-        error: 'Invalid URL format. Must be http:// or https://',
+        error: tx('settings.invalidUrlFormatMustBe'),
       };
     }
 
@@ -63,7 +63,7 @@ export function validateStoreUrl(url: string): StoreUrlValidation {
   } catch (error) {
     return {
       isValid: false,
-      error: error instanceof Error ? error.message : 'Invalid URL',
+      error: error instanceof Error ? error.message : tx('settings.invalidUrl'),
     };
   }
 }

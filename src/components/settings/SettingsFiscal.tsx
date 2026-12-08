@@ -9,6 +9,7 @@ import {
   retryPending,
   type FiscalConfig,
 } from '../../utils/fiscal';
+import { tx } from '../../utils/i18n';
 
 const input = 'input';
 const btn = 'btn btn-secondary';
@@ -46,7 +47,7 @@ const SettingsFiscal = memo(function SettingsFiscal() {
       <div className="flex items-center gap-3 mb-4">
         <Receipt className="w-5 h-5 text-gray-500" />
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-          Фискално устройство (ФУ / НАП)
+          {tx('settings.fiscalPrinterNraBulgaria')}
         </h2>
       </div>
       <div className="space-y-3 text-sm text-gray-700 dark:text-gray-300">
@@ -56,18 +57,18 @@ const SettingsFiscal = memo(function SettingsFiscal() {
             checked={fiscal.enabled}
             onChange={(e) => setFiscal({ enabled: e.target.checked })}
           />
-          Издавай фискален бон при продажба в брой / с карта (Datecs FP, сериен порт)
+          {tx('settings.issueAFiscalReceiptFor')}
         </label>
         <div className="flex flex-wrap gap-3 items-center">
           <input
-            aria-label="Порт"
+            aria-label={tx('settings.port')}
             className={`${input} w-48`}
-            placeholder="/dev/ttyUSB0 или COM3"
+            placeholder={tx('settings.devTtyusb0OrCom3')}
             value={fiscal.port}
             onChange={(e) => setFiscal({ port: e.target.value.trim() })}
           />
           <select
-            aria-label="Скорост"
+            aria-label={tx('settings.baudRate')}
             className={input}
             value={fiscal.baud}
             onChange={(e) => setFiscal({ baud: Number(e.target.value) })}
@@ -79,72 +80,67 @@ const SettingsFiscal = memo(function SettingsFiscal() {
             ))}
           </select>
           <input
-            aria-label="Оператор"
+            aria-label={tx('settings.operator')}
             className={`${input} w-20`}
-            placeholder="Оператор"
+            placeholder={tx('settings.operator')}
             value={fiscal.operator}
             onChange={(e) => setFiscal({ operator: e.target.value.replace(/\D/g, '') })}
           />
           <input
-            aria-label="Парола на оператора"
+            aria-label={tx('settings.operatorPassword')}
             type="password"
             className={`${input} w-28`}
-            placeholder="Парола"
+            placeholder={tx('settings.password')}
             value={fiscal.password}
             onChange={(e) => setFiscal({ password: e.target.value.replace(/\D/g, '') })}
           />
         </div>
         <label className="flex items-center gap-3">
           <input
-            aria-label="ДДС групи"
+            aria-label={tx('settings.vatGroups')}
             className={`${input} w-48`}
             value={fiscal.vatMap}
             onChange={(e) => setFiscal({ vatMap: e.target.value })}
           />
-          ДДС групи (ставка=буква, напр. 20=Б,9=В,0=А) - трябва да съвпадат с програмирането на ФУ
+          {tx('settings.vatGroupsRateLetterE')}
         </label>
         <div className="flex gap-2">
           <button className={btn} disabled={busy || !fiscal.port} onClick={report('X')}>
-            X отчет
+            {tx('settings.xReport')}
           </button>
           <button
             className={btn}
             disabled={busy || !fiscal.port}
             onClick={() => {
-              if (window.confirm('Z отчетът приключва фискалния ден. Продължи?'))
-                void report('Z')();
+              if (window.confirm(tx('settings.theZReportClosesThe'))) void report('Z')();
             }}
           >
-            Z отчет
+            {tx('settings.zReport')}
           </button>
         </div>
         {msg && <p>{msg}</p>}
         {pending.length > 0 && (
           <div className="border border-amber-300 dark:border-amber-600 rounded-lg p-3 space-y-2">
             <p className="font-medium">
-              Неиздадени фискални бонове: {pending.length}. Продажбите са запазени в магазина.
+              {tx('settings.fiscalReceiptsNotIssuedThe', pending.length)}
             </p>
             {pending.map((p) => (
               <div key={p.id} className="flex flex-wrap items-center gap-2">
                 <span className="flex-1 min-w-48">
-                  {p.sale.lines.length} арт. - {p.error}
-                  {p.ambiguous && ' (НЕЯСНО дали е отпечатан - провери устройството)'}
+                  {tx('settings.items', p.sale.lines.length, p.error)}
+                  {p.ambiguous && tx('settings.unclearWhetherItPrintedCheck')}
                 </span>
                 {p.ambiguous && (
                   <button
                     className={btn}
                     onClick={() => {
-                      if (
-                        window.confirm(
-                          'Проверих устройството: бонът НЕ е отпечатан. Позволи повторен опит?'
-                        )
-                      ) {
+                      if (window.confirm(tx('settings.iCheckedTheDeviceThe'))) {
                         confirmNotPrinted(p.id);
                         setPending(loadPending());
                       }
                     }}
                   >
-                    Проверено - не е отпечатан
+                    {tx('settings.checkedNotPrinted')}
                   </button>
                 )}
                 <button
@@ -154,7 +150,7 @@ const SettingsFiscal = memo(function SettingsFiscal() {
                     setPending(loadPending());
                   }}
                 >
-                  Премахни
+                  {tx('settings.remove')}
                 </button>
               </div>
             ))}
@@ -168,13 +164,12 @@ const SettingsFiscal = memo(function SettingsFiscal() {
                 })
               }
             >
-              Опитай отново
+              {tx('settings.tryAgain')}
             </button>
           </div>
         )}
         <p className="text-xs text-gray-500 dark:text-gray-400">
-          Нетествано с реално фискално устройство. Проверете командите и ДДС буквите по
-          ръководството на вашия модел.
+          {tx('settings.notTestedWithAReal')}
         </p>
       </div>
     </section>

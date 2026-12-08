@@ -4,6 +4,7 @@ import * as manage from './manage';
 import * as orders from './orders';
 import * as pos from './pos';
 import * as products from './products';
+import * as settings from './settings';
 import * as status from './status';
 
 export const en = {
@@ -13,6 +14,7 @@ export const en = {
   ...orders.en,
   ...pos.en,
   ...products.en,
+  ...settings.en,
   ...status.en,
 };
 export const bg: Record<keyof typeof en, string> = {
@@ -22,5 +24,6 @@ export const bg: Record<keyof typeof en, string> = {
   ...orders.bg,
   ...pos.bg,
   ...products.bg,
+  ...settings.bg,
   ...status.bg,
 };

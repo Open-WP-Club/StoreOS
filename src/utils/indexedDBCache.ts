@@ -1,4 +1,4 @@
-/**
+import { tx } from './i18n'; /**
  * IndexedDB Cache Utility
  * Provides persistent storage for WooCommerce data with much larger capacity than localStorage
  */
@@ -90,7 +90,7 @@ const recoverFromCorruption = async (): Promise<boolean> => {
       const deleteRequest = indexedDB.deleteDatabase(DB_NAME);
       deleteRequest.onsuccess = () => resolve();
       deleteRequest.onerror = () => reject(deleteRequest.error);
-      deleteRequest.onblocked = () => reject(new Error('Database deletion blocked'));
+      deleteRequest.onblocked = () => reject(new Error(tx('settings.databaseDeletionBlocked')));
     });
 
     // Wait a bit before recreating
@@ -139,7 +139,7 @@ const migrateBlobsToItems = (tx: IDBTransaction): void => {
  */
 const initDB = async (): Promise<IDBDatabase> => {
   if (!checkIndexedDBAvailability()) {
-    throw new Error('IndexedDB is not available');
+    throw new Error(tx('settings.indexeddbIsNotAvailable'));
   }
 
   if (dbInstance) {

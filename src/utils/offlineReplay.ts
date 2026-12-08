@@ -22,6 +22,7 @@ import type {
   PendingOperation,
 } from '../types';
 import type WooCommerceService from '../services/woocommerce';
+import { tx } from './i18n';
 
 type Result = {
   success: boolean;
@@ -59,7 +60,7 @@ async function runBatch(
     batchErrorIds(res.data, 'update').length +
     deleteFailed.length;
   return failed > 0
-    ? { success: false, error: `${failed} batch item(s) failed` }
+    ? { success: false, error: tx('settings.batchItemSFailed', failed) }
     : { success: true };
 }
 
@@ -104,7 +105,7 @@ export async function replayOperation(
     isPlaceholderId(d.productId) ||
     isPlaceholderId(d.attributeId)
   ) {
-    return { success: false, error: 'Refusing to sync a pending placeholder id' };
+    return { success: false, error: tx('settings.refusingToSyncAPending') };
   }
   // Edits made elsewhere since queueing: hold the op instead of overwriting them.
   const split = await splitBatch(service, operation);
@@ -118,7 +119,7 @@ export async function replayOperation(
     return res.success ? { ...res, held: split.held } : res;
   }
   const conflict = await detectConflict(service, operation);
-  if (conflict) return { success: false, error: 'Changed on the server', conflict };
+  if (conflict) return { success: false, error: tx('settings.changedOnTheServer'), conflict };
   switch (operation.type) {
     case 'create_order':
       return typeof d.clientId === 'string'
@@ -191,7 +192,7 @@ export async function replayOperation(
       if (!res.success) return okIfGone(res);
       const failed = batchErrorIds(res.data, 'update').length;
       return failed
-        ? { success: false, error: `${failed} batch item(s) failed` }
+        ? { success: false, error: tx('settings.batchItemSFailed', failed) }
         : { success: true };
     }
     case 'create_variation':
@@ -210,6 +211,6 @@ export async function replayOperation(
       );
     }
     default:
-      return { success: false, error: 'Unknown operation type' };
+      return { success: false, error: tx('settings.unknownOperationType') };
   }
 }

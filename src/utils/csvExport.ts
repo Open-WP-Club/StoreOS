@@ -1,4 +1,4 @@
-/**
+import { tx } from './i18n'; /**
  * Utility functions for exporting data to CSV format
  */
 
@@ -123,7 +123,7 @@ export function exportToCSV<T extends object>(
   const csvContent = convertToCSV(data, columns);
 
   if (!csvContent) {
-    return { success: false, message: 'No data to export' };
+    return { success: false, message: tx('settings.noDataToExport') };
   }
 
   try {
@@ -131,9 +131,9 @@ export function exportToCSV<T extends object>(
     const finalFilename = filename || `export-${timestamp}.csv`;
 
     downloadCSV(csvContent, finalFilename);
-    return { success: true, message: 'CSV exported successfully' };
+    return { success: true, message: tx('settings.csvExportedSuccessfully') };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    return { success: false, message: `Export failed: ${errorMessage}` };
+    return { success: false, message: tx('settings.exportFailed', errorMessage) };
   }
 }

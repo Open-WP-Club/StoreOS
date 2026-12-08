@@ -1,6 +1,7 @@
 import useBackupSchedule from '../stores/backupScheduleStore';
 import { backupFilename, createBackup, encryptCredentials, verifyBackupText } from './backup';
 import { isDue } from './reportSchedule';
+import { tx } from './i18n';
 
 /**
  * Run one scheduled backup if due. Credentials are written only AES-GCM encrypted (passphrase set
@@ -36,8 +37,9 @@ export async function verifyLastBackup(
   passphrase: string
 ): Promise<{ name: string; createdAt: string; storesCount: number; encrypted: boolean }> {
   const api = window.electronAPI;
-  if (!api?.backups) throw new Error('Backups are only available in the desktop app');
+  if (!api?.backups) throw new Error(tx('settings.backupsAreOnlyAvailableIn'));
   const res = await api.backups.readLatest();
-  if (!res.success || !res.data || !res.name) throw new Error(res.error ?? 'No backup found');
+  if (!res.success || !res.data || !res.name)
+    throw new Error(res.error ?? tx('settings.noBackupFound'));
   return { name: res.name, ...(await verifyBackupText(res.data, passphrase)) };
 }
