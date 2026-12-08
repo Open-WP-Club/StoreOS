@@ -9,6 +9,8 @@ import {
   toPosReturn,
   POS_RETURNS_KEY,
   remainingSale,
+  submitReturn,
+  confirmReturns,
 } from '../posReturn';
 import { renderReceiptHtml } from '../receipt';
 import { RECENT_TRANSACTIONS_KEY } from '../posOfflineSale';
@@ -108,5 +110,32 @@ describe('posReturn', () => {
     ];
     const r = remainingSale({ id: 1, total: 36, items });
     expect(r.items.map((i) => i.amount)).toEqual([27, 9]);
+  });
+});
+
+describe('lost refund responses', () => {
+  const sale = { id: 77, line_items: [] };
+  const full = { amount: '10.00', line_items: [], api_restock: false };
+  const opts = { method: 'original' as const, storeId: 's1', fully: true };
+  beforeEach(() => localStorage.clear());
+
+  it('records a refund the server completed, exactly once', async () => {
+    const createRefund = vi.fn().mockResolvedValue({ success: false, code: 'timeout', error: 't' });
+    await submitReturn({ createRefund }, sale, full, opts);
+    expect(loadReturns('s1')).toEqual([]);
+    const server = [{ id: 5, meta_data: createRefund.mock.calls[0]![1].meta_data }];
+
+    expect(confirmReturns(77, 's1', [{ id: 4, meta_data: [] }])).toBe(0);
+    expect(confirmReturns(77, 's1', server)).toBe(1);
+    expect(confirmReturns(77, 's1', server)).toBe(0);
+    expect(loadReturns('s1')).toMatchObject([{ orderId: 77, refundId: 5, total: 10 }]);
+  });
+
+  it('keeps nothing pending after a confirmed refund', async () => {
+    const createRefund = vi.fn().mockResolvedValue({ success: true, data: { id: 9 } });
+    await submitReturn({ createRefund }, sale, full, opts);
+    const meta_data = createRefund.mock.calls[0]![1].meta_data;
+    expect(confirmReturns(77, 's1', [{ id: 9, meta_data }])).toBe(0);
+    expect(loadReturns('s1')).toHaveLength(1);
   });
 });

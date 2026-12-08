@@ -126,21 +126,27 @@ export function captureBase(
     // UI lists are patched optimistically, so the item may already show my own queued 1st edit.
     // Keep the 1st edit's server baseline for the fields it covers (re-queue-safe: fields the 1st
     // edit didn't touch still hold their server values in the UI).
-    const first = useOffline
+    const earlier = useOffline
       .getState()
-      .pendingOperations.find(
+      .pendingOperations.filter(
         (o) =>
           o.type === type &&
           o.storeId === storeId &&
           (type === 'update_attribute_term' ? o.data.attributeId === data.attributeId : true) &&
           o.data.id === id
       );
-    if (!first) return snap;
-    if (!first.base) return undefined; // legacy op without a baseline: stay unchecked
+    let unknown = false;
     for (const f of Object.keys(snap.prev)) {
-      if (f in first.base.prev) snap.prev[f] = first.base.prev[f];
+      const first = earlier.find((o) => f in editedFields(o));
+      if (!first) continue;
+      if (first.base && f in first.base.prev) snap.prev[f] = first.base.prev[f];
+      else {
+        // No server baseline for this field (the UI shows my own queued value): don't check it.
+        delete snap.prev[f];
+        unknown = true;
+      }
     }
-    return snap;
+    return unknown && !Object.keys(snap.prev).length ? undefined : snap;
   }
   const items: Record<string, Snap> = {};
   for (const u of (data.update as Item[] | undefined) ?? []) {

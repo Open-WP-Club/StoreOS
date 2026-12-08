@@ -210,6 +210,15 @@ describe('captureBase for new types', () => {
     ).toBeUndefined();
   });
 
+  it('untimed: fields a legacy first edit did not touch are still checked', () => {
+    useOffline.getState().addPendingOperation('update_category', { id: 4, name: 'A' }, 's1');
+    const cur = [{ id: 4, name: 'A', slug: 's' }];
+    expect(captureBase('update_category', { id: 4, name: 'B', slug: 'z' }, 's1', cur)).toEqual({
+      modified: '',
+      prev: { slug: 's' },
+    });
+  });
+
   it('untimed: the 2nd edit still detects a server change against the original baseline', async () => {
     const cur = [{ id: 4, name: 'A' }];
     useOffline.getState().addPendingOperation('update_category', { id: 4, name: 'A' }, 's1', {

@@ -93,6 +93,44 @@ describe('POSReturnModal', () => {
     }
   );
 
+  it('searches by phone when an all-digit order lookup misses', async () => {
+    svc.getOrder.mockResolvedValue({ success: false, error: 'Invalid ID' });
+    svc.getOrders.mockResolvedValue({ success: true, data: [order] });
+    render(<POSReturnModal recentTransactions={[]} onClose={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText('Номер на поръчка, име, имейл или телефон'), {
+      target: { value: '888123456' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Търси/ }));
+    expect(await screen.findByRole('button', { name: /#55/ })).toBeInTheDocument();
+    expect(svc.getOrders).toHaveBeenCalledWith({ search: '888123456', per_page: 20 });
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('records a return whose response was lost, without refunding again', async () => {
+    let sent: unknown;
+    svc.createRefund.mockImplementationOnce(async (_id: number, req: { meta_data: unknown }) => {
+      sent = req.meta_data;
+      svc.getOrderRefunds.mockResolvedValue({
+        success: true,
+        data: [{ id: 8, amount: '50.00', line_items: [], meta_data: sent }],
+      });
+      return { success: false, error: 'Request timed out', code: 'timeout' };
+    });
+    render(<POSReturnModal recentTransactions={[]} onClose={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText('Номер на поръчка, име, имейл или телефон'), {
+      target: { value: '55' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Търси/ }));
+    fireEvent.change(await screen.findByLabelText('Количество за връщане: Widget'), {
+      target: { value: '2' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Върни' }));
+    await waitFor(() =>
+      expect(JSON.parse(localStorage.getItem('pos_returns') ?? '[]')).toHaveLength(1)
+    );
+    expect(svc.createRefund).toHaveBeenCalledTimes(1);
+  });
+
   it('refuses to look up or refund while offline', () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     render(<POSReturnModal recentTransactions={[]} onClose={vi.fn()} />);

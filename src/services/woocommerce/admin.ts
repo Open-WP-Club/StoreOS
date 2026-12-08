@@ -120,6 +120,10 @@ export class WooCommerceServiceAdmin extends WooCommerceServiceTaxReviews {
     );
   }
 
+  getSettings(group: string) {
+    return this.getResource<Array<{ id: string; value: unknown }>>(`settings/${group}`);
+  }
+
   getSettingGroups() {
     return this.getResource<WooCommerceSettingGroup[]>('settings');
   }

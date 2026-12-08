@@ -120,6 +120,7 @@ export interface OrderRefundDetail {
   total: string;
   /** Positive refunded amount (what the REST API actually returns). */
   amount?: string;
+  meta_data?: WooCommerceMetaData[];
   line_items: Array<{
     id: number;
     quantity: number;
@@ -144,6 +145,7 @@ export interface CreateRefundRequest {
   api_restock: boolean;
   /** WooCommerce: refund the money via the payment gateway (default true server-side). */
   api_refund?: boolean;
+  meta_data?: Array<{ key: string; value: string }>;
 }
 
 export interface OrderNote {

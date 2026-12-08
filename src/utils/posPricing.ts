@@ -58,20 +58,61 @@ export function computeTotals(
   };
 }
 
+/** Spread a sale discount over line nets (largest remainder), so the lines add up to the total. */
+export function spreadSaleDiscount(nets: number[], saleCents: number): number[] {
+  const base = nets.reduce((s, n) => s + n, 0);
+  const share = nets.map((n) => (base > 0 ? Math.floor((n * saleCents) / base) : 0));
+  let left = saleCents - share.reduce((s, n) => s + n, 0);
+  for (let i = 0; left > 0 && i < share.length; i++, left--) {
+    if ((share[i] ?? 0) < (nets[i] ?? 0)) share[i] = (share[i] ?? 0) + 1;
+  }
+  return share;
+}
+
 const money = (cents: number): string => fromCents(cents).toFixed(2);
+
+/** Tax-exclusive amount at Woo's internal 6 decimals, so Woo's own tax adds back to `cents`. */
+const exTax = (cents: number, rate: number): string =>
+  (fromCents(cents) / (1 + rate / 100)).toFixed(6);
 
 /**
  * Woo line items: a discounted line carries `subtotal` (pre-discount) and `total` (post-discount),
  * which is how Woo itself records coupon discounts. The sale-level discount is a negative fee line.
+ *
+ * Woo reads these amounts as tax-EXCLUSIVE and adds tax on top. For stores whose prices include tax
+ * pass `taxRates` (percent per cart line): amounts are then sent net of tax and the sale discount is
+ * folded into the lines (a negative fee would be taxed across classes by Woo's own apportioning).
  */
 export function buildDiscountOrderParts(
   cart: Array<PricedLine & { productId: number }>,
   sale: Discount | null | undefined,
-  totals: PricedTotals
+  totals: PricedTotals,
+  taxRates?: number[] | null
 ): {
   line_items: Array<Record<string, unknown>>;
   fee_lines?: Array<{ name: string; total: string }>;
 } {
+  if (taxRates) {
+    const share = spreadSaleDiscount(
+      totals.lines.map((t) => t.netCents),
+      totals.saleDiscountCents
+    );
+    return {
+      line_items: cart.map((l, i) => {
+        const t = totals.lines[i];
+        const net = (t?.netCents ?? 0) - (share[i] ?? 0);
+        return {
+          product_id: l.productId,
+          quantity: l.quantity,
+          ...(t &&
+            net < t.grossCents && {
+              subtotal: exTax(t.grossCents, taxRates[i] ?? 0),
+              total: exTax(net, taxRates[i] ?? 0),
+            }),
+        };
+      }),
+    };
+  }
   const line_items = cart.map((l, i) => {
     const t = totals.lines[i];
     return {

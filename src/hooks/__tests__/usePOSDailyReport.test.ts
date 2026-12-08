@@ -160,6 +160,27 @@ describe('usePOSDailyReport', () => {
     expect(stats.byPaymentMethod['Каса']!.count).toBe(1);
   });
 
+  it('top products revenue is net of line and sale discounts', () => {
+    localStorage.setItem(
+      'pos_recent_transactions',
+      JSON.stringify([
+        {
+          id: 1,
+          total: 36,
+          items: [
+            { productId: 1, name: 'A', quantity: 1, price: 40, discount: 10 },
+            { productId: 2, name: 'B', quantity: 1, price: 10 },
+          ],
+          timestamp: new Date().toISOString(),
+          storeId: 'store-1',
+        },
+      ])
+    );
+    const { result } = renderHook(() => usePOSDailyReport());
+    const stats = result.current.getDailyReportStats();
+    expect(stats.topProducts.map((p) => p.revenue)).toEqual([27, 9]);
+  });
+
   it('should return empty stats when no transactions', () => {
     const { result } = renderHook(() => usePOSDailyReport());
 
@@ -189,6 +210,7 @@ describe('usePOSDailyReport', () => {
       reason: 'POS Refund',
       line_items: [],
       api_restock: false,
+      meta_data: [{ key: '_storeos_client_id', value: expect.any(String) }],
     });
     expect(JSON.parse(localStorage.getItem('pos_returns')!)).toMatchObject([
       { orderId: 400, total: 20, method: 'original', restocked: false, items: [{ quantity: 2 }] },

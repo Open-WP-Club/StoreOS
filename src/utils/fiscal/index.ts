@@ -1,4 +1,4 @@
-import { toCents, fromCents } from '../posPricing';
+import { toCents, fromCents, spreadSaleDiscount } from '../posPricing';
 import type { Payment } from '../payments';
 
 // Driver-agnostic fiscal layer. The only concrete driver today is Datecs FP over serial
@@ -81,11 +81,7 @@ export function buildFiscalSale(input: {
 
   const nets = input.items.map((i) => toCents(i.price) * i.quantity - i.lineDiscountCents);
   const base = nets.reduce((s, n) => s + n, 0);
-  const share = nets.map((n) => (base > 0 ? Math.floor((n * input.saleDiscountCents) / base) : 0));
-  let left = input.saleDiscountCents - share.reduce((s, n) => s + n, 0);
-  for (let i = 0; left > 0 && i < share.length; i++, left--) {
-    if ((share[i] ?? 0) < (nets[i] ?? 0)) share[i] = (share[i] ?? 0) + 1;
-  }
+  const share = spreadSaleDiscount(nets, input.saleDiscountCents);
 
   const lines: FiscalLine[] = input.items.map((i, idx) => ({
     name: i.name,
