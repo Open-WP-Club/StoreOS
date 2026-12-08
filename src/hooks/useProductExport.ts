@@ -2,6 +2,7 @@ import { useStoreConfig } from '../stores';
 import { formatPrice } from '../utils/currency';
 import { exportToCSV, CSVColumn } from '../utils/csvExport';
 import { exportTableToPDF } from '../utils/pdfExport';
+import { useMarginTax } from './useMarginTax';
 import type { Product } from '../types';
 
 type ProductRecord = Product & Record<string, unknown>;
@@ -17,6 +18,12 @@ interface UseProductExportResult {
 export function useProductExport(): UseProductExportResult {
   const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
   const currentStore = getCurrentStore();
+  const { marginOf, marginLabel } = useMarginTax();
+  const marginColumn = {
+    key: 'margin',
+    label: `${marginLabel} %`,
+    format: (_: unknown, p: ProductRecord) => marginOf(p)?.toFixed(1) ?? '',
+  };
 
   const handleExportCSV = (filteredProducts: Product[]): void => {
     if (!currentStore) return;
@@ -35,6 +42,7 @@ export function useProductExport(): UseProductExportResult {
         label: 'Regular Price',
         format: (val: unknown) => formatPrice(val as string),
       },
+      marginColumn,
       { key: 'stock_quantity', label: 'Stock' },
       { key: 'stock_status', label: 'Stock Status' },
       { key: 'status', label: 'Status' },
@@ -56,6 +64,7 @@ export function useProductExport(): UseProductExportResult {
         label: 'Price',
         format: (val: unknown) => formatPrice(val as string),
       },
+      marginColumn,
       { key: 'stock_quantity', label: 'Stock' },
       { key: 'stock_status', label: 'Stock Status' },
       { key: 'status', label: 'Status' },

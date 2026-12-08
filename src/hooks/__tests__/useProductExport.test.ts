@@ -192,9 +192,9 @@ describe('useProductExport', () => {
       const csvColumns = (exportToCSV as Mock).mock.calls[0]![1];
       const pdfColumns = (exportTableToPDF as Mock).mock.calls[0]![1];
 
-      // CSV has 8 columns (includes regular_price), PDF has 7
-      expect(csvColumns).toHaveLength(8);
-      expect(pdfColumns).toHaveLength(7);
+      // CSV has 9 columns (includes regular_price), PDF has 8
+      expect(csvColumns).toHaveLength(9);
+      expect(pdfColumns).toHaveLength(8);
     });
 
     it('should use "ID" label in PDF but "Product ID" in CSV', () => {

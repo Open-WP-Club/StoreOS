@@ -1,3 +1,4 @@
+import { productMargin } from './costPrice';
 import type { Customer, Order, Product, SortState } from '../types';
 
 /** Optional (hideable) columns per list. Identity columns (id/name/actions) are always shown. */
@@ -33,6 +34,8 @@ export const PRODUCT_SORT: Record<string, Getter<Product>> = {
   name: (p) => p.name.toLowerCase(),
   price: (p) => parseFloat(p.price) || 0,
   stock: (p) => (p.manage_stock ? (p.stock_quantity ?? 0) : -1),
+  // NaN = unknown, sorted last. Pages override this with the tax-aware margin.
+  margin: (p) => productMargin(p) ?? NaN,
 };
 export const CUSTOMER_SORT: Record<string, Getter<Customer>> = {
   name: (c) => `${c.first_name} ${c.last_name}`.trim().toLowerCase(),
@@ -47,7 +50,7 @@ export function nextSort(cur: SortState | null, key: string): SortState | null {
   return cur.dir === 'asc' ? { key, dir: 'desc' } : null;
 }
 
-/** Stable sort on a copy; null/unknown sort returns the input untouched. */
+/** Stable sort on a copy (NaN keys last either way); null/unknown sort returns the input untouched. */
 export function sortItems<T>(
   items: T[],
   sort: SortState | null,
@@ -59,7 +62,10 @@ export function sortItems<T>(
   // Decorate-sort-undecorate: getters (Date.parse, toLowerCase, template strings) run once per
   // item instead of ~2 * n log n times.
   const keyed = items.map((item) => ({ item, k: get(item) }));
-  keyed.sort((a, b) => (a.k < b.k ? -m : a.k > b.k ? m : 0));
+  keyed.sort(
+    (a, b) =>
+      Number(Number.isNaN(a.k)) - Number(Number.isNaN(b.k)) || (a.k < b.k ? -m : a.k > b.k ? m : 0)
+  );
   return keyed.map((e) => e.item);
 }
 

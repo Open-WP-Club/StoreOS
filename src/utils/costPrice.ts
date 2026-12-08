@@ -15,12 +15,31 @@ export function costMeta(value: string | number | null): { key: string; value: s
   return { key: META_COST, value: value === null ? '' : String(value).trim() };
 }
 
-/** Margin on the current price in percent, null when cost or price is unknown. */
-export function productMargin(product: {
-  price?: string;
-  meta_data?: Array<{ key: string; value: unknown }>;
-}): number | null {
+/** What is needed to turn a catalogue price into an ex-tax price (see utils/marginTax). */
+export interface MarginTax {
+  pricesIncludeTax: boolean;
+  /** Store base tax rate per class slug ('standard', 'reduced-rate', ...), as a fraction. */
+  rates: Record<string, number>;
+}
+
+/**
+ * Margin on the current price in percent, null when cost or price is unknown. With tax-inclusive
+ * prices the base-location tax is stripped first; without `tax` the price is used as is.
+ */
+export function productMargin(
+  product: {
+    price?: string;
+    tax_status?: string;
+    tax_class?: string;
+    meta_data?: Array<{ key: string; value: unknown }>;
+  },
+  tax?: MarginTax | null
+): number | null {
   const cost = getCost(product);
-  const price = parseFloat(product.price ?? '');
-  return cost === null || !(price > 0) ? null : ((price - cost) / price) * 100;
+  let price = parseFloat(product.price ?? '');
+  if (cost === null || !(price > 0)) return null;
+  if (tax?.pricesIncludeTax && (product.tax_status ?? 'taxable') === 'taxable') {
+    price /= 1 + (tax.rates[product.tax_class || 'standard'] ?? 0);
+  }
+  return ((price - cost) / price) * 100;
 }

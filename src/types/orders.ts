@@ -127,6 +127,8 @@ export interface OrderRefundDetail {
     total_tax: string;
     meta_data: WooCommerceMetaData[];
   }>;
+  shipping_lines?: Array<{ total: string; total_tax?: string }>;
+  fee_lines?: Array<{ total: string; total_tax?: string }>;
 }
 
 export interface RefundLineItemInput {

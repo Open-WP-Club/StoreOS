@@ -3,6 +3,7 @@ import { useState, useCallback, useMemo, useDeferredValue } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { searchProducts, applyProductFilters } from '../utils/searchService';
 import useSettings from '../stores/settingsStore';
+import { useMarginTax } from './useMarginTax';
 import { useApplySavedView } from './useApplySavedView';
 import {
   PRODUCT_COLUMNS,
@@ -109,9 +110,15 @@ export function useProductFilters(products: Product[]): UseProductFiltersResult 
     return searchProducts(products, deferredSearch, { minScore: 0.3 });
   }, [products, deferredSearch]);
 
-  const filteredProducts = useMemo(() => {
-    return sortItems(applyProductFilters(searchedProducts, filters), sort, PRODUCT_SORT);
-  }, [searchedProducts, filters, sort]);
+  const { marginOf } = useMarginTax();
+  const matching = useMemo(
+    () => applyProductFilters(searchedProducts, filters),
+    [searchedProducts, filters]
+  );
+  const filteredProducts = sortItems(matching, sort, {
+    ...PRODUCT_SORT,
+    margin: (p) => marginOf(p) ?? NaN,
+  });
 
   const hasActiveFilters = useMemo(() => {
     return Object.values(filters).some((value) => value !== '' && value !== 'all');
