@@ -164,10 +164,7 @@ function CollapsibleJson({ data, title, defaultOpen = false }: CollapsibleJsonPr
 
   return (
     <div className="w-full">
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300"
-      >
+      <button onClick={() => setIsOpen(!isOpen)} className="btn-link text-sm">
         {isOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
         {title || `${entries.length} полета`}
       </button>
@@ -357,8 +354,8 @@ export default function PluginMetaPanel({
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-hidden transition-colors">
-      <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
+    <div className="card overflow-hidden transition-colors">
+      <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
@@ -370,10 +367,7 @@ export default function PluginMetaPanel({
             </p>
           </div>
           {wpAdminUrl && (
-            <button
-              onClick={handleOpenWpAdmin}
-              className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition-colors"
-            >
+            <button onClick={handleOpenWpAdmin} className="btn btn-secondary">
               <ExternalLink className="w-4 h-4" />
               Управление в WP
             </button>

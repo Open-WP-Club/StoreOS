@@ -135,10 +135,7 @@ function FilterPresetManager({
                 <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
                   Filter Presets
                 </h3>
-                <button
-                  onClick={() => setIsOpen(false)}
-                  className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-                >
+                <button onClick={() => setIsOpen(false)} className="btn-icon p-1">
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -180,13 +177,13 @@ function FilterPresetManager({
                       <button
                         onClick={() => handleRenamePreset(preset)}
                         aria-label={`Rename ${preset.name}`}
-                        className="ml-2 text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="btn-icon ml-1 p-1 opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
                       >
                         <Pencil className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleDeletePreset(preset.id)}
-                        className="ml-2 text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1 opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -204,11 +201,7 @@ function FilterPresetManager({
                   setIsOpen(false);
                 }}
                 disabled={!hasActiveFilters}
-                className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md text-sm transition-colors ${
-                  hasActiveFilters
-                    ? 'bg-blue-600 text-white hover:bg-blue-700'
-                    : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
-                }`}
+                className="btn btn-primary w-full"
               >
                 <Save className="w-4 h-4" />
                 Save Current Filters
@@ -232,14 +225,14 @@ function FilterPresetManager({
               aria-label="View name"
               value={renaming.name}
               onChange={(e) => setRenaming({ ...renaming, name: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md"
+              className="input w-full"
             />
-            <div className="flex gap-3 mt-4">
-              <button type="submit" className="btn btn-primary">
-                Rename
-              </button>
+            <div className="flex justify-end gap-2 mt-4">
               <button type="button" onClick={() => setRenaming(null)} className="btn btn-secondary">
                 Cancel
+              </button>
+              <button type="submit" className="btn btn-primary">
+                Rename
               </button>
             </div>
           </form>
@@ -251,7 +244,7 @@ function FilterPresetManager({
         <Modal
           onClose={() => setShowSaveModal(false)}
           aria-label="Save Filter Preset"
-          className="relative w-full max-w-md mx-4 bg-white dark:bg-gray-800 rounded-lg shadow-xl"
+          className="modal-panel relative w-full max-w-md mx-4"
         >
           <div className="p-6">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
@@ -309,14 +302,7 @@ function FilterPresetManager({
               </div>
             </div>
 
-            <div className="flex gap-3 mt-6">
-              <button
-                onClick={handleSavePreset}
-                disabled={!presetName.trim()}
-                className="btn btn-primary flex-1"
-              >
-                Save Preset
-              </button>
+            <div className="flex justify-end gap-2 mt-6">
               <button
                 onClick={() => {
                   setShowSaveModal(false);
@@ -326,6 +312,13 @@ function FilterPresetManager({
                 className="btn btn-secondary"
               >
                 Cancel
+              </button>
+              <button
+                onClick={handleSavePreset}
+                disabled={!presetName.trim()}
+                className="btn btn-primary"
+              >
+                Save Preset
               </button>
             </div>
           </div>

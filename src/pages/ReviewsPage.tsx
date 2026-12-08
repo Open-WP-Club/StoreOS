@@ -457,9 +457,9 @@ function ReviewsPage(): React.ReactElement {
       </div>
 
       {/* Search and Actions */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 mb-6 transition-colors">
-        <div className="flex flex-wrap gap-4">
-          <div className="flex-1 min-w-[200px] relative">
+      <div className="card p-4 mb-6 transition-colors">
+        <div className="toolbar">
+          <div className="toolbar-search">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
               type="text"
@@ -551,7 +551,7 @@ function ReviewsPage(): React.ReactElement {
       ) : (
         <div className="space-y-4">
           {paginatedReviews.length === 0 ? (
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-8 text-center text-gray-500 dark:text-gray-400">
+            <div className="card p-8 text-center text-gray-500 dark:text-gray-400">
               No reviews found
             </div>
           ) : (
@@ -563,15 +563,7 @@ function ReviewsPage(): React.ReactElement {
               return (
                 <div
                   key={review.id}
-                  className={`bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden transition-colors ${
-                    review.status === 'hold'
-                      ? 'border-l-4 border-yellow-400'
-                      : review.status === 'spam'
-                        ? 'border-l-4 border-red-400'
-                        : review.status === 'trash'
-                          ? 'border-l-4 border-gray-400 opacity-60'
-                          : ''
-                  }`}
+                  className={`card overflow-hidden transition-colors ${review.status === 'hold' ? 'border-l-4 border-yellow-400' : review.status === 'spam' ? 'border-l-4 border-red-400' : review.status === 'trash' ? 'border-l-4 border-gray-400 opacity-60' : ''}`}
                 >
                   <div className="p-4">
                     {/* Header */}
@@ -607,7 +599,7 @@ function ReviewsPage(): React.ReactElement {
                         {renderStars(review.rating, 'md')}
                         <button
                           onClick={() => setExpandedReview(isExpanded ? null : review.id)}
-                          className="p-1 text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+                          className="btn-icon p-1"
                         >
                           {isExpanded ? (
                             <ChevronUp className="w-5 h-5" />
@@ -736,7 +728,7 @@ function ReviewsPage(): React.ReactElement {
           )}
 
           {filteredReviews.length > 0 && (
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-2">
+            <div className="card p-2">
               <Pagination
                 currentPage={currentPage}
                 totalItems={filteredReviews.length}

@@ -319,7 +319,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Product Analytics</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -341,7 +341,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
 
       {/* Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
               Total Products
@@ -353,7 +353,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">In Stock</div>
             <Package className="w-5 h-5 text-green-600 dark:text-green-400" />
@@ -363,7 +363,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Low Stock</div>
             <AlertTriangle className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
@@ -373,7 +373,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Out of Stock</div>
             <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
@@ -383,7 +383,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
               Inventory Value
@@ -398,7 +398,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
 
       {/* Additional Metrics Row */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        <div className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
+        <div className="card p-4">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Avg. Price</div>
             <DollarSign className="w-4 h-4 text-blue-600 dark:text-blue-400" />
@@ -408,7 +408,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
+        <div className="card p-4">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">On Sale</div>
             <Tag className="w-4 h-4 text-purple-600 dark:text-purple-400" />
@@ -418,7 +418,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
+        <div className="card p-4">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">No Images</div>
             <ImageOff className="w-4 h-4 text-orange-600 dark:text-orange-400" />
@@ -428,7 +428,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
+        <div className="card p-4">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
               Draft/Pending
@@ -440,7 +440,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
+        <div className="card p-4">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Missing SKU</div>
             <Hash className="w-4 h-4 text-red-600 dark:text-red-400" />
@@ -454,7 +454,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
       {/* Charts */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Stock Distribution */}
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Stock Status Distribution
           </h2>
@@ -466,7 +466,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
         </div>
 
         {/* Category Performance */}
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Top 10 Categories by Revenue
           </h2>
@@ -481,7 +481,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
       </div>
 
       {/* Top Performing Products */}
-      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+      <div className="card p-6">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Top 10 Products by Revenue
         </h2>
@@ -553,7 +553,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
       </div>
 
       {/* Worst Performing Products */}
-      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+      <div className="card p-6">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Products Needing Attention (Lowest Revenue)
         </h2>

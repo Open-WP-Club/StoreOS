@@ -10,10 +10,8 @@ import {
   type FiscalConfig,
 } from '../../utils/fiscal';
 
-const input =
-  'px-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white';
-const btn =
-  'px-3 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg text-sm text-gray-900 dark:text-white disabled:opacity-50';
+const input = 'input';
+const btn = 'btn btn-secondary';
 
 const SettingsFiscal = memo(function SettingsFiscal() {
   const fiscal = useAppSettings((s) => s.fiscal);

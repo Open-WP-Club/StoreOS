@@ -11,7 +11,7 @@ import ToastContainer from '../components/ToastContainer';
 import StatCard from '../components/StatCard';
 import TaxRatesTab from '../components/TaxRatesTab';
 import TaxClassesTab from '../components/TaxClassesTab';
-import { Receipt, Globe, Percent, Tag } from 'lucide-react';
+import { Globe, Percent, Tag } from 'lucide-react';
 import type { WooCommerceTaxRate, WooCommerceTaxClass, TaxRateUpdateData } from '../types';
 
 export interface TaxRateFormData {
@@ -280,7 +280,6 @@ function TaxPage(): React.ReactElement {
       <PageHeader
         title="Tax Settings"
         description="Manage tax rates and tax classes for your store"
-        icon={Receipt}
       />
 
       {/* Stats */}
@@ -295,21 +294,13 @@ function TaxPage(): React.ReactElement {
       <div className="flex items-center gap-1 border-b border-gray-200 dark:border-gray-700">
         <button
           onClick={() => setActiveTab('rates')}
-          className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
-            activeTab === 'rates'
-              ? 'border-blue-600 text-blue-600 dark:text-blue-400'
-              : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
-          }`}
+          className={`tab ${activeTab === 'rates' ? 'tab-active' : ''}`}
         >
           Tax Rates ({taxRates.length})
         </button>
         <button
           onClick={() => setActiveTab('classes')}
-          className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
-            activeTab === 'classes'
-              ? 'border-blue-600 text-blue-600 dark:text-blue-400'
-              : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
-          }`}
+          className={`tab ${activeTab === 'classes' ? 'tab-active' : ''}`}
         >
           Tax Classes ({taxClasses.length})
         </button>

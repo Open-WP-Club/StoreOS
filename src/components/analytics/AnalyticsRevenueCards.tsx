@@ -19,9 +19,9 @@ function AnalyticsRevenueCards({
       <h2 id="revenue-overview-heading" className="sr-only">
         Revenue Overview
       </h2>
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <article
-          className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow"
+          className="card p-6"
           aria-label={`Total revenue: ${formatCurrency(revenue.total)}`}
         >
           <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Total Revenue</div>
@@ -34,7 +34,7 @@ function AnalyticsRevenueCards({
         </article>
 
         <article
-          className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow"
+          className="card p-6"
           aria-label={`Average order value: ${formatCurrency(revenue.average)}`}
         >
           <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
@@ -47,7 +47,7 @@ function AnalyticsRevenueCards({
         </article>
 
         <article
-          className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow"
+          className="card p-6"
           aria-label={`Pending revenue: ${formatCurrency(revenue.pending)}`}
         >
           <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
@@ -62,7 +62,7 @@ function AnalyticsRevenueCards({
         </article>
 
         <article
-          className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow"
+          className="card p-6"
           aria-label={`Inventory value: ${formatCurrency(products.inventoryValue)}`}
         >
           <div className="text-sm font-medium text-gray-500 dark:text-gray-400">

@@ -72,11 +72,11 @@ export function ProductsFilterBar({
   showToast,
 }: ProductsFilterBarProps): ReactElement {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 mb-6 transition-colors">
+    <div className="card p-4 mb-6 transition-colors">
       <div className="flex flex-col gap-4">
         {/* Search Bar and Actions */}
-        <div className="flex flex-wrap gap-4">
-          <div className="flex-1 min-w-64">
+        <div className="toolbar">
+          <div className="toolbar-search">
             <input
               type="text"
               placeholder="Search by product name, SKU, or ID..."
@@ -138,7 +138,7 @@ export function ProductsFilterBar({
               {(hasActiveFilters || searchTerm) && (
                 <button
                   onClick={onClearAllFilters}
-                  className="flex items-center gap-1 text-sm text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
+                  className="btn-link text-sm text-red-600 dark:text-red-400"
                 >
                   <X className="w-4 h-4" />
                   Clear All
@@ -280,19 +280,13 @@ export function ProductsFilterBar({
               Bulk Edit
             </button>
             {onCopyToStore && (
-              <button
-                onClick={onCopyToStore}
-                className="flex items-center gap-2 px-3 py-1.5 bg-gray-600 text-white text-sm rounded-md hover:bg-gray-700"
-              >
+              <button onClick={onCopyToStore} className="btn btn-secondary btn-sm">
                 <Copy className="w-4 h-4" />
                 Copy to store
               </button>
             )}
             {onPrintLabels && (
-              <button
-                onClick={onPrintLabels}
-                className="flex items-center gap-2 px-3 py-1.5 bg-gray-600 text-white text-sm rounded-md hover:bg-gray-700"
-              >
+              <button onClick={onPrintLabels} className="btn btn-secondary btn-sm">
                 <Tag className="w-4 h-4" />
                 Print labels
               </button>

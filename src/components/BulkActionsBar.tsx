@@ -29,13 +29,41 @@ interface BulkActionsBarProps {
 }
 
 const ORDER_STATUSES: Array<{ value: OrderStatus; label: string; color: string }> = [
-  { value: 'pending', label: 'Pending Payment', color: 'bg-gray-100 text-gray-800' },
-  { value: 'processing', label: 'Processing', color: 'bg-blue-100 text-blue-800' },
-  { value: 'on-hold', label: 'On Hold', color: 'bg-yellow-100 text-yellow-800' },
-  { value: 'completed', label: 'Completed', color: 'bg-green-100 text-green-800' },
-  { value: 'cancelled', label: 'Cancelled', color: 'bg-red-100 text-red-800' },
-  { value: 'refunded', label: 'Refunded', color: 'bg-purple-100 text-purple-800' },
-  { value: 'failed', label: 'Failed', color: 'bg-red-100 text-red-800' },
+  {
+    value: 'pending',
+    label: 'Pending Payment',
+    color: 'bg-gray-100 text-gray-800 dark:bg-gray-900/40 dark:text-gray-300',
+  },
+  {
+    value: 'processing',
+    label: 'Processing',
+    color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
+  },
+  {
+    value: 'on-hold',
+    label: 'On Hold',
+    color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300',
+  },
+  {
+    value: 'completed',
+    label: 'Completed',
+    color: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
+  },
+  {
+    value: 'cancelled',
+    label: 'Cancelled',
+    color: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
+  },
+  {
+    value: 'refunded',
+    label: 'Refunded',
+    color: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300',
+  },
+  {
+    value: 'failed',
+    label: 'Failed',
+    color: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
+  },
 ];
 
 export default function BulkActionsBar({
@@ -75,7 +103,7 @@ export default function BulkActionsBar({
   };
 
   return (
-    <div className="sticky top-0 z-10 bg-gradient-to-r from-blue-600 to-blue-700 dark:from-blue-800 dark:to-blue-900 rounded-lg shadow-lg p-4 mb-4 animate-in slide-in-from-top duration-200">
+    <div className="sticky top-0 z-10 bg-blue-600 dark:bg-blue-800 rounded-xl p-3 mb-4 animate-in slide-in-from-top duration-200">
       <div className="flex items-center justify-between">
         {/* Left: Selection info */}
         <div className="flex items-center gap-4">
@@ -99,7 +127,7 @@ export default function BulkActionsBar({
             <button
               onClick={() => setShowStatusDropdown(!showStatusDropdown)}
               disabled={isProcessing}
-              className="flex items-center gap-2 px-3 py-2 bg-white/20 hover:bg-white/30 text-white rounded-lg transition-colors disabled:opacity-50"
+              className="btn bg-white/20 text-white hover:bg-white/30"
             >
               <RefreshCw className={`w-4 h-4 ${isProcessing ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Смени статус</span>
@@ -151,7 +179,7 @@ export default function BulkActionsBar({
           <button
             onClick={onExport}
             disabled={isProcessing}
-            className="flex items-center gap-2 px-3 py-2 bg-white/20 hover:bg-white/30 text-white rounded-lg transition-colors disabled:opacity-50"
+            className="btn bg-white/20 text-white hover:bg-white/30"
             title="Експорт в CSV"
           >
             <Download className="w-4 h-4" />
@@ -162,7 +190,7 @@ export default function BulkActionsBar({
             <button
               onClick={() => setShowShipModal(true)}
               disabled={isProcessing}
-              className="flex items-center gap-2 px-3 py-2 bg-white/20 hover:bg-white/30 text-white rounded-lg transition-colors disabled:opacity-50"
+              className="btn bg-white/20 text-white hover:bg-white/30"
               title="Маркирай като изпратени"
             >
               <Truck className="w-4 h-4" />
@@ -175,7 +203,7 @@ export default function BulkActionsBar({
             <button
               onClick={onPrintLabels}
               disabled={isProcessing}
-              className="flex items-center gap-2 px-3 py-2 bg-white/20 hover:bg-white/30 text-white rounded-lg transition-colors disabled:opacity-50"
+              className="btn bg-white/20 text-white hover:bg-white/30"
               title="Печат етикети"
             >
               <Printer className="w-4 h-4" />
@@ -189,7 +217,7 @@ export default function BulkActionsBar({
               <button
                 onClick={() => setShowDeleteConfirm(true)}
                 disabled={isProcessing}
-                className="flex items-center gap-2 px-3 py-2 bg-red-500/80 hover:bg-red-500 text-white rounded-lg transition-colors disabled:opacity-50"
+                className="btn bg-red-500 text-white hover:bg-red-400"
                 title="Изтрий избраните"
               >
                 <Trash2 className="w-4 h-4" />
@@ -237,7 +265,7 @@ export default function BulkActionsBar({
           {/* Clear Selection */}
           <button
             onClick={onClearSelection}
-            className="p-2 hover:bg-white/20 text-white rounded-lg transition-colors"
+            className="btn px-2 text-white hover:bg-white/20"
             title="Изчисти селекцията"
           >
             <X className="w-5 h-5" />

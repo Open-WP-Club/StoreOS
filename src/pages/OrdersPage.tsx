@@ -622,11 +622,11 @@ function OrdersPage(): React.ReactElement {
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 mb-6 transition-colors">
+      <div className="card p-4 mb-6 transition-colors">
         <div className="flex flex-col gap-4">
           {/* Search Bar and Actions */}
-          <div className="flex gap-4">
-            <div className="flex-1">
+          <div className="toolbar">
+            <div className="toolbar-search">
               <input
                 type="text"
                 placeholder="Search by order ID, customer name, or email..."

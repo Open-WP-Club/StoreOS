@@ -81,7 +81,7 @@ const renderPage = async (): Promise<void> => {
   await screen.findByText('Alice');
 };
 const expand = (name: string): void => {
-  const card = screen.getByText(name).closest('.shadow-md') as HTMLElement;
+  const card = screen.getByText(name).closest('.card') as HTMLElement;
   fireEvent.click(card.querySelectorAll('button')[0]!);
 };
 const names = (): string[] =>

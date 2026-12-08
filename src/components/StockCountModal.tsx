@@ -68,7 +68,7 @@ export default function StockCountModal({
     <Modal
       onClose={onClose}
       title={receive ? 'Receive stock' : 'Stock count'}
-      className="w-full max-w-2xl mx-4 bg-white dark:bg-gray-800 rounded-lg shadow-xl p-5"
+      className="modal-panel w-full max-w-2xl mx-4 p-5"
     >
       <input
         // eslint-disable-next-line jsx-a11y/no-autofocus -- scanner input must be ready on open

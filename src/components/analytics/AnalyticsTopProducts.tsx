@@ -11,10 +11,7 @@ function AnalyticsTopProducts({
   formatCurrency,
 }: AnalyticsTopProductsProps): React.ReactElement {
   return (
-    <section
-      aria-labelledby="top-products-heading"
-      className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow"
-    >
+    <section aria-labelledby="top-products-heading" className="card p-6">
       <h2
         id="top-products-heading"
         className="text-lg font-semibold text-gray-900 dark:text-white mb-4"

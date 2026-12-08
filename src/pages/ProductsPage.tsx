@@ -166,7 +166,7 @@ function ProductsPage(): React.ReactElement {
           <p className="mt-4 text-gray-600">Loading products...</p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden transition-colors">
+        <div className="card overflow-hidden transition-colors">
           <div
             ref={scrollContainer}
             className={virtualized ? 'overflow-auto max-h-[70vh]' : 'overflow-x-auto'}
@@ -352,7 +352,7 @@ function ProductsPage(): React.ReactElement {
                                   onClick={() =>
                                     actions.handleQuickEditPrice(product.id, products, setProducts)
                                   }
-                                  className="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 text-xs"
+                                  className="btn-link text-xs"
                                   disabled={actions.updating}
                                 >
                                   Save
@@ -362,7 +362,7 @@ function ProductsPage(): React.ReactElement {
                                     actions.setQuickEditId(null);
                                     actions.setQuickEditPrice('');
                                   }}
-                                  className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-300 text-xs"
+                                  className="btn-link text-xs text-gray-600 dark:text-gray-400"
                                 >
                                   Cancel
                                 </button>
@@ -472,11 +472,11 @@ function ProductsPage(): React.ReactElement {
             actions.setEditMode(false);
           }}
           aria-label={actions.editMode ? 'Edit Product' : 'Product Details'}
-          className="bg-white rounded-lg shadow-xl max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto"
+          className="modal-panel max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto"
         >
           <div className="p-6">
             <div className="flex justify-between items-start mb-6">
-              <h3 className="text-2xl font-bold text-gray-900">
+              <h3 className="modal-title">
                 {actions.editMode ? 'Edit Product' : 'Product Details'}
               </h3>
               <button
@@ -484,7 +484,7 @@ function ProductsPage(): React.ReactElement {
                   actions.setSelectedProduct(null);
                   actions.setEditMode(false);
                 }}
-                className="text-gray-500 dark:text-gray-400 hover:text-gray-600"
+                className="btn-icon"
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -502,7 +502,7 @@ function ProductsPage(): React.ReactElement {
                 <div>
                   <label
                     htmlFor="modal-product-name"
-                    className="block text-sm font-medium text-gray-700 mb-1"
+                    className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300"
                   >
                     Product Name
                   </label>
@@ -521,7 +521,7 @@ function ProductsPage(): React.ReactElement {
                   <div>
                     <label
                       htmlFor="modal-regular-price"
-                      className="block text-sm font-medium text-gray-700 mb-1"
+                      className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300"
                     >
                       Regular Price
                     </label>
@@ -542,7 +542,7 @@ function ProductsPage(): React.ReactElement {
                   <div>
                     <label
                       htmlFor="modal-sale-price"
-                      className="block text-sm font-medium text-gray-700 mb-1"
+                      className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300"
                     >
                       Sale Price
                     </label>
@@ -563,7 +563,7 @@ function ProductsPage(): React.ReactElement {
                   <div>
                     <label
                       htmlFor="modal-stock-qty"
-                      className="block text-sm font-medium text-gray-700 mb-1"
+                      className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300"
                     >
                       Stock Quantity
                     </label>
@@ -583,7 +583,7 @@ function ProductsPage(): React.ReactElement {
                   <div>
                     <label
                       htmlFor="modal-stock-status"
-                      className="block text-sm font-medium text-gray-700 mb-1"
+                      className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300"
                     >
                       Stock Status
                     </label>
@@ -605,15 +605,15 @@ function ProductsPage(): React.ReactElement {
                   </div>
                 </div>
 
-                <div className="flex gap-3 pt-4">
-                  <button
-                    onClick={() => actions.handleSave(products, setProducts)}
-                    className="btn btn-primary flex-1"
-                  >
-                    Save Changes
-                  </button>
+                <div className="modal-footer">
                   <button onClick={() => actions.setEditMode(false)} className="btn btn-secondary">
                     Cancel
+                  </button>
+                  <button
+                    onClick={() => actions.handleSave(products, setProducts)}
+                    className="btn btn-primary"
+                  >
+                    Save Changes
                   </button>
                 </div>
               </div>
@@ -628,7 +628,9 @@ function ProductsPage(): React.ReactElement {
                 )}
 
                 <div>
-                  <h4 className="font-semibold text-gray-900 mb-2">Product Information</h4>
+                  <h4 className="font-semibold text-gray-900 mb-2 dark:text-white">
+                    Product Information
+                  </h4>
                   <div className="bg-gray-50 p-4 rounded-md space-y-2">
                     <p className="text-sm">
                       <span className="font-medium">ID:</span> {actions.selectedProduct.id}
@@ -651,7 +653,9 @@ function ProductsPage(): React.ReactElement {
 
                 {actions.selectedProduct.description && (
                   <div>
-                    <h4 className="font-semibold text-gray-900 mb-2">Description</h4>
+                    <h4 className="font-semibold text-gray-900 mb-2 dark:text-white">
+                      Description
+                    </h4>
                     <div
                       className="bg-gray-50 p-4 rounded-md text-sm prose prose-sm max-w-none"
                       dangerouslySetInnerHTML={{

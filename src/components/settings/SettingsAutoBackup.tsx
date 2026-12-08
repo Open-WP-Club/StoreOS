@@ -9,8 +9,7 @@ import { verifyLastBackup } from '../../utils/autoBackup';
 const DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const DAYS_BG = ['Неделя', 'Понеделник', 'Вторник', 'Сряда', 'Четвъртък', 'Петък', 'Събота'];
 
-const field =
-  'px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white';
+const field = 'input';
 const label = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1';
 
 const SettingsAutoBackup = memo(function SettingsAutoBackup({
@@ -53,7 +52,7 @@ const SettingsAutoBackup = memo(function SettingsAutoBackup({
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+    <div className="card p-6">
       <div className="flex items-center gap-3 mb-4">
         <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-blue-400" />
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white">

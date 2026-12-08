@@ -36,11 +36,7 @@ function CopyButton({ text }: { text: string }): ReactElement {
   }, [text]);
 
   return (
-    <button
-      onClick={handleCopy}
-      title="Copy to clipboard"
-      className="p-1 rounded text-gray-600 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
-    >
+    <button onClick={handleCopy} title="Copy to clipboard" className="btn-icon p-1">
       {copied ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
     </button>
   );
@@ -54,8 +50,8 @@ export function OrderSidebar({
   return (
     <div className="space-y-6">
       {/* Order Actions */}
-      <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-hidden transition-colors">
-        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
+      <div className="card overflow-hidden transition-colors">
+        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Order Actions</h2>
         </div>
         <div className="px-6 py-4">
@@ -89,8 +85,8 @@ export function OrderSidebar({
       </div>
 
       {/* Customer Details */}
-      <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-hidden transition-colors">
-        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
+      <div className="card overflow-hidden transition-colors">
+        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Customer Details</h2>
         </div>
         <div className="px-6 py-4 space-y-4">
@@ -178,8 +174,8 @@ export function OrderSidebar({
       </div>
 
       {/* Payment Details */}
-      <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-hidden transition-colors">
-        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
+      <div className="card overflow-hidden transition-colors">
+        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Payment Details</h2>
         </div>
         <div className="px-6 py-4 space-y-2">
@@ -242,8 +238,8 @@ export function OrderSidebar({
       </div>
 
       {/* Order Meta */}
-      <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-hidden transition-colors">
-        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
+      <div className="card overflow-hidden transition-colors">
+        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Order Information</h2>
         </div>
         <div className="px-6 py-4 space-y-2">

@@ -37,8 +37,7 @@ function ConflictPanel({
   const c = op.conflict;
   if (!c) return null;
   const show = (v: unknown): string => (typeof v === 'string' ? v : JSON.stringify(v ?? null));
-  const btn =
-    'px-2 py-1 text-xs rounded border border-gray-300 dark:border-gray-500 text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-600 disabled:opacity-50';
+  const btn = 'btn btn-secondary btn-sm px-2 py-1 text-xs';
   const diff = (
     fields: string[],
     mine: Record<string, unknown>,
@@ -438,10 +437,7 @@ function OfflineIndicator(): React.ReactElement | null {
 
           {!isOnline && (
             <div className="p-4 border-t border-gray-200 dark:border-gray-700">
-              <button
-                onClick={checkStatus}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors"
-              >
+              <button onClick={checkStatus} className="btn btn-secondary w-full">
                 <RefreshCw className="w-4 h-4" />
                 Check Connection
               </button>

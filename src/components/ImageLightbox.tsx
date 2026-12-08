@@ -57,7 +57,7 @@ export function ImageLightbox({ images, initialIndex, onClose }: ImageLightboxPr
         <X className="w-6 h-6" />
       </button>
 
-      <div className="bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-2xl">
+      <div className="modal-panel overflow-hidden">
         <img
           src={current.src}
           alt={current.name}

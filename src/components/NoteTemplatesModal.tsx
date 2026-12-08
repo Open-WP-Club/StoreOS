@@ -3,8 +3,7 @@ import { Plus, Trash2, Check } from 'lucide-react';
 import Modal from './Modal';
 import useAppSettings from '../stores/appSettingsStore';
 
-const inputCls =
-  'flex-1 px-2 py-1 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded text-sm';
+const inputCls = 'input input-sm flex-1';
 
 /** Add / edit / delete canned note templates. */
 export default function NoteTemplatesModal({ onClose }: { onClose: () => void }): ReactElement {
@@ -38,7 +37,7 @@ export default function NoteTemplatesModal({ onClose }: { onClose: () => void })
                     update(t.id, val);
                     setEdits(({ [t.id]: _drop, ...rest }) => rest);
                   }}
-                  className="p-1 text-green-600 dark:text-green-400"
+                  className="btn-icon p-1 text-green-600 dark:text-green-400"
                 >
                   <Check className="w-4 h-4" />
                 </button>
@@ -46,7 +45,7 @@ export default function NoteTemplatesModal({ onClose }: { onClose: () => void })
               <button
                 aria-label="Изтрий шаблона"
                 onClick={() => remove(t.id)}
-                className="p-1 text-gray-500 dark:text-gray-400 hover:text-red-500"
+                className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -73,7 +72,7 @@ export default function NoteTemplatesModal({ onClose }: { onClose: () => void })
           type="submit"
           disabled={!draft.trim()}
           aria-label="Добави шаблон"
-          className="p-1.5 bg-blue-600 text-white rounded disabled:opacity-50"
+          className="btn btn-primary btn-sm"
         >
           <Plus className="w-4 h-4" />
         </button>

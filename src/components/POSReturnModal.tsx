@@ -33,8 +33,7 @@ interface POSReturnModalProps {
   onClose: () => void;
 }
 
-const inputCls =
-  'px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white';
+const inputCls = 'input input-sm';
 
 /** Orders with nothing to give back are not offered in search results. */
 const NOT_RETURNABLE = new Set(['pending', 'cancelled', 'refunded', 'failed', 'trash']);
@@ -246,7 +245,7 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
       closeOnEscape={!submitting}
       closeOnBackdrop={!submitting}
       aria-label="Връщане на артикул"
-      className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-y-auto p-5"
+      className="modal-panel w-full max-w-2xl max-h-[85vh] overflow-y-auto p-5"
     >
       <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
         <RotateCcw className="w-5 h-5 text-red-600" />
@@ -345,7 +344,7 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
                       void lookup(t.id);
                     }}
                     disabled={loading || offline}
-                    className="px-3 py-1 text-sm rounded-full bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-50"
+                    className="chip text-sm"
                   >
                     #{t.id}
                     {t.customerName ? ` · ${t.customerName}` : ''} · {formatPrice(t.total, symbol)}

@@ -31,21 +31,14 @@ export function POSDailyReportModal({
   onExportCSV,
 }: POSDailyReportModalProps): ReactElement {
   return (
-    <Modal
-      onClose={onClose}
-      className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-lg max-h-[80vh] overflow-hidden"
-    >
+    <Modal onClose={onClose} className="modal-panel w-full max-w-lg max-h-[80vh] overflow-hidden">
       {/* Header */}
       <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
         <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
           <BarChart3 className="w-5 h-5 text-blue-600" />
           Дневен отчет
         </h3>
-        <button
-          onClick={onClose}
-          aria-label="Затвори"
-          className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
-        >
+        <button onClick={onClose} aria-label="Затвори" className="btn-icon">
           <X className="w-5 h-5 text-gray-400" />
         </button>
       </div>
@@ -182,10 +175,7 @@ export function POSDailyReportModal({
 
       {/* Footer */}
       <div className="p-4 border-t border-gray-200 dark:border-gray-700">
-        <button
-          onClick={onExportCSV}
-          className="w-full flex items-center justify-center gap-2 py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
-        >
+        <button onClick={onExportCSV} className="btn btn-secondary text-base w-full py-3">
           <Download className="w-4 h-4" />
           Експорт CSV
         </button>

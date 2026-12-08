@@ -283,16 +283,12 @@ function CategoriesPage(): React.ReactElement {
           </td>
           <td className="px-4 py-3">
             <div className="flex items-center gap-2">
-              <button
-                onClick={() => handleEdit(cat)}
-                className="p-1.5 rounded text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/30 transition-colors"
-                title="Edit"
-              >
+              <button onClick={() => handleEdit(cat)} className="btn-icon p-1.5" title="Edit">
                 <Edit className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setDeleteConfirm({ isOpen: true, id: cat.id })}
-                className="p-1.5 rounded text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30 transition-colors"
+                className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1.5"
                 title="Delete"
               >
                 <Trash2 className="w-4 h-4" />
@@ -322,7 +318,6 @@ function CategoriesPage(): React.ReactElement {
       <PageHeader
         title="Product Categories"
         description="Manage your product categories and hierarchy"
-        icon={FolderTree}
       />
 
       {/* Actions Bar */}

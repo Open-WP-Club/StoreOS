@@ -98,7 +98,7 @@ export default function ProductEditSeoTab({
         >
           URL Slug
         </label>
-        <div className="flex items-center rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 overflow-hidden focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500">
+        <div className="flex items-center rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 overflow-hidden focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500">
           <span className="px-3 py-2 text-sm text-gray-600 dark:text-gray-500 bg-gray-50 dark:bg-gray-800 border-r border-gray-300 dark:border-gray-600 shrink-0 select-none">
             /product/
           </span>

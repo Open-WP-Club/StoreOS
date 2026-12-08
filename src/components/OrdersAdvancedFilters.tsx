@@ -26,10 +26,7 @@ function OrdersAdvancedFilters({
       <div className="flex items-center justify-between mb-2">
         <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Advanced Filters</h3>
         {(hasActiveFilters || searchTerm) && (
-          <button
-            onClick={onClearAll}
-            className="flex items-center gap-1 text-sm text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
-          >
+          <button onClick={onClearAll} className="btn-link text-sm text-red-600 dark:text-red-400">
             <X className="w-4 h-4" />
             Clear All
           </button>

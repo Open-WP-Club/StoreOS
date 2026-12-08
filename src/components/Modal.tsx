@@ -24,7 +24,7 @@ export default function Modal({
   onClose,
   closeOnEscape = true,
   closeOnBackdrop = true,
-  className = 'w-full max-w-md mx-4 bg-white dark:bg-gray-800 rounded-lg shadow-xl p-5',
+  className = 'modal-panel w-full max-w-md mx-4 p-5',
   title,
   position = 'center',
   children,
@@ -95,11 +95,7 @@ export default function Modal({
         {title && (
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{title}</h3>
-            <button
-              onClick={onClose}
-              aria-label="Затвори"
-              className="p-1 text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
-            >
+            <button onClick={onClose} aria-label="Затвори" className="btn-icon">
               <X className="w-5 h-5" />
             </button>
           </div>

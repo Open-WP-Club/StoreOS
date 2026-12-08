@@ -51,21 +51,14 @@ export function POSRecentTransactionsModal({
     if (!ok) toast.warning('Касовата бележка не можа да се отпечата.');
   };
   return (
-    <Modal
-      onClose={onClose}
-      className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-lg max-h-[80vh] overflow-hidden"
-    >
+    <Modal onClose={onClose} className="modal-panel w-full max-w-lg max-h-[80vh] overflow-hidden">
       {/* Header */}
       <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
         <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
           <History className="w-5 h-5" />
           Последни транзакции
         </h3>
-        <button
-          onClick={onClose}
-          aria-label="Затвори"
-          className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
-        >
+        <button onClick={onClose} aria-label="Затвори" className="btn-icon">
           <X className="w-5 h-5 text-gray-400" />
         </button>
       </div>
@@ -146,7 +139,7 @@ export function POSRecentTransactionsModal({
                     </p>
                     <button
                       onClick={() => void handlePrint(tx)}
-                      className="mt-2 text-xs text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white flex items-center gap-1 ml-auto"
+                      className="btn-link ml-auto mt-2 text-xs text-gray-600 dark:text-gray-300"
                     >
                       <Printer className="w-3 h-3" />
                       Печат на бележка
@@ -154,7 +147,7 @@ export function POSRecentTransactionsModal({
                     {!tx.refunded && !tx.pending && (
                       <button
                         onClick={() => onRefund(tx)}
-                        className="mt-2 text-xs text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 flex items-center gap-1 ml-auto"
+                        className="btn-link ml-auto mt-2 text-xs text-red-600 dark:text-red-400"
                       >
                         <RotateCcw className="w-3 h-3" />
                         Възстанови

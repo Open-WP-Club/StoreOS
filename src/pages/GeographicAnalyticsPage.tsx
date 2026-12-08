@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, ChangeEvent } from 'react';
 import type { Globe as CobeGlobe } from 'cobe';
 import { useCache } from '../stores';
-import { MapPin, Globe, Building2, Calendar, TrendingUp } from 'lucide-react';
+import { MapPin, Building2, Calendar, TrendingUp } from 'lucide-react';
 import type { Order } from '../types';
 
 // ISO 3166-1 alpha-2 → lat/lng for globe markers
@@ -310,14 +310,11 @@ const GeographicAnalyticsPage: React.FC = () => {
   const maxCountryOrders = geoData.countries[0]?.orders ?? 1;
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-            <Globe className="w-6 h-6 text-blue-500" />
-            Geographic Analytics
-          </h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Geographic Analytics</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
             Sales distribution by country and city
           </p>
@@ -341,7 +338,7 @@ const GeographicAnalyticsPage: React.FC = () => {
 
       {/* Summary cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-5">
+        <div className="card p-5">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-blue-100 dark:bg-blue-900/40 rounded-lg">
               <TrendingUp className="w-5 h-5 text-blue-600 dark:text-blue-400" />
@@ -354,7 +351,7 @@ const GeographicAnalyticsPage: React.FC = () => {
             </div>
           </div>
         </div>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-5">
+        <div className="card p-5">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-green-100 dark:bg-green-900/40 rounded-lg">
               <MapPin className="w-5 h-5 text-green-600 dark:text-green-400" />
@@ -367,7 +364,7 @@ const GeographicAnalyticsPage: React.FC = () => {
             </div>
           </div>
         </div>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-5">
+        <div className="card p-5">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-purple-100 dark:bg-purple-900/40 rounded-lg">
               <Building2 className="w-5 h-5 text-purple-600 dark:text-purple-400" />
@@ -385,7 +382,7 @@ const GeographicAnalyticsPage: React.FC = () => {
       {/* Globe + Table */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Globe */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6 flex flex-col items-center">
+        <div className="card p-6 flex flex-col items-center">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 self-start">
             Order Locations
           </h2>
@@ -406,17 +403,13 @@ const GeographicAnalyticsPage: React.FC = () => {
         </div>
 
         {/* Tables */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+        <div className="card overflow-hidden">
           {/* Tabs */}
           <div className="border-b border-gray-200 dark:border-gray-700">
             <div className="flex">
               <button
                 onClick={() => setActiveTab('countries')}
-                className={`px-6 py-4 text-sm font-medium border-b-2 transition-colors ${
-                  activeTab === 'countries'
-                    ? 'border-blue-500 text-blue-600 dark:text-blue-400'
-                    : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
-                }`}
+                className={`tab ${activeTab === 'countries' ? 'tab-active' : ''}`}
               >
                 <span className="flex items-center gap-2">
                   <MapPin className="w-4 h-4" />
@@ -425,11 +418,7 @@ const GeographicAnalyticsPage: React.FC = () => {
               </button>
               <button
                 onClick={() => setActiveTab('cities')}
-                className={`px-6 py-4 text-sm font-medium border-b-2 transition-colors ${
-                  activeTab === 'cities'
-                    ? 'border-blue-500 text-blue-600 dark:text-blue-400'
-                    : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
-                }`}
+                className={`tab ${activeTab === 'cities' ? 'tab-active' : ''}`}
               >
                 <span className="flex items-center gap-2">
                   <Building2 className="w-4 h-4" />

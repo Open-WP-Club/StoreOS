@@ -443,9 +443,9 @@ const InventoryPage: React.FC = (): React.ReactElement => {
       </div>
 
       {/* Filters and Bulk Actions */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 mb-6 transition-colors">
-        <div className="flex flex-col md:flex-row md:flex-wrap gap-4 mb-4">
-          <div className="flex-1 md:min-w-64">
+      <div className="card p-4 mb-6 transition-colors">
+        <div className="toolbar">
+          <div className="toolbar-search xl:w-full xl:flex-none">
             <input
               type="text"
               placeholder="Search by product name or SKU..."
@@ -458,7 +458,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
             <select
               value={filter}
               onChange={(e: ChangeEvent<HTMLSelectElement>) => setFilter(e.target.value)}
-              className="input w-full md:w-48"
+              className="input w-48"
             >
               <option value="all">All Products</option>
               <option value="in">In Stock</option>
@@ -491,7 +491,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
 
         {/* Bulk Actions Toolbar */}
         {selectedProductIds.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-md">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 p-3 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-md">
             <span className="text-sm font-medium text-blue-900 dark:text-blue-200">
               {selectedProductIds.length} product
               {selectedProductIds.length !== 1 ? 's' : ''} selected
@@ -501,10 +501,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
                 <Edit className="w-4 h-4" />
                 Bulk Edit
               </button>
-              <button
-                onClick={() => setLabelsOpen(true)}
-                className="px-3 py-1.5 bg-gray-600 text-white text-sm rounded-md hover:bg-gray-700"
-              >
+              <button onClick={() => setLabelsOpen(true)} className="btn btn-secondary btn-sm">
                 Print labels
               </button>
               <button onClick={handleBulkDelete} className="btn btn-sm btn-danger">
@@ -536,7 +533,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
           <p className="mt-4 text-gray-600">Loading inventory...</p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden transition-colors">
+        <div className="card overflow-hidden transition-colors">
           <div
             ref={scrollContainer}
             className={virtualized ? 'overflow-auto max-h-[70vh]' : 'overflow-x-auto'}

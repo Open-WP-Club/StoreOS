@@ -19,7 +19,7 @@ function DuplicateCustomersModal({ groups, storeId, onClose }: Props): React.Rea
     <Modal
       onClose={onClose}
       title="Possible duplicate customers"
-      className="mx-4 bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6"
+      className="modal-panel mx-4 max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6"
     >
       {groups.length === 0 && (
         <p className="text-sm text-gray-500 dark:text-gray-400">No duplicates found.</p>

@@ -360,15 +360,12 @@ function TaxRatesTab({
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => onEditRate(rate)}
-                        className="p-1.5 rounded text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/30 transition-colors"
-                      >
+                      <button onClick={() => onEditRate(rate)} className="btn-icon p-1.5">
                         <Edit className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => onDeleteRate(rate.id)}
-                        className="p-1.5 rounded text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30 transition-colors"
+                        className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1.5"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

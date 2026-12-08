@@ -181,7 +181,7 @@ function QuickSwitcher(): React.ReactElement | null {
       position="top"
       onClose={() => setIsOpen(false)}
       aria-label="Quick switcher"
-      className="relative w-full max-w-2xl bg-white dark:bg-gray-800 rounded-xl shadow-2xl overflow-hidden"
+      className="modal-panel relative w-full max-w-2xl overflow-hidden"
     >
       {/* Search Input */}
       <div className="flex items-center gap-3 p-4 border-b border-gray-200 dark:border-gray-700">

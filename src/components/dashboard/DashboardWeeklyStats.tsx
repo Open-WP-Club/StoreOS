@@ -100,7 +100,7 @@ const DashboardWeeklyStats = React.memo(function DashboardWeeklyStats({
           This Week vs Last Week
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 transition-colors">
+          <div className="card p-4 transition-colors">
             <p className="text-sm text-gray-600 dark:text-gray-400">This Week Orders</p>
             <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
               {weeklyStats.thisWeek.orders}
@@ -109,7 +109,7 @@ const DashboardWeeklyStats = React.memo(function DashboardWeeklyStats({
               vs {weeklyStats.lastWeek.orders} last week
             </p>
           </div>
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 transition-colors">
+          <div className="card p-4 transition-colors">
             <p className="text-sm text-gray-600 dark:text-gray-400">This Week Revenue</p>
             <p className="text-2xl font-bold text-green-600 dark:text-green-400">
               {formatCurrency(weeklyStats.thisWeek.revenue)}
@@ -118,7 +118,7 @@ const DashboardWeeklyStats = React.memo(function DashboardWeeklyStats({
               vs {formatCurrency(weeklyStats.lastWeek.revenue)} last week
             </p>
           </div>
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 transition-colors">
+          <div className="card p-4 transition-colors">
             <p className="text-sm text-gray-600 dark:text-gray-400">Pending Value</p>
             <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
               {formatCurrency(pendingOrdersValue)}
@@ -127,7 +127,7 @@ const DashboardWeeklyStats = React.memo(function DashboardWeeklyStats({
               {stats.pendingOrders} orders awaiting
             </p>
           </div>
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 transition-colors">
+          <div className="card p-4 transition-colors">
             <p className="text-sm text-gray-600 dark:text-gray-400">Inventory Value</p>
             <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">
               {formatCurrency(inventoryValue)}
@@ -151,7 +151,7 @@ const DashboardWeeklyStats = React.memo(function DashboardWeeklyStats({
               <Link
                 key={card.title}
                 to={card.link}
-                className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 hover:shadow-lg transition-all focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="card p-6 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 card-link"
                 aria-label={card.ariaLabel}
               >
                 <div className="flex items-center justify-between mb-3">

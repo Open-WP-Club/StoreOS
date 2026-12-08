@@ -26,15 +26,15 @@ export const EMPTY_COUPONS: Coupon[] = [];
  * Order status to Tailwind CSS color class mapping
  */
 const ORDER_STATUS_COLORS: Record<OrderStatus, string> = {
-  pending: 'bg-yellow-100 text-yellow-800',
-  processing: 'bg-blue-100 text-blue-800',
-  'on-hold': 'bg-gray-100 text-gray-800',
-  completed: 'bg-green-100 text-green-800',
-  cancelled: 'bg-red-100 text-red-800',
-  refunded: 'bg-purple-100 text-purple-800',
-  failed: 'bg-red-100 text-red-800',
-  trash: 'bg-gray-100 text-gray-800',
-  'checkout-draft': 'bg-gray-100 text-gray-800',
+  pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300',
+  processing: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
+  'on-hold': 'bg-gray-100 text-gray-800 dark:bg-gray-900/40 dark:text-gray-300',
+  completed: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
+  cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
+  refunded: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300',
+  failed: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
+  trash: 'bg-gray-100 text-gray-800 dark:bg-gray-900/40 dark:text-gray-300',
+  'checkout-draft': 'bg-gray-100 text-gray-800 dark:bg-gray-900/40 dark:text-gray-300',
 };
 
 /**
@@ -43,4 +43,4 @@ const ORDER_STATUS_COLORS: Record<OrderStatus, string> = {
  * @returns Tailwind CSS classes for the status badge
  */
 export const getOrderStatusColor = (status: OrderStatus): string =>
-  ORDER_STATUS_COLORS[status] || 'bg-gray-100 text-gray-800';
+  ORDER_STATUS_COLORS[status] || 'bg-gray-100 text-gray-800 dark:bg-gray-900/40 dark:text-gray-300';

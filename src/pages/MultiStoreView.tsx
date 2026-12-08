@@ -339,7 +339,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
 
       {/* Aggregated Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+        <div className="card p-6">
           <div className="flex items-center justify-between mb-2">
             <span className="text-3xl">📦</span>
             <span className="text-3xl font-bold text-blue-600 dark:text-blue-400">
@@ -350,7 +350,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Across all stores</p>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+        <div className="card p-6">
           <div className="flex items-center justify-between mb-2">
             <span className="text-3xl">⏳</span>
             <span className="text-3xl font-bold text-yellow-600 dark:text-yellow-400">
@@ -361,7 +361,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Needs attention</p>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+        <div className="card p-6">
           <div className="flex items-center justify-between mb-2">
             <span className="text-3xl">🛍️</span>
             <span className="text-3xl font-bold text-green-600 dark:text-green-400">
@@ -372,7 +372,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Combined catalog</p>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+        <div className="card p-6">
           <div className="flex items-center justify-between mb-2">
             <span className="text-3xl">⚠️</span>
             <span className="text-3xl font-bold text-red-600 dark:text-red-400">
@@ -385,7 +385,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
       </div>
 
       {/* Store Comparison */}
-      <div className="mb-8 bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
+      <div className="card mb-8 p-4">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Store Comparison</h3>
           <select
@@ -463,12 +463,12 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Store Overview</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {storeData.map((data) => (
-            <div key={data.store.id} className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
+            <div key={data.store.id} className="card p-4">
               <div className="flex items-center justify-between mb-3">
                 <h4 className="font-semibold text-gray-900 dark:text-white">{data.store.name}</h4>
                 <button
                   onClick={() => switchToStore(data.store.id)}
-                  className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
+                  className="btn-link text-xs"
                   title="Switch to this store"
                 >
                   Switch →
@@ -511,14 +511,11 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
       </div>
 
       {/* Unified Orders List */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md">
+      <div className="card">
         <div className="p-6 border-b border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white">All Orders</h3>
-            <button
-              onClick={loadAllStoresData}
-              className="px-4 py-2 text-sm font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 rounded-md hover:bg-blue-100 dark:hover:bg-blue-900/50"
-            >
+            <button onClick={loadAllStoresData} className="btn btn-secondary">
               Refresh All
             </button>
           </div>
@@ -546,11 +543,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
                       prev.includes(status) ? prev.filter((s) => s !== status) : [...prev, status]
                     );
                   }}
-                  className={`px-3 py-1 text-xs font-medium rounded-full transition-colors ${
-                    selectedStatuses.includes(status)
-                      ? 'bg-blue-600 dark:bg-blue-500 text-white'
-                      : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
-                  }`}
+                  className={`chip ${selectedStatuses.includes(status) ? 'chip-active' : ''}`}
                 >
                   {status}
                 </button>
@@ -673,7 +666,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
                             window.location.href = `/orders/${order.id}`;
                           }, 100);
                         }}
-                        className="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300"
+                        className="btn-link"
                       >
                         View
                       </button>
@@ -694,7 +687,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
 
       {/* Low Stock Alerts */}
       {metrics.lowStock > 0 && (
-        <div className="mt-8 bg-white dark:bg-gray-800 rounded-lg shadow-md">
+        <div className="card mt-8">
           <div className="p-6 border-b border-gray-200 dark:border-gray-700">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
               Low Stock Alerts
@@ -744,7 +737,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
                           window.location.href = '/inventory';
                         }, 100);
                       }}
-                      className="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 text-sm"
+                      className="btn-link text-sm"
                     >
                       Manage
                     </button>
@@ -757,7 +750,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
       )}
 
       {/* Recent Activity */}
-      <div className="mt-8 bg-white dark:bg-gray-800 rounded-lg shadow-md">
+      <div className="card mt-8">
         <div className="p-6 border-b border-gray-200 dark:border-gray-700">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
             Recent Order Activity

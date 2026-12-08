@@ -379,7 +379,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Financial Analytics</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -401,7 +401,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
 
       {/* Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
               Total Revenue
@@ -426,7 +426,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Net Revenue</div>
             <TrendingUp className="w-5 h-5 text-blue-600 dark:text-blue-400" />
@@ -437,7 +437,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
           <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">After refunds</div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
               Avg. Transaction
@@ -452,8 +452,8 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
       </div>
 
       {/* Financial Breakdown */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="card p-6">
           <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
             Shipping Revenue
           </div>
@@ -462,14 +462,14 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Tax Collected</div>
           <div className="mt-2 text-2xl font-bold text-yellow-600 dark:text-yellow-400">
             {formatCurrency(financialData.taxes)}
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
             Discounts Given
           </div>
@@ -478,7 +478,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Refunds</div>
           <div className="mt-2 text-2xl font-bold text-red-600 dark:text-red-400">
             {formatCurrency(financialData.refunds)}
@@ -488,7 +488,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
 
       {/* Profit (cost of goods) */}
       {profit && (
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
             Gross Profit ({timeRangeLabel})
           </h2>
@@ -569,7 +569,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
       )}
 
       {/* Revenue Trend Chart */}
-      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+      <div className="card p-6">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Revenue Trend ({timeRangeLabel})
         </h2>
@@ -579,7 +579,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
       {/* Charts Row */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Revenue by Payment Method */}
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Revenue by Payment Method
           </h2>
@@ -593,7 +593,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
         </div>
 
         {/* Revenue Breakdown */}
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Revenue Composition
           </h2>
@@ -606,7 +606,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
       </div>
 
       {/* Financial Summary Table */}
-      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+      <div className="card p-6">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Financial Summary
         </h2>

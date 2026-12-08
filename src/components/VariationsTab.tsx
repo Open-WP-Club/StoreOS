@@ -506,10 +506,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
           </div>
 
           <div className="flex justify-end gap-2">
-            <button
-              onClick={handleCancelAddForm}
-              className="px-3 py-1.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-md transition-colors"
-            >
+            <button onClick={handleCancelAddForm} className="btn btn-secondary btn-sm">
               Cancel
             </button>
             <button onClick={handleCreate} disabled={saving} className="btn btn-sm btn-primary">
@@ -654,7 +651,7 @@ const VariationRow = React.memo(function VariationRow({
             onClick={onToggle}
             aria-label={expanded ? 'Collapse variation' : 'Expand variation'}
             aria-expanded={expanded}
-            className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+            className="btn-icon p-1"
           >
             {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
@@ -708,7 +705,7 @@ const VariationRow = React.memo(function VariationRow({
               <button
                 onClick={onSave}
                 disabled={saving}
-                className="p-1.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded transition-colors"
+                className="btn-icon p-1.5"
                 title="Save changes"
               >
                 {saving ? (
@@ -721,7 +718,7 @@ const VariationRow = React.memo(function VariationRow({
             <button
               onClick={onDelete}
               disabled={deleting}
-              className="p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition-colors"
+              className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1.5"
               title="Delete variation"
             >
               {deleting ? (
