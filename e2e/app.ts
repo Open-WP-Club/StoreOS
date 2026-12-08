@@ -107,15 +107,13 @@ export async function launchApp(userData: string): Promise<RunningApp> {
 
 export type Lang = 'bg' | 'en';
 
-/** The UI defaults to Bulgarian; specs asserting English text seed the setting. Keeps an existing one. */
+/** The UI defaults to Bulgarian; specs asserting English text seed the setting (plaintext is migrated). */
 const seedLanguage = (page: Page, language: Lang) =>
   page.evaluate((l) => {
-    if (!localStorage.getItem('woocommerce-app-settings')) {
-      localStorage.setItem(
-        'woocommerce-app-settings',
-        JSON.stringify({ state: { language: l }, version: 0 })
-      );
-    }
+    localStorage.setItem(
+      'woocommerce-app-settings',
+      JSON.stringify({ state: { language: l }, version: 0 })
+    );
   }, language);
 
 /** Write a store config straight into localStorage (legacy plaintext shape) and reload. */

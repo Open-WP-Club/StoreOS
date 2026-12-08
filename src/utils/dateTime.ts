@@ -1,9 +1,9 @@
-import { getCurrentLanguage } from './i18n';
 /**
  * Date and time formatting utilities
  * Enhanced with Temporal API support (Chromium 144+, Node.js 24+)
  */
 
+import { getCurrentLanguage } from './i18n';
 
 /** BCP-47 locale for the app language setting (bg -> bg-BG, the historic default). */
 export function getAppLocale(): string {
