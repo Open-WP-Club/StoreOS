@@ -43,7 +43,7 @@ StoreOS - Built for WooCommerce is an Electron-based desktop application for man
 
 ### Development & Testing Tools
 
-- **Vitest 5.x** - Test runner (`jsdom` environment), **not Jest** — 203 test files, ~2,423 tests
+- **Vitest 5.x** - Test runner (`jsdom` environment), **not Jest** — 208 test files, ~2,455 tests
 - **@testing-library/react** + **jest-dom** matchers + **user-event**
 - **ESLint 10.x** - Flat config (`eslint.config.js`, not `.eslintrc.json`), includes `eslint-plugin-react-compiler`
 - **Prettier** - Code formatting
@@ -279,7 +279,7 @@ pnpm run build:electron   # build + electron-builder → distributable in dist-e
 ### Testing
 
 ```bash
-pnpm run test             # vitest run — full suite (203 files, ~2,423 tests)
+pnpm run test             # vitest run — full suite (208 files, ~2,455 tests)
 pnpm run test:watch       # vitest (watch mode)
 pnpm run test:coverage    # vitest run --coverage (v8 provider)
 pnpm run e2e:build        # one-off packaged build (electron-builder --dir --mac --arm64) for the e2e suite
@@ -435,7 +435,7 @@ Verify field names match the data shape (e.g. `billing.email`, not `email`) and 
 
 ## Testing Guidelines
 
-The project has a full **Vitest** suite (203 files, ~2,423 tests) — this is not a "manual testing only" project. Key points:
+The project has a full **Vitest** suite (208 files, ~2,455 tests) — this is not a "manual testing only" project. Key points:
 
 - `clearMocks: true` in `vitest.config.ts` — mock implementations reset between tests automatically.
 - Set up mocks in `beforeEach()`, not inside `vi.mock()` factories.
@@ -479,6 +479,9 @@ The project has a full **Vitest** suite (203 files, ~2,423 tests) — this is no
 - **Batch results**: `src/utils/batchResult.ts` (`batchErrorIds`) reads per-item `error` entries from WooCommerce batch responses — batch call sites report "X of Y failed" instead of treating the HTTP 200 as success.
 - **Load errors**: `src/utils/loadErrors.ts` (`isInvalidCredentials`, `loadFailureMessage`, `openSetupAction`) powers the "Open Setup" toast in `DataManager` and `StoreHealthPage`.
 - **PIN length**: `appSettingsStore.pinLength` (default 4) is saved with the PIN; the lock screen shows that many dots and submits on the last digit. The app always starts locked when a PIN is enabled.
+- **More shared UI classes** (`src/index.css`): `card`, `modal-panel/title/footer`, `tab`, `segmented`, `chip`, `toolbar`, `btn-link`, `btn-success`, `input-sm`, `input-error`.
+- **Real WooCommerce tests**: `docker/woocommerce/` + `pnpm run woo:up` / `test:woo` / `woo:down` (see `docs/TESTING.md`).
+- **Current store**: subscribe to `currentStoreId` (not just the stable `getCurrentStore` function), or the component will not re-render on store switch.
 - **Buttons/inputs**: use the shared classes in `src/index.css` (`btn` + `btn-primary`/`btn-secondary`/`btn-danger`, `btn-sm`, `btn-icon`, `input`); add only layout utilities on top. One primary button per view, the rest secondary; red only for destructive actions.
 - **Modal**: `src/components/Modal.tsx` (`onClose`, `closeOnEscape`, `closeOnBackdrop`, `className`, aria props) is the shared modal shell.
 - **Analytics**: `useAnalyticsBase` (`src/hooks/`) holds the shared time-range/currency state for the analytics pages; ranges come from `src/constants/timeRanges.ts` (`TIME_RANGES`) via `components/analytics/TimeRangeSelect.tsx`; `src/utils/chartSetup.ts` registers Chart.js once.
