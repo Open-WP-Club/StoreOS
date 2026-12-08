@@ -51,7 +51,7 @@ function OrdersAdvancedFilters({
             onChange={(e: ChangeEvent<HTMLSelectElement>) =>
               onFilterChange({ status: e.target.value })
             }
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+            className="input w-full"
           >
             <option value="all">All Status</option>
             <option value="pending">Pending</option>
@@ -78,7 +78,7 @@ function OrdersAdvancedFilters({
             onChange={(e: ChangeEvent<HTMLSelectElement>) =>
               onFilterChange({ paymentMethod: e.target.value })
             }
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+            className="input w-full"
           >
             <option value="all">All Methods</option>
             <option value="bacs">Bank Transfer</option>
@@ -104,7 +104,7 @@ function OrdersAdvancedFilters({
               onChange={(e: ChangeEvent<HTMLInputElement>) =>
                 onFilterChange({ totalMin: e.target.value })
               }
-              className="w-1/2 px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+              className="input w-1/2"
             />
             <input
               id="total-max"
@@ -115,7 +115,7 @@ function OrdersAdvancedFilters({
               onChange={(e: ChangeEvent<HTMLInputElement>) =>
                 onFilterChange({ totalMax: e.target.value })
               }
-              className="w-1/2 px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+              className="input w-1/2"
             />
           </div>
         </div>
@@ -135,7 +135,7 @@ function OrdersAdvancedFilters({
             onChange={(e: ChangeEvent<HTMLInputElement>) =>
               onFilterChange({ dateFrom: e.target.value })
             }
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+            className="input w-full"
           />
         </div>
         <div>
@@ -152,7 +152,7 @@ function OrdersAdvancedFilters({
             onChange={(e: ChangeEvent<HTMLInputElement>) =>
               onFilterChange({ dateTo: e.target.value })
             }
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+            className="input w-full"
           />
         </div>
       </div>

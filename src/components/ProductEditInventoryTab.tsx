@@ -30,7 +30,7 @@ export function ProductEditInventoryTab({
           name="sku"
           value={formData.sku}
           onChange={onInputChange}
-          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="input w-full"
           placeholder="Enter SKU"
         />
       </div>
@@ -68,7 +68,7 @@ export function ProductEditInventoryTab({
             name="stock_quantity"
             value={formData.stock_quantity}
             onChange={onInputChange}
-            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="input w-full"
             placeholder="0"
           />
         </div>
@@ -86,7 +86,7 @@ export function ProductEditInventoryTab({
           name="stock_status"
           value={formData.stock_status}
           onChange={onInputChange}
-          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="input w-full"
         >
           <option value="instock">In Stock</option>
           <option value="outofstock">Out of Stock</option>

@@ -164,10 +164,7 @@ const OrderTableRow = memo(function OrderTableRow({
         </td>
       )}
       <td className="px-4 py-4 whitespace-nowrap text-sm">
-        <Link
-          to={`/orders/${order.id}`}
-          className="inline-flex items-center px-3 py-1.5 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition-colors"
-        >
+        <Link to={`/orders/${order.id}`} className="btn btn-sm btn-secondary text-xs">
           View Details
         </Link>
       </td>

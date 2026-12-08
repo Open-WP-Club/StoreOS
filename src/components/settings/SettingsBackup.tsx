@@ -126,11 +126,7 @@ const SettingsBackup = memo(function SettingsBackup({ language, showToast }: Set
                 {t('createBackupDescription', language)}
               </p>
             </div>
-            <button
-              onClick={handleCreateBackup}
-              disabled={isBackingUp}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg transition-colors"
-            >
+            <button onClick={handleCreateBackup} disabled={isBackingUp} className="btn btn-primary">
               <Download className="w-4 h-4" />
               {t('createBackup', language)}
             </button>
@@ -148,7 +144,7 @@ const SettingsBackup = memo(function SettingsBackup({ language, showToast }: Set
               autoComplete="new-password"
               value={passphrase}
               onChange={(e) => setPassphrase(e.target.value)}
-              className="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="input"
             />
           </label>
 
@@ -187,7 +183,7 @@ const SettingsBackup = memo(function SettingsBackup({ language, showToast }: Set
               <button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isRestoring}
-                className="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-50 text-gray-700 dark:text-gray-300 rounded-lg transition-colors"
+                className="btn btn-secondary"
               >
                 <Upload className="w-4 h-4" />
                 {t('restoreFromBackup', language)}
@@ -244,7 +240,7 @@ const SettingsBackup = memo(function SettingsBackup({ language, showToast }: Set
                 autoComplete="off"
                 value={restorePassphrase}
                 onChange={(e) => setRestorePassphrase(e.target.value)}
-                className="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                className="input"
               />
             </label>
           )}

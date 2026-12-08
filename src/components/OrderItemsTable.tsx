@@ -40,10 +40,7 @@ export function OrderItemsTable({
             </span>
           )}
           {onRefund && !fullyRefunded && (
-            <button
-              onClick={onRefund}
-              className="px-3 py-1.5 bg-white dark:bg-gray-600 border border-gray-300 dark:border-gray-500 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-500"
-            >
+            <button onClick={onRefund} className="btn btn-sm btn-secondary">
               Refund
             </button>
           )}

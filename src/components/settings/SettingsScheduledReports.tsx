@@ -127,12 +127,7 @@ const SettingsScheduledReports = memo(function SettingsScheduledReports({
       </div>
 
       <div className="mt-4 flex items-center gap-3">
-        <button
-          type="button"
-          onClick={chooseDir}
-          disabled={!canUseFs}
-          className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
-        >
+        <button type="button" onClick={chooseDir} disabled={!canUseFs} className="btn btn-primary">
           {tr('Choose folder', 'Избери папка')}
         </button>
         <span className="text-sm text-gray-600 dark:text-gray-300 truncate">

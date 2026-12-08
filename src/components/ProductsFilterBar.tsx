@@ -86,16 +86,12 @@ export function ProductsFilterBar({
                 onSearchTermChange(value);
                 onSearchParamsUpdate(value);
               }}
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+              className="input w-full"
             />
           </div>
           <button
             onClick={onToggleAdvancedFilters}
-            className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
-              hasActiveFilters
-                ? 'bg-blue-600 text-white hover:bg-blue-700'
-                : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
-            }`}
+            className={`btn ${hasActiveFilters ? 'btn-primary' : 'btn-secondary'}`}
             title="Toggle advanced filters"
           >
             <Filter className="w-4 h-4" />
@@ -126,11 +122,7 @@ export function ProductsFilterBar({
             />
           )}
           <ExportMenu onExportCSV={onExportCSV} onExportPDF={onExportPDF} onImport={onImport} />
-          <button
-            onClick={onRefresh}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-            title="Refresh products"
-          >
+          <button onClick={onRefresh} className="btn btn-secondary" title="Refresh products">
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
@@ -168,7 +160,7 @@ export function ProductsFilterBar({
                   onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                     onFiltersChange({ ...filters, stockStatus: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+                  className="input w-full"
                 >
                   <option value="all">All Stock Status</option>
                   <option value="instock">In Stock</option>
@@ -190,7 +182,7 @@ export function ProductsFilterBar({
                   onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                     onFiltersChange({ ...filters, status: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+                  className="input w-full"
                 >
                   <option value="all">All Status</option>
                   <option value="publish">Published</option>
@@ -214,7 +206,7 @@ export function ProductsFilterBar({
                     onChange={(e: ChangeEvent<HTMLInputElement>) =>
                       onFiltersChange({ ...filters, priceMin: e.target.value })
                     }
-                    className="w-1/2 px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+                    className="input w-1/2"
                   />
                   <input
                     id="price-max"
@@ -225,7 +217,7 @@ export function ProductsFilterBar({
                     onChange={(e: ChangeEvent<HTMLInputElement>) =>
                       onFiltersChange({ ...filters, priceMax: e.target.value })
                     }
-                    className="w-1/2 px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+                    className="input w-1/2"
                   />
                 </div>
               </div>
@@ -244,7 +236,7 @@ export function ProductsFilterBar({
                     onChange={(e: ChangeEvent<HTMLInputElement>) =>
                       onFiltersChange({ ...filters, stockMin: e.target.value })
                     }
-                    className="w-1/2 px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+                    className="input w-1/2"
                   />
                   <input
                     id="stock-max"
@@ -255,7 +247,7 @@ export function ProductsFilterBar({
                     onChange={(e: ChangeEvent<HTMLInputElement>) =>
                       onFiltersChange({ ...filters, stockMax: e.target.value })
                     }
-                    className="w-1/2 px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+                    className="input w-1/2"
                   />
                 </div>
               </div>
@@ -283,10 +275,7 @@ export function ProductsFilterBar({
             {selectedProductIds.length} product{selectedProductIds.length !== 1 ? 's' : ''} selected
           </span>
           <div className="flex flex-wrap gap-2">
-            <button
-              onClick={onBulkEdit}
-              className="flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700"
-            >
+            <button onClick={onBulkEdit} className="btn btn-sm btn-primary">
               <Edit className="w-4 h-4" />
               Bulk Edit
             </button>
@@ -308,17 +297,11 @@ export function ProductsFilterBar({
                 Print labels
               </button>
             )}
-            <button
-              onClick={onBulkDelete}
-              className="flex items-center gap-2 px-3 py-1.5 bg-red-600 text-white text-sm rounded-md hover:bg-red-700"
-            >
+            <button onClick={onBulkDelete} className="btn btn-sm btn-danger">
               <Trash2 className="w-4 h-4" />
               Delete Selected
             </button>
-            <button
-              onClick={onClearSelection}
-              className="px-3 py-1.5 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-100 text-sm rounded-md hover:bg-gray-300 dark:hover:bg-gray-500"
-            >
+            <button onClick={onClearSelection} className="btn btn-sm btn-secondary">
               Clear Selection
             </button>
           </div>

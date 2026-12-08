@@ -211,7 +211,7 @@ function ActivityLogPage(): React.ReactElement {
                 setSearchTerm(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="input w-full pl-9"
             />
           </div>
 
@@ -224,7 +224,7 @@ function ActivityLogPage(): React.ReactElement {
                 setFilterType(e.target.value as ActivityEntityType | 'all');
                 setCurrentPage(1);
               }}
-              className="pl-9 pr-8 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white appearance-none cursor-pointer"
+              className="input pl-9 pr-8"
             >
               {ENTITY_TYPE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -245,7 +245,7 @@ function ActivityLogPage(): React.ReactElement {
                   setFilterStore(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="pl-9 pr-8 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white appearance-none cursor-pointer"
+                className="input pl-9 pr-8"
               >
                 <option value="all">All Stores</option>
                 {stores.map((s) => (
@@ -261,7 +261,7 @@ function ActivityLogPage(): React.ReactElement {
           {/* Sort Toggle */}
           <button
             onClick={() => setSortOrder((prev) => (prev === 'newest' ? 'oldest' : 'newest'))}
-            className="flex items-center gap-1.5 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
+            className="btn btn-secondary"
           >
             <ArrowUpDown className="w-4 h-4" />
             {sortOrder === 'newest' ? 'Newest First' : 'Oldest First'}
@@ -300,7 +300,7 @@ function ActivityLogPage(): React.ReactElement {
               <button
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="px-3 py-1 text-sm rounded border border-gray-300 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
+                className="btn btn-sm btn-secondary"
               >
                 Previous
               </button>
@@ -310,7 +310,7 @@ function ActivityLogPage(): React.ReactElement {
               <button
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="px-3 py-1 text-sm rounded border border-gray-300 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
+                className="btn btn-sm btn-secondary"
               >
                 Next
               </button>
@@ -339,10 +339,7 @@ function ActivityLogPage(): React.ReactElement {
             >
               Cancel
             </button>
-            <button
-              onClick={handleClearLog}
-              className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
-            >
+            <button onClick={handleClearLog} className="btn btn-danger">
               Clear All
             </button>
           </div>

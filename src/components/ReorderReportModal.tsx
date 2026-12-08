@@ -138,7 +138,7 @@ const ReorderReportModal: React.FC<ReorderReportModalProps> = ({
             <button
               onClick={handleCreatePO}
               disabled={finalRows.length === 0}
-              className="px-3 py-1 rounded-md bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+              className="btn btn-sm btn-primary"
             >
               Create purchase order
             </button>

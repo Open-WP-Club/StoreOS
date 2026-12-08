@@ -438,14 +438,14 @@ const InventoryPage: React.FC = (): React.ReactElement => {
               placeholder="Search by product name or SKU..."
               value={searchTerm}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchTerm(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+              className="input w-full"
             />
           </div>
           <div>
             <select
               value={filter}
               onChange={(e: ChangeEvent<HTMLSelectElement>) => setFilter(e.target.value)}
-              className="w-full md:w-48 px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+              className="input w-full md:w-48"
             >
               <option value="all">All Products</option>
               <option value="in">In Stock</option>
@@ -453,31 +453,22 @@ const InventoryPage: React.FC = (): React.ReactElement => {
               <option value="out">Out of Stock</option>
             </select>
           </div>
-          <button
-            onClick={() => setReceiveOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors font-medium"
-          >
+          <button onClick={() => setReceiveOpen(true)} className="btn btn-primary">
             <PackagePlus className="w-4 h-4" />
             Receive stock
           </button>
           <ExportMenu onExportCSV={handleExportCSV} onExportPDF={handleExportPDF} />
-          <button
-            onClick={() => setReorderOpen(true)}
-            className="flex items-center gap-2 px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
-          >
+          <button onClick={() => setReorderOpen(true)} className="btn btn-secondary">
             <ClipboardList className="w-4 h-4" />
             Reorder report
           </button>
-          <button
-            onClick={() => setCountOpen(true)}
-            className="flex items-center gap-2 px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
-          >
+          <button onClick={() => setCountOpen(true)} className="btn btn-secondary">
             <ScanBarcode className="w-4 h-4" />
             Stock count
           </button>
           <button
             onClick={() => clearCacheForType('products')}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+            className="btn btn-secondary"
             title="Refresh inventory"
           >
             <RefreshCw className={`w-4 h-4 ${loadingState.isLoading ? 'animate-spin' : ''}`} />
@@ -493,10 +484,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
               {selectedProductIds.length !== 1 ? 's' : ''} selected
             </span>
             <div className="flex flex-wrap gap-2">
-              <button
-                onClick={handleBulkEdit}
-                className="flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700"
-              >
+              <button onClick={handleBulkEdit} className="btn btn-sm btn-primary">
                 <Edit className="w-4 h-4" />
                 Bulk Edit
               </button>
@@ -506,16 +494,13 @@ const InventoryPage: React.FC = (): React.ReactElement => {
               >
                 Print labels
               </button>
-              <button
-                onClick={handleBulkDelete}
-                className="flex items-center gap-2 px-3 py-1.5 bg-red-600 text-white text-sm rounded-md hover:bg-red-700"
-              >
+              <button onClick={handleBulkDelete} className="btn btn-sm btn-danger">
                 <Trash2 className="w-4 h-4" />
                 Delete Selected
               </button>
               <button
                 onClick={() => setSelectedProductIds([])}
-                className="px-3 py-1.5 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-100 text-sm rounded-md hover:bg-gray-300 dark:hover:bg-gray-500"
+                className="btn btn-sm btn-secondary"
               >
                 Clear Selection
               </button>
@@ -729,7 +714,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
                                     target.blur();
                                   }
                                 }}
-                                className="w-20 px-2 py-1 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded text-center"
+                                className="input w-20 text-center py-1"
                                 disabled={updating}
                               />
                             </div>

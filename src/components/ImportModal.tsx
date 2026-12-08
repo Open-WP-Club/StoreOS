@@ -265,16 +265,13 @@ export default function ImportModal({
           <button
             onClick={() => setStep('map')}
             disabled={!!progress}
-            className="px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200"
+            className="btn btn-secondary"
           >
             Back
           </button>
         )}
         {rows && step === 'map' && (
-          <button
-            onClick={() => setStep('preview')}
-            className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700"
-          >
+          <button onClick={() => setStep('preview')} className="btn btn-primary">
             Preview
           </button>
         )}
@@ -282,7 +279,7 @@ export default function ImportModal({
           <button
             onClick={() => void run()}
             disabled={!!progress || toRun.length === 0}
-            className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+            className="btn btn-primary"
           >
             Import {toRun.length} products
           </button>

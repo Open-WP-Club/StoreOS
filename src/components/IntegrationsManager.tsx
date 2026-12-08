@@ -263,7 +263,7 @@ function IntegrationsManager({
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="flex-1 px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg"
+              className="btn btn-secondary flex-1"
             >
               Cancel
             </button>
@@ -271,7 +271,7 @@ function IntegrationsManager({
               type="button"
               disabled={busy}
               onClick={() => void submit()}
-              className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg"
+              className="btn btn-primary flex-1"
             >
               Create
             </button>

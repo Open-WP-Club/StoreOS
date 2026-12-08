@@ -133,7 +133,7 @@ export default function BulkActionsBar({
                   <button
                     onClick={handleStatusChange}
                     disabled={isProcessing}
-                    className="w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="btn btn-primary w-full justify-center"
                   >
                     {isProcessing ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -212,14 +212,14 @@ export default function BulkActionsBar({
                   <div className="flex gap-2 mt-4">
                     <button
                       onClick={() => setShowDeleteConfirm(false)}
-                      className="flex-1 px-3 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm hover:bg-gray-200 dark:hover:bg-gray-600"
+                      className="btn btn-secondary flex-1"
                     >
                       Отказ
                     </button>
                     <button
                       onClick={handleDelete}
                       disabled={isProcessing}
-                      className="flex-1 px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm disabled:opacity-50 flex items-center justify-center gap-2"
+                      className="btn btn-danger flex-1 justify-center"
                     >
                       {isProcessing ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -254,7 +254,7 @@ export default function BulkActionsBar({
             aria-label="Шаблон за бележка"
             value={shipTemplate}
             onChange={(e) => setShipTemplate(e.target.value)}
-            className="w-full px-2 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg text-sm"
+            className="input w-full"
           >
             <option value="">Без бележка</option>
             {noteTemplates.map((t) => (
@@ -268,7 +268,7 @@ export default function BulkActionsBar({
               setShowShipModal(false);
               await onMarkShipped?.(shipTemplate || null);
             }}
-            className="mt-4 w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium"
+            className="btn btn-primary mt-4 w-full"
           >
             Потвърди
           </button>

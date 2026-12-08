@@ -129,7 +129,7 @@ const SettingsNotifications = memo(function SettingsNotifications({
               fallback={5}
               value={lowStockThreshold}
               onValueChange={setLowStockThreshold}
-              className="w-20 px-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white text-center"
+              className="input w-20 text-center"
             />
             <span className="text-sm text-gray-500 dark:text-gray-400 shrink-0">
               {language === 'bg' ? 'бр.' : 'units'}
@@ -150,7 +150,7 @@ const SettingsNotifications = memo(function SettingsNotifications({
               fallback={7}
               value={orderSplitDays}
               onValueChange={setOrderSplitDays}
-              className="w-20 px-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white text-center"
+              className="input w-20 text-center"
             />
             <span className="text-sm text-gray-500 dark:text-gray-400 shrink-0">
               {language === 'bg' ? 'дни' : 'days'}

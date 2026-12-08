@@ -171,7 +171,7 @@ export function RefundModal({
           onChange={(e) => setReason(e.target.value)}
           placeholder="Reason (optional)"
           aria-label="Refund reason"
-          className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white mb-3"
+          className="input w-full mb-3"
         />
 
         {error && (
@@ -185,17 +185,13 @@ export function RefundModal({
             Total (incl. tax): {formatPrice(result.ok ? result.total : 0, symbol)}
           </span>
           <div className="flex gap-3">
-            <button
-              onClick={onCancel}
-              disabled={submitting}
-              className="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg disabled:opacity-50"
-            >
+            <button onClick={onCancel} disabled={submitting} className="btn btn-secondary">
               Cancel
             </button>
             <button
               onClick={submit}
               disabled={submitting || refunds === null || !result.ok}
-              className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 flex items-center gap-2"
+              className="btn btn-danger"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
               Refund

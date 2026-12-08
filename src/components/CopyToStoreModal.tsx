@@ -135,7 +135,7 @@ export default function CopyToStoreModal(props: Props): ReactElement {
                 setTargetId(e.target.value);
                 setPreview(null);
               }}
-              className="w-full border border-gray-300 dark:border-gray-600 rounded-md px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              className="input w-full"
             >
               {stores.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -176,7 +176,7 @@ export default function CopyToStoreModal(props: Props): ReactElement {
               <button
                 onClick={() => void loadPreview()}
                 disabled={busy || !target}
-                className="px-3 py-1.5 text-sm rounded-md bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 disabled:opacity-50"
+                className="btn btn-sm btn-secondary"
               >
                 Preview
               </button>
@@ -235,19 +235,11 @@ export default function CopyToStoreModal(props: Props): ReactElement {
       )}
 
       <div className="flex justify-end gap-2 mt-6">
-        <button
-          onClick={onClose}
-          disabled={busy}
-          className="px-4 py-2 text-sm rounded-md bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 disabled:opacity-50"
-        >
+        <button onClick={onClose} disabled={busy} className="btn btn-secondary">
           {result ? 'Close' : 'Cancel'}
         </button>
         {!result && stores.length > 0 && (
-          <button
-            onClick={() => void run()}
-            disabled={busy || !target}
-            className="px-4 py-2 text-sm rounded-md bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
-          >
+          <button onClick={() => void run()} disabled={busy || !target} className="btn btn-primary">
             {busy ? 'Copying...' : 'Copy'}
           </button>
         )}

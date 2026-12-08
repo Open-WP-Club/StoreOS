@@ -168,12 +168,7 @@ const SettingsAutoBackup = memo(function SettingsAutoBackup({
       </label>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={chooseDir}
-          disabled={!canUseFs}
-          className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
-        >
+        <button type="button" onClick={chooseDir} disabled={!canUseFs} className="btn btn-primary">
           {tr('Choose folder', 'Избери папка')}
         </button>
         <span className="text-sm text-gray-600 dark:text-gray-300 truncate">
@@ -183,7 +178,7 @@ const SettingsAutoBackup = memo(function SettingsAutoBackup({
           type="button"
           onClick={verify}
           disabled={!canUseFs || !cfg.outputDir || verifying}
-          className="px-3 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-50"
+          className="btn btn-secondary"
         >
           {tr('Verify last backup', 'Провери последния backup')}
         </button>

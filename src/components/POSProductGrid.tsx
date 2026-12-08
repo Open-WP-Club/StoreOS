@@ -88,7 +88,7 @@ export function POSProductGrid({
             onChange={(e) => onSearchTermChange(e.target.value)}
             onKeyDown={onSearchKeyDown}
             placeholder="Търси продукт..."
-            className="w-full pl-9 pr-8 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="input w-full pl-9 pr-8"
             // eslint-disable-next-line jsx-a11y/no-autofocus
             autoFocus
           />
@@ -132,7 +132,7 @@ export function POSProductGrid({
                     value={categorySearch}
                     onChange={(e) => onCategorySearchChange(e.target.value)}
                     placeholder="Търси категория..."
-                    className="w-full pl-9 pr-8 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="input w-full pl-9 pr-8"
                     // eslint-disable-next-line jsx-a11y/no-autofocus
                     autoFocus
                   />
@@ -234,10 +234,7 @@ export function POSProductGrid({
                 </button>
               </div>
             ) : (
-              <button
-                onClick={onRetry}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              >
+              <button onClick={onRetry} className="btn btn-primary">
                 <RefreshCw className="w-4 h-4" />
                 Опитай отново
               </button>

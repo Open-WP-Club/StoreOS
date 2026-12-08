@@ -50,7 +50,7 @@ function TaxRatesTab({
         <select
           value={filterClass}
           onChange={(e) => onFilterClassChange(e.target.value)}
-          className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+          className="input"
         >
           <option value="all">All Classes</option>
           {taxClasses.map((tc) => (
@@ -59,18 +59,11 @@ function TaxRatesTab({
             </option>
           ))}
         </select>
-        <button
-          onClick={loadData}
-          disabled={loading}
-          className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 transition-colors"
-        >
+        <button onClick={loadData} disabled={loading} className="btn btn-secondary">
           <RefreshCw className="w-4 h-4" />
           Refresh
         </button>
-        <button
-          onClick={onCreateRate}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
-        >
+        <button onClick={onCreateRate} className="btn btn-primary">
           <Plus className="w-4 h-4" />
           Add Tax Rate
         </button>
@@ -97,7 +90,7 @@ function TaxRatesTab({
                 onChange={(e) =>
                   onRateFormChange({ ...rateForm, country: e.target.value.toUpperCase() })
                 }
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                className="input w-full"
                 placeholder="e.g., BG, US, DE"
                 maxLength={2}
               />
@@ -114,7 +107,7 @@ function TaxRatesTab({
                 type="text"
                 value={rateForm.state}
                 onChange={(e) => onRateFormChange({ ...rateForm, state: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                className="input w-full"
                 placeholder="* for all"
               />
             </div>
@@ -130,7 +123,7 @@ function TaxRatesTab({
                 type="text"
                 value={rateForm.rate}
                 onChange={(e) => onRateFormChange({ ...rateForm, rate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                className="input w-full"
                 placeholder="e.g., 20.0000"
               />
             </div>
@@ -146,7 +139,7 @@ function TaxRatesTab({
                 type="text"
                 value={rateForm.name}
                 onChange={(e) => onRateFormChange({ ...rateForm, name: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                className="input w-full"
                 placeholder="e.g., VAT, GST"
               />
             </div>
@@ -162,7 +155,7 @@ function TaxRatesTab({
                 type="text"
                 value={rateForm.postcode}
                 onChange={(e) => onRateFormChange({ ...rateForm, postcode: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                className="input w-full"
                 placeholder="* for all"
               />
             </div>
@@ -178,7 +171,7 @@ function TaxRatesTab({
                 type="text"
                 value={rateForm.city}
                 onChange={(e) => onRateFormChange({ ...rateForm, city: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                className="input w-full"
                 placeholder="* for all"
               />
             </div>
@@ -193,7 +186,7 @@ function TaxRatesTab({
                 id="tax-class"
                 value={rateForm.class}
                 onChange={(e) => onRateFormChange({ ...rateForm, class: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                className="input w-full"
               >
                 {taxClasses.map((tc) => (
                   <option key={tc.slug} value={tc.slug}>
@@ -219,7 +212,7 @@ function TaxRatesTab({
                     priority: e.target.value === '' ? '' : parseInt(e.target.value),
                   })
                 }
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                className="input w-full"
                 onBlur={() =>
                   rateForm.priority === '' && onRateFormChange({ ...rateForm, priority: 1 })
                 }
@@ -248,18 +241,11 @@ function TaxRatesTab({
             </div>
           </div>
           <div className="flex items-center gap-3 pt-2">
-            <button
-              onClick={onSaveRate}
-              disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
-            >
+            <button onClick={onSaveRate} disabled={saving} className="btn btn-primary">
               <Save className="w-4 h-4" />
               {saving ? 'Saving...' : editingRateId ? 'Update' : 'Create'}
             </button>
-            <button
-              onClick={onCancelRateForm}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
-            >
+            <button onClick={onCancelRateForm} className="btn btn-secondary">
               <X className="w-4 h-4" />
               Cancel
             </button>

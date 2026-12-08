@@ -72,7 +72,7 @@ export function OrderSidebar({
               onStatusUpdate(e.target.value as OrderStatus)
             }
             disabled={updatingStatus}
-            className="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm disabled:opacity-50 transition-colors"
+            className="input block w-full"
           >
             <option value="pending">Pending Payment</option>
             <option value="processing">Processing</option>

@@ -119,12 +119,9 @@ function CustomerProfileExtras({ customer, storeId, orders }: Props): React.Reac
             value={tag}
             onChange={(e) => setTag(e.target.value)}
             placeholder="Add tag"
-            className="flex-1 px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md"
+            className="input flex-1 py-1"
           />
-          <button
-            type="submit"
-            className="px-3 py-1 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700"
-          >
+          <button type="submit" className="btn btn-sm btn-primary">
             Add
           </button>
         </form>
@@ -140,7 +137,7 @@ function CustomerProfileExtras({ customer, storeId, orders }: Props): React.Reac
           onChange={(e) => setNotes(storeId, customer.id, e.target.value)}
           onBlur={push}
           rows={3}
-          className="w-full px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md"
+          className="input w-full py-1"
         />
       </div>
     </div>

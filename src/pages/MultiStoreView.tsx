@@ -296,10 +296,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
     return (
       <div className="text-center py-12">
         <p className="text-gray-600 dark:text-gray-400 mb-4">No stores configured</p>
-        <Link
-          to="/setup"
-          className="inline-block px-4 py-2 bg-blue-600 dark:bg-blue-500 text-white rounded-md hover:bg-blue-700 dark:hover:bg-blue-600"
-        >
+        <Link to="/setup" className="btn btn-primary">
           Add Store
         </Link>
       </div>
@@ -395,7 +392,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
             value={periodDays}
             onChange={(e) => setPeriodDays(Number(e.target.value))}
             aria-label="Comparison period"
-            className="border border-gray-300 dark:border-gray-600 rounded-md px-2 py-1 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            className="input py-1"
           >
             {[7, 30, 90, 365].map((d) => (
               <option key={d} value={d}>
@@ -535,7 +532,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
                 placeholder="Search by order ID, customer, email, or store..."
                 value={searchTerm}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchTerm(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-500"
+                className="input w-full"
               />
             </div>
 

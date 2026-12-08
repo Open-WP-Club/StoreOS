@@ -342,7 +342,7 @@ function ProductsPage(): React.ReactElement {
                                       );
                                     }
                                   }}
-                                  className="w-24 px-2 py-1 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 rounded text-center"
+                                  className="input w-24 text-center py-1"
                                   disabled={actions.updating}
                                 />
                                 <button
@@ -415,21 +415,21 @@ function ProductsPage(): React.ReactElement {
                         <td className="px-4 py-4 whitespace-nowrap text-sm space-x-2">
                           <Link
                             to={`/products/${product.id}`}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition-colors"
+                            className="btn btn-sm btn-secondary text-xs"
                           >
                             <Edit className="w-3 h-3" />
                             Edit
                           </Link>
                           <button
                             onClick={() => actions.handleDuplicate(product, products, setProducts)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-green-600 text-white text-xs rounded hover:bg-green-700 transition-colors"
+                            className="btn btn-sm btn-secondary text-xs"
                           >
                             <Copy className="w-3 h-3" />
                             Clone
                           </button>
                           <button
                             onClick={() => actions.handleDelete(product.id, products, setProducts)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-red-600 text-white text-xs rounded hover:bg-red-700 transition-colors"
+                            className="btn btn-sm btn-secondary text-red-600 dark:text-red-400 text-xs"
                           >
                             <Trash2 className="w-3 h-3" />
                             Delete
@@ -508,7 +508,7 @@ function ProductsPage(): React.ReactElement {
                     onChange={(e: ChangeEvent<HTMLInputElement>) =>
                       actions.setEditData({ ...actions.editData, name: e.target.value })
                     }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                    className="input w-full"
                   />
                 </div>
 
@@ -531,7 +531,7 @@ function ProductsPage(): React.ReactElement {
                           regular_price: e.target.value,
                         })
                       }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                      className="input w-full"
                     />
                   </div>
                   <div>
@@ -549,7 +549,7 @@ function ProductsPage(): React.ReactElement {
                       onChange={(e: ChangeEvent<HTMLInputElement>) =>
                         actions.setEditData({ ...actions.editData, sale_price: e.target.value })
                       }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                      className="input w-full"
                     />
                   </div>
                 </div>
@@ -572,7 +572,7 @@ function ProductsPage(): React.ReactElement {
                           stock_quantity: parseInt(e.target.value) || 0,
                         })
                       }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                      className="input w-full"
                     />
                   </div>
                   <div>
@@ -591,7 +591,7 @@ function ProductsPage(): React.ReactElement {
                           stock_status: e.target.value as StockStatus,
                         })
                       }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                      className="input w-full"
                     >
                       <option value="instock">In Stock</option>
                       <option value="outofstock">Out of Stock</option>
@@ -603,14 +603,11 @@ function ProductsPage(): React.ReactElement {
                 <div className="flex gap-3 pt-4">
                   <button
                     onClick={() => actions.handleSave(products, setProducts)}
-                    className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                    className="btn btn-primary flex-1"
                   >
                     Save Changes
                   </button>
-                  <button
-                    onClick={() => actions.setEditMode(false)}
-                    className="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300"
-                  >
+                  <button onClick={() => actions.setEditMode(false)} className="btn btn-secondary">
                     Cancel
                   </button>
                 </div>
@@ -662,7 +659,7 @@ function ProductsPage(): React.ReactElement {
                 <div className="flex gap-3">
                   <button
                     onClick={() => actions.handleEdit(actions.selectedProduct!)}
-                    className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                    className="btn btn-primary flex-1"
                   >
                     Edit Product
                   </button>
@@ -670,7 +667,7 @@ function ProductsPage(): React.ReactElement {
                     onClick={() =>
                       actions.handleDelete(actions.selectedProduct!.id, products, setProducts)
                     }
-                    className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700"
+                    className="btn btn-danger"
                   >
                     Delete
                   </button>

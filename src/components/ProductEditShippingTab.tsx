@@ -30,7 +30,7 @@ export function ProductEditShippingTab({
           name="weight"
           value={formData.weight}
           onChange={onInputChange}
-          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="input w-full"
           placeholder="0"
         />
       </div>
@@ -53,7 +53,7 @@ export function ProductEditShippingTab({
               name="length"
               value={formData.length}
               onChange={onInputChange}
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="input w-full"
               placeholder="0"
             />
           </div>
@@ -70,7 +70,7 @@ export function ProductEditShippingTab({
               name="width"
               value={formData.width}
               onChange={onInputChange}
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="input w-full"
               placeholder="0"
             />
           </div>
@@ -87,7 +87,7 @@ export function ProductEditShippingTab({
               name="height"
               value={formData.height}
               onChange={onInputChange}
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="input w-full"
               placeholder="0"
             />
           </div>
@@ -107,7 +107,7 @@ export function ProductEditShippingTab({
           name="shipping_class"
           value={formData.shipping_class}
           onChange={onInputChange}
-          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="input w-full"
           placeholder="Shipping class slug"
         />
       </div>

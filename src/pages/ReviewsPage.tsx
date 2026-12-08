@@ -474,13 +474,13 @@ function ReviewsPage(): React.ReactElement {
                   setSearchParams({});
                 }
               }}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+              className="input w-full pl-10"
             />
           </div>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value as FilterStatus)}
-            className="px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+            className="input"
           >
             <option value="all">All Statuses</option>
             <option value="approved">Approved</option>
@@ -491,7 +491,7 @@ function ReviewsPage(): React.ReactElement {
           <select
             value={filterRating}
             onChange={(e) => setFilterRating(e.target.value as FilterRating)}
-            className="px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+            className="input"
           >
             <option value="all">All Ratings</option>
             <option value="5">5 Stars</option>
@@ -503,7 +503,7 @@ function ReviewsPage(): React.ReactElement {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortBy)}
-            className="px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+            className="input"
           >
             <option value="date">Newest First</option>
             <option value="rating_high">Highest Rating</option>
@@ -513,7 +513,7 @@ function ReviewsPage(): React.ReactElement {
             <button
               onClick={handleBulkApprove}
               disabled={loading}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors disabled:opacity-50"
+              className="btn btn-primary"
               title={`Approve all ${stats.pending} pending reviews`}
             >
               <CheckCircle className="w-4 h-4" />
@@ -524,7 +524,7 @@ function ReviewsPage(): React.ReactElement {
           <button
             onClick={handleRefresh}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50"
+            className="btn btn-secondary"
             title="Refresh reviews"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -638,7 +638,7 @@ function ReviewsPage(): React.ReactElement {
                             <button
                               onClick={() => handleStatusChange(review.id, 'approved')}
                               disabled={isActionLoading}
-                              className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors disabled:opacity-50"
+                              className="btn btn-sm btn-primary"
                             >
                               <CheckCircle className="w-4 h-4" />
                               Approve
@@ -648,7 +648,7 @@ function ReviewsPage(): React.ReactElement {
                             <button
                               onClick={() => handleStatusChange(review.id, 'hold')}
                               disabled={isActionLoading}
-                              className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-yellow-600 text-white rounded-md hover:bg-yellow-700 transition-colors disabled:opacity-50"
+                              className="btn btn-sm btn-secondary"
                             >
                               <Clock className="w-4 h-4" />
                               Set Pending
@@ -658,7 +658,7 @@ function ReviewsPage(): React.ReactElement {
                             <button
                               onClick={() => handleStatusChange(review.id, 'hold')}
                               disabled={isActionLoading}
-                              className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-yellow-600 text-white rounded-md hover:bg-yellow-700 transition-colors disabled:opacity-50"
+                              className="btn btn-sm btn-secondary"
                             >
                               <Clock className="w-4 h-4" />
                               Unapprove
@@ -668,7 +668,7 @@ function ReviewsPage(): React.ReactElement {
                             <button
                               onClick={() => handleStatusChange(review.id, 'spam')}
                               disabled={isActionLoading}
-                              className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-orange-600 text-white rounded-md hover:bg-orange-700 transition-colors disabled:opacity-50"
+                              className="btn btn-sm btn-secondary"
                             >
                               <AlertTriangle className="w-4 h-4" />
                               Mark Spam
@@ -682,7 +682,7 @@ function ReviewsPage(): React.ReactElement {
                               })
                             }
                             disabled={isActionLoading}
-                            className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors disabled:opacity-50"
+                            className="btn btn-sm btn-danger"
                           >
                             <Trash2 className="w-4 h-4" />
                             Delete
@@ -692,7 +692,7 @@ function ReviewsPage(): React.ReactElement {
                               href={review.product_permalink}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                              className="btn btn-sm btn-secondary"
                             >
                               <Eye className="w-4 h-4" />
                               View Product

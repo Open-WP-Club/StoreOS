@@ -330,18 +330,11 @@ function AttributesPage(): React.ReactElement {
 
       {/* Actions */}
       <div className="flex items-center gap-3">
-        <button
-          onClick={loadAttributes}
-          disabled={loading}
-          className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 transition-colors"
-        >
+        <button onClick={loadAttributes} disabled={loading} className="btn btn-secondary">
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           Refresh
         </button>
-        <button
-          onClick={handleCreateAttr}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
-        >
+        <button onClick={handleCreateAttr} className="btn btn-primary">
           <Plus className="w-4 h-4" />
           Add Attribute
         </button>
@@ -366,7 +359,7 @@ function AttributesPage(): React.ReactElement {
                 type="text"
                 value={attrForm.name}
                 onChange={(e) => setAttrForm({ ...attrForm, name: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                className="input w-full"
                 placeholder="e.g., Color, Size"
               />
             </div>
@@ -382,7 +375,7 @@ function AttributesPage(): React.ReactElement {
                 type="text"
                 value={attrForm.slug}
                 onChange={(e) => setAttrForm({ ...attrForm, slug: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                className="input w-full"
                 placeholder="Auto-generated if empty"
               />
             </div>
@@ -402,7 +395,7 @@ function AttributesPage(): React.ReactElement {
                     order_by: e.target.value as AttributeFormData['order_by'],
                   })
                 }
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                className="input w-full"
               >
                 <option value="menu_order">Custom ordering</option>
                 <option value="name">Name</option>
@@ -424,11 +417,7 @@ function AttributesPage(): React.ReactElement {
             </div>
           </div>
           <div className="flex items-center gap-3 pt-2">
-            <button
-              onClick={handleSaveAttr}
-              disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
-            >
+            <button onClick={handleSaveAttr} disabled={saving} className="btn btn-primary">
               <Save className="w-4 h-4" />
               {saving ? 'Saving...' : editingAttrId ? 'Update' : 'Create'}
             </button>
@@ -437,7 +426,7 @@ function AttributesPage(): React.ReactElement {
                 setShowAttrForm(false);
                 setEditingAttrId(null);
               }}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
+              className="btn btn-secondary"
             >
               <X className="w-4 h-4" />
               Cancel
@@ -466,7 +455,7 @@ function AttributesPage(): React.ReactElement {
                 type="text"
                 value={termForm.name}
                 onChange={(e) => setTermForm({ ...termForm, name: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                className="input w-full"
                 placeholder="e.g., Red, Large"
               />
             </div>
@@ -482,7 +471,7 @@ function AttributesPage(): React.ReactElement {
                 type="text"
                 value={termForm.slug}
                 onChange={(e) => setTermForm({ ...termForm, slug: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                className="input w-full"
                 placeholder="Auto-generated"
               />
             </div>
@@ -498,17 +487,13 @@ function AttributesPage(): React.ReactElement {
                 type="text"
                 value={termForm.description}
                 onChange={(e) => setTermForm({ ...termForm, description: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                className="input w-full"
                 placeholder="Optional"
               />
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <button
-              onClick={handleSaveTerm}
-              disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
-            >
+            <button onClick={handleSaveTerm} disabled={saving} className="btn btn-primary">
               <Save className="w-4 h-4" />
               {saving ? 'Saving...' : editingTermId ? 'Update' : 'Add Term'}
             </button>
@@ -518,7 +503,7 @@ function AttributesPage(): React.ReactElement {
                 setEditingTermId(null);
                 setTermAttrId(null);
               }}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
+              className="btn btn-secondary"
             >
               <X className="w-4 h-4" />
               Cancel

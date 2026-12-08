@@ -210,11 +210,7 @@ export default function ProductEditPage(): ReactElement {
             </div>
           </div>
           <div className="flex space-x-3">
-            <button
-              onClick={handleSave}
-              disabled={form.saving}
-              className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 dark:disabled:bg-gray-600 disabled:cursor-not-allowed flex items-center space-x-2"
-            >
+            <button onClick={handleSave} disabled={form.saving} className="btn btn-primary">
               {form.saving && (
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
               )}

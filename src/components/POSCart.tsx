@@ -183,7 +183,7 @@ export function POSCart({
               onChange={(e) => onOrderNoteChange(e.target.value)}
               placeholder="Бележка за поръчката..."
               rows={2}
-              className="w-full pl-9 pr-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-500 resize-none"
+              className="input w-full pl-9 resize-none"
             />
           </div>
         </div>
@@ -276,7 +276,7 @@ export function POSCart({
                     })
                   }
                   placeholder="Отстъпка арт."
-                  className="flex-1 min-w-0 px-2 py-1 bg-white dark:bg-gray-600 border border-gray-200 dark:border-gray-500 rounded text-xs text-gray-900 dark:text-white"
+                  className="input flex-1 min-w-0 text-xs py-1"
                 />
                 <select
                   aria-label="Тип отстъпка за артикул"
@@ -287,7 +287,7 @@ export function POSCart({
                       value: item.discount?.value ?? 0,
                     })
                   }
-                  className="px-1 py-1 bg-white dark:bg-gray-600 border border-gray-200 dark:border-gray-500 rounded text-xs text-gray-900 dark:text-white"
+                  className="input text-xs py-1"
                 >
                   <option value="percent">%</option>
                   <option value="fixed">{currencySymbol || 'fixed'}</option>
@@ -313,12 +313,12 @@ export function POSCart({
               value={discountValue || ''}
               onChange={(e) => setDiscount(discountType, parseFloat(e.target.value) || 0)}
               placeholder="Отстъпка"
-              className="flex-1 px-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white"
+              className="input flex-1"
             />
             <select
               value={discountType}
               onChange={(e) => setDiscount(e.target.value as 'percent' | 'fixed', discountValue)}
-              className="px-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white"
+              className="input"
             >
               <option value="percent">%</option>
               <option value="fixed">{currencySymbol || 'fixed'}</option>
@@ -431,7 +431,7 @@ export function POSCart({
                       aria-label="Метод на плащане"
                       value={p.method}
                       onChange={(e) => updateSplit(i, { method: e.target.value as PayMethod })}
-                      className="px-2 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white"
+                      className="input"
                     >
                       {(Object.keys(PAY_LABEL) as PayMethod[]).map((m) => (
                         <option key={m} value={m}>
@@ -445,7 +445,7 @@ export function POSCart({
                       aria-label="Сума"
                       value={p.amount || ''}
                       onChange={(e) => updateSplit(i, { amount: parseFloat(e.target.value) || 0 })}
-                      className="flex-1 min-w-0 px-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white"
+                      className="input flex-1 min-w-0"
                     />
                     {splitPayments.length > 1 && (
                       <button
@@ -488,7 +488,7 @@ export function POSCart({
                     value={amountTendered || ''}
                     onChange={(e) => setAmountTendered(parseFloat(e.target.value) || 0)}
                     placeholder="Платена сума"
-                    className="flex-1 px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-lg font-medium text-center text-gray-900 dark:text-white placeholder:text-gray-500"
+                    className="input flex-1 text-lg text-center"
                   />
                   <button
                     onClick={onOpenAmountNumpad}

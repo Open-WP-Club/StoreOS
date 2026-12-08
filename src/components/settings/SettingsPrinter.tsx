@@ -75,7 +75,7 @@ const SettingsPrinter = memo(function SettingsPrinter({
           value={defaultPrinter || ''}
           onChange={(e) => setDefaultPrinter(e.target.value || null)}
           disabled={loadingPrinters}
-          className="flex-1 px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+          className="input flex-1"
         >
           <option value="">{t('printerNone', language)}</option>
           {printers.map((printer) => (
@@ -112,7 +112,7 @@ const SettingsPrinter = memo(function SettingsPrinter({
             fallback={20}
             value={receiptVatRate}
             onValueChange={setReceiptVatRate}
-            className="w-20 px-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white text-center"
+            className="input w-20 text-center"
           />
           {language === 'bg'
             ? 'ДДС % в бележката (включен в цените; 0 скрива реда)'
@@ -125,7 +125,7 @@ const SettingsPrinter = memo(function SettingsPrinter({
             fallback={MAX_DISCOUNT_PERCENT}
             value={maxDiscountPercent}
             onValueChange={setMaxDiscountPercent}
-            className="w-20 px-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white text-center"
+            className="input w-20 text-center"
           />
           {language === 'bg'
             ? 'POS: максимална отстъпка в % (0-100)'

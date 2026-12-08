@@ -252,7 +252,17 @@ function AppContent(): React.ReactElement {
           <Routes>
             {!hasStores ? (
               <>
-                <Route path="/setup" element={<SetupPage />} />
+                <Route
+                  path="/setup"
+                  element={
+                    <main className="h-screen overflow-y-auto">
+                      <div className="drag-region h-10" />
+                      <div className="px-6 pb-10">
+                        <SetupPage />
+                      </div>
+                    </main>
+                  }
+                />
                 <Route path="*" element={<Navigate to="/setup" replace />} />
               </>
             ) : (

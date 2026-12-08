@@ -188,7 +188,7 @@ const AnalyticsPage: React.FC = () => {
             onChange={(e: ChangeEvent<HTMLSelectElement>) =>
               setSelectedTimeRange(parseInt(e.target.value))
             }
-            className="px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+            className="input"
             aria-label="Select time range for analytics"
           >
             {TIME_RANGES.map((r) => (

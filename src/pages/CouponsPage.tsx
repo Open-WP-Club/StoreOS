@@ -500,13 +500,13 @@ function CouponsPage(): React.ReactElement {
                 if (value.trim()) setSearchParams({ search: value });
                 else setSearchParams({});
               }}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+              className="input w-full pl-10"
             />
           </div>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value as 'all' | 'active' | 'expired')}
-            className="px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+            className="input"
           >
             <option value="all">All Statuses</option>
             <option value="active">Active</option>
@@ -515,24 +515,18 @@ function CouponsPage(): React.ReactElement {
           <select
             value={filterDiscountType}
             onChange={(e) => setFilterDiscountType(e.target.value as 'all' | CouponDiscountType)}
-            className="px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+            className="input"
           >
             <option value="all">All Types</option>
             <option value="percent">Percentage</option>
             <option value="fixed_cart">Fixed Cart</option>
             <option value="fixed_product">Fixed Product</option>
           </select>
-          <button
-            onClick={handleCreateCoupon}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
-          >
+          <button onClick={handleCreateCoupon} className="btn btn-primary">
             <Plus className="w-4 h-4" />
             Create Coupon
           </button>
-          <button
-            onClick={() => setShowBulkModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-yellow-600 text-white rounded-md hover:bg-yellow-700 transition-colors"
-          >
+          <button onClick={() => setShowBulkModal(true)} className="btn btn-secondary">
             <Zap className="w-4 h-4" />
             Bulk Generate
           </button>
@@ -545,10 +539,7 @@ function CouponsPage(): React.ReactElement {
             </button>
           )}
           {selectedIds.length > 0 && (
-            <button
-              onClick={handleBulkDelete}
-              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors"
-            >
+            <button onClick={handleBulkDelete} className="btn btn-danger">
               <Trash2 className="w-4 h-4" />
               Delete selected ({selectedIds.length})
             </button>
@@ -558,7 +549,7 @@ function CouponsPage(): React.ReactElement {
             onClick={handleRefresh}
             disabled={loading}
             aria-label="Refresh coupons"
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50"
+            className="btn btn-secondary"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -687,21 +678,21 @@ function CouponsPage(): React.ReactElement {
                           <button
                             onClick={() => handleEditCoupon(coupon)}
                             aria-label="Edit coupon"
-                            className="inline-flex items-center gap-1 px-2 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition-colors"
+                            className="btn btn-sm btn-primary text-xs"
                           >
                             <Edit className="w-3 h-3" />
                           </button>
                           <button
                             onClick={() => handleDuplicateCoupon(coupon)}
                             aria-label="Duplicate coupon"
-                            className="inline-flex items-center gap-1 px-2 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700 transition-colors"
+                            className="btn btn-sm btn-secondary text-xs"
                           >
                             <Copy className="w-3 h-3" />
                           </button>
                           <button
                             onClick={() => handleDeleteCoupon(coupon.id)}
                             aria-label="Delete coupon"
-                            className="inline-flex items-center gap-1 px-2 py-1 bg-red-600 text-white text-xs rounded hover:bg-red-700 transition-colors"
+                            className="btn btn-sm btn-danger text-xs"
                           >
                             <Trash2 className="w-3 h-3" />
                           </button>

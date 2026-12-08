@@ -37,18 +37,11 @@ function TaxClassesTab({
     <>
       {/* Tax Classes Tab */}
       <div className="flex items-center gap-3">
-        <button
-          onClick={loadData}
-          disabled={loading}
-          className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 transition-colors"
-        >
+        <button onClick={loadData} disabled={loading} className="btn btn-secondary">
           <RefreshCw className="w-4 h-4" />
           Refresh
         </button>
-        <button
-          onClick={() => onShowClassForm(true)}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
-        >
+        <button onClick={() => onShowClassForm(true)} className="btn btn-primary">
           <Plus className="w-4 h-4" />
           Add Tax Class
         </button>
@@ -70,23 +63,16 @@ function TaxClassesTab({
               type="text"
               value={newClassName}
               onChange={(e) => onNewClassNameChange(e.target.value)}
-              className="w-full max-w-md px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+              className="input w-full max-w-md"
               placeholder="e.g., Reduced Rate, Zero Rate"
             />
           </div>
           <div className="flex items-center gap-3">
-            <button
-              onClick={onCreateClass}
-              disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
-            >
+            <button onClick={onCreateClass} disabled={saving} className="btn btn-primary">
               <Save className="w-4 h-4" />
               {saving ? 'Saving...' : 'Create'}
             </button>
-            <button
-              onClick={onCancelClassForm}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
-            >
+            <button onClick={onCancelClassForm} className="btn btn-secondary">
               <X className="w-4 h-4" />
               Cancel
             </button>

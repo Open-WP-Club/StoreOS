@@ -53,7 +53,7 @@ function DuplicateCustomersModal({ groups, storeId, onClose }: Props): React.Rea
             <button
               type="button"
               onClick={() => sorted.slice(1).forEach((c) => addTag(storeId, c.id, DUPLICATE_TAG))}
-              className="mt-2 px-3 py-1 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700"
+              className="btn btn-sm btn-primary mt-2"
             >
               Mark as duplicate
             </button>

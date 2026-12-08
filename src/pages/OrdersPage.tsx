@@ -641,16 +641,12 @@ function OrdersPage(): React.ReactElement {
                     setSearchParams({});
                   }
                 }}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+                className="input w-full"
               />
             </div>
             <button
               onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
-                hasActiveFilters
-                  ? 'bg-blue-600 text-white hover:bg-blue-700'
-                  : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
-              }`}
+              className={`btn ${hasActiveFilters ? 'btn-primary' : 'btn-secondary'}`}
               title="Toggle advanced filters"
             >
               <Filter className="w-4 h-4" />
@@ -681,7 +677,7 @@ function OrdersPage(): React.ReactElement {
             <ExportMenu onExportCSV={handleExportCSV} onExportPDF={handleExportPDF} />
             <button
               onClick={() => refreshOrders?.()}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+              className="btn btn-secondary"
               title="Refresh orders"
             >
               <RefreshCw className={`w-4 h-4 ${loadingState.isLoading ? 'animate-spin' : ''}`} />

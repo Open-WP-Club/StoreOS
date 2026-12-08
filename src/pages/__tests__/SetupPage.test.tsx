@@ -40,10 +40,9 @@ beforeEach(() => {
 
 describe('SetupPage', () => {
   describe('empty state', () => {
-    it('shows "No stores connected yet" when no stores', () => {
+    it('shows the connect form right away when there are no stores', () => {
       render(<SetupPage />);
-      const matches = screen.getAllByText('No stores connected yet');
-      expect(matches.length).toBeGreaterThanOrEqual(1);
+      expect(screen.getByLabelText('Store URL')).toBeInTheDocument();
     });
 
     it('shows Add Store button', () => {

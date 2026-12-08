@@ -86,16 +86,10 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
             )}
 
             <div className="flex gap-4">
-              <button
-                onClick={this.handleReset}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              >
+              <button onClick={this.handleReset} className="btn btn-primary">
                 Try Again
               </button>
-              <button
-                onClick={() => window.location.reload()}
-                className="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
-              >
+              <button onClick={() => window.location.reload()} className="btn btn-secondary">
                 Reload Page
               </button>
               <button
@@ -103,7 +97,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
                   window.location.hash = '#/'; // HashRouter (file:// safe)
                   window.location.reload();
                 }}
-                className="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                className="btn btn-secondary"
               >
                 Go Home
               </button>

@@ -199,10 +199,7 @@ export default function POSPage(): ReactElement {
         <div className="text-center">
           <Package className="w-16 h-16 text-gray-400 mx-auto mb-4" />
           <p className="text-gray-600 dark:text-gray-400">Моля, конфигурирайте магазин първо</p>
-          <button
-            onClick={() => navigate('/setup')}
-            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg"
-          >
+          <button onClick={() => navigate('/setup')} className="btn btn-primary mt-4">
             Към настройки
           </button>
         </div>

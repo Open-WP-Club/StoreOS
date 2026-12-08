@@ -261,17 +261,11 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
             {done.restocked ? ' (артикулите са върнати в наличност)' : ''}.
           </p>
           <div className="flex gap-3">
-            <button
-              onClick={() => void handlePrint(done)}
-              className="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg flex items-center gap-2"
-            >
+            <button onClick={() => void handlePrint(done)} className="btn btn-secondary">
               <Printer className="w-4 h-4" />
               Печат на бележка
             </button>
-            <button
-              onClick={onClose}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-            >
+            <button onClick={onClose} className="btn btn-primary">
               Затвори
             </button>
           </div>
@@ -291,7 +285,7 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
             <button
               onClick={handleSearch}
               disabled={loading || offline}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
+              className="btn btn-primary"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -455,18 +449,11 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
               {order && `Общо (с ДДС): ${formatPrice(result.ok ? result.total : 0, symbol)}`}
             </span>
             <div className="flex gap-3">
-              <button
-                onClick={onClose}
-                disabled={submitting}
-                className="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg disabled:opacity-50"
-              >
+              <button onClick={onClose} disabled={submitting} className="btn btn-secondary">
                 Отказ
               </button>
               {order && stale && (
-                <button
-                  onClick={() => void reconcile()}
-                  className="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg"
-                >
+                <button onClick={() => void reconcile()} className="btn btn-secondary">
                   Опресни
                 </button>
               )}
@@ -474,7 +461,7 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
                 <button
                   onClick={() => void submit()}
                   disabled={submitting || offline || stale || !result.ok}
-                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 flex items-center gap-2"
+                  className="btn btn-danger"
                 >
                   {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                   Върни

@@ -195,7 +195,7 @@ function OrderDetailPage(): ReactElement {
                   order.currency || 'USD'
                 ).catch(() => showToast('PDF export failed', 'error'))
               }
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
+              className="btn btn-sm btn-secondary"
               title="Export Invoice PDF"
             >
               <FileText className="w-4 h-4" />
@@ -207,7 +207,7 @@ function OrderDetailPage(): ReactElement {
                   showToast('PDF export failed', 'error')
                 )
               }
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
+              className="btn btn-sm btn-secondary"
               title="Export Packing Slip PDF"
             >
               <ClipboardList className="w-4 h-4" />

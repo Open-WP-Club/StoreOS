@@ -44,7 +44,7 @@ export function ProductEditGeneralTab({
           name="name"
           value={formData.name}
           onChange={onInputChange}
-          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="input w-full"
           placeholder="Enter product name"
         />
       </div>
@@ -99,7 +99,7 @@ export function ProductEditGeneralTab({
             value={formData.description}
             onChange={onInputChange}
             rows={8}
-            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
+            className="input w-full font-mono"
             placeholder="Enter product description (HTML)"
           />
         )}
@@ -160,7 +160,7 @@ export function ProductEditGeneralTab({
             value={formData.short_description}
             onChange={onInputChange}
             rows={4}
-            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
+            className="input w-full font-mono"
             placeholder="Enter short description (HTML)"
           />
         )}
@@ -186,7 +186,7 @@ export function ProductEditGeneralTab({
             value={formData.regular_price}
             onChange={onInputChange}
             step="0.01"
-            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="input w-full"
             placeholder="0.00"
           />
         </div>
@@ -205,7 +205,7 @@ export function ProductEditGeneralTab({
             value={formData.sale_price}
             onChange={onInputChange}
             step="0.01"
-            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="input w-full"
             placeholder="0.00"
           />
         </div>
@@ -226,7 +226,7 @@ export function ProductEditGeneralTab({
           value={formData.cost}
           onChange={onInputChange}
           step="0.01"
-          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="input w-full"
           placeholder="0.00"
         />
         {Number(formData.cost) > 0 && Number(formData.regular_price) > 0 && (

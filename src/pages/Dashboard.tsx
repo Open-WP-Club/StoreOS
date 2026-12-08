@@ -139,10 +139,7 @@ function Dashboard(): React.ReactElement {
           Could not connect to your WooCommerce store. Please check your API credentials in
           Settings.
         </p>
-        <Link
-          to="/setup"
-          className="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-        >
+        <Link to="/setup" className="btn btn-primary mt-4">
           Go to Settings
         </Link>
       </div>
@@ -177,7 +174,7 @@ function Dashboard(): React.ReactElement {
               clearCacheForType('orders');
               clearCacheForType('products');
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+            className="btn btn-secondary"
             title="Refresh all data"
           >
             <RefreshCw className={`w-4 h-4 ${loadingState.isLoading ? 'animate-spin' : ''}`} />

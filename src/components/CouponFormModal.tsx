@@ -77,7 +77,7 @@ function CouponFormModal({
                 onClick={onGenerate}
                 title="Generate random code"
                 aria-label="Generate random code"
-                className="px-3 py-2 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                className="btn btn-secondary"
               >
                 <Shuffle className="w-4 h-4" />
               </button>
@@ -100,7 +100,7 @@ function CouponFormModal({
                 id="discount-type"
                 value={formData.discount_type}
                 onChange={(e) => onUpdate({ discount_type: e.target.value as CouponDiscountType })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+                className="input w-full"
               >
                 <option value="percent">Percentage discount</option>
                 <option value="fixed_cart">Fixed cart discount</option>
@@ -144,7 +144,7 @@ function CouponFormModal({
               onChange={(e) => onUpdate({ description: e.target.value })}
               placeholder="Internal description for this coupon"
               rows={2}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+              className="input w-full"
             />
           </div>
 
@@ -297,14 +297,11 @@ function CouponFormModal({
           <button
             onClick={onSave}
             disabled={saving || Object.keys(formErrors).length > 0}
-            className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50"
+            className="btn btn-primary flex-1"
           >
             {saving ? 'Saving...' : editingCoupon ? 'Update Coupon' : 'Create Coupon'}
           </button>
-          <button
-            onClick={onClose}
-            className="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
-          >
+          <button onClick={onClose} className="btn btn-secondary">
             Cancel
           </button>
         </div>

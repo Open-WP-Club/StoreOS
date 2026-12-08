@@ -106,13 +106,15 @@ function FilterPresetManager({
       {/* Main Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition-colors"
+        className="btn btn-secondary"
         title="Manage filter presets"
       >
         <Star className="w-4 h-4" />
         <span>Presets</span>
         {presets.length > 0 && (
-          <span className="bg-purple-500 px-1.5 py-0.5 rounded-full text-xs">{presets.length}</span>
+          <span className="bg-blue-600 text-white px-1.5 py-0.5 rounded-full text-xs">
+            {presets.length}
+          </span>
         )}
       </button>
 
@@ -204,7 +206,7 @@ function FilterPresetManager({
                 disabled={!hasActiveFilters}
                 className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md text-sm transition-colors ${
                   hasActiveFilters
-                    ? 'bg-purple-600 text-white hover:bg-purple-700'
+                    ? 'bg-blue-600 text-white hover:bg-blue-700'
                     : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
                 }`}
               >
@@ -233,17 +235,10 @@ function FilterPresetManager({
               className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md"
             />
             <div className="flex gap-3 mt-4">
-              <button
-                type="submit"
-                className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700"
-              >
+              <button type="submit" className="btn btn-primary">
                 Rename
               </button>
-              <button
-                type="button"
-                onClick={() => setRenaming(null)}
-                className="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-300 dark:hover:bg-gray-600"
-              >
+              <button type="button" onClick={() => setRenaming(null)} className="btn btn-secondary">
                 Cancel
               </button>
             </div>
@@ -277,7 +272,7 @@ function FilterPresetManager({
                   value={presetName}
                   onChange={(e) => setPresetName(e.target.value)}
                   placeholder="e.g., Low Stock Products"
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-purple-500 focus:border-purple-500"
+                  className="input w-full"
                 />
               </div>
 
@@ -318,7 +313,7 @@ function FilterPresetManager({
               <button
                 onClick={handleSavePreset}
                 disabled={!presetName.trim()}
-                className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+                className="btn btn-primary flex-1"
               >
                 Save Preset
               </button>
@@ -328,7 +323,7 @@ function FilterPresetManager({
                   setPresetName('');
                   setSaveAsGlobal(false);
                 }}
-                className="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                className="btn btn-secondary"
               >
                 Cancel
               </button>

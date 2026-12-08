@@ -30,7 +30,7 @@ export function ProductEditAdvancedTab({
           value={formData.purchase_note}
           onChange={onInputChange}
           rows={4}
-          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="input w-full"
           placeholder="Enter notes that will be sent to customer after purchase"
         />
       </div>
@@ -48,7 +48,7 @@ export function ProductEditAdvancedTab({
           name="menu_order"
           value={formData.menu_order}
           onChange={onInputChange}
-          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="input w-full"
           placeholder="0"
         />
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Custom ordering position</p>
@@ -66,7 +66,7 @@ export function ProductEditAdvancedTab({
           name="tax_status"
           value={formData.tax_status}
           onChange={onInputChange}
-          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="input w-full"
         >
           <option value="taxable">Taxable</option>
           <option value="shipping">Shipping only</option>
@@ -87,7 +87,7 @@ export function ProductEditAdvancedTab({
           name="tax_class"
           value={formData.tax_class}
           onChange={onInputChange}
-          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="input w-full"
           placeholder="Standard, reduced-rate, zero-rate"
         />
       </div>
@@ -104,7 +104,7 @@ export function ProductEditAdvancedTab({
           name="catalog_visibility"
           value={formData.catalog_visibility}
           onChange={onInputChange}
-          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="input w-full"
         >
           <option value="visible">Shop and search results</option>
           <option value="catalog">Shop only</option>

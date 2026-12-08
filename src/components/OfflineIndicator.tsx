@@ -428,7 +428,7 @@ function OfflineIndicator(): React.ReactElement | null {
               <button
                 onClick={syncPendingOperations}
                 disabled={isSyncing}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 transition-colors"
+                className="btn btn-primary w-full justify-center"
               >
                 <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
                 {isSyncing ? 'Syncing...' : 'Sync Now'}

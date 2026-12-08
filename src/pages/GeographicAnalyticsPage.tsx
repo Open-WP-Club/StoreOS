@@ -328,7 +328,7 @@ const GeographicAnalyticsPage: React.FC = () => {
           <select
             value={timeRange}
             onChange={(e: ChangeEvent<HTMLSelectElement>) => setTimeRange(Number(e.target.value))}
-            className="px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white rounded-md text-sm focus:ring-blue-500 focus:border-blue-500"
+            className="input"
           >
             {TIME_RANGES.map((r) => (
               <option key={r.value} value={r.value}>

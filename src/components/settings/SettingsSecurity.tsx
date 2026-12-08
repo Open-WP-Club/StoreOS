@@ -144,7 +144,7 @@ const SettingsSecurity = memo(function SettingsSecurity({
                 <select
                   value={pinTimeout}
                   onChange={(e) => setPinTimeout(parseInt(e.target.value))}
-                  className="px-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white"
+                  className="input"
                 >
                   <option value={5}>5</option>
                   <option value={10}>10</option>
@@ -199,7 +199,7 @@ const SettingsSecurity = memo(function SettingsSecurity({
                     value={currentPin}
                     onChange={(e) => setCurrentPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="••••"
-                    className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white text-center text-2xl tracking-widest"
+                    className="input w-full text-center text-2xl"
                     maxLength={6}
                   />
                   <button
@@ -224,7 +224,7 @@ const SettingsSecurity = memo(function SettingsSecurity({
                     value={newPin}
                     onChange={(e) => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="••••"
-                    className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white text-center text-2xl tracking-widest"
+                    className="input w-full text-center text-2xl"
                     maxLength={6}
                   />
                 </div>
@@ -238,7 +238,7 @@ const SettingsSecurity = memo(function SettingsSecurity({
                     value={confirmPin}
                     onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="••••"
-                    className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white text-center text-2xl tracking-widest"
+                    className="input w-full text-center text-2xl"
                     maxLength={6}
                   />
                 </div>

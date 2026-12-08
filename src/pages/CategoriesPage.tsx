@@ -334,21 +334,14 @@ function CategoriesPage(): React.ReactElement {
             placeholder="Search categories..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="input w-full pl-10"
           />
         </div>
-        <button
-          onClick={loadCategories}
-          disabled={loading}
-          className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 transition-colors"
-        >
+        <button onClick={loadCategories} disabled={loading} className="btn btn-secondary">
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           Refresh
         </button>
-        <button
-          onClick={handleCreate}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
-        >
+        <button onClick={handleCreate} className="btn btn-primary">
           <Plus className="w-4 h-4" />
           Add Category
         </button>
@@ -373,7 +366,7 @@ function CategoriesPage(): React.ReactElement {
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                className="input w-full"
                 placeholder="Category name"
               />
             </div>
@@ -389,7 +382,7 @@ function CategoriesPage(): React.ReactElement {
                 type="text"
                 value={formData.slug}
                 onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                className="input w-full"
                 placeholder="Auto-generated if empty"
               />
             </div>
@@ -404,7 +397,7 @@ function CategoriesPage(): React.ReactElement {
                 id="cat-parent"
                 value={formData.parent}
                 onChange={(e) => setFormData({ ...formData, parent: Number(e.target.value) })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                className="input w-full"
               >
                 <option value={0}>None (Top Level)</option>
                 {categories
@@ -432,7 +425,7 @@ function CategoriesPage(): React.ReactElement {
                     display: e.target.value as CategoryFormData['display'],
                   })
                 }
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                className="input w-full"
               >
                 <option value="default">Default</option>
                 <option value="products">Products</option>
@@ -452,17 +445,13 @@ function CategoriesPage(): React.ReactElement {
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={3}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                className="input w-full"
                 placeholder="Optional description"
               />
             </div>
           </div>
           <div className="flex items-center gap-3 pt-2">
-            <button
-              onClick={handleSave}
-              disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
-            >
+            <button onClick={handleSave} disabled={saving} className="btn btn-primary">
               <Save className="w-4 h-4" />
               {saving ? 'Saving...' : editingId ? 'Update' : 'Create'}
             </button>
@@ -472,7 +461,7 @@ function CategoriesPage(): React.ReactElement {
                 setEditingId(null);
                 setFormData(defaultFormData);
               }}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
+              className="btn btn-secondary"
             >
               <X className="w-4 h-4" />
               Cancel

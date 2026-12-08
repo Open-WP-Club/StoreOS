@@ -324,10 +324,7 @@ function BulkGenerateCouponsModal({
                 </p>
               )}
             </div>
-            <button
-              onClick={onClose}
-              className="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-            >
+            <button onClick={onClose} className="btn btn-primary w-full">
               Close
             </button>
           </div>
@@ -349,7 +346,7 @@ function BulkGenerateCouponsModal({
                   fallback={1}
                   value={formData.count}
                   onValueChange={(count) => updateFormData({ count })}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+                  className="input w-full"
                 />
               </div>
               <div>
@@ -395,7 +392,7 @@ function BulkGenerateCouponsModal({
                       discount_type: e.target.value as CouponDiscountType,
                     })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+                  className="input w-full"
                 >
                   <option value="percent">Percentage discount</option>
                   <option value="fixed_cart">Fixed cart discount</option>
@@ -439,7 +436,7 @@ function BulkGenerateCouponsModal({
                 value={formData.description}
                 onChange={(e) => updateFormData({ description: e.target.value })}
                 placeholder="Internal description for these coupons"
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+                className="input w-full"
               />
             </div>
 
@@ -620,16 +617,12 @@ function BulkGenerateCouponsModal({
               <button
                 onClick={handleGenerate}
                 disabled={generating || formData.count < 1 || Object.keys(formErrors).length > 0}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-yellow-600 text-white rounded-md hover:bg-yellow-700 transition-colors disabled:opacity-50"
+                className="btn btn-primary flex-1 justify-center"
               >
                 <Zap className="w-4 h-4" />
                 {generating ? 'Generating...' : `Generate ${formData.count} Coupons`}
               </button>
-              <button
-                onClick={onClose}
-                disabled={generating}
-                className="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors disabled:opacity-50"
-              >
+              <button onClick={onClose} disabled={generating} className="btn btn-secondary">
                 Cancel
               </button>
             </div>

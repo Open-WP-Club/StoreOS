@@ -52,7 +52,7 @@ export function OrderNotesSection({
               aria-label="Шаблон за бележка"
               value=""
               onChange={(e) => e.target.value && onNewNoteChange(e.target.value)}
-              className="flex-1 px-2 py-1 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg text-sm"
+              className="input flex-1 py-1"
             >
               <option value="">Шаблон...</option>
               {templates.map((t) => (
@@ -74,7 +74,7 @@ export function OrderNotesSection({
             value={newNote}
             onChange={(e) => onNewNoteChange(e.target.value)}
             placeholder="Добави бележка..."
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg text-sm focus:ring-blue-500 focus:border-blue-500 resize-none"
+            className="input w-full resize-none"
             rows={3}
           />
           <div className="flex items-center justify-between">
@@ -90,7 +90,7 @@ export function OrderNotesSection({
             <button
               type="submit"
               disabled={!newNote.trim() || savingNote}
-              className="flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="btn btn-sm btn-primary"
             >
               {savingNote ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

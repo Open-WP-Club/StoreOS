@@ -385,7 +385,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
             <button
               onClick={() => setConfirmGenerate(true)}
               disabled={generating}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-purple-600 text-white text-sm rounded-lg hover:bg-purple-700 disabled:opacity-50 transition-colors"
+              className="btn btn-sm btn-secondary"
             >
               {generating ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -395,10 +395,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
               Generate All
             </button>
           )}
-          <button
-            onClick={handleToggleAddForm}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-colors"
-          >
+          <button onClick={handleToggleAddForm} className="btn btn-sm btn-primary">
             <Plus className="w-4 h-4" />
             Add Variation
           </button>
@@ -426,7 +423,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
                     }
                     setAddForm({ ...addForm, attributes: newAttrs });
                   }}
-                  className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md"
+                  className="input w-full"
                 >
                   <option value="">Select...</option>
                   {attr.options.map((opt) => (
@@ -453,7 +450,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
                 type="text"
                 value={addForm.regular_price}
                 onChange={(e) => setAddForm({ ...addForm, regular_price: e.target.value })}
-                className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md"
+                className="input w-full"
                 placeholder="0.00"
               />
             </div>
@@ -469,7 +466,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
                 type="text"
                 value={addForm.sale_price}
                 onChange={(e) => setAddForm({ ...addForm, sale_price: e.target.value })}
-                className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md"
+                className="input w-full"
                 placeholder="0.00"
               />
             </div>
@@ -485,7 +482,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
                 type="text"
                 value={addForm.sku}
                 onChange={(e) => setAddForm({ ...addForm, sku: e.target.value })}
-                className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md"
+                className="input w-full"
               />
             </div>
             <div>
@@ -502,7 +499,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
                 onChange={(e) =>
                   setAddForm({ ...addForm, stock_quantity: e.target.value, manage_stock: true })
                 }
-                className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md"
+                className="input w-full"
                 placeholder="0"
               />
             </div>
@@ -515,11 +512,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
             >
               Cancel
             </button>
-            <button
-              onClick={handleCreate}
-              disabled={saving}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
-            >
+            <button onClick={handleCreate} disabled={saving} className="btn btn-sm btn-primary">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
               Create
             </button>
@@ -758,7 +751,7 @@ const VariationRow = React.memo(function VariationRow({
                   type="text"
                   value={getFieldValue(variation, 'regular_price')}
                   onChange={(e) => onEditField('regular_price', e.target.value)}
-                  className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md"
+                  className="input w-full"
                 />
               </div>
               <div>
@@ -773,7 +766,7 @@ const VariationRow = React.memo(function VariationRow({
                   type="text"
                   value={getFieldValue(variation, 'sale_price')}
                   onChange={(e) => onEditField('sale_price', e.target.value)}
-                  className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md"
+                  className="input w-full"
                 />
               </div>
               <div>
@@ -788,7 +781,7 @@ const VariationRow = React.memo(function VariationRow({
                   type="text"
                   value={getFieldValue(variation, 'sku')}
                   onChange={(e) => onEditField('sku', e.target.value)}
-                  className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md"
+                  className="input w-full"
                 />
               </div>
               <div>
@@ -806,7 +799,7 @@ const VariationRow = React.memo(function VariationRow({
                     onEditField('stock_quantity', e.target.value);
                     onEditField('manage_stock', true);
                   }}
-                  className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md"
+                  className="input w-full"
                 />
               </div>
               <div>
@@ -820,7 +813,7 @@ const VariationRow = React.memo(function VariationRow({
                   id={`var-${variation.id}-stock-status`}
                   value={getFieldValue(variation, 'stock_status')}
                   onChange={(e) => onEditField('stock_status', e.target.value)}
-                  className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md"
+                  className="input w-full"
                 >
                   <option value="instock">In Stock</option>
                   <option value="outofstock">Out of Stock</option>
@@ -838,7 +831,7 @@ const VariationRow = React.memo(function VariationRow({
                   id={`var-${variation.id}-status`}
                   value={getFieldValue(variation, 'status')}
                   onChange={(e) => onEditField('status', e.target.value)}
-                  className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md"
+                  className="input w-full"
                 >
                   <option value="publish">Published</option>
                   <option value="private">Private</option>

@@ -83,7 +83,7 @@ export default function StockCountModal({
         }}
         placeholder="Scan a barcode / SKU and press Enter"
         aria-label="Scan barcode"
-        className="w-full mt-3 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+        className="input w-full mt-3"
       />
       {message && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{message}</p>}
 
@@ -116,7 +116,7 @@ export default function StockCountModal({
                         onChange={(e) =>
                           setCounts((c) => ({ ...c, [r.product.id]: e.target.value }))
                         }
-                        className="w-20 px-2 py-1 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700"
+                        className="input w-20 py-1"
                       />
                     </td>
                     <td
@@ -139,16 +139,13 @@ export default function StockCountModal({
       </div>
 
       <div className="mt-4 flex justify-end gap-2">
-        <button
-          onClick={onClose}
-          className="px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200"
-        >
+        <button onClick={onClose} className="btn btn-secondary">
           Cancel
         </button>
         <button
           onClick={apply}
           disabled={applying || diffs.length === 0}
-          className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 dark:disabled:bg-gray-600 text-white"
+          className="btn btn-primary"
         >
           Apply {diffs.length} change{diffs.length === 1 ? '' : 's'}
         </button>

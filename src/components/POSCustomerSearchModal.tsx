@@ -50,7 +50,7 @@ export function POSCustomerSearchModal({
             value={searchTerm}
             onChange={(e) => onSearchTermChange(e.target.value)}
             placeholder="Търси по име, email или телефон..."
-            className="w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="input w-full pl-10"
             // eslint-disable-next-line jsx-a11y/no-autofocus -- POS requires immediate input focus
             autoFocus
           />

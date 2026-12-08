@@ -385,7 +385,7 @@ function CustomersPage(): React.ReactElement {
                   setSearchParams({});
                 }
               }}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500"
+              className="input w-full pl-10"
             />
           </div>
           <FilterPresetManager
@@ -409,7 +409,7 @@ function CustomersPage(): React.ReactElement {
                 setTagFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="px-2 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md"
+              className="input"
             >
               <option value="">All tags</option>
               {allTags.map((t) => (
@@ -422,7 +422,7 @@ function CustomersPage(): React.ReactElement {
           <button
             type="button"
             onClick={() => setShowDuplicates(true)}
-            className="px-3 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700"
+            className="btn btn-secondary"
           >
             Find duplicates
           </button>
@@ -435,7 +435,7 @@ function CustomersPage(): React.ReactElement {
           <button
             onClick={handleRefresh}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50"
+            className="btn btn-secondary"
             title="Refresh customers"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -611,7 +611,7 @@ function CustomersPage(): React.ReactElement {
                             e.stopPropagation();
                             navigate(`/orders?customer=${customer.id}`);
                           }}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition-colors"
+                          className="btn btn-sm btn-primary text-xs"
                         >
                           <ShoppingBag className="w-3 h-3" />
                           Orders
@@ -834,7 +834,7 @@ function CustomersPage(): React.ReactElement {
             <div className="flex gap-3 mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
               <button
                 onClick={() => navigate(`/orders?customer=${selectedCustomer.id}`)}
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                className="btn btn-primary flex-1"
               >
                 View All Orders
               </button>
@@ -843,7 +843,7 @@ function CustomersPage(): React.ReactElement {
                   setSelectedCustomer(null);
                   setCustomerOrders([]);
                 }}
-                className="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                className="btn btn-secondary"
               >
                 Close
               </button>

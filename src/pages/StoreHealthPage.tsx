@@ -159,10 +159,7 @@ function StoreHealthPage(): ReactElement | null {
             </h2>
           </div>
           <p className="text-red-700 dark:text-red-300 text-sm mb-4">{error}</p>
-          <button
-            onClick={fetchHealth}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
-          >
+          <button onClick={fetchHealth} className="btn btn-danger">
             Retry
           </button>
         </div>
@@ -285,11 +282,7 @@ function StoreHealthPage(): ReactElement | null {
               Last checked: {lastChecked.toLocaleTimeString()}
             </span>
           )}
-          <button
-            onClick={fetchHealth}
-            disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors text-sm font-medium"
-          >
+          <button onClick={fetchHealth} disabled={loading} className="btn btn-secondary">
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
