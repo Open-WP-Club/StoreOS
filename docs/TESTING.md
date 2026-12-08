@@ -35,6 +35,15 @@ To use the desktop app with it, run `pnpm run dev` and add a store with these fa
 
 Over plain http WooCommerce expects OAuth 1.0a instead of basic auth, and the REST library signs that way by itself for `http://` URLs, so neither the app nor WordPress needs an SSL workaround. WP Admin: `http://localhost:8889/wp-admin`, `admin` / `admin`.
 
+## End-to-end
+
+`e2e/*.e2e.ts` drive the packaged app against `e2e/mockWoo.ts`, a stateful in-memory wc/v3 server (`seed`, `calls`, `queries`, `find`, `fail` for injected HTTP errors). Rebuild with `pnpm run e2e:build` after changing app code.
+
+- Import `test` from `./app` so launched apps are killed; `./journey` has `open`, `goto`, `body`.
+- Journeys: `stores`, `catalog`, `orderJourneys`, `pos`, `operations`; the other files cover infrastructure (security, CSP, IndexedDB, offline, virtualization).
+- Assert on both the UI and the request bodies. Select by role, label or text, not CSS classes; no fixed sleeps or retries.
+- `test.fixme` marks a known app bug; the comment above it explains it.
+
 ## Configuration
 
 `vitest.config.ts` + `vitest.setup.ts` (localStorage/IndexedDB/matchMedia style mocks):
