@@ -1,6 +1,7 @@
 import { ChangeEvent, ReactElement, useState, useCallback } from 'react';
 import { Copy, Check } from 'lucide-react';
 import type { Order, OrderStatus } from '../types';
+import { tx } from '../utils/i18n';
 
 interface OrderSidebarProps {
   order: Order;
@@ -36,7 +37,7 @@ function CopyButton({ text }: { text: string }): ReactElement {
   }, [text]);
 
   return (
-    <button onClick={handleCopy} title="Copy to clipboard" className="btn-icon p-1">
+    <button onClick={handleCopy} title={tx('orders.copyToClipboard')} className="btn-icon p-1">
       {copied ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
     </button>
   );
@@ -52,14 +53,14 @@ export function OrderSidebar({
       {/* Order Actions */}
       <div className="card overflow-hidden transition-colors">
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Order Actions</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{tx('orders.orderActions')}</h2>
         </div>
         <div className="px-6 py-4">
           <label
             htmlFor="order-status-update"
             className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
           >
-            Update Status
+            {tx('orders.updateStatus')}
           </label>
           <select
             id="order-status-update"
@@ -70,16 +71,16 @@ export function OrderSidebar({
             disabled={updatingStatus}
             className="input block w-full"
           >
-            <option value="pending">Pending Payment</option>
-            <option value="processing">Processing</option>
-            <option value="on-hold">On Hold</option>
-            <option value="completed">Completed</option>
-            <option value="cancelled">Cancelled</option>
-            <option value="refunded">Refunded</option>
-            <option value="failed">Failed</option>
+            <option value="pending">{tx('orders.pendingPayment')}</option>
+            <option value="processing">{tx('orders.processing')}</option>
+            <option value="on-hold">{tx('orders.onHold')}</option>
+            <option value="completed">{tx('orders.completed')}</option>
+            <option value="cancelled">{tx('orders.cancelled')}</option>
+            <option value="refunded">{tx('orders.refunded')}</option>
+            <option value="failed">{tx('orders.failed')}</option>
           </select>
           {updatingStatus && (
-            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Updating...</p>
+            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{tx('orders.updating')}</p>
           )}
         </div>
       </div>
@@ -87,14 +88,14 @@ export function OrderSidebar({
       {/* Customer Details */}
       <div className="card overflow-hidden transition-colors">
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Customer Details</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{tx('orders.customerDetails')}</h2>
         </div>
         <div className="px-6 py-4 space-y-4">
           {order.billing && (
             <div>
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-                  Billing Address
+                  {tx('orders.billingAddress')}
                 </h3>
                 <CopyButton text={buildAddress(order.billing)} />
               </div>
@@ -146,7 +147,7 @@ export function OrderSidebar({
               <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-                    Shipping Address
+                    {tx('orders.shippingAddress')}
                   </h3>
                   <CopyButton text={buildAddress(order.shipping)} />
                 </div>
@@ -176,13 +177,13 @@ export function OrderSidebar({
       {/* Payment Details */}
       <div className="card overflow-hidden transition-colors">
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Payment Details</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{tx('orders.paymentDetails')}</h2>
         </div>
         <div className="px-6 py-4 space-y-2">
           {order.payment_method_title && (
             <div>
               <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                Payment Method:{' '}
+                {tx('orders.paymentMethod2')}
               </span>
               <span className="text-sm text-gray-900 dark:text-white">
                 {order.payment_method_title}
@@ -192,7 +193,7 @@ export function OrderSidebar({
           {order.transaction_id && (
             <div className="flex items-center gap-1">
               <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                Transaction ID:{' '}
+                {tx('orders.transactionId')}
               </span>
               <span className="text-sm text-gray-900 dark:text-white font-mono">
                 {order.transaction_id}
@@ -202,7 +203,7 @@ export function OrderSidebar({
           )}
           <div>
             <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Payment Status:{' '}
+              {tx('orders.paymentStatus')}
             </span>
             <span
               className={`text-sm font-semibold ${
@@ -211,13 +212,13 @@ export function OrderSidebar({
                   : 'text-yellow-600 dark:text-yellow-400'
               }`}
             >
-              {order.date_paid ? 'Paid' : 'Unpaid'}
+              {order.date_paid ? tx('orders.paid') : tx('orders.unpaid')}
             </span>
           </div>
           {order.date_paid && (
             <div>
               <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                Date Paid:{' '}
+                {tx('orders.datePaid')}
               </span>
               <span className="text-sm text-gray-900 dark:text-white">
                 {new Date(order.date_paid).toLocaleString()}
@@ -227,7 +228,7 @@ export function OrderSidebar({
           {order.date_completed && (
             <div>
               <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                Date Completed:{' '}
+                {tx('orders.dateCompleted')}
               </span>
               <span className="text-sm text-gray-900 dark:text-white">
                 {new Date(order.date_completed).toLocaleString()}
@@ -240,26 +241,26 @@ export function OrderSidebar({
       {/* Order Meta */}
       <div className="card overflow-hidden transition-colors">
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Order Information</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{tx('orders.orderInformation')}</h2>
         </div>
         <div className="px-6 py-4 space-y-2">
           <div>
             <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Order Number:{' '}
+              {tx('orders.orderNumber')}
             </span>
             <span className="text-sm text-gray-900 dark:text-white">
               #{order.number || order.id}
             </span>
           </div>
           <div>
-            <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Created: </span>
+            <span className="text-sm font-medium text-gray-500 dark:text-gray-400">{tx('orders.created')}</span>
             <span className="text-sm text-gray-900 dark:text-white">
               {new Date(order.date_created).toLocaleString()}
             </span>
           </div>
           <div>
             <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Last Modified:{' '}
+              {tx('orders.lastModified')}
             </span>
             <span className="text-sm text-gray-900 dark:text-white">
               {new Date(order.date_modified).toLocaleString()}
@@ -268,7 +269,7 @@ export function OrderSidebar({
           {order.customer_id > 0 && (
             <div>
               <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                Customer ID:{' '}
+                {tx('orders.customerId')}
               </span>
               <span className="text-sm text-gray-900 dark:text-white">{order.customer_id}</span>
             </div>
@@ -276,7 +277,7 @@ export function OrderSidebar({
           {order.customer_ip_address && (
             <div>
               <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                Customer IP:{' '}
+                {tx('orders.customerIp')}
               </span>
               <span className="text-sm text-gray-900 dark:text-white font-mono">
                 {order.customer_ip_address}
@@ -286,7 +287,7 @@ export function OrderSidebar({
           {order.customer_user_agent && (
             <div>
               <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                User Agent:{' '}
+                {tx('orders.userAgent')}
               </span>
               <span className="text-xs text-gray-900 dark:text-white break-all">
                 {order.customer_user_agent}

@@ -3,6 +3,7 @@ import { Doughnut } from 'react-chartjs-2';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import type { ChartOptions } from 'chart.js';
 import type { WooCommerceOrder } from '../types';
+import { tx } from '../utils/i18n';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -14,13 +15,27 @@ interface StatusConfig {
 
 // Fixed per-status color mapping
 const STATUS_CONFIG: Record<string, StatusConfig> = {
-  completed: { label: 'Completed', bg: 'rgba(34,197,94,0.75)', border: 'rgb(34,197,94)' },
-  processing: { label: 'Processing', bg: 'rgba(59,130,246,0.75)', border: 'rgb(59,130,246)' },
-  'on-hold': { label: 'On Hold', bg: 'rgba(251,191,36,0.75)', border: 'rgb(251,191,36)' },
-  pending: { label: 'Pending', bg: 'rgba(156,163,175,0.75)', border: 'rgb(156,163,175)' },
-  cancelled: { label: 'Cancelled', bg: 'rgba(239,68,68,0.75)', border: 'rgb(239,68,68)' },
-  refunded: { label: 'Refunded', bg: 'rgba(168,85,247,0.75)', border: 'rgb(168,85,247)' },
-  failed: { label: 'Failed', bg: 'rgba(220,38,38,0.75)', border: 'rgb(220,38,38)' },
+  completed: { get label() {
+ return tx('orders.completed');
+ }, bg: 'rgba(34,197,94,0.75)', border: 'rgb(34,197,94)' },
+  processing: { get label() {
+ return tx('orders.processing');
+ }, bg: 'rgba(59,130,246,0.75)', border: 'rgb(59,130,246)' },
+  'on-hold': { get label() {
+ return tx('orders.onHold');
+ }, bg: 'rgba(251,191,36,0.75)', border: 'rgb(251,191,36)' },
+  pending: { get label() {
+ return tx('orders.pending');
+ }, bg: 'rgba(156,163,175,0.75)', border: 'rgb(156,163,175)' },
+  cancelled: { get label() {
+ return tx('orders.cancelled');
+ }, bg: 'rgba(239,68,68,0.75)', border: 'rgb(239,68,68)' },
+  refunded: { get label() {
+ return tx('orders.refunded');
+ }, bg: 'rgba(168,85,247,0.75)', border: 'rgb(168,85,247)' },
+  failed: { get label() {
+ return tx('orders.failed');
+ }, bg: 'rgba(220,38,38,0.75)', border: 'rgb(220,38,38)' },
 };
 
 // Preferred display order
@@ -98,7 +113,7 @@ export default function OrderStatusDonut({
   if (!chartData) {
     return (
       <div className="flex items-center justify-center h-40 text-gray-500 dark:text-gray-500 text-sm">
-        No order data available
+        {tx('orders.noOrderDataAvailable')}
       </div>
     );
   }
@@ -114,7 +129,7 @@ export default function OrderStatusDonut({
         style={{ top: '-1.5rem' }}
       >
         <span className="text-2xl font-bold text-gray-900 dark:text-white">{total}</span>
-        <span className="text-xs text-gray-500 dark:text-gray-400">total</span>
+        <span className="text-xs text-gray-500 dark:text-gray-400">{tx('orders.total3')}</span>
       </div>
     </div>
   );

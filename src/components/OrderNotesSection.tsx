@@ -4,6 +4,7 @@ import useAppSettings from '../stores/appSettingsStore';
 import NoteTemplatesModal from './NoteTemplatesModal';
 import { getAppLocale } from '../utils/dateTime';
 import type { OrderNote } from '../types';
+import { tx } from '../utils/i18n';
 
 interface OrderNotesSectionProps {
   notes: OrderNote[];
@@ -40,7 +41,7 @@ export function OrderNotesSection({
       <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
           <MessageSquare className="w-5 h-5" />
-          Бележки
+          {tx('orders.notes')}
         </h2>
         {loadingNotes && <Loader2 className="w-4 h-4 animate-spin text-gray-400" />}
       </div>
@@ -49,12 +50,12 @@ export function OrderNotesSection({
         <form onSubmit={onAddNote} className="space-y-3">
           <div className="flex items-center gap-2">
             <select
-              aria-label="Шаблон за бележка"
+              aria-label={tx('orders.noteTemplate')}
               value=""
               onChange={(e) => e.target.value && onNewNoteChange(e.target.value)}
               className="input flex-1 py-1"
             >
-              <option value="">Шаблон...</option>
+              <option value="">{tx('orders.template')}</option>
               {templates.map((t) => (
                 <option key={t.id} value={t.text}>
                   {t.text.length > 60 ? t.text.slice(0, 60) + '…' : t.text}
@@ -66,14 +67,14 @@ export function OrderNotesSection({
               onClick={() => setShowTemplates(true)}
               className="btn-link text-sm"
             >
-              Шаблони
+              {tx('orders.templates')}
             </button>
           </div>
           {showTemplates && <NoteTemplatesModal onClose={() => setShowTemplates(false)} />}
           <textarea
             value={newNote}
             onChange={(e) => onNewNoteChange(e.target.value)}
-            placeholder="Добави бележка..."
+            placeholder={tx('orders.addANote')}
             className="input w-full resize-none"
             rows={3}
           />
@@ -85,7 +86,7 @@ export function OrderNotesSection({
                 onChange={(e) => onIsCustomerNoteChange(e.target.checked)}
                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
               />
-              Видима за клиента
+              {tx('orders.visibleToTheCustomer')}
             </label>
             <button
               type="submit"
@@ -97,7 +98,7 @@ export function OrderNotesSection({
               ) : (
                 <Send className="w-4 h-4" />
               )}
-              Добави
+              {tx('orders.add')}
             </button>
           </div>
         </form>
@@ -127,7 +128,7 @@ export function OrderNotesSection({
                         <>
                           <span>•</span>
                           <span className="text-blue-600 dark:text-blue-400">
-                            Видима за клиента
+                            {tx('orders.visibleToTheCustomer')}
                           </span>
                         </>
                       )}
@@ -137,7 +138,7 @@ export function OrderNotesSection({
                     onClick={() => onDeleteNote(note.id)}
                     disabled={deletingNoteId === note.id}
                     className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1"
-                    title="Изтрий бележката"
+                    title={tx('orders.deleteNote')}
                   >
                     {deletingNoteId === note.id ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -150,7 +151,7 @@ export function OrderNotesSection({
             ))}
           </div>
         ) : !loadingNotes ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-2">Няма бележки</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-2">{tx('orders.noNotes')}</p>
         ) : null}
       </div>
     </div>

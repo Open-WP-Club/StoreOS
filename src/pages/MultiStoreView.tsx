@@ -1,3 +1,4 @@
+import { statusLabel } from '../utils/i18n';
 import { isStockAtOrBelow } from '../utils/stock';
 import React, { useEffect, useState, useCallback, ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
@@ -779,7 +780,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
                         order.status
                       )}`}
                     >
-                      {order.status}
+                      {statusLabel(order.status)}
                     </span>
                   </div>
                   <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">

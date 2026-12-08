@@ -1,6 +1,7 @@
 import React, { ChangeEvent } from 'react';
 import { X } from 'lucide-react';
 import type { OrderFilters } from '../types';
+import { tx } from '../utils/i18n';
 
 interface OrdersAdvancedFiltersProps {
   filters: OrderFilters;
@@ -24,11 +25,11 @@ function OrdersAdvancedFilters({
   return (
     <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 space-y-4">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Advanced Filters</h3>
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{tx('orders.advancedFilters')}</h3>
         {(hasActiveFilters || searchTerm) && (
           <button onClick={onClearAll} className="btn-link text-sm text-red-600 dark:text-red-400">
             <X className="w-4 h-4" />
-            Clear All
+            {tx('orders.clearAll')}
           </button>
         )}
       </div>
@@ -40,7 +41,7 @@ function OrdersAdvancedFilters({
             htmlFor="order-status-filter"
             className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
           >
-            Order Status
+            {tx('orders.orderStatus')}
           </label>
           <select
             id="order-status-filter"
@@ -50,14 +51,14 @@ function OrdersAdvancedFilters({
             }
             className="input w-full"
           >
-            <option value="all">All Status</option>
-            <option value="pending">Pending</option>
-            <option value="processing">Processing</option>
-            <option value="on-hold">On Hold</option>
-            <option value="completed">Completed</option>
-            <option value="cancelled">Cancelled</option>
-            <option value="refunded">Refunded</option>
-            <option value="failed">Failed</option>
+            <option value="all">{tx('orders.allStatus')}</option>
+            <option value="pending">{tx('orders.pending')}</option>
+            <option value="processing">{tx('orders.processing')}</option>
+            <option value="on-hold">{tx('orders.onHold')}</option>
+            <option value="completed">{tx('orders.completed')}</option>
+            <option value="cancelled">{tx('orders.cancelled')}</option>
+            <option value="refunded">{tx('orders.refunded')}</option>
+            <option value="failed">{tx('orders.failed')}</option>
           </select>
         </div>
 
@@ -67,7 +68,7 @@ function OrdersAdvancedFilters({
             htmlFor="payment-method-filter"
             className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
           >
-            Payment Method
+            {tx('orders.paymentMethod')}
           </label>
           <select
             id="payment-method-filter"
@@ -77,10 +78,10 @@ function OrdersAdvancedFilters({
             }
             className="input w-full"
           >
-            <option value="all">All Methods</option>
-            <option value="bacs">Bank Transfer</option>
-            <option value="cheque">Check</option>
-            <option value="cod">Cash on Delivery</option>
+            <option value="all">{tx('orders.allMethods')}</option>
+            <option value="bacs">{tx('orders.bankTransfer')}</option>
+            <option value="cheque">{tx('orders.check')}</option>
+            <option value="cod">{tx('orders.cashOnDelivery')}</option>
             <option value="paypal">PayPal</option>
             <option value="stripe">Stripe</option>
           </select>
@@ -89,14 +90,14 @@ function OrdersAdvancedFilters({
         {/* Total Amount Range */}
         <div>
           <span className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            Total Amount
+            {tx('orders.totalAmount')}
           </span>
           <div className="flex gap-2">
             <input
               id="total-min"
               type="number"
-              placeholder="Min"
-              aria-label="Minimum total amount"
+              placeholder={tx('orders.min')}
+              aria-label={tx('orders.minimumTotalAmount')}
               value={filters.totalMin}
               onChange={(e: ChangeEvent<HTMLInputElement>) =>
                 onFilterChange({ totalMin: e.target.value })
@@ -106,8 +107,8 @@ function OrdersAdvancedFilters({
             <input
               id="total-max"
               type="number"
-              placeholder="Max"
-              aria-label="Maximum total amount"
+              placeholder={tx('orders.max')}
+              aria-label={tx('orders.maximumTotalAmount')}
               value={filters.totalMax}
               onChange={(e: ChangeEvent<HTMLInputElement>) =>
                 onFilterChange({ totalMax: e.target.value })
@@ -123,7 +124,7 @@ function OrdersAdvancedFilters({
             htmlFor="date-from"
             className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
           >
-            From Date
+            {tx('orders.fromDate')}
           </label>
           <input
             id="date-from"
@@ -140,7 +141,7 @@ function OrdersAdvancedFilters({
             htmlFor="date-to"
             className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
           >
-            To Date
+            {tx('orders.toDate')}
           </label>
           <input
             id="date-to"
@@ -156,9 +157,8 @@ function OrdersAdvancedFilters({
 
       {/* Results Summary */}
       <div className="text-sm text-gray-600 dark:text-gray-400">
-        Showing{' '}
-        <span className="font-semibold text-gray-900 dark:text-white">{filteredOrdersCount}</span>{' '}
-        of <span className="font-semibold text-gray-900 dark:text-white">{ordersCount}</span> orders
+        {tx('orders.showing')}
+        <span className="font-semibold text-gray-900 dark:text-white">{filteredOrdersCount}</span>{tx('orders.of')}<span className="font-semibold text-gray-900 dark:text-white">{ordersCount}</span>{tx('orders.orders3')}
       </div>
     </div>
   );

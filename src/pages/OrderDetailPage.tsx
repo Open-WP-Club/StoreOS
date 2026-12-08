@@ -18,6 +18,7 @@ import OrderItemsTable from '../components/OrderItemsTable';
 import OrderTrackingSection from '../components/OrderTrackingSection';
 import OrderNotesSection from '../components/OrderNotesSection';
 import OrderSidebar from '../components/OrderSidebar';
+import { tx } from '../utils/i18n';
 
 function OrderDetailPage(): ReactElement {
   const { id } = useParams<{ id: string }>();
@@ -83,7 +84,7 @@ function OrderDetailPage(): ReactElement {
     void new WooCommerceService(activeStore).getOrderRefunds(order.id).then((res) => {
       if (res.success) setPriorRefunds(res.data);
       else {
-        showToast('Failed to load refunds: ' + res.error, 'error');
+        showToast(tx('orders.failedToLoadRefunds') + res.error, 'error');
         setRefundOpen(false);
       }
     });
@@ -106,14 +107,14 @@ function OrderDetailPage(): ReactElement {
             request.reason ? ` - ${request.reason}` : ''
           }`,
         });
-        showToast('Refund created', 'success');
+        showToast(tx('orders.refundCreated'), 'success');
         setRefundOpen(false);
         await fetchOrderFromApi(false);
       } else {
-        showToast('Refund failed: ' + res.error, 'error');
+        showToast(tx('orders.refundFailed') + res.error, 'error');
       }
     } catch (err) {
-      showToast('Refund failed: ' + (err as Error).message, 'error');
+      showToast(tx('orders.refundFailed') + (err as Error).message, 'error');
     } finally {
       setRefunding(false);
     }
@@ -124,7 +125,7 @@ function OrderDetailPage(): ReactElement {
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600 dark:text-gray-400">Loading order...</p>
+          <p className="mt-4 text-gray-600 dark:text-gray-400">{tx('orders.loadingOrder')}</p>
         </div>
       </div>
     );
@@ -134,9 +135,9 @@ function OrderDetailPage(): ReactElement {
     return (
       <div>
         <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg p-4">
-          <p className="text-red-800 dark:text-red-400">Error: {error}</p>
+          <p className="text-red-800 dark:text-red-400">{tx('orders.error', error)}</p>
           <button onClick={() => navigate('/orders')} className="btn btn-secondary mt-4">
-            ← Back to Orders
+            {tx('orders.backToOrders')}
           </button>
         </div>
       </div>
@@ -147,9 +148,9 @@ function OrderDetailPage(): ReactElement {
     return (
       <div>
         <div className="bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
-          <p className="text-yellow-800 dark:text-yellow-400">Order not found</p>
+          <p className="text-yellow-800 dark:text-yellow-400">{tx('orders.orderNotFound')}</p>
           <button onClick={() => navigate('/orders')} className="btn btn-secondary mt-4">
-            ← Back to Orders
+            {tx('orders.backToOrders')}
           </button>
         </div>
       </div>
@@ -161,20 +162,20 @@ function OrderDetailPage(): ReactElement {
       {/* Header */}
       <div className="mb-6">
         <Link to="/orders" className="btn-link mb-4 text-sm">
-          ← Back to Orders
+          {tx('orders.backToOrders')}
         </Link>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Order #{order.id}</h1>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{tx('common.order', order.id)}</h1>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Placed on {new Date(order.date_created).toLocaleString()}
+              {tx('orders.placedOn', new Date(order.date_created).toLocaleString())}
             </p>
           </div>
           <div className="mt-4 sm:mt-0 flex flex-wrap items-center gap-3">
             {refreshing && (
               <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
                 <span className="animate-spin h-3 w-3 border-2 border-blue-500 border-t-transparent rounded-full"></span>
-                Syncing...
+                {tx('common.syncing')}
               </span>
             )}
             <button
@@ -183,25 +184,25 @@ function OrderDetailPage(): ReactElement {
                   order,
                   activeStore?.name || 'Store',
                   order.currency || 'USD'
-                ).catch(() => showToast('PDF export failed', 'error'))
+                ).catch(() => showToast(tx('orders.pdfExportFailed'), 'error'))
               }
               className="btn btn-sm btn-secondary"
-              title="Export Invoice PDF"
+              title={tx('orders.exportInvoicePdf')}
             >
               <FileText className="w-4 h-4" />
-              Invoice
+              {tx('orders.invoice')}
             </button>
             <button
               onClick={() =>
                 exportPackingSlip(order, activeStore?.name || 'Store').catch(() =>
-                  showToast('PDF export failed', 'error')
+                  showToast(tx('orders.pdfExportFailed'), 'error')
                 )
               }
               className="btn btn-sm btn-secondary"
-              title="Export Packing Slip PDF"
+              title={tx('orders.exportPackingSlipPdf')}
             >
               <ClipboardList className="w-4 h-4" />
-              Packing Slip
+              {tx('orders.packingSlip')}
             </button>
             <span
               className={`px-3 py-1 rounded-full text-sm font-semibold ${getOrderStatusColor(order.status)}`}
@@ -223,7 +224,7 @@ function OrderDetailPage(): ReactElement {
             <div className="card overflow-hidden transition-colors">
               <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                  Бележка от клиента
+                  {tx('orders.customerNote')}
                 </h2>
               </div>
               <div className="px-6 py-4">
@@ -277,7 +278,7 @@ function OrderDetailPage(): ReactElement {
       <WpAdminModal
         isOpen={wpAdminUrl !== null}
         url={wpAdminUrl || ''}
-        title={`Поръчка #${order.id} - WP Admin`}
+        title={tx('orders.orderWpAdmin', order.id)}
         onClose={handleCloseWpAdmin}
       />
 

@@ -4,6 +4,7 @@ import { useStoreConfig, useCache, useActivityLog } from '../stores';
 import WooCommerceService from '../services/woocommerce';
 import type { Order, OrderStatus, WooCommerceOrder } from '../types';
 import { useToast } from './useToast';
+import { tx } from '../utils/i18n';
 
 const NOT_SYNCED = Symbol('not-synced');
 
@@ -65,12 +66,12 @@ export function useOrderDetail(id: string | undefined): UseOrderDetailResult {
           setOrder(orderData.data);
         } else {
           if (showLoadingState) {
-            setError(orderData.error || 'Failed to load order');
+            setError(orderData.error || tx('orders.failedToLoadOrder'));
           }
         }
       } catch {
         if (showLoadingState) {
-          setError('Failed to load order');
+          setError(tx('orders.failedToLoadOrder'));
         }
       } finally {
         setLoading(false);
@@ -125,15 +126,15 @@ export function useOrderDetail(id: string | undefined): UseOrderDetailResult {
           storeName: activeStore?.name,
           changes: { status: { from: oldStatus, to: newStatus } },
         });
-        showToast('Order status updated successfully', 'success');
+        showToast(tx('orders.orderStatusUpdatedSuccessfully'), 'success');
       } else {
         showToast(
-          'Failed to update order status: ' + (updatedOrder.error || 'Unknown error'),
+          tx('orders.failedToUpdateOrderStatus') + (updatedOrder.error || tx('orders.unknownError')),
           'error'
         );
       }
     } catch (err) {
-      showToast('Failed to update order status: ' + (err as Error).message, 'error');
+      showToast(tx('orders.failedToUpdateOrderStatus') + (err as Error).message, 'error');
     } finally {
       setUpdatingStatus(false);
     }

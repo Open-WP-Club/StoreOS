@@ -621,3 +621,9 @@ export function tx(key: TextKey, ...params: unknown[]): string {
     return value === null || value === undefined || value === false ? '' : String(value);
   });
 }
+
+/** Label for a known WooCommerce / app status; unknown (plugin) statuses are shown as-is. */
+export function statusLabel(status: string): string {
+  const key = `status.${status}` as TextKey;
+  return key in areaEn ? tx(key) : status;
+}

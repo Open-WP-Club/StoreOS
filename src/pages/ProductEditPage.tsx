@@ -1,3 +1,4 @@
+import { statusLabel } from '../utils/i18n';
 import { useState, useEffect, useCallback, ReactElement } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useStoreConfig, useCache } from '../stores';
@@ -263,7 +264,7 @@ export default function ProductEditPage(): ReactElement {
                 <div className="flex items-center space-x-4 mt-1 text-sm text-gray-600 dark:text-gray-400">
                   <span>ID: {isPending ? 'pending' : shown.id}</span>
                   {shown.sku && <span>SKU: {shown.sku}</span>}
-                  <span className="capitalize">Status: {shown.status}</span>
+                  <span className="capitalize">Status: {statusLabel(shown.status)}</span>
                   <span>Price: {formatPrice(shown.price || shown.regular_price)}</span>
                 </div>
               </div>

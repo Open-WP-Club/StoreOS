@@ -8,6 +8,7 @@ import type {
   OrderRefund,
   WooCommerceMetaData,
 } from '../types';
+import { tx } from '../utils/i18n';
 
 interface OrderItemsTableProps {
   order: Order;
@@ -32,16 +33,16 @@ export function OrderItemsTable({
   return (
     <div className="card overflow-hidden transition-colors">
       <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Order Items</h2>
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{tx('orders.orderItems')}</h2>
         <div className="flex items-center gap-3">
           {refunded > 0 && (
             <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
-              {fullyRefunded ? 'Fully refunded' : 'Partially refunded'}
+              {fullyRefunded ? tx('orders.fullyRefunded') : tx('orders.partiallyRefunded')}
             </span>
           )}
           {onRefund && !fullyRefunded && (
             <button onClick={onRefund} className="btn btn-sm btn-secondary">
-              Refund
+              {tx('orders.refund')}
             </button>
           )}
         </div>
@@ -54,31 +55,31 @@ export function OrderItemsTable({
                 scope="col"
                 className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-16"
               >
-                Image
+                {tx('orders.image')}
               </th>
               <th
                 scope="col"
                 className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
               >
-                Product
+                {tx('orders.product')}
               </th>
               <th
                 scope="col"
                 className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
               >
-                Cost
+                {tx('orders.cost')}
               </th>
               <th
                 scope="col"
                 className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
               >
-                Qty
+                {tx('orders.qty')}
               </th>
               <th
                 scope="col"
                 className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
               >
-                Total
+                {tx('orders.total')}
               </th>
             </tr>
           </thead>
@@ -93,7 +94,7 @@ export function OrderItemsTable({
                     <button
                       onClick={() => onOpenLightbox(itemIndex)}
                       className="relative w-14 h-14 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-600 hover:scale-105 transition-transform group"
-                      title={`Виж ${item.name}`}
+                      title={tx('orders.view', item.name)}
                     >
                       <img
                         src={item.image.src}
@@ -115,7 +116,7 @@ export function OrderItemsTable({
                     {item.name}
                   </div>
                   {item.sku && (
-                    <div className="text-sm text-gray-500 dark:text-gray-400">SKU: {item.sku}</div>
+                    <div className="text-sm text-gray-500 dark:text-gray-400">{tx('orders.sku', item.sku)}</div>
                   )}
                   {item.meta_data && item.meta_data.length > 0 && (
                     <div className="mt-1">
@@ -144,7 +145,7 @@ export function OrderItemsTable({
       <div className="px-6 py-4 bg-gray-50 dark:bg-gray-700 border-t border-gray-200 dark:border-gray-700">
         <div className="space-y-2">
           <div className="flex justify-between text-sm">
-            <span className="text-gray-600 dark:text-gray-400">Items Subtotal:</span>
+            <span className="text-gray-600 dark:text-gray-400">{tx('orders.itemsSubtotal')}</span>
             <span className="text-gray-900 dark:text-white font-medium">
               {formatPrice(
                 (order.line_items || []).reduce(
@@ -160,7 +161,7 @@ export function OrderItemsTable({
           {order.coupon_lines && order.coupon_lines.length > 0 && (
             <div className="flex justify-between text-sm">
               <span className="text-gray-600 dark:text-gray-400">
-                Coupon(s): {order.coupon_lines.map((c: OrderCouponLine) => c.code).join(', ')}
+                {tx('orders.couponS')}{order.coupon_lines.map((c: OrderCouponLine) => c.code).join(', ')}
               </span>
               <span className="text-green-600 dark:text-green-400 font-medium">
                 -
@@ -178,7 +179,7 @@ export function OrderItemsTable({
           {order.shipping_total && parseFloat(order.shipping_total) > 0 && (
             <div className="flex justify-between text-sm">
               <span className="text-gray-600 dark:text-gray-400">
-                Shipping
+                {tx('orders.shipping')}
                 {order.shipping_lines?.[0]?.method_title
                   ? ` (${order.shipping_lines[0].method_title})`
                   : ''}
@@ -192,7 +193,7 @@ export function OrderItemsTable({
 
           {order.total_tax && parseFloat(order.total_tax) > 0 && (
             <div className="flex justify-between text-sm">
-              <span className="text-gray-600 dark:text-gray-400">Tax:</span>
+              <span className="text-gray-600 dark:text-gray-400">{tx('orders.tax')}</span>
               <span className="text-gray-900 dark:text-white font-medium">
                 {formatPrice(parseFloat(order.total_tax), order.currency_symbol)}
               </span>
@@ -201,7 +202,7 @@ export function OrderItemsTable({
 
           {order.discount_total && parseFloat(order.discount_total) > 0 && (
             <div className="flex justify-between text-sm">
-              <span className="text-gray-600 dark:text-gray-400">Discount:</span>
+              <span className="text-gray-600 dark:text-gray-400">{tx('orders.discount')}</span>
               <span className="text-green-600 dark:text-green-400 font-medium">
                 -{formatPrice(parseFloat(order.discount_total), order.currency_symbol)}
               </span>
@@ -209,7 +210,7 @@ export function OrderItemsTable({
           )}
 
           <div className="flex justify-between text-base font-semibold pt-2 border-t border-gray-300 dark:border-gray-600">
-            <span className="text-gray-900 dark:text-white">Order Total:</span>
+            <span className="text-gray-900 dark:text-white">{tx('orders.orderTotal')}</span>
             <span className="text-gray-900 dark:text-white">
               {formatPrice(parseFloat(order.total), order.currency_symbol)}
             </span>
@@ -217,7 +218,7 @@ export function OrderItemsTable({
 
           {order.refunds && order.refunds.length > 0 && (
             <div className="flex justify-between text-sm text-red-600 dark:text-red-400 pt-1">
-              <span>Refunded:</span>
+              <span>{tx('orders.refunded2')}</span>
               <span className="font-medium">
                 -
                 {formatPrice(

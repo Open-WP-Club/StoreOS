@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, FormEvent } from 'react';
 import { useStoreConfig } from '../stores';
 import WooCommerceService from '../services/woocommerce';
 import type { Order, OrderNote } from '../types';
+import { tx } from '../utils/i18n';
 
 const NOT_SYNCED = Symbol('not-synced');
 
@@ -83,12 +84,12 @@ export function useOrderNotes(
       if (result.success) {
         setNotes((prev) => [result.data, ...prev]);
         setNewNote('');
-        showToast('Бележката е добавена', 'success');
+        showToast(tx('orders.noteAdded'), 'success');
       } else {
-        showToast('Грешка при добавяне на бележка: ' + (result.error || 'Unknown error'), 'error');
+        showToast(tx('orders.failedToAddNote') + (result.error || tx('orders.unknownError')), 'error');
       }
     } catch (err) {
-      showToast('Грешка: ' + (err as Error).message, 'error');
+      showToast(tx('orders.error2') + (err as Error).message, 'error');
     } finally {
       setSavingNote(false);
     }
@@ -103,12 +104,12 @@ export function useOrderNotes(
       const result = await wc.deleteOrderNote(order.id, noteId);
       if (result.success) {
         setNotes((prev) => prev.filter((n) => n.id !== noteId));
-        showToast('Бележката е изтрита', 'success');
+        showToast(tx('orders.noteDeleted'), 'success');
       } else {
-        showToast('Грешка при изтриване: ' + (result.error || 'Unknown error'), 'error');
+        showToast(tx('orders.deleteFailed') + (result.error || tx('orders.unknownError')), 'error');
       }
     } catch (err) {
-      showToast('Грешка: ' + (err as Error).message, 'error');
+      showToast(tx('orders.error2') + (err as Error).message, 'error');
     } finally {
       setDeletingNoteId(null);
     }

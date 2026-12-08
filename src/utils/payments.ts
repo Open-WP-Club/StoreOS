@@ -1,4 +1,5 @@
 import { toCents, fromCents } from './posPricing';
+import { tx } from './i18n';
 
 export type PayMethod = 'cash' | 'card' | 'other';
 export interface Payment {
@@ -7,9 +8,15 @@ export interface Payment {
 }
 
 export const PAY_LABEL: Record<PayMethod, string> = {
-  cash: 'Каса',
-  card: 'Карта',
-  other: 'Друго',
+  get cash() {
+ return tx('orders.cash');
+ },
+  get card() {
+ return tx('orders.card');
+ },
+  get other() {
+ return tx('orders.other');
+ },
 };
 export const PAYMENTS_META = '_storeos_payments';
 

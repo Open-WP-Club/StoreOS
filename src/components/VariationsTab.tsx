@@ -1,3 +1,4 @@
+import { statusLabel } from '../utils/i18n';
 import React, {
   useState,
   useEffect,
@@ -696,7 +697,7 @@ const VariationRow = React.memo(function VariationRow({
                 : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400'
             }`}
           >
-            {variation.status}
+            {statusLabel(variation.status)}
           </span>
         </td>
         <td className="px-4 py-3 text-right">

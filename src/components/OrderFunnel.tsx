@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import type { WooCommerceOrder } from '../types';
+import { tx } from '../utils/i18n';
 
 interface FunnelStage {
   label: string;
@@ -30,29 +31,29 @@ export default function OrderFunnel({ orders }: OrderFunnelProps): React.ReactEl
 
     return [
       {
-        label: 'Received',
-        description: 'All orders placed',
+        label: tx('orders.received'),
+        description: tx('orders.allOrdersPlaced'),
         count: total,
         color: 'text-blue-700 dark:text-blue-300',
         bgColor: 'bg-blue-500',
       },
       {
-        label: 'Confirmed',
-        description: 'Not cancelled or failed',
+        label: tx('orders.confirmed'),
+        description: tx('orders.notCancelledOrFailed'),
         count: confirmed,
         color: 'text-indigo-700 dark:text-indigo-300',
         bgColor: 'bg-indigo-500',
       },
       {
-        label: 'In Progress',
-        description: 'Processing, on-hold, or completed',
+        label: tx('orders.inProgress'),
+        description: tx('orders.processingOnHoldOrCompleted'),
         count: inProgress,
         color: 'text-violet-700 dark:text-violet-300',
         bgColor: 'bg-violet-500',
       },
       {
-        label: 'Completed',
-        description: 'Fully fulfilled',
+        label: tx('orders.completed'),
+        description: tx('orders.fullyFulfilled'),
         count: completed,
         color: 'text-green-700 dark:text-green-300',
         bgColor: 'bg-green-500',
@@ -63,7 +64,7 @@ export default function OrderFunnel({ orders }: OrderFunnelProps): React.ReactEl
   if (stages.length === 0) {
     return (
       <p className="text-sm text-gray-500 dark:text-gray-400 py-4 text-center">
-        No order data available
+        {tx('orders.noOrderDataAvailable')}
       </p>
     );
   }
@@ -119,7 +120,7 @@ export default function OrderFunnel({ orders }: OrderFunnelProps): React.ReactEl
       })}
 
       <p className="text-xs text-gray-500 dark:text-gray-500 pt-2 border-t border-gray-100 dark:border-gray-700">
-        Conversion rate = % of all received orders
+        {tx('orders.conversionRateOfAllReceived')}
       </p>
     </div>
   );

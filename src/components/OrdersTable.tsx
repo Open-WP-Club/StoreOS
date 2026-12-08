@@ -4,6 +4,7 @@ import OrderTableRow from './OrderTableRow';
 import { SortableTh } from './ListViewControls';
 import type { Order, SortState } from '../types';
 import { useVirtualRows } from '../hooks/useVirtualRows';
+import { tx } from '../utils/i18n';
 
 const NO_HIDDEN: string[] = [];
 const TH =
@@ -82,11 +83,11 @@ function OrdersTable({
                 scope="col"
                 className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
               >
-                Order ID
+                {tx('orders.orderId')}
               </th>
               {show('customer') && (
                 <th scope="col" className={TH}>
-                  Customer
+                  {tx('orders.customer')}
                 </th>
               )}
               {show('date') && sortTh('Date', 'date')}
@@ -96,7 +97,7 @@ function OrdersTable({
                 scope="col"
                 className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
               >
-                Actions
+                {tx('orders.actions')}
               </th>
             </tr>
           </thead>
@@ -109,7 +110,7 @@ function OrdersTable({
             {paginatedOrders.length === 0 ? (
               <tr>
                 <td colSpan={99} className="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
-                  No orders found
+                  {tx('orders.noOrdersFound')}
                 </td>
               </tr>
             ) : (

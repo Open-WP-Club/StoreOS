@@ -5,6 +5,7 @@ import type {
   RefundLineItemInput,
   WooCommerceOrder,
 } from '../types';
+import { tx } from './i18n';
 
 const round2 = (n: number): number => Math.round((n + Number.EPSILON) * 100) / 100;
 const num = (v: string | number | undefined): number => {
@@ -145,15 +146,15 @@ export function buildRefundRequest(
     const { quantity } = sel;
     const name = row.item.name;
     if (!Number.isInteger(quantity) || quantity < 0)
-      return { ok: false, error: `${name}: invalid quantity` };
+      return { ok: false, error: tx('orders.invalidQuantity', name) };
     if (quantity > row.remainingQty)
-      return { ok: false, error: `${name}: only ${row.remainingQty} left to refund` };
+      return { ok: false, error: tx('orders.onlyLeftToRefund', name, row.remainingQty) };
     const amount = round2(sel.amount ?? defaultRefundAmount(row, quantity));
-    if (!(amount >= 0)) return { ok: false, error: `${name}: invalid amount` };
+    if (!(amount >= 0)) return { ok: false, error: tx('orders.invalidAmount', name) };
     if (amount > row.remainingTotal)
       return {
         ok: false,
-        error: `${name}: amount exceeds refundable ${row.remainingTotal.toFixed(2)}`,
+        error: tx('orders.amountExceedsRefundable', name, row.remainingTotal.toFixed(2)),
       };
 
     const tax = share(row.remainingTax, quantity, row.remainingQty);
@@ -172,9 +173,9 @@ export function buildRefundRequest(
     total += amount + refund_tax.reduce((s, t) => s + num(t.refund_total), 0);
   }
 
-  if (lineItems.length === 0) return { ok: false, error: 'Select at least one item to refund' };
+  if (lineItems.length === 0) return { ok: false, error: tx('orders.selectAtLeastOneItem') };
   total = round2(Math.min(total, rows[0]?.orderRemaining ?? total));
-  if (total <= 0) return { ok: false, error: 'Refund total must be greater than zero' };
+  if (total <= 0) return { ok: false, error: tx('orders.refundTotalMustBeGreater') };
 
   return {
     ok: true,

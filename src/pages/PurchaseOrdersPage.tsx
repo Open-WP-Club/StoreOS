@@ -1,3 +1,4 @@
+import { statusLabel } from '../utils/i18n';
 import React, { useState } from 'react';
 import {} from 'lucide-react';
 import { useStoreConfig, useCache } from '../stores';
@@ -220,7 +221,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
                 <tr key={o.id} className="border-b border-gray-100 dark:border-gray-700">
                   <td className="py-2">PO-{o.number}</td>
                   <td>{o.supplierName}</td>
-                  <td>{o.status}</td>
+                  <td>{statusLabel(o.status)}</td>
                   <td>{poTotal(o.lines).toFixed(2)}</td>
                   <td>{o.createdAt.slice(0, 10)}</td>
                   <td className="text-right">
@@ -242,7 +243,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
         <section aria-label={`Purchase order ${open.number}`} className="card p-4 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-semibold text-gray-900 dark:text-white">
-              PO-{open.number} - {open.supplierName} ({open.status})
+              PO-{open.number} - {open.supplierName} ({statusLabel(open.status)})
             </h3>
             <div className="ml-auto flex items-center gap-2">
               <ExportMenu

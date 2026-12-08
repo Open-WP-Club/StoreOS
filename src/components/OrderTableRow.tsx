@@ -6,15 +6,30 @@ import { formatDate } from '../utils/dateTime';
 import { getOrderStatusColor } from '../constants';
 import PendingBadge from './PendingBadge';
 import type { WooCommerceOrder, OrderStatus } from '../types';
+import { tx, statusLabel } from '../utils/i18n';
 
 const ORDER_STATUSES: Array<{ value: OrderStatus; label: string }> = [
-  { value: 'pending', label: 'Pending Payment' },
-  { value: 'processing', label: 'Processing' },
-  { value: 'on-hold', label: 'On Hold' },
-  { value: 'completed', label: 'Completed' },
-  { value: 'cancelled', label: 'Cancelled' },
-  { value: 'refunded', label: 'Refunded' },
-  { value: 'failed', label: 'Failed' },
+  { value: 'pending', get label() {
+ return tx('orders.pendingPayment');
+ } },
+  { value: 'processing', get label() {
+ return tx('orders.processing');
+ } },
+  { value: 'on-hold', get label() {
+ return tx('orders.onHold');
+ } },
+  { value: 'completed', get label() {
+ return tx('orders.completed');
+ } },
+  { value: 'cancelled', get label() {
+ return tx('orders.cancelled');
+ } },
+  { value: 'refunded', get label() {
+ return tx('orders.refunded');
+ } },
+  { value: 'failed', get label() {
+ return tx('orders.failed');
+ } },
 ];
 
 const NO_HIDDEN: string[] = [];
@@ -88,7 +103,7 @@ const OrderTableRow = memo(function OrderTableRow({
       <td className="px-4 py-4 whitespace-nowrap text-sm font-medium">
         {order._pending ? (
           <span className="text-gray-700 dark:text-gray-200">
-            New order
+            {tx('orders.newOrder')}
             <PendingBadge />
           </span>
         ) : (
@@ -153,7 +168,7 @@ const OrderTableRow = memo(function OrderTableRow({
             <span
               className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getOrderStatusColor(order.status)}`}
             >
-              {order.status}
+              {statusLabel(order.status)}
             </span>
           )}
         </td>
@@ -165,7 +180,7 @@ const OrderTableRow = memo(function OrderTableRow({
       )}
       <td className="px-4 py-4 whitespace-nowrap text-sm">
         <Link to={`/orders/${order.id}`} className="btn btn-sm btn-secondary text-xs">
-          View Details
+          {tx('orders.viewDetails')}
         </Link>
       </td>
     </tr>

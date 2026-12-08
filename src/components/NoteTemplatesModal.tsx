@@ -2,6 +2,7 @@ import { ReactElement, useState } from 'react';
 import { Plus, Trash2, Check } from 'lucide-react';
 import Modal from './Modal';
 import useAppSettings from '../stores/appSettingsStore';
+import { tx } from '../utils/i18n';
 
 const inputCls = 'input input-sm flex-1';
 
@@ -15,24 +16,24 @@ export default function NoteTemplatesModal({ onClose }: { onClose: () => void })
   const [edits, setEdits] = useState<Record<string, string>>({});
 
   return (
-    <Modal title="Шаблони за бележки" onClose={onClose}>
+    <Modal title={tx('orders.noteTemplates')} onClose={onClose}>
       <div className="space-y-2 max-h-72 overflow-y-auto">
         {templates.length === 0 && (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Няма шаблони</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{tx('orders.noTemplates')}</p>
         )}
         {templates.map((t) => {
           const val = edits[t.id] ?? t.text;
           return (
             <div key={t.id} className="flex items-center gap-2">
               <input
-                aria-label="Шаблон"
+                aria-label={tx('orders.template2')}
                 className={inputCls}
                 value={val}
                 onChange={(e) => setEdits({ ...edits, [t.id]: e.target.value })}
               />
               {val !== t.text && (
                 <button
-                  aria-label="Запази шаблона"
+                  aria-label={tx('orders.saveTemplate')}
                   onClick={() => {
                     update(t.id, val);
                     setEdits(({ [t.id]: _drop, ...rest }) => rest);
@@ -43,7 +44,7 @@ export default function NoteTemplatesModal({ onClose }: { onClose: () => void })
                 </button>
               )}
               <button
-                aria-label="Изтрий шаблона"
+                aria-label={tx('orders.deleteTemplate')}
                 onClick={() => remove(t.id)}
                 className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1"
               >
@@ -62,16 +63,16 @@ export default function NoteTemplatesModal({ onClose }: { onClose: () => void })
         }}
       >
         <input
-          aria-label="Нов шаблон"
+          aria-label={tx('orders.newTemplate')}
           className={inputCls}
-          placeholder="Нов шаблон..."
+          placeholder={tx('orders.newTemplate2')}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
         />
         <button
           type="submit"
           disabled={!draft.trim()}
-          aria-label="Добави шаблон"
+          aria-label={tx('orders.addTemplate')}
           className="btn btn-primary btn-sm"
         >
           <Plus className="w-4 h-4" />

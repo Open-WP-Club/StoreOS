@@ -4,6 +4,7 @@ import { useStoreConfig } from '../stores';
 import WooCommerceService from '../services/woocommerce';
 import { buildTrackingMeta, trackingNote, TRACKING_META_KEY } from '../utils/tracking';
 import type { Order } from '../types';
+import { tx } from '../utils/i18n';
 
 interface Props {
   order: Order;
@@ -35,17 +36,17 @@ export default function OrderTrackingSection({ order, showToast, onSaved }: Prop
         meta_data: buildTrackingMeta(order.meta_data ?? [], n, c) as never,
       });
       if (!res.success) {
-        showToast('Грешка при запис на проследяване: ' + (res.error || 'Unknown error'), 'error');
+        showToast(tx('orders.failedToSaveTracking') + (res.error || tx('orders.unknownError')), 'error');
         return;
       }
       const note = await wc.addOrderNote(order.id, trackingNote(n, c), true);
       showToast(
-        note.success ? 'Проследяването е записано' : 'Записано, но бележката не е добавена',
+        note.success ? tx('orders.trackingSaved') : tx('orders.savedButTheNoteWas'),
         note.success ? 'success' : 'error'
       );
       onSaved();
     } catch (err) {
-      showToast('Грешка: ' + (err as Error).message, 'error');
+      showToast(tx('orders.error2') + (err as Error).message, 'error');
     } finally {
       setSaving(false);
     }
@@ -56,21 +57,21 @@ export default function OrderTrackingSection({ order, showToast, onSaved }: Prop
       <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
           <Truck className="w-5 h-5" />
-          Проследяване
+          {tx('orders.tracking')}
         </h2>
       </div>
       <form onSubmit={handleSubmit} className="px-6 py-4 space-y-3">
         <input
-          aria-label="Номер за проследяване"
+          aria-label={tx('orders.trackingNumber')}
           className={inputCls}
-          placeholder="Номер за проследяване"
+          placeholder={tx('orders.trackingNumber')}
           value={number}
           onChange={(e) => setNumber(e.target.value)}
         />
         <input
-          aria-label="Куриер"
+          aria-label={tx('orders.carrier')}
           className={inputCls}
-          placeholder="Куриер (напр. Speedy)"
+          placeholder={tx('orders.carrierEGSpeedy')}
           value={carrier}
           onChange={(e) => setCarrier(e.target.value)}
         />
@@ -80,7 +81,7 @@ export default function OrderTrackingSection({ order, showToast, onSaved }: Prop
           className="btn btn-sm btn-primary"
         >
           {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-          Запази и уведоми клиента
+          {tx('orders.saveAndNotifyCustomer')}
         </button>
       </form>
     </div>

@@ -35,6 +35,7 @@ import { EMPTY_ORDERS } from '../constants';
 import StatCard from '../components/StatCard';
 import PageHeader from '../components/PageHeader';
 import EmptyState from '../components/EmptyState';
+import { tx, statusLabel } from '../utils/i18n';
 
 interface OrderStats {
   total: number;
@@ -147,7 +148,7 @@ function OrdersPage(): React.ReactElement {
       onError: (error) => {
         // Revert optimistic update
         setOrders(orders);
-        showToast(`Failed to update order: ${error}`, 'error');
+        showToast(tx('orders.failedToUpdateOrder', error), 'error');
       },
     });
   };
@@ -156,22 +157,22 @@ function OrdersPage(): React.ReactElement {
     if (!currentStore) return;
 
     const columns = [
-      { key: 'id', label: 'Order ID' },
+      { key: 'id', label: tx('orders.orderId') },
       {
         key: 'date_created',
-        label: 'Date',
+        label: tx('orders.date'),
         format: (val: unknown) => formatDate(val as string),
       },
-      { key: 'billing.first_name', label: 'First Name' },
-      { key: 'billing.last_name', label: 'Last Name' },
-      { key: 'billing.email', label: 'Email' },
-      { key: 'status', label: 'Status' },
+      { key: 'billing.first_name', label: tx('orders.firstName') },
+      { key: 'billing.last_name', label: tx('orders.lastName') },
+      { key: 'billing.email', label: tx('orders.email') },
+      { key: 'status', label: tx('orders.status') },
       {
         key: 'total',
-        label: 'Total',
+        label: tx('orders.total'),
         format: (val: unknown) => formatPrice(val as string),
       },
-      { key: 'payment_method_title', label: 'Payment Method' },
+      { key: 'payment_method_title', label: tx('orders.paymentMethod') },
     ];
 
     const filename = `orders-${currentStore.name}-${new Date().toISOString().split('T')[0]}.csv`;
@@ -182,27 +183,27 @@ function OrdersPage(): React.ReactElement {
     if (!currentStore) return;
 
     const columns = [
-      { key: 'id', label: 'Order ID' },
+      { key: 'id', label: tx('orders.orderId') },
       {
         key: 'date_created',
-        label: 'Date',
+        label: tx('orders.date'),
         format: (val: unknown) => formatDate(val as string),
       },
-      { key: 'billing.first_name', label: 'First Name' },
-      { key: 'billing.last_name', label: 'Last Name' },
-      { key: 'status', label: 'Status' },
+      { key: 'billing.first_name', label: tx('orders.firstName') },
+      { key: 'billing.last_name', label: tx('orders.lastName') },
+      { key: 'status', label: tx('orders.status') },
       {
         key: 'total',
-        label: 'Total',
+        label: tx('orders.total'),
         format: (val: unknown) => formatPrice(val as string),
       },
-      { key: 'payment_method_title', label: 'Payment' },
+      { key: 'payment_method_title', label: tx('orders.payment') },
     ];
 
     exportTableToPDF(filteredOrders, columns, {
-      title: `Orders - ${currentStore.name}`,
+      title: tx('orders.orders', currentStore.name),
       orientation: 'landscape',
-    }).catch(() => showToast('PDF export failed', 'error'));
+    }).catch(() => showToast(tx('orders.pdfExportFailed'), 'error'));
   };
 
   const handleSelectAll = (e: ChangeEvent<HTMLInputElement>): void => {
@@ -270,7 +271,7 @@ function OrdersPage(): React.ReactElement {
       const succeededIds = selectedOrderIds.filter((id) => !failedIds.includes(id));
       if (succeededIds.length === 0) {
         showToast(
-          `Грешка при обновяване: ${failedIds.length} от ${selectedOrderIds.length} неуспешни`,
+          tx('orders.updateErrorOfFailed', failedIds.length, selectedOrderIds.length),
           'error'
         );
         return;
@@ -293,12 +294,12 @@ function OrdersPage(): React.ReactElement {
       setSelectedOrderIds(failedIds);
       showToast(
         failedIds.length > 0
-          ? `${failedIds.length} от ${selectedOrderIds.length} поръчки не бяха обновени`
-          : `Успешно обновени ${succeededIds.length} поръчки към "${newStatus}"`,
+          ? tx('orders.ofOrdersWereNotUpdated', failedIds.length, selectedOrderIds.length)
+          : tx('orders.updatedOrdersTo', succeededIds.length, statusLabel(newStatus)),
         failedIds.length > 0 ? 'warning' : 'success',
         5000,
         {
-          label: 'Отмени',
+          label: tx('orders.undo'),
           onClick: async () => {
             try {
               const undoService = new WooCommerceService(currentStore);
@@ -318,21 +319,21 @@ function OrdersPage(): React.ReactElement {
               await setCachedData('orders', restoredOrders, currentStore?.id);
               if (undoFailed.length > 0) {
                 showToast(
-                  `${undoFailed.length} от ${toUndo.length} статуса не бяха възстановени`,
+                  tx('orders.ofStatusesWereNotRestored', undoFailed.length, toUndo.length),
                   'warning'
                 );
               } else {
-                showToast('Статусите са възстановени', 'info');
+                showToast(tx('orders.statusesRestored'), 'info');
               }
             } catch {
-              showToast('Грешка при отмяна', 'error');
+              showToast(tx('orders.undoFailed'), 'error');
             }
           },
         }
       );
     } catch (err) {
       showToast(
-        `Грешка при обновяване: ${err instanceof Error ? err.message : 'Unknown error'}`,
+        tx('orders.updateError', err instanceof Error ? err.message : 'Unknown error'),
         'error'
       );
     } finally {
@@ -381,15 +382,15 @@ function OrdersPage(): React.ReactElement {
       }
       setSelectedOrderIds(statusFailed);
       if (statusFailed.length > 0) {
-        showToast(`${statusFailed.length} от ${total} поръчки не бяха обновени`, 'warning');
+        showToast(tx('orders.ofOrdersWereNotUpdated', statusFailed.length, total), 'warning');
       } else if (noteFailed > 0) {
-        showToast(`${noteFailed} от ${succeededIds.length} бележки не бяха добавени`, 'warning');
+        showToast(tx('orders.ofNotesWereNotAdded', noteFailed, succeededIds.length), 'warning');
       } else {
-        showToast(`${succeededIds.length} поръчки са маркирани като изпратени`, 'success');
+        showToast(tx('orders.ordersMarkedAsShipped', succeededIds.length), 'success');
       }
     } catch (err) {
       showToast(
-        `Грешка при обновяване: ${err instanceof Error ? err.message : 'Unknown error'}`,
+        tx('orders.updateError', err instanceof Error ? err.message : 'Unknown error'),
         'error'
       );
     } finally {
@@ -429,7 +430,7 @@ function OrdersPage(): React.ReactElement {
       label: k as string,
     }));
     exportToCSV(exportData, exportColumns, exportFilename);
-    showToast(`Експортирани ${selectedOrders.length} поръчки`, 'success');
+    showToast(tx('orders.exportedOrders', selectedOrders.length), 'success');
   }, [selectedOrders, showToast]);
 
   const handleBulkDelete = async (): Promise<void> => {
@@ -463,7 +464,7 @@ function OrdersPage(): React.ReactElement {
       const deletedIds = selectedOrderIds.filter((id) => !failedIds.includes(id));
       if (deletedIds.length === 0) {
         showToast(
-          `Грешка при изтриване: ${failedIds.length} от ${selectedOrderIds.length} неуспешни`,
+          tx('orders.deleteErrorOfFailed', failedIds.length, selectedOrderIds.length),
           'error'
         );
         return;
@@ -484,16 +485,16 @@ function OrdersPage(): React.ReactElement {
 
       if (failedIds.length > 0) {
         showToast(
-          `${failedIds.length} от ${selectedOrderIds.length} поръчки не бяха изтрити`,
+          tx('orders.ofOrdersWereNotDeleted', failedIds.length, selectedOrderIds.length),
           'warning'
         );
       } else {
-        showToast(`Изтрити ${deletedIds.length} поръчки`, 'success');
+        showToast(tx('orders.deletedOrders', deletedIds.length), 'success');
       }
       setSelectedOrderIds(failedIds);
     } catch (err) {
       showToast(
-        `Грешка при изтриване: ${err instanceof Error ? err.message : 'Unknown error'}`,
+        tx('orders.deleteError', err instanceof Error ? err.message : 'Unknown error'),
         'error'
       );
     } finally {
@@ -573,7 +574,7 @@ function OrdersPage(): React.ReactElement {
     preset: FilterPreset
   ): void => {
     applyView(preset);
-    showToast('Filter preset applied', 'success');
+    showToast(tx('orders.filterPresetApplied'), 'success');
   };
 
   // Memoized pagination - only recalculates when filteredOrders, currentPage, or pageSize changes.
@@ -597,7 +598,7 @@ function OrdersPage(): React.ReactElement {
   };
 
   if (!currentStore) {
-    return <EmptyState title="No store selected" message="Please select a store to view orders" />;
+    return <EmptyState title={tx('orders.noStoreSelected')} message={tx('orders.pleaseSelectAStoreTo')} />;
   }
 
   return (
@@ -610,14 +611,14 @@ function OrdersPage(): React.ReactElement {
       />
       <ToastContainer toasts={toasts} removeToast={removeToast} />
 
-      <PageHeader title="Orders" subtitle="Manage your store orders" />
+      <PageHeader title={tx('common.orders')} subtitle={tx('orders.manageYourStoreOrders')} />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <StatCard label="Total Orders" value={stats.total} />
-        <StatCard label="Pending" value={stats.pending} color="yellow" />
-        <StatCard label="Processing" value={stats.processing} color="blue" />
-        <StatCard label="Completed" value={stats.completed} color="green" />
+        <StatCard label={tx('orders.totalOrders')} value={stats.total} />
+        <StatCard label={tx('orders.pending')} value={stats.pending} color="yellow" />
+        <StatCard label={tx('orders.processing')} value={stats.processing} color="blue" />
+        <StatCard label={tx('orders.completed')} value={stats.completed} color="green" />
       </div>
 
       {/* Search and Filters */}
@@ -628,7 +629,7 @@ function OrdersPage(): React.ReactElement {
             <div className="toolbar-search">
               <input
                 type="text"
-                placeholder="Search by order ID, customer name, or email..."
+                placeholder={tx('orders.searchByOrderIdCustomer')}
                 value={searchTerm}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => {
                   const value = e.target.value;
@@ -646,13 +647,13 @@ function OrdersPage(): React.ReactElement {
             <button
               onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
               className={`btn ${hasActiveFilters ? 'btn-primary' : 'btn-secondary'}`}
-              title="Toggle advanced filters"
+              title={tx('orders.toggleAdvancedFilters')}
             >
               <Filter className="w-4 h-4" />
-              Filters
+              {tx('orders.filters')}
               {hasActiveFilters && (
                 <span className="bg-blue-500 text-white px-1.5 py-0.5 rounded-full text-xs">
-                  Active
+                  {tx('orders.active')}
                 </span>
               )}
             </button>
@@ -665,7 +666,7 @@ function OrdersPage(): React.ReactElement {
               currentHiddenColumns={hiddenColumns}
               onApplyPreset={handleApplyPreset}
               onSaveSuccess={(preset: FilterPreset) =>
-                showToast(`Preset "${preset.name}" saved`, 'success')
+                showToast(tx('orders.presetSaved', preset.name), 'success')
               }
             />
             <ColumnsMenu
@@ -677,10 +678,10 @@ function OrdersPage(): React.ReactElement {
             <button
               onClick={() => refreshOrders?.()}
               className="btn btn-secondary"
-              title="Refresh orders"
+              title={tx('orders.refreshOrders')}
             >
               <RefreshCw className={`w-4 h-4 ${loadingState.isLoading ? 'animate-spin' : ''}`} />
-              Refresh
+              {tx('orders.refresh')}
             </button>
           </div>
 
@@ -716,7 +717,7 @@ function OrdersPage(): React.ReactElement {
       {ordersFromCache === EMPTY_ORDERS && loadError?.storeId === currentStore.id ? (
         <EmptyState
           icon={AlertTriangle}
-          title="Couldn't load orders"
+          title={tx('orders.couldnTLoadOrders')}
           message={loadError.message}
           actionLabel="Retry"
           onAction={() => refreshOrders?.()}
@@ -724,7 +725,7 @@ function OrdersPage(): React.ReactElement {
       ) : loading ? (
         <div className="text-center py-12">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          <p className="mt-4 text-gray-600">Loading orders...</p>
+          <p className="mt-4 text-gray-600">{tx('orders.loadingOrders')}</p>
         </div>
       ) : (
         <OrdersTable

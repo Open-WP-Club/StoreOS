@@ -8,6 +8,7 @@ import {
   type RefundSelection,
 } from '../utils/refunds';
 import type { CreateRefundRequest, Order, OrderRefundDetail } from '../types';
+import { tx } from '../utils/i18n';
 
 interface RefundModalProps {
   order: Order;
@@ -80,33 +81,33 @@ export function RefundModal({
         className="modal-panel w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto"
         role="dialog"
         aria-modal="true"
-        aria-label={`Refund order #${order.id}`}
+        aria-label={tx('orders.refundOrder', order.id)}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => e.stopPropagation()}
       >
         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
           <RotateCcw className="w-5 h-5 text-red-600" />
-          Refund order #{order.id}
+          {tx('orders.refundOrder', order.id)}
         </h3>
 
         {refunds === null ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Loading previous refunds...</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{tx('orders.loadingPreviousRefunds')}</p>
         ) : (
           <table className="min-w-full text-sm mb-4">
             <thead>
               <tr className="text-left text-xs uppercase text-gray-500 dark:text-gray-400">
                 <th scope="col" className="py-2">
-                  Item
+                  {tx('orders.item')}
                 </th>
                 <th scope="col" className="py-2">
-                  Left
+                  {tx('orders.left')}
                 </th>
                 <th scope="col" className="py-2">
-                  Qty
+                  {tx('orders.qty')}
                 </th>
                 <th scope="col" className="py-2">
-                  Amount
+                  {tx('orders.amount')}
                 </th>
               </tr>
             </thead>
@@ -127,7 +128,7 @@ export function RefundModal({
                         min={0}
                         max={row.remainingQty}
                         disabled={disabled}
-                        aria-label={`Quantity to refund for ${row.item.name}`}
+                        aria-label={tx('orders.quantityToRefundFor', row.item.name)}
                         value={qty}
                         onChange={(e) => setQty(row.item.id, e.target.value)}
                         className={inputCls}
@@ -139,7 +140,7 @@ export function RefundModal({
                         min={0}
                         step="0.01"
                         disabled={disabled}
-                        aria-label={`Amount to refund for ${row.item.name}`}
+                        aria-label={tx('orders.amountToRefundFor', row.item.name)}
                         value={sel?.amount ?? defaultRefundAmount(row, qty)}
                         onChange={(e) => setAmount(row.item.id, e.target.value)}
                         className={inputCls}
@@ -154,7 +155,7 @@ export function RefundModal({
 
         <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 mb-3">
           <input type="checkbox" checked={restock} onChange={(e) => setRestock(e.target.checked)} />
-          Restock refunded items
+          {tx('orders.restockRefundedItems')}
         </label>
         <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 mb-3">
           <input
@@ -162,14 +163,14 @@ export function RefundModal({
             checked={apiRefund}
             onChange={(e) => setApiRefund(e.target.checked)}
           />
-          Refund via payment gateway
+          {tx('orders.refundViaPaymentGateway')}
         </label>
         <input
           type="text"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          placeholder="Reason (optional)"
-          aria-label="Refund reason"
+          placeholder={tx('orders.reasonOptional')}
+          aria-label={tx('orders.refundReason')}
           className="input w-full mb-3"
         />
 
@@ -181,11 +182,11 @@ export function RefundModal({
 
         <div className="flex items-center justify-between">
           <span className="text-sm font-semibold text-gray-900 dark:text-white">
-            Total (incl. tax): {formatPrice(result.ok ? result.total : 0, symbol)}
+            {tx('orders.totalInclTax', formatPrice(result.ok ? result.total : 0, symbol))}
           </span>
           <div className="flex gap-3">
             <button onClick={onCancel} disabled={submitting} className="btn btn-secondary">
-              Cancel
+              {tx('common.cancel')}
             </button>
             <button
               onClick={submit}
@@ -193,7 +194,7 @@ export function RefundModal({
               className="btn btn-danger"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-              Refund
+              {tx('orders.refund')}
             </button>
           </div>
         </div>

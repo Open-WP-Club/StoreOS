@@ -14,6 +14,7 @@ import {
 import Modal from './Modal';
 import useAppSettings from '../stores/appSettingsStore';
 import type { Order, OrderStatus } from '../types';
+import { tx } from '../utils/i18n';
 
 interface BulkActionsBarProps {
   selectedCount: number;
@@ -31,37 +32,51 @@ interface BulkActionsBarProps {
 const ORDER_STATUSES: Array<{ value: OrderStatus; label: string; color: string }> = [
   {
     value: 'pending',
-    label: 'Pending Payment',
+    get label() {
+ return tx('orders.pendingPayment');
+ },
     color: 'bg-gray-100 text-gray-800 dark:bg-gray-900/40 dark:text-gray-300',
   },
   {
     value: 'processing',
-    label: 'Processing',
+    get label() {
+ return tx('orders.processing');
+ },
     color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
   },
   {
     value: 'on-hold',
-    label: 'On Hold',
+    get label() {
+ return tx('orders.onHold');
+ },
     color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300',
   },
   {
     value: 'completed',
-    label: 'Completed',
+    get label() {
+ return tx('orders.completed');
+ },
     color: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
   },
   {
     value: 'cancelled',
-    label: 'Cancelled',
+    get label() {
+ return tx('orders.cancelled');
+ },
     color: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
   },
   {
     value: 'refunded',
-    label: 'Refunded',
+    get label() {
+ return tx('orders.refunded');
+ },
     color: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300',
   },
   {
     value: 'failed',
-    label: 'Failed',
+    get label() {
+ return tx('orders.failed');
+ },
     color: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
   },
 ];
@@ -110,12 +125,12 @@ export default function BulkActionsBar({
           <div className="flex items-center gap-2 text-white">
             <CheckSquare className="w-5 h-5" />
             <span className="font-semibold text-lg">
-              {selectedCount} {selectedCount === 1 ? 'поръчка' : 'поръчки'}
+              {selectedCount} {selectedCount === 1 ? tx('orders.order') : tx('orders.orders2')}
             </span>
           </div>
           <div className="hidden sm:flex items-center gap-3 text-blue-100 text-sm">
             <span className="px-2 py-1 bg-white/20 rounded">
-              Общо: {totalValue.toFixed(2)} {currencySymbol}
+              {tx('orders.total2', totalValue.toFixed(2), currencySymbol)}
             </span>
           </div>
         </div>
@@ -130,14 +145,14 @@ export default function BulkActionsBar({
               className="btn bg-white/20 text-white hover:bg-white/30"
             >
               <RefreshCw className={`w-4 h-4 ${isProcessing ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">Смени статус</span>
+              <span className="hidden sm:inline">{tx('orders.changeStatus')}</span>
               <ChevronDown className="w-4 h-4" />
             </button>
 
             {showStatusDropdown && (
               <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 py-2 z-20">
                 <div className="px-3 py-2 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
-                  Избери нов статус
+                  {tx('orders.chooseANewStatus')}
                 </div>
                 {ORDER_STATUSES.map((status) => (
                   <button
@@ -168,7 +183,7 @@ export default function BulkActionsBar({
                     ) : (
                       <RefreshCw className="w-4 h-4" />
                     )}
-                    Приложи
+                    {tx('orders.apply')}
                   </button>
                 </div>
               </div>
@@ -180,10 +195,10 @@ export default function BulkActionsBar({
             onClick={onExport}
             disabled={isProcessing}
             className="btn bg-white/20 text-white hover:bg-white/30"
-            title="Експорт в CSV"
+            title={tx('orders.exportCsv')}
           >
             <Download className="w-4 h-4" />
-            <span className="hidden sm:inline">Експорт</span>
+            <span className="hidden sm:inline">{tx('orders.export')}</span>
           </button>
 
           {onMarkShipped && (
@@ -191,10 +206,10 @@ export default function BulkActionsBar({
               onClick={() => setShowShipModal(true)}
               disabled={isProcessing}
               className="btn bg-white/20 text-white hover:bg-white/30"
-              title="Маркирай като изпратени"
+              title={tx('orders.markAsShipped')}
             >
               <Truck className="w-4 h-4" />
-              <span className="hidden sm:inline">Изпратени</span>
+              <span className="hidden sm:inline">{tx('orders.shipped')}</span>
             </button>
           )}
 
@@ -204,10 +219,10 @@ export default function BulkActionsBar({
               onClick={onPrintLabels}
               disabled={isProcessing}
               className="btn bg-white/20 text-white hover:bg-white/30"
-              title="Печат етикети"
+              title={tx('orders.printLabels')}
             >
               <Printer className="w-4 h-4" />
-              <span className="hidden sm:inline">Печат</span>
+              <span className="hidden sm:inline">{tx('orders.print')}</span>
             </button>
           )}
 
@@ -218,7 +233,7 @@ export default function BulkActionsBar({
                 onClick={() => setShowDeleteConfirm(true)}
                 disabled={isProcessing}
                 className="btn bg-red-500 text-white hover:bg-red-400"
-                title="Изтрий избраните"
+                title={tx('orders.deleteSelected')}
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -230,10 +245,10 @@ export default function BulkActionsBar({
                     <AlertTriangle className="w-6 h-6 text-red-500 flex-shrink-0" />
                     <div>
                       <h4 className="font-medium text-gray-900 dark:text-white">
-                        Изтриване на {selectedCount} поръчки?
+                        {tx('orders.deleteOrders', selectedCount)}
                       </h4>
                       <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                        Това действие не може да бъде отменено.
+                        {tx('orders.thisActionCannotBeUndone')}
                       </p>
                     </div>
                   </div>
@@ -242,7 +257,7 @@ export default function BulkActionsBar({
                       onClick={() => setShowDeleteConfirm(false)}
                       className="btn btn-secondary flex-1"
                     >
-                      Отказ
+                      {tx('orders.cancel')}
                     </button>
                     <button
                       onClick={handleDelete}
@@ -254,7 +269,7 @@ export default function BulkActionsBar({
                       ) : (
                         <Trash2 className="w-4 h-4" />
                       )}
-                      Изтрий
+                      {tx('orders.delete')}
                     </button>
                   </div>
                 </div>
@@ -266,7 +281,7 @@ export default function BulkActionsBar({
           <button
             onClick={onClearSelection}
             className="btn px-2 text-white hover:bg-white/20"
-            title="Изчисти селекцията"
+            title={tx('orders.clearSelection')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -274,17 +289,17 @@ export default function BulkActionsBar({
       </div>
 
       {showShipModal && (
-        <Modal title={`Изпратени: ${selectedCount}`} onClose={() => setShowShipModal(false)}>
+        <Modal title={tx('orders.shipped2', selectedCount)} onClose={() => setShowShipModal(false)}>
           <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
-            Статусът ще бъде сменен на „Completed“. По желание добави бележка към клиента.
+            {tx('orders.theStatusWillChangeTo')}
           </p>
           <select
-            aria-label="Шаблон за бележка"
+            aria-label={tx('orders.noteTemplate')}
             value={shipTemplate}
             onChange={(e) => setShipTemplate(e.target.value)}
             className="input w-full"
           >
-            <option value="">Без бележка</option>
+            <option value="">{tx('orders.noNote')}</option>
             {noteTemplates.map((t) => (
               <option key={t.id} value={t.text}>
                 {t.text.length > 60 ? t.text.slice(0, 60) + '…' : t.text}
@@ -298,7 +313,7 @@ export default function BulkActionsBar({
             }}
             className="btn btn-primary mt-4 w-full"
           >
-            Потвърди
+            {tx('orders.confirm')}
           </button>
         </Modal>
       )}

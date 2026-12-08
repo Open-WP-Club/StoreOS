@@ -1,3 +1,4 @@
+import { statusLabel } from '../utils/i18n';
 import React, {
   useEffect,
   useState,
@@ -834,7 +835,7 @@ function CustomersPage(): React.ReactElement {
                                 : 'bg-gray-100 text-gray-800 dark:bg-gray-600 dark:text-gray-300'
                           }`}
                         >
-                          {order.status}
+                          {statusLabel(order.status)}
                         </span>
                         <span className="text-sm font-medium text-gray-900 dark:text-white">
                           {formatPrice(order.total)}
