@@ -22,6 +22,7 @@ import {
   POS_RETURNS_EVENT,
   type PosReturn,
 } from '../utils/posReturn';
+import { tx } from '../utils/i18n';
 
 interface TransactionItem {
   productId: number;
@@ -273,33 +274,33 @@ export function usePOSDailyReport(): UsePOSDailyReportResult {
     csv += `Брой поръчки,${stats.orderCount}\n`;
     csv += `Средна стойност,${stats.averageOrder.toFixed(2)} ${currencySymbol}\n\n`;
 
-    csv += `По метод на плащане\n`;
-    csv += `Метод,Сума,Брой поръчки\n`;
+    csv += tx('pos.byPaymentMethod2');
+    csv += tx('pos.methodAmountOrders');
     Object.entries(stats.byPaymentMethod).forEach(([method, data]) => {
       csv += `${method},${data.total.toFixed(2)} ${currencySymbol},${data.count}\n`;
     });
 
-    csv += `\nНай-продавани продукти\n`;
-    csv += `Продукт,Количество,Приходи\n`;
+    csv += tx('pos.topSellingProducts');
+    csv += tx('pos.productQuantityRevenue');
     stats.topProducts.forEach((product) => {
       csv += `"${product.name}",${product.quantity},${product.revenue.toFixed(2)} ${currencySymbol}\n`;
     });
 
     if (stats.refunds.length > 0) {
-      csv += `\nВръщания\n`;
-      csv += `Поръчка #,Час,Метод,Сума\n`;
+      csv += tx('pos.returns');
+      csv += tx('pos.orderTimeMethodAmount');
       stats.refunds.forEach((r) => {
         const time = new Date(r.timestamp).toLocaleTimeString(getAppLocale(), {
           hour: '2-digit',
           minute: '2-digit',
         });
-        csv += `${r.orderId},${time},${r.method === 'cash' ? 'Каса' : 'Оригинален метод'},-${r.total.toFixed(2)} ${currencySymbol}\n`;
+        csv += `${r.orderId},${time},${r.method === 'cash' ? tx('pos.cash') : tx('pos.originalMethod')},-${r.total.toFixed(2)} ${currencySymbol}\n`;
       });
       csv += `Нетни продажби,${stats.netSales.toFixed(2)} ${currencySymbol}\n`;
     }
 
-    csv += `\nДетайли на транзакциите\n`;
-    csv += `Поръчка #,Час,Артикули,Метод,Сума\n`;
+    csv += tx('pos.transactionDetails');
+    csv += tx('pos.orderTimeItemsMethodAmount');
     todayTx.forEach((tx) => {
       const time = new Date(tx.timestamp).toLocaleTimeString(getAppLocale(), {
         hour: '2-digit',
@@ -321,7 +322,7 @@ export function usePOSDailyReport(): UsePOSDailyReportResult {
       // Server is the source of truth: refunds may exist from returns, other tills or the admin.
       const prior = await service.getOrderRefunds(transaction.id);
       if (!prior.success) {
-        toast.error('Грешка при възстановяване: ' + prior.error);
+        toast.error(tx('pos.refundFailed2') + prior.error);
         return;
       }
       // An earlier attempt may have gone through with its response lost: record it now.
@@ -332,7 +333,7 @@ export function usePOSDailyReport(): UsePOSDailyReportResult {
       );
       const amount = Math.round((transaction.total - refunded) * 100) / 100;
       if (amount <= 0) {
-        if (recovered) toast.success(`Поръчка #${transaction.id} е възстановена успешно!`);
+        if (recovered) toast.success(tx('pos.orderRefundedSuccessfully', transaction.id));
         else toast.error(t('posRefundNothingLeft', useAppSettings.getState().language));
         return;
       }
@@ -350,12 +351,12 @@ export function usePOSDailyReport(): UsePOSDailyReportResult {
       );
 
       if (result.success) {
-        toast.success(`Поръчка #${transaction.id} е възстановена успешно!`);
+        toast.success(tx('pos.orderRefundedSuccessfully', transaction.id));
       } else {
-        toast.error('Грешка при възстановяване: ' + result.error);
+        toast.error(tx('pos.refundFailed2') + result.error);
       }
     } catch {
-      toast.error('Грешка при възстановяване на поръчка');
+      toast.error(tx('pos.failedToRefundOrder'));
     } finally {
       setProcessingRefund(false);
       setRefundingTransaction(null);

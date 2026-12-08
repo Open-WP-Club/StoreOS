@@ -31,6 +31,7 @@ import POSCustomerSearchModal from '../components/POSCustomerSearchModal';
 import POSReturnModal from '../components/POSReturnModal';
 import POSRefundConfirmModal from '../components/POSRefundConfirmModal';
 import POSVariantPickerModal from '../components/POSVariantPickerModal';
+import { tx } from '../utils/i18n';
 
 const SCRATCHPAD_KEY = 'pos_scratchpad_note';
 
@@ -79,7 +80,7 @@ export default function POSPage(): ReactElement {
   useBarcodeScanner((code) => {
     const product = findProductByCode(scanProducts, code);
     if (product) void handleProductClick(product);
-    else toast.warning(`Няма продукт с код ${code}`);
+    else toast.warning(tx('pos.noProductWithCode', code));
   }, !checkout.showCheckout);
 
   // Numpad state
@@ -197,9 +198,9 @@ export default function POSPage(): ReactElement {
       <div className="h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900">
         <div className="text-center">
           <Package className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <p className="text-gray-600 dark:text-gray-400">Моля, конфигурирайте магазин първо</p>
+          <p className="text-gray-600 dark:text-gray-400">{tx('pos.pleaseSetUpAStore')}</p>
           <button onClick={() => navigate('/setup')} className="btn btn-primary mt-4">
-            Към настройки
+            {tx('pos.goToSetup')}
           </button>
         </div>
       </div>
@@ -211,12 +212,12 @@ export default function POSPage(): ReactElement {
       {/* Header */}
       <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <button onClick={() => navigate('/')} aria-label="Назад" className="btn-icon">
+          <button onClick={() => navigate('/')} aria-label={tx('pos.back')} className="btn-icon">
             <ArrowLeft className="w-5 h-5 text-gray-600 dark:text-gray-400" />
           </button>
           <div className="flex items-center gap-2">
             <ShoppingCart className="w-6 h-6 text-blue-600" />
-            <h1 className="text-xl font-bold text-gray-900 dark:text-white">POS</h1>
+            <h1 className="text-xl font-bold text-gray-900 dark:text-white">{tx('common.pos')}</h1>
           </div>
         </div>
 
@@ -227,16 +228,16 @@ export default function POSPage(): ReactElement {
           <button
             onClick={() => dailyReport.setShowDailyReport(true)}
             className="btn-icon"
-            title="Дневен отчет"
-            aria-label="Дневен отчет"
+            title={tx('pos.dailyReport')}
+            aria-label={tx('pos.dailyReport')}
           >
             <BarChart3 className="w-5 h-5" />
           </button>
           <button
             onClick={() => dailyReport.setShowRecentTransactions(true)}
             className="btn-icon relative"
-            title="Последни транзакции"
-            aria-label="Последни транзакции"
+            title={tx('pos.recentTransactions')}
+            aria-label={tx('pos.recentTransactions')}
           >
             <History className="w-5 h-5" />
             {dailyReport.recentTransactions.length > 0 && (
@@ -248,16 +249,16 @@ export default function POSPage(): ReactElement {
           <button
             onClick={() => setShowReturn(true)}
             className="btn-icon"
-            title="Връщане на артикул"
-            aria-label="Връщане на артикул"
+            title={tx('pos.itemReturn')}
+            aria-label={tx('pos.itemReturn')}
           >
             <RotateCcw className="w-5 h-5" />
           </button>
           <button
             onClick={() => setShowScratchpad(!showScratchpad)}
             className={`btn-icon relative ${showScratchpad ? 'bg-yellow-100 text-yellow-600 dark:bg-yellow-900/30' : ''}`}
-            title="Бележник"
-            aria-label="Бележник"
+            title={tx('pos.scratchpad')}
+            aria-label={tx('pos.scratchpad')}
           >
             <StickyNote className="w-5 h-5" />
             {scratchpadNote.trim() && (
@@ -267,8 +268,8 @@ export default function POSPage(): ReactElement {
           <button
             onClick={() => setShowShortcuts(!showShortcuts)}
             className={`btn-icon ${showShortcuts ? 'bg-blue-100 text-blue-600 dark:bg-blue-900/30' : ''}`}
-            title="Клавиатурни shortcuts (F8)"
-            aria-label="Клавиатурни shortcuts"
+            title={tx('pos.keyboardShortcutsF8')}
+            aria-label={tx('pos.keyboardShortcuts')}
           >
             <Keyboard className="w-5 h-5" />
           </button>
@@ -372,7 +373,7 @@ export default function POSPage(): ReactElement {
             setNumpadProductId(null);
           }}
           onConfirm={handleNumpadConfirm}
-          title={numpadMode === 'quantity' ? 'Въведи количество' : 'Въведи платена сума'}
+          title={numpadMode === 'quantity' ? tx('pos.enterQuantity') : tx('pos.enterAmountPaid')}
           allowDecimal={numpadMode === 'amount'}
         />
       )}

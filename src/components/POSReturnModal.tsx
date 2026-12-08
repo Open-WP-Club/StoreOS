@@ -27,6 +27,7 @@ import { getAppLocale } from '../utils/dateTime';
 import type { RecentTransaction } from '../hooks/usePOSDailyReport';
 import type { OrderRefundDetail, WooCommerceOrder } from '../types';
 import Modal from './Modal';
+import { tx } from '../utils/i18n';
 
 interface POSReturnModalProps {
   recentTransactions: RecentTransaction[];
@@ -68,13 +69,13 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
   );
   const result = buildRefundRequest(rows, selections, {
     restock,
-    reason: reason || 'POS връщане',
+    reason: reason || tx('pos.posReturn'),
     apiRefund: apiRefundFor(method),
   });
 
   const lookup = async (id: number, phone?: string): Promise<void> => {
     if (!currentStore) return;
-    if (offline) return setError('Няма връзка. Връщанията не се записват офлайн.');
+    if (offline) return setError(tx('pos.noConnectionReturnsAreNot'));
     setLoading(true);
     setError(null);
     setOrder(null);
@@ -85,16 +86,16 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
       const [o, r] = await Promise.all([service.getOrder(id), service.getOrderRefunds(id)]);
       // An all-digit "order number" that misses may be a phone typed without its leading 0.
       if (!o.success && phone)
-        return await searchCustomer(phone, 'Поръчката не е намерена: ' + o.error);
-      if (!o.success) setError('Поръчката не е намерена: ' + o.error);
-      else if (!r.success) setError('Грешка при зареждане на връщанията: ' + r.error);
+        return await searchCustomer(phone, tx('pos.orderNotFound') + o.error);
+      if (!o.success) setError(tx('pos.orderNotFound') + o.error);
+      else if (!r.success) setError(tx('pos.failedToLoadReturns') + r.error);
       else {
         confirmReturns(id, currentStore.id, r.data);
         setOrder(o.data);
         setRefunds(r.data);
       }
     } catch {
-      setError('Грешка при зареждане на поръчката');
+      setError(tx('pos.failedToLoadTheOrder'));
     } finally {
       setLoading(false);
     }
@@ -102,7 +103,7 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
 
   const searchCustomer = async (term: string, noMatches?: string): Promise<void> => {
     if (!currentStore) return;
-    if (offline) return setError('Няма връзка. Връщанията не се записват офлайн.');
+    if (offline) return setError(tx('pos.noConnectionReturnsAreNot'));
     setLoading(true);
     setError(null);
     setOrder(null);
@@ -157,7 +158,7 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
       currencySymbol: symbol,
       store: currentStore,
     });
-    if (!ok) toast.warning('Касовата бележка не можа да се отпечата.');
+    if (!ok) toast.warning(tx('pos.theReceiptCouldNotBe'));
   };
 
   /** Re-read prior refunds after a failed/ambiguous submit; resubmit stays blocked until it works. */
@@ -171,22 +172,18 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
         setRefunds(r.data);
         setSelections({});
         setStale(false);
-        setError(
-          recorded
-            ? 'Връщането е преминало и е записано. Не го повтаряйте.'
-            : 'Връщането може да е преминало. Данните са опреснени - проверете остатъка преди нов опит.'
-        );
+        setError(recorded ? tx('pos.theReturnWentThroughAnd') : tx('pos.theReturnMayHaveGone'));
       } else {
-        setError('Неясен резултат и опресняването не успя. Натиснете "Опресни".');
+        setError(tx('pos.theResultIsUnclearAnd'));
       }
     } catch {
-      setError('Неясен резултат и опресняването не успя. Натиснете "Опресни".');
+      setError(tx('pos.theResultIsUnclearAnd'));
     }
   };
 
   const submit = async (): Promise<void> => {
     if (!currentStore || !order || submitting || stale) return;
-    if (offline) return setError('Няма връзка. Връщанията не се записват офлайн.');
+    if (offline) return setError(tx('pos.noConnectionReturnsAreNot'));
     if (!result.ok) return setError(result.error);
     setSubmitting(true);
     const fully = rows.every(
@@ -200,13 +197,13 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
         fully,
       });
     } catch {
-      setError('Грешка при възстановяване');
+      setError(tx('pos.refundFailed'));
       await reconcile();
       setSubmitting(false);
       return;
     }
     if (!res.success) {
-      setError('Грешка при възстановяване: ' + res.error);
+      setError(tx('pos.refundFailed2') + res.error);
       await reconcile();
       setSubmitting(false);
       return;
@@ -216,7 +213,7 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
     setDone(record);
     setSubmitting(false);
     try {
-      toast.success(`Върнати ${formatPrice(record.total, symbol)} по поръчка #${order.id}`);
+      toast.success(tx('pos.returnedOnOrder', formatPrice(record.total, symbol), order.id));
       if (restock) {
         // Server already restocked (api_restock); keep the local product cache in sync.
         await decrementCachedStock(
@@ -224,12 +221,12 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
         );
       }
     } catch {
-      toast.warning('Връщането е записано, но локалните данни не се обновиха.');
+      toast.warning(tx('pos.theReturnWasRecordedBut'));
     }
     try {
       await handlePrint(record);
     } catch {
-      toast.warning('Касовата бележка не можа да се отпечата.');
+      toast.warning(tx('pos.theReceiptCouldNotBe'));
     }
   };
 
@@ -244,12 +241,12 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
       onClose={onClose}
       closeOnEscape={!submitting}
       closeOnBackdrop={!submitting}
-      aria-label="Връщане на артикул"
+      aria-label={tx('pos.itemReturn')}
       className="modal-panel w-full max-w-2xl max-h-[85vh] overflow-y-auto p-5"
     >
       <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
         <RotateCcw className="w-5 h-5 text-red-600" />
-        Връщане на артикул
+        {tx('pos.itemReturn')}
       </h3>
 
       {offline && (
@@ -257,23 +254,23 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
           role="alert"
           className="mb-3 p-3 text-sm rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300"
         >
-          Няма връзка. Връщанията изискват интернет и не се записват офлайн.
+          {tx('pos.noConnectionReturnsNeedInternet')}
         </p>
       )}
 
       {done ? (
         <div className="space-y-3">
           <p className="text-sm text-green-700 dark:text-green-400">
-            Върнати {formatPrice(done.total, symbol)} по поръчка #{done.orderId}
-            {done.restocked ? ' (артикулите са върнати в наличност)' : ''}.
+            {tx('pos.returnedOnOrder', formatPrice(done.total, symbol), done.orderId)}
+            {done.restocked ? tx('pos.itemsRestocked') : ''}.
           </p>
           <div className="flex gap-3">
             <button onClick={() => void handlePrint(done)} className="btn btn-secondary">
               <Printer className="w-4 h-4" />
-              Печат на бележка
+              {tx('pos.printReceipt')}
             </button>
             <button onClick={onClose} className="btn btn-primary">
-              Затвори
+              {tx('pos.close')}
             </button>
           </div>
         </div>
@@ -299,7 +296,7 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
               ) : (
                 <Search className="w-4 h-4" />
               )}
-              Търси
+              {tx('pos.search')}
             </button>
           </div>
 
@@ -333,7 +330,7 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
           {!order && matches.length === 0 && candidates.length > 0 && (
             <div className="mb-3">
               <p className="text-xs uppercase text-gray-500 dark:text-gray-400 mb-1">
-                Скорошни транзакции
+                {tx('pos.recentTransactions2')}
               </p>
               <div className="flex flex-wrap gap-2">
                 {candidates.map((t) => (
@@ -357,22 +354,22 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
           {order && (
             <>
               <p className="text-sm font-medium text-gray-900 dark:text-white mb-2">
-                Поръчка #{order.id}
+                {tx('pos.order', order.id)}
               </p>
               <table className="min-w-full text-sm mb-3">
                 <thead>
                   <tr className="text-left text-xs uppercase text-gray-500 dark:text-gray-400">
                     <th scope="col" className="py-2">
-                      Артикул
+                      {tx('pos.item')}
                     </th>
                     <th scope="col" className="py-2">
-                      Остава
+                      {tx('pos.left')}
                     </th>
                     <th scope="col" className="py-2">
-                      Върни
+                      {tx('pos.return')}
                     </th>
                     <th scope="col" className="py-2 text-right">
-                      Сума
+                      {tx('pos.amount')}
                     </th>
                   </tr>
                 </thead>
@@ -394,7 +391,7 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
                             min={0}
                             max={row.remainingQty}
                             disabled={row.remainingQty === 0 || submitting}
-                            aria-label={`Количество за връщане: ${row.item.name}`}
+                            aria-label={tx('pos.quantityToReturn', row.item.name)}
                             value={qty}
                             onChange={(e) => setQty(row.item.id, e.target.value)}
                             className={`w-20 ${inputCls}`}
@@ -411,11 +408,11 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
 
               <div className="flex flex-wrap items-center gap-4 mb-3 text-sm text-gray-700 dark:text-gray-300">
                 <label className="flex items-center gap-2">
-                  Метод:
+                  {tx('pos.method')}
                   <select
                     value={method}
                     onChange={(e) => setMethod(e.target.value as ReturnMethod)}
-                    aria-label="Метод на възстановяване"
+                    aria-label={tx('pos.refundMethod')}
                     className={inputCls}
                   >
                     {(Object.keys(RETURN_METHOD_LABEL) as ReturnMethod[]).map((m) => (
@@ -431,15 +428,15 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
                     checked={restock}
                     onChange={(e) => setRestock(e.target.checked)}
                   />
-                  Върни в наличност
+                  {tx('pos.restock')}
                 </label>
               </div>
               <input
                 type="text"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="Причина (по избор)"
-                aria-label="Причина за връщане"
+                placeholder={tx('pos.reasonOptional')}
+                aria-label={tx('pos.returnReason')}
                 className={`w-full ${inputCls} py-2 mb-3`}
               />
             </>
@@ -453,15 +450,15 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
 
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-gray-900 dark:text-white">
-              {order && `Общо (с ДДС): ${formatPrice(result.ok ? result.total : 0, symbol)}`}
+              {order && tx('pos.totalInclVat', formatPrice(result.ok ? result.total : 0, symbol))}
             </span>
             <div className="flex gap-3">
               <button onClick={onClose} disabled={submitting} className="btn btn-secondary">
-                Отказ
+                {tx('pos.cancel')}
               </button>
               {order && stale && (
                 <button onClick={() => void reconcile()} className="btn btn-secondary">
-                  Опресни
+                  {tx('pos.refresh')}
                 </button>
               )}
               {order && (
@@ -471,7 +468,7 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
                   className="btn btn-danger"
                 >
                   {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                  Върни
+                  {tx('pos.return')}
                 </button>
               )}
             </div>

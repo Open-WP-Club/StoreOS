@@ -1,3 +1,4 @@
+import { tx } from './i18n';
 export interface Discount {
   type: 'percent' | 'fixed';
   value: number;
@@ -122,6 +123,6 @@ export function buildDiscountOrderParts(
     };
   });
   if (totals.saleDiscountCents <= 0) return { line_items };
-  const name = sale?.type === 'percent' ? `Отстъпка ${sale.value}%` : 'Отстъпка';
+  const name = sale?.type === 'percent' ? `Отстъпка ${sale.value}%` : tx('pos.discount');
   return { line_items, fee_lines: [{ name, total: '-' + money(totals.saleDiscountCents) }] };
 }

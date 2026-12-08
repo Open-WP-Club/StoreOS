@@ -4,6 +4,7 @@ import { formatPrice } from '../utils/currency';
 import type { RecentTransaction } from '../hooks/usePOSDailyReport';
 import { remainingSale } from '../utils/posReturn';
 import Modal from './Modal';
+import { tx } from '../utils/i18n';
 
 interface POSRefundConfirmModalProps {
   transaction: RecentTransaction;
@@ -33,10 +34,10 @@ export function POSRefundConfirmModal({
           <RotateCcw className="w-6 h-6 text-red-600" />
         </div>
         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-          Възстановяване на поръчка
+          {tx('pos.refundOrder')}
         </h3>
         <p className="text-gray-600 dark:text-gray-400 mb-4">
-          Сигурни ли сте, че искате да възстановите поръчка #{transaction.id} на стойност{' '}
+          {tx('pos.areYouSureYouWant', transaction.id)}
           <span className="font-semibold text-gray-900 dark:text-white">
             {formatPrice(remainingSale(transaction).total)}
           </span>
@@ -48,7 +49,7 @@ export function POSRefundConfirmModal({
             disabled={processing}
             className="btn btn-secondary text-base flex-1 py-3"
           >
-            Отказ
+            {tx('pos.cancel')}
           </button>
           <button
             onClick={onConfirm}
@@ -60,7 +61,7 @@ export function POSRefundConfirmModal({
             ) : (
               <RotateCcw className="w-5 h-5" />
             )}
-            Възстанови
+            {tx('pos.refund')}
           </button>
         </div>
       </div>

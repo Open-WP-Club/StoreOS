@@ -3,14 +3,19 @@ import type { ApiResponse, CreateRefundRequest, OrderLineItem, WooCommerceOrder 
 import { allocate } from './refunds';
 import { buildReceipt, type Receipt } from './receipt';
 import { CLIENT_ID_META, RECENT_TRANSACTIONS_KEY, POS_TX_EVENT } from './posOfflineSale';
+import { tx } from './i18n';
 
 export const POS_RETURNS_KEY = 'pos_returns';
 export const POS_RETURNS_EVENT = 'pos-returns-changed';
 
 export type ReturnMethod = 'cash' | 'original';
 export const RETURN_METHOD_LABEL: Record<ReturnMethod, string> = {
-  cash: 'Каса (в брой)',
-  original: 'Към оригиналния метод',
+  get cash() {
+    return tx('pos.cash2');
+  },
+  get original() {
+    return tx('pos.backToOriginalMethod');
+  },
 };
 
 export interface PosReturn {

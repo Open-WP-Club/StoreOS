@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { formatPrice } from '../utils/currency';
 import type { WooCommerceProduct } from '../types';
+import { tx } from '../utils/i18n';
 
 interface POSProductGridProps {
   products: WooCommerceProduct[];
@@ -87,7 +88,7 @@ export function POSProductGrid({
             value={searchTerm}
             onChange={(e) => onSearchTermChange(e.target.value)}
             onKeyDown={onSearchKeyDown}
-            placeholder="Търси продукт..."
+            placeholder={tx('pos.searchProduct')}
             className="input w-full pl-9 pr-8"
             // eslint-disable-next-line jsx-a11y/no-autofocus
             autoFocus
@@ -95,7 +96,7 @@ export function POSProductGrid({
           {searchTerm && (
             <button
               onClick={() => onSearchTermChange('')}
-              aria-label="Изчисти търсенето"
+              aria-label={tx('pos.clearSearch')}
               className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 hover:text-gray-600"
             >
               <X className="w-4 h-4" />
@@ -112,7 +113,7 @@ export function POSProductGrid({
             <div className="flex items-center gap-2">
               <Folder className="w-4 h-4 text-gray-400" />
               <span className="font-medium truncate">
-                {selectedCategory === 'all' ? 'Всички' : selectedCategory}
+                {selectedCategory === 'all' ? tx('pos.all') : selectedCategory}
               </span>
             </div>
             <ChevronDown
@@ -131,7 +132,7 @@ export function POSProductGrid({
                     type="text"
                     value={categorySearch}
                     onChange={(e) => onCategorySearchChange(e.target.value)}
-                    placeholder="Търси категория..."
+                    placeholder={tx('pos.searchCategory')}
                     className="input w-full pl-9 pr-8"
                     // eslint-disable-next-line jsx-a11y/no-autofocus
                     autoFocus
@@ -139,7 +140,7 @@ export function POSProductGrid({
                   {categorySearch && (
                     <button
                       onClick={() => onCategorySearchChange('')}
-                      aria-label="Изчисти търсенето"
+                      aria-label={tx('pos.clearSearch')}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 hover:text-gray-600"
                     >
                       <X className="w-4 h-4" />
@@ -162,7 +163,7 @@ export function POSProductGrid({
                   }`}
                 >
                   <Package className="w-4 h-4" />
-                  <span className="font-medium">Всички категории</span>
+                  <span className="font-medium">{tx('pos.allCategories')}</span>
                   <span className="ml-auto text-xs text-gray-500 dark:text-gray-400">
                     {products.filter((p) => p.status === 'publish').length}
                   </span>
@@ -198,7 +199,7 @@ export function POSProductGrid({
                 ) : (
                   <div className="px-4 py-6 text-center text-gray-500 dark:text-gray-400">
                     <Search className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                    <p className="text-sm">Няма намерени категории</p>
+                    <p className="text-sm">{tx('pos.noCategoriesFound')}</p>
                   </div>
                 )}
               </div>
@@ -217,35 +218,36 @@ export function POSProductGrid({
           <div className="flex flex-col items-center justify-center h-full text-gray-500 dark:text-gray-400 p-8">
             <AlertCircle className="w-16 h-16 mb-4 text-red-400" />
             <p className="text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Грешка при зареждане
+              {tx('pos.loadingFailed')}
             </p>
             <p className="text-sm text-center mb-4 max-w-md">{loadError}</p>
             {retryCountdown > 0 ? (
               <div className="text-center">
                 <p className="text-sm mb-3">
-                  Нов опит след <span className="font-bold text-blue-600">{retryCountdown}</span>{' '}
-                  секунди
+                  {tx('pos.retryingIn')}
+                  <span className="font-bold text-blue-600">{retryCountdown}</span>
+                  {tx('pos.seconds')}
                 </p>
                 <button onClick={onCancelRetry} className="btn-link px-4 py-2 text-sm">
-                  Отказ
+                  {tx('pos.cancel')}
                 </button>
               </div>
             ) : (
               <button onClick={onRetry} className="btn btn-primary">
                 <RefreshCw className="w-4 h-4" />
-                Опитай отново
+                {tx('pos.tryAgain')}
               </button>
             )}
           </div>
         ) : filteredProducts.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-gray-500">
             <Package className="w-16 h-16 mb-4" />
-            <p>Няма намерени продукти</p>
+            <p>{tx('pos.noProductsFound')}</p>
           </div>
         ) : (
           <div className="space-y-4">
             <div className="text-xs text-gray-500 dark:text-gray-400 text-right">
-              Показани {products.length} от {totalProducts} продукта
+              {tx('pos.showingOfProducts', products.length, totalProducts)}
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
@@ -263,7 +265,7 @@ export function POSProductGrid({
                   >
                     {isVariable && (
                       <div className="absolute top-2 left-2 px-1.5 py-0.5 bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400 text-xs rounded font-medium">
-                        Варианти
+                        {tx('pos.variants')}
                       </div>
                     )}
                     <div className="aspect-square rounded-lg bg-gray-100 dark:bg-gray-700 mb-2 overflow-hidden">
@@ -285,7 +287,7 @@ export function POSProductGrid({
                     </h3>
                     {product.sku && (
                       <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
-                        SKU: {product.sku}
+                        {tx('orders.sku', product.sku)}
                       </p>
                     )}
                     <div className="flex items-center gap-2">
@@ -314,7 +316,7 @@ export function POSProductGrid({
                   loadingMore && (
                     <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
                       <Loader2 className="w-5 h-5 animate-spin" />
-                      <span className="text-sm">Зареждане...</span>
+                      <span className="text-sm">{tx('pos.loading')}</span>
                     </div>
                   )
                 ) : (
@@ -326,12 +328,12 @@ export function POSProductGrid({
                     {loadingMore ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        Зареждане...
+                        {tx('pos.loading')}
                       </>
                     ) : (
                       <>
                         <Plus className="w-4 h-4" />
-                        Зареди още продукти
+                        {tx('pos.loadMoreProducts')}
                       </>
                     )}
                   </button>
@@ -341,7 +343,7 @@ export function POSProductGrid({
 
             {!hasMore && products.length > 0 && !searchTerm && selectedCategory === 'all' && (
               <div className="text-center py-4 text-sm text-gray-500 dark:text-gray-500">
-                Всички {totalProducts} продукта са заредени
+                {tx('pos.allProductsLoaded', totalProducts)}
               </div>
             )}
           </div>

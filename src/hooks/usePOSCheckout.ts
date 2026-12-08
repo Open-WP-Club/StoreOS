@@ -19,6 +19,7 @@ import { lineTaxRates, loadStoreTax, refreshStoreTax } from '../utils/posTax';
 import { PAYMENTS_META, paymentTitle } from '../utils/payments';
 import { buildFiscalSale, fiscalize } from '../utils/fiscal';
 import type { WooCommerceCustomer } from '../types';
+import { tx } from '../utils/i18n';
 
 interface UsePOSCheckoutResult {
   showCheckout: boolean;
@@ -91,10 +92,10 @@ export function usePOSCheckout(
         if (!cancelled && result.success && result.data) {
           setCustomers(result.data);
         } else if (!cancelled && !result.success) {
-          toast.error('Грешка при търсене на клиенти: ' + result.error);
+          toast.error(tx('pos.customerSearchFailed') + result.error);
         }
       } catch {
-        if (!cancelled) toast.error('Грешка при търсене на клиенти');
+        if (!cancelled) toast.error(tx('pos.customerSearchFailed2'));
       } finally {
         if (!cancelled) setLoadingCustomers(false);
       }
@@ -133,9 +134,7 @@ export function usePOSCheckout(
       const products = cart.map((i) => i.product);
       const taxRates = tax?.inclusive ? lineTaxRates(tax, products) : null;
       if (discounted && (!tax || (tax.inclusive && !taxRates))) {
-        toast.warning(
-          'Данъчните настройки не могат да се определят: проверете сумата на поръчката в WooCommerce.'
-        );
+        toast.warning(tx('pos.taxSettingsCouldNotBe'));
       }
       const parts = buildDiscountOrderParts(
         cart.map((i) => ({
@@ -200,7 +199,7 @@ export function usePOSCheckout(
           currencySymbol: storeCurrencySymbol(currentStore),
           store: currentStore,
         }).then((ok) => {
-          if (!ok) toast.warning('Касовата бележка не можа да се отпечата.');
+          if (!ok) toast.warning(tx('pos.theReceiptCouldNotBe'));
         });
       };
 
@@ -221,19 +220,17 @@ export function usePOSCheckout(
           vatMap: f.vatMap,
         });
         if (!sale) {
-          toast.warning(
-            'Фискален бон НЕ е издаден (плащане различно от брой/карта или неизвестна ДДС група).'
-          );
+          toast.warning(tx('pos.noFiscalReceiptWasIssued'));
           return;
         }
         void fiscalize(sale, f).then((r) => {
           if (r.success) return;
           toast.warning(
             r.ambiguous
-              ? 'Фискалният бон може да е отпечатан - провери устройството (Настройки > Фискално устройство).'
-              : 'Фискален бон НЕ е издаден: ' +
+              ? tx('pos.theFiscalReceiptMayHave')
+              : tx('pos.noFiscalReceiptWasIssued2') +
                   (r.error ?? '') +
-                  '. Изчаква в Настройки > Фискално устройство.'
+                  tx('pos.itIsWaitingInSettings')
           );
         });
       };
@@ -255,7 +252,7 @@ export function usePOSCheckout(
         setSelectedCustomer(null);
         setOrderNote('');
         setShowCheckout(false);
-        toast.warning('Офлайн: продажбата е запазена и ще се синхронизира при свързване.');
+        toast.warning(tx('pos.offlineTheSaleIsSaved'));
       } else if (result.success) {
         if (result.data?.id) {
           saveRecentTransaction(result.data.id);
@@ -266,18 +263,22 @@ export function usePOSCheckout(
         setSelectedCustomer(null);
         setOrderNote('');
         setShowCheckout(false);
-        toast.success(`Поръчка #${result.data?.id} създадена успешно!`);
+        toast.success(tx('pos.orderCreatedSuccessfully', result.data?.id));
         const wooTotal = parseFloat(result.data?.total ?? '');
         if (discounted && !Number.isNaN(wooTotal) && toCents(wooTotal) !== totals.totalCents) {
           toast.warning(
-            `Сумата в WooCommerce (${wooTotal.toFixed(2)}) се различава от платената (${(totals.totalCents / 100).toFixed(2)}).`
+            tx(
+              'pos.theWoocommerceTotalDiffersFrom',
+              wooTotal.toFixed(2),
+              (totals.totalCents / 100).toFixed(2)
+            )
           );
         }
       } else {
-        toast.error('Грешка при създаване на поръчка: ' + result.error);
+        toast.error(tx('pos.failedToCreateOrder') + result.error);
       }
     } catch {
-      toast.error('Грешка при създаване на поръчка');
+      toast.error(tx('pos.failedToCreateOrder2'));
     } finally {
       checkoutInFlight.current = false;
       setProcessingOrder(false);

@@ -22,6 +22,7 @@ import type { WooCommerceCustomer } from '../types';
 import type { CartItem } from '../stores/posStore';
 import type { Discount } from '../utils/posPricing';
 import { PAY_LABEL, type Payment, type PaymentSummary, type PayMethod } from '../utils/payments';
+import { tx } from '../utils/i18n';
 
 const QUICK_AMOUNTS = [5, 10, 20, 50, 100];
 
@@ -121,18 +122,18 @@ export function POSCart({
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
             <ShoppingCart className="w-5 h-5" />
-            Кошница
+            {tx('pos.cart')}
           </h2>
           <div className="flex items-center gap-2">
             <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium">
-              {getItemCount()} артикула
+              {tx('pos.items', getItemCount())}
             </span>
             {cart.length > 0 && (
               <button
                 onClick={clearCart}
                 className="btn btn-sm px-2 py-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30"
               >
-                Изчисти
+                {tx('pos.clear')}
               </button>
             )}
           </div>
@@ -157,7 +158,7 @@ export function POSCart({
               </div>
               <button
                 onClick={onClearCustomer}
-                aria-label="Премахни клиента"
+                aria-label={tx('pos.removeCustomer')}
                 className="p-1 text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-200"
               >
                 <X className="w-4 h-4" />
@@ -169,7 +170,7 @@ export function POSCart({
               className="w-full flex items-center justify-center gap-2 py-2 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 transition-colors"
             >
               <User className="w-4 h-4" />
-              Добави клиент
+              {tx('pos.addCustomer')}
             </button>
           )}
         </div>
@@ -181,7 +182,7 @@ export function POSCart({
             <textarea
               value={orderNote}
               onChange={(e) => onOrderNoteChange(e.target.value)}
-              placeholder="Бележка за поръчката..."
+              placeholder={tx('pos.orderNote')}
               rows={2}
               className="input w-full pl-9 resize-none"
             />
@@ -194,8 +195,8 @@ export function POSCart({
         {cart.length === 0 ? (
           <div className="text-center py-12 text-gray-500 dark:text-gray-400">
             <ShoppingCart className="w-12 h-12 mx-auto mb-3 opacity-50" />
-            <p>Кошницата е празна</p>
-            <p className="text-sm mt-1">Добавете продукти от ляво</p>
+            <p>{tx('pos.cartIsEmpty')}</p>
+            <p className="text-sm mt-1">{tx('pos.addProductsFromTheLeft')}</p>
           </div>
         ) : (
           cart.map((item) => (
@@ -226,7 +227,7 @@ export function POSCart({
 
                 <button
                   onClick={() => removeFromCart(item.product.id)}
-                  aria-label={`Премахни ${item.product.name}`}
+                  aria-label={tx('pos.remove', item.product.name)}
                   className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -237,7 +238,7 @@ export function POSCart({
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
-                    aria-label={`Намали количеството на ${item.product.name}`}
+                    aria-label={tx('pos.decreaseQuantityOf', item.product.name)}
                     className="w-8 h-8 rounded-lg bg-white dark:bg-gray-600 border border-gray-200 dark:border-gray-500 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-500 transition-colors"
                   >
                     <Minus className="w-4 h-4" />
@@ -245,14 +246,14 @@ export function POSCart({
                   <button
                     onClick={() => onOpenQuantityNumpad(item.product.id, item.quantity)}
                     className="w-12 h-8 rounded-lg bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 text-center font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
-                    title="Натисни за numpad"
-                    aria-label={`Количество на ${item.product.name}: ${item.quantity}`}
+                    title={tx('pos.clickForNumpad')}
+                    aria-label={tx('pos.quantityOf', item.product.name, item.quantity)}
                   >
                     {item.quantity}
                   </button>
                   <button
                     onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                    aria-label={`Увеличи количеството на ${item.product.name}`}
+                    aria-label={tx('pos.increaseQuantityOf', item.product.name)}
                     className="w-8 h-8 rounded-lg bg-white dark:bg-gray-600 border border-gray-200 dark:border-gray-500 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-500 transition-colors"
                   >
                     <Plus className="w-4 h-4" />
@@ -267,7 +268,7 @@ export function POSCart({
                 <input
                   type="number"
                   min="0"
-                  aria-label="Отстъпка за артикул"
+                  aria-label={tx('pos.itemDiscount')}
                   value={item.discount?.value || ''}
                   onChange={(e) =>
                     setLineDiscount(item.product.id, {
@@ -275,11 +276,11 @@ export function POSCart({
                       value: parseFloat(e.target.value) || 0,
                     })
                   }
-                  placeholder="Отстъпка арт."
+                  placeholder={tx('pos.itemDisc')}
                   className="input flex-1 min-w-0 text-xs py-1"
                 />
                 <select
-                  aria-label="Тип отстъпка за артикул"
+                  aria-label={tx('pos.itemDiscountType')}
                   value={item.discount?.type ?? 'percent'}
                   onChange={(e) =>
                     setLineDiscount(item.product.id, {
@@ -295,7 +296,7 @@ export function POSCart({
               </div>
               {item.discount && lineDiscountCapped(item) && (
                 <p className="mt-1 text-xs text-red-600 dark:text-red-400">
-                  Отстъпката е ограничена до {maxDiscountPercent}% от цената
+                  {tx('pos.discountIsLimitedToOf', maxDiscountPercent)}
                 </p>
               )}
             </div>
@@ -312,7 +313,7 @@ export function POSCart({
               type="number"
               value={discountValue || ''}
               onChange={(e) => setDiscount(discountType, parseFloat(e.target.value) || 0)}
-              placeholder="Отстъпка"
+              placeholder={tx('pos.discount')}
               className="input flex-1"
             />
             <select
@@ -328,8 +329,8 @@ export function POSCart({
             className={`mt-1 text-xs ${saleDiscountCapped ? 'text-red-600 dark:text-red-400' : 'text-gray-500 dark:text-gray-400'}`}
           >
             {saleDiscountCapped
-              ? `Отстъпката е ограничена до ${maxDiscountPercent}% от сумата`
-              : `Макс. отстъпка: ${maxDiscountPercent}%`}
+              ? tx('pos.discountIsLimitedToOf2', maxDiscountPercent)
+              : tx('pos.maxDiscount', maxDiscountPercent)}
           </p>
         </div>
       )}
@@ -337,23 +338,23 @@ export function POSCart({
       {/* Totals */}
       <div className="p-4 border-t border-gray-200 dark:border-gray-700 space-y-2">
         <div className="flex justify-between text-sm">
-          <span className="text-gray-500 dark:text-gray-400">Междинна сума</span>
+          <span className="text-gray-500 dark:text-gray-400">{tx('pos.subtotal')}</span>
           <span className="text-gray-900 dark:text-white">{formatPrice(getSubtotal())}</span>
         </div>
         {lineDiscountTotal > 0 && (
           <div className="flex justify-between text-sm text-green-600 dark:text-green-400">
-            <span>Отстъпки по артикули</span>
+            <span>{tx('pos.itemDiscounts')}</span>
             <span>-{formatPrice(lineDiscountTotal)}</span>
           </div>
         )}
         {getDiscountAmount() > 0 && (
           <div className="flex justify-between text-sm text-green-600 dark:text-green-400">
-            <span>Отстъпка</span>
+            <span>{tx('pos.discount')}</span>
             <span>-{formatPrice(getDiscountAmount())}</span>
           </div>
         )}
         <div className="flex justify-between text-lg font-bold pt-2 border-t border-gray-200 dark:border-gray-700">
-          <span className="text-gray-900 dark:text-white">Общо</span>
+          <span className="text-gray-900 dark:text-white">{tx('pos.total')}</span>
           <span className="text-blue-600">{formatPrice(getTotal())}</span>
         </div>
       </div>
@@ -367,7 +368,7 @@ export function POSCart({
             className="btn btn-primary w-full py-4 text-base font-semibold"
           >
             <CreditCard className="w-5 h-5" />
-            Плащане
+            {tx('pos.payment')}
           </button>
         ) : (
           <div className="space-y-3">
@@ -377,21 +378,21 @@ export function POSCart({
                 className={`btn flex-col gap-1 py-3 text-base ${paymentMethod === 'cash' ? 'btn-success' : 'btn-secondary'}`}
               >
                 <Banknote className="w-5 h-5" />
-                <span className="text-xs">Каса</span>
+                <span className="text-xs">{tx('pos.cash')}</span>
               </button>
               <button
                 onClick={() => setPaymentMethod('card')}
                 className={`btn flex-col gap-1 py-3 text-base ${paymentMethod === 'card' ? 'btn-primary' : 'btn-secondary'}`}
               >
                 <CreditCard className="w-5 h-5" />
-                <span className="text-xs">Карта</span>
+                <span className="text-xs">{tx('pos.card')}</span>
               </button>
               <button
                 onClick={() => setPaymentMethod('other')}
                 className={`btn flex-col gap-1 py-3 text-base ${paymentMethod === 'other' ? 'bg-purple-600 text-white' : 'btn-secondary'}`}
               >
                 <QrCode className="w-5 h-5" />
-                <span className="text-xs">Друго</span>
+                <span className="text-xs">{tx('pos.other')}</span>
               </button>
             </div>
 
@@ -408,7 +409,7 @@ export function POSCart({
               }
               className="btn-link w-full justify-center text-xs"
             >
-              {splitPayments ? 'Едно плащане' : 'Раздели плащането'}
+              {splitPayments ? tx('pos.singlePayment') : tx('pos.splitPayment')}
             </button>
 
             {splitPayments && (
@@ -416,7 +417,7 @@ export function POSCart({
                 {splitPayments.map((p, i) => (
                   <div key={i} className="flex gap-2">
                     <select
-                      aria-label="Метод на плащане"
+                      aria-label={tx('pos.paymentMethod')}
                       value={p.method}
                       onChange={(e) => updateSplit(i, { method: e.target.value as PayMethod })}
                       className="input"
@@ -430,7 +431,7 @@ export function POSCart({
                     <input
                       type="number"
                       min="0"
-                      aria-label="Сума"
+                      aria-label={tx('pos.amount')}
                       value={p.amount || ''}
                       onChange={(e) => updateSplit(i, { amount: parseFloat(e.target.value) || 0 })}
                       className="input flex-1 min-w-0"
@@ -438,7 +439,7 @@ export function POSCart({
                     {splitPayments.length > 1 && (
                       <button
                         onClick={() => setSplitPayments(splitPayments.filter((_, k) => k !== i))}
-                        aria-label="Премахни плащане"
+                        aria-label={tx('pos.removePayment')}
                         className="btn-icon hover:text-red-600 dark:hover:text-red-400"
                       >
                         <X className="w-4 h-4" />
@@ -452,16 +453,16 @@ export function POSCart({
                   }
                   className="btn-link text-xs"
                 >
-                  + Добави плащане
+                  {tx('pos.addPayment')}
                 </button>
                 <div className="text-center py-2 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm">
                   {payment.remaining > 0 ? (
                     <span className="text-amber-600 dark:text-amber-400">
-                      Остава: {formatPrice(payment.remaining)}
+                      {tx('pos.remaining', formatPrice(payment.remaining))}
                     </span>
                   ) : payment.change > 0 ? (
                     <span className="text-green-600 dark:text-green-400">
-                      Ресто: {formatPrice(payment.change)}
+                      {tx('pos.change', formatPrice(payment.change))}
                     </span>
                   ) : null}
                 </div>
@@ -475,14 +476,14 @@ export function POSCart({
                     type="number"
                     value={amountTendered || ''}
                     onChange={(e) => setAmountTendered(parseFloat(e.target.value) || 0)}
-                    placeholder="Платена сума"
+                    placeholder={tx('pos.amountTendered')}
                     className="input flex-1 text-lg text-center"
                   />
                   <button
                     onClick={onOpenAmountNumpad}
                     className="btn btn-secondary px-4 py-3"
-                    title="Отвори numpad"
-                    aria-label="Отвори numpad"
+                    title={tx('pos.openNumpad')}
+                    aria-label={tx('pos.openNumpad')}
                   >
                     <Keyboard className="w-5 h-5" />
                   </button>
@@ -501,7 +502,7 @@ export function POSCart({
                 {amountTendered >= getTotal() && (
                   <div className="text-center py-2 bg-green-50 dark:bg-green-900/30 rounded-lg">
                     <span className="text-green-600 dark:text-green-400 font-medium">
-                      Ресто: {formatPrice(getChange())}
+                      {tx('pos.change', formatPrice(getChange()))}
                     </span>
                   </div>
                 )}
@@ -513,7 +514,7 @@ export function POSCart({
                 onClick={() => setShowCheckout(false)}
                 className="btn btn-secondary text-base flex-1 py-3"
               >
-                Отказ
+                {tx('pos.cancel')}
               </button>
               <button
                 onClick={onCheckout}
@@ -525,7 +526,7 @@ export function POSCart({
                 ) : (
                   <Check className="w-5 h-5" />
                 )}
-                Завърши
+                {tx('pos.complete')}
               </button>
             </div>
           </div>

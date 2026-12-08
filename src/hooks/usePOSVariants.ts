@@ -3,6 +3,7 @@ import { useStoreConfig } from '../stores';
 import { useToast } from '../contexts/ToastContext';
 import WooCommerceService from '../services/woocommerce';
 import type { WooCommerceProduct, ProductVariation } from '../types';
+import { tx } from '../utils/i18n';
 
 interface UsePOSVariantsResult {
   showVariantPicker: boolean;
@@ -56,11 +57,11 @@ export function usePOSVariants(
             if (id === requestId.current && result.success && result.data) {
               setProductVariations(result.data);
             } else if (id === requestId.current && !result.success) {
-              toast.error('Грешка при зареждане на вариантите: ' + result.error);
+              toast.error(tx('pos.failedToLoadVariants') + result.error);
             }
           }
         } catch {
-          if (id === requestId.current) toast.error('Грешка при зареждане на вариантите');
+          if (id === requestId.current) toast.error(tx('pos.failedToLoadVariants2'));
         } finally {
           if (id === requestId.current) setLoadingVariations(false);
         }
@@ -86,7 +87,7 @@ export function usePOSVariants(
       ...(variation.tax_status && { tax_status: variation.tax_status }),
       name: selectedVariableProduct
         ? `${selectedVariableProduct.name} - ${getVariationName(variation)}`
-        : `Variation #${variation.id}`,
+        : tx('pos.variation', variation.id),
       images: variation.image ? [variation.image] : (selectedVariableProduct?.images ?? []),
     } as WooCommerceProduct;
     addToCart(variationProduct);

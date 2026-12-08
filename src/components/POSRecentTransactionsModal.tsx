@@ -8,6 +8,7 @@ import { formatPrice, storeCurrencySymbol } from '../utils/currency';
 import type { RecentTransaction } from '../hooks/usePOSDailyReport';
 import Modal from './Modal';
 import { getAppLocale } from '../utils/dateTime';
+import { tx } from '../utils/i18n';
 
 interface POSRecentTransactionsModalProps {
   recentTransactions: RecentTransaction[];
@@ -48,7 +49,7 @@ export function POSRecentTransactionsModal({
       currencySymbol: storeCurrencySymbol(currentStore),
       store: currentStore,
     });
-    if (!ok) toast.warning('Касовата бележка не можа да се отпечата.');
+    if (!ok) toast.warning(tx('pos.theReceiptCouldNotBe'));
   };
   return (
     <Modal onClose={onClose} className="modal-panel w-full max-w-lg max-h-[80vh] overflow-hidden">
@@ -56,9 +57,9 @@ export function POSRecentTransactionsModal({
       <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
         <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
           <History className="w-5 h-5" />
-          Последни транзакции
+          {tx('pos.recentTransactions')}
         </h3>
-        <button onClick={onClose} aria-label="Затвори" className="btn-icon">
+        <button onClick={onClose} aria-label={tx('pos.close')} className="btn-icon">
           <X className="w-5 h-5 text-gray-400" />
         </button>
       </div>
@@ -68,7 +69,7 @@ export function POSRecentTransactionsModal({
         {recentTransactions.length === 0 ? (
           <div className="text-center py-12 text-gray-500 dark:text-gray-400">
             <History className="w-12 h-12 mx-auto mb-3 opacity-50" />
-            <p>Няма скорошни транзакции</p>
+            <p>{tx('pos.noRecentTransactions')}</p>
           </div>
         ) : (
           recentTransactions.map((tx) => {
@@ -79,7 +80,7 @@ export function POSRecentTransactionsModal({
               minute: '2-digit',
             });
             const dateStr = isToday
-              ? 'Днес'
+              ? tx('pos.today')
               : date.toLocaleDateString(getAppLocale(), { day: 'numeric', month: 'short' });
 
             return (
@@ -101,21 +102,21 @@ export function POSRecentTransactionsModal({
                             : 'text-gray-900 dark:text-white'
                         }`}
                       >
-                        {tx.pending ? 'Поръчка (офлайн)' : `Поръчка #${tx.id}`}
+                        {tx.pending ? tx('pos.orderOffline') : tx('pos.order', tx.id)}
                       </p>
                       {tx.pending && (
                         <span className="px-2 py-0.5 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 text-xs rounded-full font-medium">
-                          Чака синхронизация
+                          {tx('pos.pendingSync')}
                         </span>
                       )}
                       {tx.refunded && (
                         <span className="px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-xs rounded-full font-medium">
-                          Възстановена
+                          {tx('pos.refunded')}
                         </span>
                       )}
                     </div>
                     <p className="text-sm text-gray-500 dark:text-gray-400">
-                      {tx.itemCount} артикула • {tx.paymentMethod}
+                      {tx('pos.items2', tx.itemCount, tx.paymentMethod)}
                     </p>
                     {tx.customerName && (
                       <p className="text-xs text-gray-500 dark:text-gray-500 flex items-center gap-1 mt-1">
@@ -142,7 +143,7 @@ export function POSRecentTransactionsModal({
                       className="btn-link ml-auto mt-2 text-xs text-gray-600 dark:text-gray-300"
                     >
                       <Printer className="w-3 h-3" />
-                      Печат на бележка
+                      {tx('pos.printReceipt')}
                     </button>
                     {!tx.refunded && !tx.pending && (
                       <button
@@ -150,7 +151,7 @@ export function POSRecentTransactionsModal({
                         className="btn-link ml-auto mt-2 text-xs text-red-600 dark:text-red-400"
                       >
                         <RotateCcw className="w-3 h-3" />
-                        Възстанови
+                        {tx('pos.refund')}
                       </button>
                     )}
                   </div>
@@ -165,7 +166,7 @@ export function POSRecentTransactionsModal({
       {recentTransactions.length > 0 && (
         <div className="p-4 border-t border-gray-200 dark:border-gray-700 text-center">
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Показани {recentTransactions.length} транзакции
+            {tx('pos.showingTransactions', recentTransactions.length)}
           </p>
         </div>
       )}

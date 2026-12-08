@@ -15,6 +15,7 @@ import { formatPrice } from '../utils/currency';
 import type { DailyReportStats } from '../hooks/usePOSDailyReport';
 import Modal from './Modal';
 import { getAppLocale } from '../utils/dateTime';
+import { tx } from '../utils/i18n';
 
 interface POSDailyReportModalProps {
   stats: DailyReportStats;
@@ -36,9 +37,9 @@ export function POSDailyReportModal({
       <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
         <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
           <BarChart3 className="w-5 h-5 text-blue-600" />
-          Дневен отчет
+          {tx('pos.dailyReport')}
         </h3>
-        <button onClick={onClose} aria-label="Затвори" className="btn-icon">
+        <button onClick={onClose} aria-label={tx('pos.close')} className="btn-icon">
           <X className="w-5 h-5 text-gray-400" />
         </button>
       </div>
@@ -61,26 +62,28 @@ export function POSDailyReportModal({
             <div>
               <p className="text-2xl font-bold">{formatPrice(stats.netSales)}</p>
               <p className="text-xs opacity-80">
-                {stats.refundTotal > 0 ? 'Нетни продажби' : 'Общо продажби'}
+                {stats.refundTotal > 0 ? tx('pos.netSales') : tx('pos.totalSales')}
               </p>
             </div>
             <div>
               <p className="text-2xl font-bold">{stats.orderCount}</p>
-              <p className="text-xs opacity-80">Поръчки</p>
+              <p className="text-xs opacity-80">{tx('pos.orders2')}</p>
             </div>
             <div>
               <p className="text-2xl font-bold">{formatPrice(stats.averageOrder)}</p>
-              <p className="text-xs opacity-80">Средна стойност</p>
+              <p className="text-xs opacity-80">{tx('pos.averageValue')}</p>
             </div>
           </div>
         </div>
 
         {/* Payment Methods */}
         <div className="space-y-2">
-          <h4 className="font-medium text-gray-900 dark:text-white text-sm">По метод на плащане</h4>
+          <h4 className="font-medium text-gray-900 dark:text-white text-sm">
+            {tx('pos.byPaymentMethod')}
+          </h4>
           {Object.keys(stats.byPaymentMethod).length === 0 ? (
             <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-2">
-              Няма транзакции за днес
+              {tx('pos.noTransactionsToday')}
             </p>
           ) : (
             Object.entries(stats.byPaymentMethod).map(([method, data]) => (
@@ -89,16 +92,18 @@ export function POSDailyReportModal({
                 className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg"
               >
                 <div className="flex items-center gap-2">
-                  {method === 'Каса' && <Banknote className="w-4 h-4 text-green-600" />}
-                  {method === 'Карта' && <CreditCard className="w-4 h-4 text-blue-600" />}
-                  {method === 'Друго' && <QrCode className="w-4 h-4 text-purple-600" />}
+                  {method === tx('pos.cash') && <Banknote className="w-4 h-4 text-green-600" />}
+                  {method === tx('pos.card') && <CreditCard className="w-4 h-4 text-blue-600" />}
+                  {method === tx('pos.other') && <QrCode className="w-4 h-4 text-purple-600" />}
                   <span className="font-medium text-gray-900 dark:text-white">{method}</span>
                 </div>
                 <div className="text-right">
                   <p className="font-semibold text-gray-900 dark:text-white">
                     {formatPrice(data.total)}
                   </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">{data.count} поръчки</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    {tx('pos.orders', data.count)}
+                  </p>
                 </div>
               </div>
             ))
@@ -110,7 +115,7 @@ export function POSDailyReportModal({
           <div className="space-y-2" data-testid="report-returns">
             <h4 className="font-medium text-gray-900 dark:text-white text-sm flex items-center gap-2">
               <RotateCcw className="w-4 h-4 text-red-600" />
-              Върнати артикули (-{formatPrice(stats.refundTotal)})
+              {tx('pos.returnedItems', formatPrice(stats.refundTotal))}
             </h4>
             {stats.refunds.map((r) => (
               <div
@@ -118,7 +123,11 @@ export function POSDailyReportModal({
                 className="flex items-center justify-between p-3 bg-red-50 dark:bg-red-900/20 rounded-lg text-sm"
               >
                 <span className="text-gray-900 dark:text-white">
-                  Поръчка #{r.orderId} · {r.items.reduce((n, i) => n + i.quantity, 0)} бр.
+                  {tx(
+                    'pos.orderPcs',
+                    r.orderId,
+                    r.items.reduce((n, i) => n + i.quantity, 0)
+                  )}
                 </span>
                 <span className="font-semibold text-red-600 dark:text-red-400">
                   -{formatPrice(r.total)}
@@ -132,11 +141,11 @@ export function POSDailyReportModal({
         <div className="space-y-2">
           <h4 className="font-medium text-gray-900 dark:text-white text-sm flex items-center gap-2">
             <Trophy className="w-4 h-4 text-yellow-500" />
-            Най-продавани днес
+            {tx('pos.topSellersToday')}
           </h4>
           {stats.topProducts.length === 0 ? (
             <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-2">
-              Няма данни за продукти
+              {tx('pos.noProductData')}
             </p>
           ) : (
             <div className="space-y-2">
@@ -177,7 +186,7 @@ export function POSDailyReportModal({
       <div className="p-4 border-t border-gray-200 dark:border-gray-700">
         <button onClick={onExportCSV} className="btn btn-secondary text-base w-full py-3">
           <Download className="w-4 h-4" />
-          Експорт CSV
+          {tx('pos.exportCsv')}
         </button>
       </div>
     </Modal>

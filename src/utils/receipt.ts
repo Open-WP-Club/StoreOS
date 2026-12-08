@@ -1,5 +1,6 @@
 import { formatPrice } from './currency';
 import { PAY_LABEL, type Payment } from './payments';
+import { tx } from './i18n';
 
 interface ReceiptInput {
   storeName: string;
@@ -98,10 +99,10 @@ export function renderReceiptHtml(r: Receipt, currencySymbol: string | null = nu
       (l) =>
         `<div class="item">${escapeHtml(l.name)}</div>` +
         row(`${escapeHtml(l.quantity)} x ${money(l.unitPrice)}`, money(l.total)) +
-        (l.discount > 0 ? row('Отстъпка', '-' + money(l.discount)) : '')
+        (l.discount > 0 ? row(tx('pos.discount'), '-' + money(l.discount)) : '')
     )
     .join('');
-  const order = r.orderId === null ? 'Чака синхронизация' : `Поръчка #${escapeHtml(r.orderId)}`;
+  const order = r.orderId === null ? tx('pos.pendingSync') : `Поръчка #${escapeHtml(r.orderId)}`;
 
   return `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https:; style-src 'unsafe-inline'">
@@ -119,19 +120,19 @@ ${r.logoUrl ? `<img class="logo" src="${escapeHtml(r.logoUrl)}" alt="">` : ''}
 <div class="c b">${escapeHtml(r.storeName)}</div>
 <div class="c">${escapeHtml(when)}</div>
 <div class="c">${order}</div>
-${r.kind === 'refund' ? '<div class="c b">ВЪЗСТАНОВЯВАНЕ / ВРЪЩАНЕ</div>' : ''}
+${r.kind === 'refund' ? tx('pos.divClassCBRefund') : ''}
 <hr>${lines}<hr>
-${r.discount > 0 ? row('Междинна сума', money(r.subtotal)) + row('Отстъпка', '-' + money(r.discount)) : ''}
+${r.discount > 0 ? row(tx('pos.subtotal'), money(r.subtotal)) + row(tx('pos.discount'), '-' + money(r.discount)) : ''}
 ${r.vatRate > 0 ? row(`ДДС ${escapeHtml(r.vatRate)}% (вкл.)`, money(r.vat)) : ''}
 <div class="row total"><span>ОБЩО</span><span>${money(r.total)}</span></div>
 <hr>
 ${
   r.payments.length > 1
     ? r.payments.map((p) => row(escapeHtml(PAY_LABEL[p.method]), money(p.amount))).join('')
-    : row('Плащане', escapeHtml(r.paymentMethod))
+    : row(tx('pos.payment'), escapeHtml(r.paymentMethod))
 }
-${r.tendered !== null ? row('Получени', money(r.tendered)) : ''}
-${r.change !== null ? row('Ресто', money(r.change)) : ''}
-<hr>${r.kind === 'refund' ? '' : '<div class="c">Благодарим Ви!</div>'}
+${r.tendered !== null ? row(tx('pos.received'), money(r.tendered)) : ''}
+${r.change !== null ? row(tx('pos.change2'), money(r.change)) : ''}
+<hr>${r.kind === 'refund' ? '' : tx('pos.divClassCThankYou')}
 </body></html>`;
 }

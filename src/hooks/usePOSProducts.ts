@@ -5,6 +5,7 @@ import useOffline from '../stores/offlineStore';
 import { useToast } from '../contexts/ToastContext';
 import type { WooCommerceProduct } from '../types';
 import { findProductByCode } from '../utils/barcodeScanner';
+import { tx } from '../utils/i18n';
 
 const PRODUCTS_PER_PAGE = 20;
 const EMPTY_PRODUCTS: WooCommerceProduct[] = [];
@@ -158,12 +159,12 @@ export function usePOSProducts(
           }
         } else {
           const errorMsg =
-            'error' in result && result.error ? result.error : 'Неуспешно зареждане на продукти';
+            'error' in result && result.error ? result.error : tx('pos.failedToLoadProducts');
           setLoadError(errorMsg);
           startRetryCountdown(retryDelaySeconds, () => loadProductsRef.current(page, append));
         }
       } catch (err) {
-        const errorMsg = err instanceof Error ? err.message : 'Грешка при зареждане';
+        const errorMsg = err instanceof Error ? err.message : tx('pos.loadingFailed');
         setLoadError(errorMsg);
         startRetryCountdown(retryDelaySeconds, () => loadProductsRef.current(page, append));
       } finally {
@@ -327,7 +328,7 @@ export function usePOSProducts(
       }
       if (!currentStore) return;
       if (!useOffline.getState().isOnline) {
-        toast.error('Няма връзка - артикул с код "' + code + '" не е в кеша');
+        toast.error(tx('pos.noConnectionTheItemWith') + code + tx('pos.isNotCached'));
         return;
       }
       void (async () => {
@@ -336,12 +337,12 @@ export function usePOSProducts(
         // come back as type "variation" with parent_id. Cached products lack variations.
         const result = await new WooCommerceService(currentStore).getProducts({ sku: code });
         if (!result.success) {
-          toast.error('Грешка при търсене на код "' + code + '": ' + result.error);
+          toast.error(tx('pos.errorLookingUpCode') + code + '": ' + result.error);
           return;
         }
         const found = result.data.find((p) => p.sku?.toLowerCase() === lower);
         if (!found) {
-          toast.error('Не е намерен артикул с код "' + code + '"');
+          toast.error(tx('pos.noItemFoundWithCode') + code + '"');
           return;
         }
         addToCart(found);

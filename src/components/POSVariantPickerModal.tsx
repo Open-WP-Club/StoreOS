@@ -3,6 +3,7 @@ import { X, Package, Loader2 } from 'lucide-react';
 import { formatPrice } from '../utils/currency';
 import type { WooCommerceProduct, ProductVariation } from '../types';
 import Modal from './Modal';
+import { tx } from '../utils/i18n';
 
 interface POSVariantPickerModalProps {
   product: WooCommerceProduct;
@@ -53,9 +54,9 @@ export function POSVariantPickerModal({
           )}
           <div className="flex-1">
             <h3 className="font-semibold text-gray-900 dark:text-white">{product.name}</h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Избери вариант</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{tx('pos.chooseAVariant')}</p>
           </div>
-          <button onClick={onClose} aria-label="Затвори" className="btn-icon">
+          <button onClick={onClose} aria-label={tx('pos.close')} className="btn-icon">
             <X className="w-5 h-5 text-gray-400" />
           </button>
         </div>
@@ -68,7 +69,7 @@ export function POSVariantPickerModal({
         ) : variations.length === 0 ? (
           <div className="text-center py-12 text-gray-500 dark:text-gray-400">
             <Package className="w-12 h-12 mx-auto mb-3 opacity-50" />
-            <p>Няма налични варианти</p>
+            <p>{tx('pos.noVariantsAvailable')}</p>
           </div>
         ) : (
           variations.map((variation: ProductVariation) => {
@@ -117,9 +118,11 @@ export function POSVariantPickerModal({
                     {getVariationName(variation)}
                   </p>
                   {variation.sku && (
-                    <p className="text-xs text-gray-500 dark:text-gray-400">SKU: {variation.sku}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      {tx('orders.sku', variation.sku)}
+                    </p>
                   )}
-                  {!inStock && <p className="text-xs text-red-500">Изчерпан</p>}
+                  {!inStock && <p className="text-xs text-red-500">{tx('pos.outOfStock')}</p>}
                 </div>
                 <div className="text-right">
                   <p className="font-semibold text-blue-600">{formatPrice(variationPrice)}</p>

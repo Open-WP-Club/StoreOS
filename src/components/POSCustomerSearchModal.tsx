@@ -3,6 +3,7 @@ import { User, X, Search, Loader2 } from 'lucide-react';
 import { formatPrice } from '../utils/currency';
 import type { WooCommerceCustomer } from '../types';
 import Modal from './Modal';
+import { tx } from '../utils/i18n';
 
 interface POSCustomerSearchModalProps {
   searchTerm: string;
@@ -30,9 +31,9 @@ export function POSCustomerSearchModal({
         <div className="flex items-center justify-between mb-3">
           <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
             <User className="w-5 h-5" />
-            Избери клиент
+            {tx('pos.selectCustomer')}
           </h3>
-          <button onClick={onClose} aria-label="Затвори" className="btn-icon">
+          <button onClick={onClose} aria-label={tx('pos.close')} className="btn-icon">
             <X className="w-5 h-5 text-gray-400" />
           </button>
         </div>
@@ -42,7 +43,7 @@ export function POSCustomerSearchModal({
             type="text"
             value={searchTerm}
             onChange={(e) => onSearchTermChange(e.target.value)}
-            placeholder="Търси по име, email или телефон..."
+            placeholder={tx('pos.searchByNameEmailOr')}
             className="input w-full pl-10"
             // eslint-disable-next-line jsx-a11y/no-autofocus -- POS requires immediate input focus
             autoFocus
@@ -57,12 +58,12 @@ export function POSCustomerSearchModal({
         ) : searchTerm.length < 2 ? (
           <div className="text-center py-12 text-gray-500 dark:text-gray-400">
             <User className="w-12 h-12 mx-auto mb-3 opacity-50" />
-            <p>Въведи поне 2 символа за търсене</p>
+            <p>{tx('pos.typeAtLeast2Characters')}</p>
           </div>
         ) : customers.length === 0 ? (
           <div className="text-center py-12 text-gray-500 dark:text-gray-400">
             <User className="w-12 h-12 mx-auto mb-3 opacity-50" />
-            <p>Няма намерени клиенти</p>
+            <p>{tx('pos.noCustomersFound')}</p>
           </div>
         ) : (
           customers.map((customer) => (
@@ -92,14 +93,14 @@ export function POSCustomerSearchModal({
                 </p>
                 {customer.billing?.phone && (
                   <p className="text-xs text-gray-500 dark:text-gray-500">
-                    Тел: {customer.billing.phone}
+                    {tx('pos.phone', customer.billing.phone)}
                   </p>
                 )}
               </div>
               <div className="text-right flex-shrink-0">
                 {customer.orders_count !== undefined && (
                   <p className="text-xs text-gray-500 dark:text-gray-400">
-                    {customer.orders_count} поръчки
+                    {tx('pos.orders', customer.orders_count)}
                   </p>
                 )}
                 {customer.total_spent && parseFloat(customer.total_spent) > 0 && (
