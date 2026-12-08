@@ -331,7 +331,19 @@ export async function startMockWoo(
     const status = q.get('status');
     const modified = q.get('modified_after');
     const after = q.get('after');
-    return all(r).filter(
+    // Like WooCommerce, products?sku= also finds variations (type "variation" + parent_id).
+    const bySku =
+      r === 'products' && sku
+        ? Object.entries(variations).flatMap(([parentId, list]) =>
+            list.map((v): Item => ({
+              ...v,
+              type: 'variation',
+              parent_id: Number(parentId),
+              name: find('products', Number(parentId))?.name,
+            }))
+          )
+        : [];
+    return [...all(r), ...bySku].filter(
       (x) =>
         (!search || matches(r, x, search)) &&
         (!sku || x.sku === sku) &&
