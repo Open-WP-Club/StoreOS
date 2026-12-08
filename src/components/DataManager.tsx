@@ -127,10 +127,12 @@ const goTo = (to: string): void => {
 
 function showLoadFailure(
   toast: ReturnType<typeof useToast>,
-  what: string,
-  result: { code?: string }
+  what: 'orders' | 'products',
+  result: { code?: string },
+  storeId: string
 ): void {
   const message = loadFailureMessage(what, result);
+  useSettings.getState().setLoadError(what, { storeId, message });
   if (isInvalidCredentials(result)) toast.error(message, undefined, openSetupAction(goTo));
   else toast.error(message);
 }
@@ -177,6 +179,7 @@ function DataManager(): null {
       if (!currentStore || (!force && loadingRef.current.orders)) return;
 
       loadingRef.current.orders = true;
+      useSettings.getState().setLoadError('orders');
       lastFetchRef.current.orders = Date.now();
 
       try {
@@ -288,7 +291,7 @@ function DataManager(): null {
         );
 
         if (!result.success) {
-          showLoadFailure(toast, 'orders', result);
+          showLoadFailure(toast, 'orders', result, currentStore.id);
         } else if (!('cancelled' in result && result.cancelled)) {
           await setCachedData('orders', result.data);
 
@@ -302,6 +305,10 @@ function DataManager(): null {
         }
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Unknown error';
+        useSettings.getState().setLoadError('orders', {
+          storeId: currentStore.id,
+          message: loadFailureMessage('orders', {}),
+        });
         toast.error(`Failed to load orders. Please try again. (${message})`);
       } finally {
         loadingRef.current.orders = false;
@@ -316,6 +323,7 @@ function DataManager(): null {
       if (!currentStore || (!force && loadingRef.current.products)) return;
 
       loadingRef.current.products = true;
+      useSettings.getState().setLoadError('products');
       lastFetchRef.current.products = Date.now();
 
       try {
@@ -400,7 +408,7 @@ function DataManager(): null {
         );
 
         if (!result.success) {
-          showLoadFailure(toast, 'products', result);
+          showLoadFailure(toast, 'products', result, currentStore.id);
         } else if (!('cancelled' in result && result.cancelled)) {
           const latestModified = result.data.reduce<string | null>((latest, product) => {
             const productDate = product.date_modified_gmt || product.date_modified;
@@ -419,6 +427,10 @@ function DataManager(): null {
         }
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Unknown error';
+        useSettings.getState().setLoadError('products', {
+          storeId: currentStore.id,
+          message: loadFailureMessage('products', {}),
+        });
         toast.error(`Failed to load products. Please try again. (${message})`);
       } finally {
         loadingRef.current.products = false;

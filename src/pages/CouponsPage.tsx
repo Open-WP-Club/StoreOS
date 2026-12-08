@@ -35,6 +35,7 @@ import {
   Award,
   BarChart3,
   CheckCircle,
+  AlertTriangle,
 } from 'lucide-react';
 import type { Coupon, CouponDiscountType } from '../types';
 import { EMPTY_COUPONS } from '../constants';
@@ -74,6 +75,7 @@ function CouponsPage(): React.ReactElement {
     [placeholders, baseCoupons]
   );
   const [loading, setLoading] = useState<boolean>(couponsFromCache.length === 0);
+  const [loadError, setLoadError] = useState<string>('');
   const [searchTerm, setSearchTerm] = useState<string>(searchParams.get('search') || '');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(25);
@@ -115,6 +117,7 @@ function CouponsPage(): React.ReactElement {
       }
 
       setLoading(true);
+      setLoadError('');
       try {
         const service = new WooCommerceService(currentStore);
         const result = await service.getAllCoupons({ per_page: 50 });
@@ -123,9 +126,11 @@ function CouponsPage(): React.ReactElement {
           await setCachedData('coupons', result.data);
         } else {
           toast.showToast(result.error || 'Failed to load coupons', 'error');
+          setLoadError(result.error || 'Failed to load coupons');
         }
       } catch (err) {
         toast.showToast(`Error: ${err instanceof Error ? err.message : 'Unknown error'}`, 'error');
+        setLoadError(err instanceof Error ? err.message : 'Unknown error');
       } finally {
         setLoading(false);
       }
@@ -214,6 +219,7 @@ function CouponsPage(): React.ReactElement {
   const handleRefresh = useCallback(async (): Promise<void> => {
     if (!currentStore) return;
     setLoading(true);
+    setLoadError('');
     try {
       await clearCacheForType('coupons');
       const service = new WooCommerceService(currentStore);
@@ -224,9 +230,11 @@ function CouponsPage(): React.ReactElement {
         toast.showToast('Coupons refreshed', 'success');
       } else {
         toast.showToast(result.error || 'Failed to refresh coupons', 'error');
+        setLoadError(result.error || 'Failed to refresh coupons');
       }
     } catch (err) {
       toast.showToast(`Error: ${err instanceof Error ? err.message : 'Unknown error'}`, 'error');
+      setLoadError(err instanceof Error ? err.message : 'Unknown error');
     } finally {
       setLoading(false);
     }
@@ -566,7 +574,15 @@ function CouponsPage(): React.ReactElement {
       </div>
 
       {/* Table */}
-      {loading ? (
+      {loadError && coupons.length === 0 && !loading ? (
+        <EmptyState
+          icon={AlertTriangle}
+          title="Couldn't load coupons"
+          message={loadError}
+          actionLabel="Retry"
+          onAction={handleRefresh}
+        />
+      ) : loading ? (
         <div className="text-center py-12">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" />
           <p className="mt-4 text-gray-600 dark:text-gray-400">Loading coupons...</p>

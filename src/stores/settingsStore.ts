@@ -8,6 +8,11 @@ import { AUTO_REFRESH } from '../constants/config';
 
 type RefreshFunction = () => void;
 
+export interface LoadError {
+  storeId: string;
+  message: string;
+}
+
 interface SettingsState {
   autoRefresh: boolean;
   autoRefreshInterval: number;
@@ -21,6 +26,8 @@ interface SettingsState {
   refreshOrders: RefreshFunction | null;
   refreshProducts: RefreshFunction | null;
   refreshAll: RefreshFunction | null;
+  // Last failed background load, set by DataManager (not persisted)
+  loadErrors: { orders?: LoadError; products?: LoadError };
 }
 
 interface SettingsActions {
@@ -33,6 +40,7 @@ interface SettingsActions {
   setLowStockThreshold: (threshold: number) => void;
   setOrderSplitDays: (days: number) => void;
   resetSettings: () => void;
+  setLoadError: (type: 'orders' | 'products', error?: LoadError) => void;
   // Setters for refresh functions
   setRefreshFunctions: (fns: {
     refreshOrders?: RefreshFunction;
@@ -71,6 +79,11 @@ const useSettings = create<SettingsStore>()(
       refreshOrders: null,
       refreshProducts: null,
       refreshAll: null,
+
+      loadErrors: {},
+      setLoadError: (type, error) => {
+        set((state) => ({ loadErrors: { ...state.loadErrors, [type]: error } }));
+      },
 
       // Set auto-refresh enabled/disabled
       setAutoRefresh: (enabled: boolean) => {

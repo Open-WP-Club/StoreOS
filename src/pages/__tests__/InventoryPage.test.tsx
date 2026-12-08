@@ -160,7 +160,7 @@ beforeEach(() => {
   );
 
   (useSettings as unknown as Mock).mockImplementation((selector?: (state: unknown) => unknown) => {
-    const state = { lowStockThreshold: 5 };
+    const state = { lowStockThreshold: 5, loadErrors: {} };
     return selector ? selector(state) : state;
   });
 

@@ -38,6 +38,7 @@ import {
   ClipboardList,
   ScanBarcode,
   PackagePlus,
+  AlertTriangle,
 } from 'lucide-react';
 import type { Order, Product, SortState, StockStatus } from '../types';
 import { EMPTY_PRODUCTS } from '../constants';
@@ -63,6 +64,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
   const ordersFromCache = useCache((state) => state.cache.orders?.data || NO_ORDERS);
   const logActivity = useActivityLog((state) => state.logActivity);
   const lowStockThreshold = useSettings((state) => state.lowStockThreshold);
+  const refreshProducts = useSettings((state) => state.refreshProducts);
   const currentStore = getCurrentStore();
   const { marginOf, marginLabel } = useMarginTax();
   const [sort, setSort] = useState<SortState | null>(null);
@@ -71,7 +73,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
 
   const [products, setProducts] = useState<Product[]>(productsFromCache);
   const [loading, setLoading] = useState<boolean>(productsFromCache === EMPTY_PRODUCTS);
-  const [error] = useState<string>('');
+  const loadError = useSettings((state) => state.loadErrors.products);
   const [filter, setFilter] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState<string>('');
 
@@ -520,14 +522,18 @@ const InventoryPage: React.FC = (): React.ReactElement => {
         )}
       </div>
 
-      {loading ? (
+      {productsFromCache === EMPTY_PRODUCTS && loadError?.storeId === currentStore.id ? (
+        <EmptyState
+          icon={AlertTriangle}
+          title="Couldn't load inventory"
+          message={loadError.message}
+          actionLabel="Retry"
+          onAction={() => refreshProducts?.()}
+        />
+      ) : loading ? (
         <div className="text-center py-12">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
           <p className="mt-4 text-gray-600">Loading inventory...</p>
-        </div>
-      ) : error ? (
-        <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-md">
-          {error}
         </div>
       ) : (
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden transition-colors">

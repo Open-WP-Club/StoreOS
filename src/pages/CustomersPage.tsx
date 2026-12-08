@@ -23,7 +23,17 @@ import LoadingIndicator from '../components/LoadingIndicator';
 import ListStatus from '../components/ListStatus';
 import { useToast } from '../hooks/useToast';
 import { useProgressiveLoading } from '../hooks/useProgressiveLoading';
-import { RefreshCw, Search, Mail, Phone, ShoppingBag, DollarSign, User, X } from 'lucide-react';
+import {
+  RefreshCw,
+  Search,
+  Mail,
+  Phone,
+  ShoppingBag,
+  DollarSign,
+  User,
+  X,
+  AlertTriangle,
+} from 'lucide-react';
 import { ColumnsMenu, SortableTh } from '../components/ListViewControls';
 import {
   CUSTOMER_COLUMNS,
@@ -82,6 +92,7 @@ function CustomersPage(): React.ReactElement {
 
   const [customers, setCustomers] = useState<Customer[]>(customersFromCache);
   const [loading, setLoading] = useState<boolean>(customersFromCache.length === 0);
+  const [loadError, setLoadError] = useState<string>('');
   const [searchTerm, setSearchTerm] = useState<string>(searchParams.get('search') || '');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(25);
@@ -125,6 +136,7 @@ function CustomersPage(): React.ReactElement {
 
       // Load from API
       setLoading(true);
+      setLoadError('');
       try {
         const service = new WooCommerceService(currentStore);
         const result = await service.getAllCustomers({ per_page: 50 });
@@ -134,9 +146,11 @@ function CustomersPage(): React.ReactElement {
           await setCachedData('customers', result.data);
         } else {
           showToast(result.error || 'Failed to load customers', 'error');
+          setLoadError(result.error || 'Failed to load customers');
         }
       } catch (err) {
         showToast(`Error: ${err instanceof Error ? err.message : 'Unknown error'}`, 'error');
+        setLoadError(err instanceof Error ? err.message : 'Unknown error');
       } finally {
         setLoading(false);
       }
@@ -239,6 +253,7 @@ function CustomersPage(): React.ReactElement {
     if (!currentStore) return;
 
     setLoading(true);
+    setLoadError('');
     try {
       await clearCacheForType('customers');
       const service = new WooCommerceService(currentStore);
@@ -250,9 +265,11 @@ function CustomersPage(): React.ReactElement {
         showToast('Customers refreshed', 'success');
       } else {
         showToast(result.error || 'Failed to refresh customers', 'error');
+        setLoadError(result.error || 'Failed to refresh customers');
       }
     } catch (err) {
       showToast(`Error: ${err instanceof Error ? err.message : 'Unknown error'}`, 'error');
+      setLoadError(err instanceof Error ? err.message : 'Unknown error');
     } finally {
       setLoading(false);
     }
@@ -475,7 +492,15 @@ function CustomersPage(): React.ReactElement {
         </div>
       </div>
 
-      {loading ? (
+      {loadError && customers.length === 0 && !loading ? (
+        <EmptyState
+          icon={AlertTriangle}
+          title="Couldn't load customers"
+          message={loadError}
+          actionLabel="Retry"
+          onAction={handleRefresh}
+        />
+      ) : loading ? (
         <div className="text-center py-12">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
           <p className="mt-4 text-gray-600 dark:text-gray-400">Loading customers...</p>

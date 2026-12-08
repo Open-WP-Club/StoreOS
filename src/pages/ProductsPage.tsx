@@ -23,7 +23,7 @@ import { useProgressiveLoading } from '../hooks/useProgressiveLoading';
 import { useProductFilters } from '../hooks/useProductFilters';
 import { useProductActions } from '../hooks/useProductActions';
 import { useProductExport } from '../hooks/useProductExport';
-import { Trash2, Edit, Copy, ImageOff } from 'lucide-react';
+import { Trash2, Edit, Copy, ImageOff, AlertTriangle } from 'lucide-react';
 import type { Product, StockStatus, BatchProductUpdate } from '../types';
 import Modal from '../components/Modal';
 import { SortableTh } from '../components/ListViewControls';
@@ -47,7 +47,7 @@ function ProductsPage(): React.ReactElement {
     [placeholders, productsFromCache]
   );
   const loading = productsFromCache.length === 0 && !currentStore;
-  const error = '';
+  const loadError = useSettings((state) => state.loadErrors.products);
 
   // Provide a setProducts that updates the cache store
   const setProducts = useCallback(
@@ -152,14 +152,18 @@ function ProductsPage(): React.ReactElement {
         showToast={showToast}
       />
 
-      {loading ? (
+      {productsFromCache === EMPTY_PRODUCTS && loadError?.storeId === currentStore.id ? (
+        <EmptyState
+          icon={AlertTriangle}
+          title="Couldn't load products"
+          message={loadError.message}
+          actionLabel="Retry"
+          onAction={() => refreshProducts?.()}
+        />
+      ) : loading ? (
         <div className="text-center py-12">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
           <p className="mt-4 text-gray-600">Loading products...</p>
-        </div>
-      ) : error ? (
-        <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-md">
-          {error}
         </div>
       ) : (
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden transition-colors">
