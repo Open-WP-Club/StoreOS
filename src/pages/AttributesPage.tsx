@@ -325,7 +325,6 @@ function AttributesPage(): React.ReactElement {
       <PageHeader
         title="Product Attributes"
         description="Manage global product attributes and their terms (e.g., Color, Size)"
-        icon={Layers}
       />
 
       {/* Actions */}
@@ -565,16 +564,13 @@ function AttributesPage(): React.ReactElement {
                     {!attrPending && (
                       <button
                         onClick={() => handleCreateTerm(attr.id)}
-                        className="flex items-center gap-1 px-2 py-1 text-xs font-medium text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/30 rounded hover:bg-green-100 dark:hover:bg-green-900/50 transition-colors"
+                        className="btn btn-secondary btn-sm text-xs"
                       >
                         <Plus className="w-3 h-3" />
                         Term
                       </button>
                     )}
-                    <button
-                      onClick={() => handleEditAttr(attr)}
-                      className="p-1.5 rounded text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/30 transition-colors"
-                    >
+                    <button onClick={() => handleEditAttr(attr)} className="btn-icon p-1.5">
                       <Edit className="w-4 h-4" />
                     </button>
                     <button
@@ -586,7 +582,7 @@ function AttributesPage(): React.ReactElement {
                           termId: null,
                         })
                       }
-                      className="p-1.5 rounded text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30 transition-colors"
+                      className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1.5"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -627,7 +623,7 @@ function AttributesPage(): React.ReactElement {
                             <div className="flex items-center gap-1">
                               <button
                                 onClick={() => handleEditTerm(attr.id, term)}
-                                className="p-1 rounded text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/30 transition-colors"
+                                className="btn-icon p-1"
                               >
                                 <Edit className="w-3.5 h-3.5" />
                               </button>
@@ -640,7 +636,7 @@ function AttributesPage(): React.ReactElement {
                                     termId: term.id,
                                   })
                                 }
-                                className="p-1 rounded text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30 transition-colors"
+                                className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>

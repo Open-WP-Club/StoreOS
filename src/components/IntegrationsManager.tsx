@@ -19,9 +19,8 @@ interface Props {
   onChanged: () => void;
 }
 
-const input =
-  'w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm';
-const btn = 'px-2.5 py-1 rounded text-xs font-medium disabled:opacity-50';
+const input = 'input w-full';
+const btn = 'btn btn-sm text-xs';
 
 type Pending =
   | { kind: 'webhook'; hook: WooCommerceWebhook }
@@ -167,11 +166,7 @@ function IntegrationsManager({
       <div className="px-5 py-3">
         <div className="flex items-center justify-between mb-2">
           <p className="text-sm font-medium text-gray-900 dark:text-white">Webhooks</p>
-          <button
-            type="button"
-            onClick={() => setShowForm(true)}
-            className={`${btn} bg-blue-600 text-white hover:bg-blue-700 flex items-center gap-1`}
-          >
+          <button type="button" onClick={() => setShowForm(true)} className={`${btn} btn-primary`}>
             <Plus className="w-3 h-3" /> New webhook
           </button>
         </div>
@@ -198,7 +193,7 @@ function IntegrationsManager({
                 disabled={busy}
                 aria-label={`Delete webhook ${h.name}`}
                 onClick={() => setPending({ kind: 'webhook', hook: h })}
-                className="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
+                className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -211,7 +206,7 @@ function IntegrationsManager({
         <Modal
           onClose={() => setShowForm(false)}
           aria-label="New webhook"
-          className="bg-white dark:bg-gray-800 rounded-xl p-6 w-full max-w-md shadow-2xl space-y-3"
+          className="modal-panel p-6 w-full max-w-md space-y-3"
         >
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">New webhook</h3>
           {(
@@ -259,19 +254,15 @@ function IntegrationsManager({
               ))}
             </select>
           </div>
-          <div className="flex gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => setShowForm(false)}
-              className="btn btn-secondary flex-1"
-            >
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={() => setShowForm(false)} className="btn btn-secondary">
               Cancel
             </button>
             <button
               type="button"
               disabled={busy}
               onClick={() => void submit()}
-              className="btn btn-primary flex-1"
+              className="btn btn-primary"
             >
               Create
             </button>

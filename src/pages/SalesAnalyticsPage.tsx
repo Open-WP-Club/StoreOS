@@ -418,7 +418,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Sales Analytics</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -440,7 +440,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
 
       {/* Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Total Sales</div>
             <DollarSign className="w-5 h-5 text-green-600 dark:text-green-400" />
@@ -463,7 +463,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
               Average Order Value
@@ -476,7 +476,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
           <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">Per completed order</div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
               Completed Orders
@@ -491,7 +491,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
               Pending Revenue
@@ -508,7 +508,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
       </div>
 
       {/* Sales Trend Chart */}
-      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+      <div className="card p-6">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Sales Trend ({timeRangeLabel})
         </h2>
@@ -516,7 +516,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
       </div>
 
       {/* Order Volume Chart */}
-      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+      <div className="card p-6">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Order Volume ({timeRangeLabel})
         </h2>
@@ -525,7 +525,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
 
       {/* Weekly Comparison & Inventory Value */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">
               This Week Revenue
@@ -553,7 +553,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">
               Last Week Revenue
@@ -568,7 +568,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">
               Inventory Value
@@ -583,7 +583,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
       </div>
 
       {/* Top Selling Products */}
-      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+      <div className="card p-6">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
           <Award className="w-5 h-5 text-yellow-500" />
           Top Selling Products
@@ -656,14 +656,14 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
 
       {/* Top Selling Days + Order Funnel */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Top Selling Days
           </h2>
           <TopSellingDays topDays={salesData.topSellingDays} formatCurrency={formatCurrency} />
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Order Funnel</h2>
           <OrderFunnel orders={rawOrders} />
         </div>

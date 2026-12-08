@@ -58,8 +58,7 @@ export default function SettingsUpdates({ language }: { language: Language }) {
 
   const version = state?.currentVersion ?? __APP_VERSION__;
   const status = state?.status;
-  const btn =
-    'px-3 py-1.5 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50';
+  const btn = 'btn btn-primary btn-sm';
 
   return (
     <section className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">

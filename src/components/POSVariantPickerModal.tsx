@@ -26,10 +26,7 @@ export function POSVariantPickerModal({
   onClose,
 }: POSVariantPickerModalProps): ReactElement {
   return (
-    <Modal
-      onClose={onClose}
-      className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-lg max-h-[80vh] overflow-hidden"
-    >
+    <Modal onClose={onClose} className="modal-panel w-full max-w-lg max-h-[80vh] overflow-hidden">
       <div className="p-4 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-start gap-3">
           {product.images?.[0]?.src ? (
@@ -58,11 +55,7 @@ export function POSVariantPickerModal({
             <h3 className="font-semibold text-gray-900 dark:text-white">{product.name}</h3>
             <p className="text-sm text-gray-500 dark:text-gray-400">Избери вариант</p>
           </div>
-          <button
-            onClick={onClose}
-            aria-label="Затвори"
-            className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
-          >
+          <button onClick={onClose} aria-label="Затвори" className="btn-icon">
             <X className="w-5 h-5 text-gray-400" />
           </button>
         </div>

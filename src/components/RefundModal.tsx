@@ -67,8 +67,7 @@ export function RefundModal({
     onSubmit(result.request);
   };
 
-  const inputCls =
-    'w-20 px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white';
+  const inputCls = 'input input-sm w-20';
 
   return (
     <div
@@ -78,7 +77,7 @@ export function RefundModal({
     >
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
       <div
-        className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto"
+        className="modal-panel w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto"
         role="dialog"
         aria-modal="true"
         aria-label={`Refund order #${order.id}`}

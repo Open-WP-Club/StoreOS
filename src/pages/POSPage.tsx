@@ -212,11 +212,7 @@ export default function POSPage(): ReactElement {
       {/* Header */}
       <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <button
-            onClick={() => navigate('/')}
-            aria-label="Назад"
-            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
-          >
+          <button onClick={() => navigate('/')} aria-label="Назад" className="btn-icon">
             <ArrowLeft className="w-5 h-5 text-gray-600 dark:text-gray-400" />
           </button>
           <div className="flex items-center gap-2">
@@ -231,7 +227,7 @@ export default function POSPage(): ReactElement {
           </span>
           <button
             onClick={() => dailyReport.setShowDailyReport(true)}
-            className="p-2 rounded-lg transition-colors hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400"
+            className="btn-icon"
             title="Дневен отчет"
             aria-label="Дневен отчет"
           >
@@ -239,7 +235,7 @@ export default function POSPage(): ReactElement {
           </button>
           <button
             onClick={() => dailyReport.setShowRecentTransactions(true)}
-            className="p-2 rounded-lg transition-colors hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 relative"
+            className="btn-icon relative"
             title="Последни транзакции"
             aria-label="Последни транзакции"
           >
@@ -252,7 +248,7 @@ export default function POSPage(): ReactElement {
           </button>
           <button
             onClick={() => setShowReturn(true)}
-            className="p-2 rounded-lg transition-colors hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400"
+            className="btn-icon"
             title="Връщане на артикул"
             aria-label="Връщане на артикул"
           >
@@ -260,11 +256,7 @@ export default function POSPage(): ReactElement {
           </button>
           <button
             onClick={() => setShowScratchpad(!showScratchpad)}
-            className={`p-2 rounded-lg transition-colors relative ${
-              showScratchpad
-                ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600'
-                : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400'
-            }`}
+            className={`btn-icon relative ${showScratchpad ? 'bg-yellow-100 text-yellow-600 dark:bg-yellow-900/30' : ''}`}
             title="Бележник"
             aria-label="Бележник"
           >
@@ -275,11 +267,7 @@ export default function POSPage(): ReactElement {
           </button>
           <button
             onClick={() => setShowShortcuts(!showShortcuts)}
-            className={`p-2 rounded-lg transition-colors ${
-              showShortcuts
-                ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600'
-                : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400'
-            }`}
+            className={`btn-icon ${showShortcuts ? 'bg-blue-100 text-blue-600 dark:bg-blue-900/30' : ''}`}
             title="Клавиатурни shortcuts (F8)"
             aria-label="Клавиатурни shortcuts"
           >

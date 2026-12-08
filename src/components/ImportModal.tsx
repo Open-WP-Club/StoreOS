@@ -114,8 +114,7 @@ export default function ImportModal({
     onClose();
   };
 
-  const cls =
-    'border border-gray-300 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm';
+  const cls = 'input input-sm';
 
   return (
     <Modal
@@ -123,17 +122,15 @@ export default function ImportModal({
       closeOnBackdrop={false}
       closeOnEscape={!progress}
       aria-label="Import products"
-      className="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] mx-4 overflow-hidden flex flex-col"
+      className="modal-panel w-full max-w-4xl max-h-[90vh] mx-4 overflow-hidden flex flex-col"
     >
       <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
-        <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-          Import products from CSV
-        </h2>
+        <h2 className="modal-title">Import products from CSV</h2>
         <button
           onClick={onClose}
           disabled={!!progress}
           aria-label="Close modal"
-          className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+          className="btn-icon"
         >
           <X className="w-6 h-6" />
         </button>

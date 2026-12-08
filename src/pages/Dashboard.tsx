@@ -192,16 +192,12 @@ function Dashboard(): React.ReactElement {
             <h2 id="kpi-heading" className="text-lg font-semibold text-gray-900 dark:text-white">
               Key Metrics
             </h2>
-            <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+            <div className="segmented">
               {([1, 7, 30] as const).map((p) => (
                 <button
                   key={p}
                   onClick={() => setKpiPeriod(p)}
-                  className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
-                    kpiPeriod === p
-                      ? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm'
-                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
-                  }`}
+                  className={`segment ${kpiPeriod === p ? 'segment-active' : ''}`}
                 >
                   {p === 1 ? 'Today' : p === 7 ? '7 Days' : '30 Days'}
                 </button>
@@ -256,10 +252,7 @@ function Dashboard(): React.ReactElement {
 
       {/* Order Status Distribution */}
       {orders.length > 0 && (
-        <section
-          aria-labelledby="order-status-heading"
-          className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-6 transition-colors"
-        >
+        <section aria-labelledby="order-status-heading" className="card p-6 mb-6 transition-colors">
           <h2
             id="order-status-heading"
             className="text-lg font-semibold text-gray-900 dark:text-white mb-4"
@@ -279,10 +272,7 @@ function Dashboard(): React.ReactElement {
       {/* Top Selling Days + Order Funnel */}
       {orders.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          <section
-            aria-labelledby="top-days-heading"
-            className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 transition-colors"
-          >
+          <section aria-labelledby="top-days-heading" className="card p-6 transition-colors">
             <h2
               id="top-days-heading"
               className="text-lg font-semibold text-gray-900 dark:text-white mb-4"
@@ -292,10 +282,7 @@ function Dashboard(): React.ReactElement {
             <TopSellingDays orders={orders} formatCurrency={formatCurrency} />
           </section>
 
-          <section
-            aria-labelledby="order-funnel-heading"
-            className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 transition-colors"
-          >
+          <section aria-labelledby="order-funnel-heading" className="card p-6 transition-colors">
             <h2
               id="order-funnel-heading"
               className="text-lg font-semibold text-gray-900 dark:text-white mb-4"
@@ -309,10 +296,7 @@ function Dashboard(): React.ReactElement {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Quick Actions */}
-        <section
-          aria-labelledby="quick-actions-heading"
-          className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 transition-colors"
-        >
+        <section aria-labelledby="quick-actions-heading" className="card p-6 transition-colors">
           <h2
             id="quick-actions-heading"
             className="text-lg font-semibold text-gray-900 dark:text-white mb-4"
@@ -359,10 +343,7 @@ function Dashboard(): React.ReactElement {
         </section>
 
         {/* Store Information */}
-        <section
-          aria-labelledby="store-info-heading"
-          className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 transition-colors"
-        >
+        <section aria-labelledby="store-info-heading" className="card p-6 transition-colors">
           <h2
             id="store-info-heading"
             className="text-lg font-semibold text-gray-900 dark:text-white mb-4"

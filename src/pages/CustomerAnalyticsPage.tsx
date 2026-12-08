@@ -270,7 +270,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Customer Analytics</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -292,7 +292,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
 
       {/* Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
               Total Customers
@@ -307,7 +307,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
               New Customers
@@ -320,7 +320,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
           <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">First-time buyers</div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
               Returning Customers
@@ -333,7 +333,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
           <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">Repeat buyers</div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
               Avg. Customer Value
@@ -352,7 +352,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
       {/* Charts */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Customers by Location */}
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Top 10 Countries
           </h2>
@@ -366,7 +366,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
         </div>
 
         {/* Order Distribution */}
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div className="card p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Customer Order Distribution
           </h2>
@@ -379,7 +379,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
       </div>
 
       {/* Customer Segments (RFM) */}
-      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+      <div className="card p-6">
         <div className="flex justify-between items-baseline mb-4">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Customer Segments</h2>
           <span className="text-sm text-gray-500 dark:text-gray-400">
@@ -439,7 +439,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
                           `customers-${s.segment.toLowerCase().replace(/\s+/g, '-')}.csv`
                         )
                       }
-                      className="text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-40 disabled:no-underline"
+                      className="btn-link"
                     >
                       Export CSV
                     </button>
@@ -452,7 +452,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
       </div>
 
       {/* Acquisition cohorts */}
-      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+      <div className="card p-6">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
           Cohort Retention (by first-order month)
         </h2>
@@ -500,7 +500,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
       </div>
 
       {/* Top Customers */}
-      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+      <div className="card p-6">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Top 10 Customers by Revenue
         </h2>

@@ -289,21 +289,19 @@ function BulkGenerateCouponsModal({
   return (
     <Modal
       onClose={onClose}
-      className="mx-4 bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+      className="modal-panel mx-4 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
     >
       <div className="p-6">
         <div className="flex justify-between items-start mb-6">
           <div className="flex items-center gap-2">
             <Zap className="w-5 h-5 text-yellow-500" />
-            <h3 className="text-xl font-bold text-gray-900 dark:text-white">
-              Bulk Generate Coupons
-            </h3>
+            <h3 className="modal-title">Bulk Generate Coupons</h3>
           </div>
           <button
             onClick={onClose}
             disabled={generating}
             aria-label="Close"
-            className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 disabled:opacity-50"
+            className="btn-icon disabled:opacity-50"
           >
             <X className="w-6 h-6" />
           </button>
@@ -363,7 +361,7 @@ function BulkGenerateCouponsModal({
                   onChange={(e) => updateFormData({ prefix: e.target.value.toUpperCase() })}
                   onBlur={() => handleFieldBlur('prefix')}
                   placeholder="e.g., SUMMER"
-                  className={`w-full px-3 py-2 border ${formErrors.prefix ? 'border-red-500 dark:border-red-400' : 'border-gray-300 dark:border-gray-600'} bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500 font-mono uppercase`}
+                  className={`input w-full ${formErrors.prefix ? 'input-error' : ''}`}
                 />
                 {formErrors.prefix ? (
                   <p className="text-red-500 dark:text-red-400 text-sm mt-1">{formErrors.prefix}</p>
@@ -414,7 +412,7 @@ function BulkGenerateCouponsModal({
                   onChange={(e) => updateFormData({ amount: e.target.value })}
                   onBlur={() => handleFieldBlur('amount')}
                   placeholder={formData.discount_type === 'percent' ? 'e.g., 20' : 'e.g., 10.00'}
-                  className={`w-full px-3 py-2 border ${formErrors.amount ? 'border-red-500 dark:border-red-400' : 'border-gray-300 dark:border-gray-600'} bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500`}
+                  className={`input w-full ${formErrors.amount ? 'input-error' : ''}`}
                 />
                 {formErrors.amount && (
                   <p className="text-red-500 dark:text-red-400 text-sm mt-1">{formErrors.amount}</p>
@@ -454,7 +452,7 @@ function BulkGenerateCouponsModal({
                 value={formData.date_expires}
                 onChange={(e) => updateFormData({ date_expires: e.target.value })}
                 onBlur={() => handleFieldBlur('date_expires')}
-                className={`w-full px-3 py-2 border ${formErrors.date_expires ? 'border-red-500 dark:border-red-400' : 'border-gray-300 dark:border-gray-600'} bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500`}
+                className={`input w-full ${formErrors.date_expires ? 'input-error' : ''}`}
               />
               {formErrors.date_expires && (
                 <p className="text-red-500 dark:text-red-400 text-sm mt-1">
@@ -479,7 +477,7 @@ function BulkGenerateCouponsModal({
                   onChange={(e) => updateFormData({ usage_limit: e.target.value })}
                   onBlur={() => handleFieldBlur('usage_limit')}
                   placeholder="Unlimited"
-                  className={`w-full px-3 py-2 border ${formErrors.usage_limit ? 'border-red-500 dark:border-red-400' : 'border-gray-300 dark:border-gray-600'} bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500`}
+                  className={`input w-full ${formErrors.usage_limit ? 'input-error' : ''}`}
                 />
                 {formErrors.usage_limit && (
                   <p className="text-red-500 dark:text-red-400 text-sm mt-1">
@@ -501,7 +499,7 @@ function BulkGenerateCouponsModal({
                   onChange={(e) => updateFormData({ usage_limit_per_user: e.target.value })}
                   onBlur={() => handleFieldBlur('usage_limit_per_user')}
                   placeholder="Unlimited"
-                  className={`w-full px-3 py-2 border ${formErrors.usage_limit_per_user ? 'border-red-500 dark:border-red-400' : 'border-gray-300 dark:border-gray-600'} bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500`}
+                  className={`input w-full ${formErrors.usage_limit_per_user ? 'input-error' : ''}`}
                 />
                 {formErrors.usage_limit_per_user && (
                   <p className="text-red-500 dark:text-red-400 text-sm mt-1">
@@ -528,7 +526,7 @@ function BulkGenerateCouponsModal({
                   onChange={(e) => updateFormData({ minimum_amount: e.target.value })}
                   onBlur={() => handleFieldBlur('minimum_amount')}
                   placeholder="No minimum"
-                  className={`w-full px-3 py-2 border ${formErrors.minimum_amount ? 'border-red-500 dark:border-red-400' : 'border-gray-300 dark:border-gray-600'} bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500`}
+                  className={`input w-full ${formErrors.minimum_amount ? 'input-error' : ''}`}
                 />
                 {formErrors.minimum_amount && (
                   <p className="text-red-500 dark:text-red-400 text-sm mt-1">
@@ -551,7 +549,7 @@ function BulkGenerateCouponsModal({
                   onChange={(e) => updateFormData({ maximum_amount: e.target.value })}
                   onBlur={() => handleFieldBlur('maximum_amount')}
                   placeholder="No maximum"
-                  className={`w-full px-3 py-2 border ${formErrors.maximum_amount ? 'border-red-500 dark:border-red-400' : 'border-gray-300 dark:border-gray-600'} bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500`}
+                  className={`input w-full ${formErrors.maximum_amount ? 'input-error' : ''}`}
                 />
                 {formErrors.maximum_amount && (
                   <p className="text-red-500 dark:text-red-400 text-sm mt-1">
@@ -613,17 +611,17 @@ function BulkGenerateCouponsModal({
             )}
 
             {/* Actions */}
-            <div className="flex gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
+            <div className="modal-footer">
+              <button onClick={onClose} disabled={generating} className="btn btn-secondary">
+                Cancel
+              </button>
               <button
                 onClick={handleGenerate}
                 disabled={generating || formData.count < 1 || Object.keys(formErrors).length > 0}
-                className="btn btn-primary flex-1 justify-center"
+                className="btn btn-primary"
               >
                 <Zap className="w-4 h-4" />
                 {generating ? 'Generating...' : `Generate ${formData.count} Coupons`}
-              </button>
-              <button onClick={onClose} disabled={generating} className="btn btn-secondary">
-                Cancel
               </button>
             </div>
           </div>

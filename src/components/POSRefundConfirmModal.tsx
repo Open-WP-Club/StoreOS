@@ -26,7 +26,7 @@ export function POSRefundConfirmModal({
       onClose={onCancel}
       closeOnEscape={!processing}
       closeOnBackdrop={!processing}
-      className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-sm p-6"
+      className="modal-panel w-full max-w-sm p-6"
     >
       <div className="text-center">
         <div className="w-12 h-12 mx-auto mb-4 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center">
@@ -46,14 +46,14 @@ export function POSRefundConfirmModal({
           <button
             onClick={onCancel}
             disabled={processing}
-            className="flex-1 py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors disabled:opacity-50"
+            className="btn btn-secondary text-base flex-1 py-3"
           >
             Отказ
           </button>
           <button
             onClick={onConfirm}
             disabled={processing}
-            className="flex-1 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+            className="btn btn-danger flex-1 py-3 text-base font-semibold"
           >
             {processing ? (
               <Loader2 className="w-5 h-5 animate-spin" />

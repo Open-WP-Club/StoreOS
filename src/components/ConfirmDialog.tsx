@@ -69,17 +69,17 @@ const ConfirmDialog = memo(function ConfirmDialog({
     danger: {
       icon: 'text-red-600 dark:text-red-400',
       iconBg: 'bg-red-100 dark:bg-red-900/30',
-      button: 'bg-red-600 hover:bg-red-700 focus:ring-red-500',
+      button: 'bg-red-600 hover:bg-red-700 text-white',
     },
     warning: {
       icon: 'text-yellow-600 dark:text-yellow-400',
       iconBg: 'bg-yellow-100 dark:bg-yellow-900/30',
-      button: 'bg-yellow-600 hover:bg-yellow-700 focus:ring-yellow-500',
+      button: 'bg-yellow-600 hover:bg-yellow-700 text-white',
     },
     info: {
       icon: 'text-blue-600 dark:text-blue-400',
       iconBg: 'bg-blue-100 dark:bg-blue-900/30',
-      button: 'bg-blue-600 hover:bg-blue-700 focus:ring-blue-500',
+      button: 'bg-blue-600 hover:bg-blue-700 text-white',
     },
   };
 
@@ -90,13 +90,9 @@ const ConfirmDialog = memo(function ConfirmDialog({
       onClose={onCancel}
       closeOnEscape={false}
       aria-labelledby="modal-title"
-      className="relative overflow-hidden rounded-lg bg-white dark:bg-gray-800 text-left shadow-xl w-full max-w-lg mx-4"
+      className="modal-panel relative overflow-hidden text-left w-full max-w-lg mx-4"
     >
-      <button
-        onClick={onCancel}
-        className="absolute right-4 top-4 text-gray-500 dark:text-gray-400 hover:text-gray-500 dark:hover:text-gray-300"
-        aria-label="Close"
-      >
+      <button onClick={onCancel} className="btn-icon absolute right-3 top-3" aria-label="Close">
         <X className="h-5 w-5" />
       </button>
 
@@ -117,12 +113,12 @@ const ConfirmDialog = memo(function ConfirmDialog({
         </div>
       </div>
 
-      <div className="bg-gray-50 dark:bg-gray-700/50 px-6 py-4 flex flex-row-reverse gap-3">
+      <div className="flex flex-row-reverse gap-2 border-t border-gray-200 dark:border-gray-700 px-6 py-4">
         <button
           type="button"
           onClick={onConfirm}
           disabled={isLoading}
-          className={`inline-flex justify-center rounded-md px-4 py-2 text-sm font-semibold text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${styles.button}`}
+          className={`btn ${styles.button}`}
         >
           {isLoading ? (
             <span className="flex items-center gap-2">
@@ -152,12 +148,7 @@ const ConfirmDialog = memo(function ConfirmDialog({
             confirmLabel
           )}
         </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={isLoading}
-          className="inline-flex justify-center rounded-md bg-white dark:bg-gray-600 px-4 py-2 text-sm font-semibold text-gray-900 dark:text-white shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-500 hover:bg-gray-50 dark:hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
+        <button type="button" onClick={onCancel} disabled={isLoading} className="btn btn-secondary">
           {cancelLabel}
         </button>
       </div>

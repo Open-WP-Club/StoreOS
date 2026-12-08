@@ -12,8 +12,7 @@ interface Props {
   onSaved: () => void;
 }
 
-const inputCls =
-  'w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg text-sm';
+const inputCls = 'input w-full';
 
 /** Save tracking number + carrier as order meta and post it as a customer note. */
 export default function OrderTrackingSection({ order, showToast, onSaved }: Props): ReactElement {
@@ -53,8 +52,8 @@ export default function OrderTrackingSection({ order, showToast, onSaved }: Prop
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-hidden transition-colors">
-      <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
+    <div className="card overflow-hidden transition-colors">
+      <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
           <Truck className="w-5 h-5" />
           Проследяване

@@ -41,17 +41,11 @@ const BulkEditPreview: React.FC<BulkEditPreviewProps> = ({
   return (
     <Modal
       onClose={onClose}
-      className="mx-4 bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col"
+      className="modal-panel mx-4 w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col"
     >
       <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
-        <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-          Preview Changes — {effectiveProductsCount} products
-        </h2>
-        <button
-          onClick={onClose}
-          className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-          aria-label="Close modal"
-        >
+        <h2 className="modal-title">Preview Changes — {effectiveProductsCount} products</h2>
+        <button onClick={onClose} className="btn-icon" aria-label="Close modal">
           <X className="w-6 h-6" />
         </button>
       </div>

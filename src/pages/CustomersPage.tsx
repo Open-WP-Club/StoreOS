@@ -368,9 +368,9 @@ function CustomersPage(): React.ReactElement {
       </div>
 
       {/* Search and Actions */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 mb-6 transition-colors">
-        <div className="flex flex-wrap gap-4">
-          <div className="flex-1 min-w-64 relative">
+      <div className="card p-4 mb-6 transition-colors">
+        <div className="toolbar">
+          <div className="toolbar-search">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
               type="text"
@@ -453,11 +453,7 @@ function CustomersPage(): React.ReactElement {
                 setSegmentFilter(s);
                 setCurrentPage(1);
               }}
-              className={`px-3 py-1 text-sm rounded-full border ${
-                segmentFilter === s
-                  ? 'bg-blue-600 border-blue-600 text-white'
-                  : 'border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700'
-              }`}
+              className={`chip ${segmentFilter === s ? 'chip-active' : ''}`}
             >
               {s || 'All segments'}
             </button>
@@ -481,7 +477,7 @@ function CustomersPage(): React.ReactElement {
           <p className="mt-4 text-gray-600 dark:text-gray-400">Loading customers...</p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden transition-colors">
+        <div className="card overflow-hidden transition-colors">
           <div
             ref={scrollContainer}
             className={virtualized ? 'overflow-auto max-h-[70vh]' : 'overflow-x-auto'}
@@ -652,7 +648,7 @@ function CustomersPage(): React.ReactElement {
       {selectedCustomer && (
         <Modal
           onClose={() => setSelectedCustomer(null)}
-          className="mx-4 bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+          className="modal-panel mx-4 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
         >
           <div className="p-6">
             <div className="flex justify-between items-start mb-6">
@@ -669,7 +665,7 @@ function CustomersPage(): React.ReactElement {
                   </div>
                 )}
                 <div>
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+                  <h3 className="modal-title">
                     {selectedCustomer.first_name} {selectedCustomer.last_name}
                   </h3>
                   <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -682,7 +678,7 @@ function CustomersPage(): React.ReactElement {
                   setSelectedCustomer(null);
                   setCustomerOrders([]);
                 }}
-                className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                className="btn-icon"
               >
                 <X className="w-6 h-6" />
               </button>

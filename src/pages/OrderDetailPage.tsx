@@ -136,10 +136,7 @@ function OrderDetailPage(): ReactElement {
       <div>
         <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg p-4">
           <p className="text-red-800 dark:text-red-400">Error: {error}</p>
-          <button
-            onClick={() => navigate('/orders')}
-            className="mt-4 text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 font-medium"
-          >
+          <button onClick={() => navigate('/orders')} className="btn btn-secondary mt-4">
             ← Back to Orders
           </button>
         </div>
@@ -152,10 +149,7 @@ function OrderDetailPage(): ReactElement {
       <div>
         <div className="bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
           <p className="text-yellow-800 dark:text-yellow-400">Order not found</p>
-          <button
-            onClick={() => navigate('/orders')}
-            className="mt-4 text-yellow-600 dark:text-yellow-400 hover:text-yellow-800 dark:hover:text-yellow-300 font-medium"
-          >
+          <button onClick={() => navigate('/orders')} className="btn btn-secondary mt-4">
             ← Back to Orders
           </button>
         </div>
@@ -167,10 +161,7 @@ function OrderDetailPage(): ReactElement {
     <div>
       {/* Header */}
       <div className="mb-6">
-        <Link
-          to="/orders"
-          className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium mb-4 inline-block"
-        >
+        <Link to="/orders" className="btn-link mb-4 text-sm">
           ← Back to Orders
         </Link>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
@@ -180,7 +171,7 @@ function OrderDetailPage(): ReactElement {
               Placed on {new Date(order.date_created).toLocaleString()}
             </p>
           </div>
-          <div className="mt-4 sm:mt-0 flex items-center space-x-4">
+          <div className="mt-4 sm:mt-0 flex flex-wrap items-center gap-3">
             {refreshing && (
               <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
                 <span className="animate-spin h-3 w-3 border-2 border-blue-500 border-t-transparent rounded-full"></span>
@@ -230,8 +221,8 @@ function OrderDetailPage(): ReactElement {
 
           {/* Customer Note (from checkout) */}
           {order.customer_note && (
-            <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-hidden transition-colors">
-              <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
+            <div className="card overflow-hidden transition-colors">
+              <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
                   Бележка от клиента
                 </h2>

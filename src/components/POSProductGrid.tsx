@@ -107,7 +107,7 @@ export function POSProductGrid({
         <div className="relative w-1/4" ref={categoryDropdownRef}>
           <button
             onClick={onToggleCategoryDropdown}
-            className="w-full flex items-center justify-between gap-2 px-3 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+            className="btn btn-secondary w-full justify-between px-3 py-2.5"
           >
             <div className="flex items-center gap-2">
               <Folder className="w-4 h-4 text-gray-400" />
@@ -226,10 +226,7 @@ export function POSProductGrid({
                   Нов опит след <span className="font-bold text-blue-600">{retryCountdown}</span>{' '}
                   секунди
                 </p>
-                <button
-                  onClick={onCancelRetry}
-                  className="px-4 py-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 underline"
-                >
+                <button onClick={onCancelRetry} className="btn-link px-4 py-2 text-sm">
                   Отказ
                 </button>
               </div>
@@ -324,7 +321,7 @@ export function POSProductGrid({
                   <button
                     onClick={onLoadMore}
                     disabled={loadingMore}
-                    className="px-6 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center gap-2 disabled:opacity-50"
+                    className="btn btn-secondary text-base px-6 py-3"
                   >
                     {loadingMore ? (
                       <>

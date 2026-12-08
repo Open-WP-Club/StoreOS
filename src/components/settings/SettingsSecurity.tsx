@@ -111,7 +111,7 @@ const SettingsSecurity = memo(function SettingsSecurity({
             <button
               type="button"
               className={`w-12 h-6 rounded-full transition-colors ${
-                pinEnabled && pinCode ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'
+                pinEnabled && pinCode ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-600'
               }`}
               onClick={() => {
                 if (pinEnabled && pinCode) {
@@ -155,10 +155,7 @@ const SettingsSecurity = memo(function SettingsSecurity({
                 </select>
               </div>
 
-              <button
-                onClick={() => openPinModal('change')}
-                className="text-sm text-blue-600 hover:text-blue-700 font-medium"
-              >
+              <button onClick={() => openPinModal('change')} className="btn-link text-sm">
                 {t('pinChange', language)}
               </button>
             </div>
@@ -168,10 +165,7 @@ const SettingsSecurity = memo(function SettingsSecurity({
 
       {/* PIN Setup Modal */}
       {showPinModal && (
-        <Modal
-          onClose={() => setShowPinModal(false)}
-          className="bg-white dark:bg-gray-800 rounded-xl p-6 w-full max-w-md shadow-2xl"
-        >
+        <Modal onClose={() => setShowPinModal(false)} className="modal-panel p-6 w-full max-w-md">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
               <Lock className="w-5 h-5" />
@@ -179,10 +173,7 @@ const SettingsSecurity = memo(function SettingsSecurity({
               {pinMode === 'change' && t('pinChange', language)}
               {pinMode === 'remove' && t('pinRemove', language)}
             </h3>
-            <button
-              onClick={() => setShowPinModal(false)}
-              className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
-            >
+            <button onClick={() => setShowPinModal(false)} className="btn-icon">
               <X className="w-5 h-5 text-gray-400" />
             </button>
           </div>
@@ -253,19 +244,12 @@ const SettingsSecurity = memo(function SettingsSecurity({
             )}
 
             <div className="flex gap-3 pt-2">
-              <button
-                onClick={() => setShowPinModal(false)}
-                className="flex-1 px-4 py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
-              >
+              <button onClick={() => setShowPinModal(false)} className="btn btn-secondary flex-1">
                 {t('cancel', language)}
               </button>
               <button
                 onClick={handlePinSubmit}
-                className={`flex-1 px-4 py-3 rounded-lg font-medium transition-colors ${
-                  pinMode === 'remove'
-                    ? 'bg-red-600 hover:bg-red-700 text-white'
-                    : 'bg-blue-600 hover:bg-blue-700 text-white'
-                }`}
+                className={`btn flex-1 ${pinMode === 'remove' ? 'btn-danger' : 'btn-primary'}`}
               >
                 {pinMode === 'remove' ? t('delete', language) : t('save', language)}
               </button>

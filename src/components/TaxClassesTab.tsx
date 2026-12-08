@@ -146,7 +146,7 @@ function TaxClassesTab({
                       {!isStandard && (
                         <button
                           onClick={() => onDeleteClass(tc.slug)}
-                          className="p-1.5 rounded text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30 transition-colors"
+                          className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1.5"
                           title="Delete class"
                         >
                           <Trash2 className="w-4 h-4" />

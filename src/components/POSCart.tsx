@@ -130,7 +130,7 @@ export function POSCart({
             {cart.length > 0 && (
               <button
                 onClick={clearCart}
-                className="px-2 py-1 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                className="btn btn-sm px-2 py-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30"
               >
                 Изчисти
               </button>
@@ -227,7 +227,7 @@ export function POSCart({
                 <button
                   onClick={() => removeFromCart(item.product.id)}
                   aria-label={`Премахни ${item.product.name}`}
-                  className="p-1 text-gray-500 dark:text-gray-400 hover:text-red-500 transition-colors"
+                  className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -364,7 +364,7 @@ export function POSCart({
           <button
             onClick={() => setShowCheckout(true)}
             disabled={cart.length === 0}
-            className="w-full py-4 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2"
+            className="btn btn-primary w-full py-4 text-base font-semibold"
           >
             <CreditCard className="w-5 h-5" />
             Плащане
@@ -374,33 +374,21 @@ export function POSCart({
             <div className="grid grid-cols-3 gap-2">
               <button
                 onClick={() => setPaymentMethod('cash')}
-                className={`py-3 rounded-xl font-medium flex flex-col items-center gap-1 transition-colors ${
-                  paymentMethod === 'cash'
-                    ? 'bg-green-600 text-white'
-                    : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
-                }`}
+                className={`btn flex-col gap-1 py-3 text-base ${paymentMethod === 'cash' ? 'btn-success' : 'btn-secondary'}`}
               >
                 <Banknote className="w-5 h-5" />
                 <span className="text-xs">Каса</span>
               </button>
               <button
                 onClick={() => setPaymentMethod('card')}
-                className={`py-3 rounded-xl font-medium flex flex-col items-center gap-1 transition-colors ${
-                  paymentMethod === 'card'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
-                }`}
+                className={`btn flex-col gap-1 py-3 text-base ${paymentMethod === 'card' ? 'btn-primary' : 'btn-secondary'}`}
               >
                 <CreditCard className="w-5 h-5" />
                 <span className="text-xs">Карта</span>
               </button>
               <button
                 onClick={() => setPaymentMethod('other')}
-                className={`py-3 rounded-xl font-medium flex flex-col items-center gap-1 transition-colors ${
-                  paymentMethod === 'other'
-                    ? 'bg-purple-600 text-white'
-                    : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
-                }`}
+                className={`btn flex-col gap-1 py-3 text-base ${paymentMethod === 'other' ? 'bg-purple-600 text-white' : 'btn-secondary'}`}
               >
                 <QrCode className="w-5 h-5" />
                 <span className="text-xs">Друго</span>
@@ -418,7 +406,7 @@ export function POSCart({
                       ]
                 )
               }
-              className="w-full text-xs text-blue-600 dark:text-blue-400 hover:underline"
+              className="btn-link w-full justify-center text-xs"
             >
               {splitPayments ? 'Едно плащане' : 'Раздели плащането'}
             </button>
@@ -451,7 +439,7 @@ export function POSCart({
                       <button
                         onClick={() => setSplitPayments(splitPayments.filter((_, k) => k !== i))}
                         aria-label="Премахни плащане"
-                        className="p-2 text-gray-500 dark:text-gray-400 hover:text-red-500"
+                        className="btn-icon hover:text-red-600 dark:hover:text-red-400"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -462,7 +450,7 @@ export function POSCart({
                   onClick={() =>
                     setSplitPayments([...splitPayments, { method: 'card', amount: 0 }])
                   }
-                  className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                  className="btn-link text-xs"
                 >
                   + Добави плащане
                 </button>
@@ -492,7 +480,7 @@ export function POSCart({
                   />
                   <button
                     onClick={onOpenAmountNumpad}
-                    className="px-4 py-3 bg-blue-100 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded-xl text-blue-600 dark:text-blue-400 hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors"
+                    className="btn btn-secondary px-4 py-3"
                     title="Отвори numpad"
                     aria-label="Отвори numpad"
                   >
@@ -504,7 +492,7 @@ export function POSCart({
                     <button
                       key={amount}
                       onClick={() => setAmountTendered(amount)}
-                      className="flex-1 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg text-sm font-medium text-gray-900 dark:text-white transition-colors"
+                      className="btn btn-secondary flex-1"
                     >
                       {amount} {currencySymbol}
                     </button>
@@ -523,14 +511,14 @@ export function POSCart({
             <div className="flex gap-2">
               <button
                 onClick={() => setShowCheckout(false)}
-                className="flex-1 py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                className="btn btn-secondary text-base flex-1 py-3"
               >
                 Отказ
               </button>
               <button
                 onClick={onCheckout}
                 disabled={processingOrder || !payment.valid}
-                className="flex-1 py-3 bg-green-600 hover:bg-green-700 disabled:bg-gray-300 dark:disabled:bg-gray-600 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2"
+                className="btn btn-success flex-1 py-3 text-base font-semibold"
               >
                 {processingOrder ? (
                   <Loader2 className="w-5 h-5 animate-spin" />

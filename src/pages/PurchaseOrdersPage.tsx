@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ClipboardList } from 'lucide-react';
+import {} from 'lucide-react';
 import { useStoreConfig, useCache } from '../stores';
 import useSuppliers, { getStoreData, type PurchaseOrder } from '../stores/suppliersStore';
 import useAppSettings from '../stores/appSettingsStore';
@@ -16,12 +16,9 @@ import EmptyState from '../components/EmptyState';
 import ToastContainer from '../components/ToastContainer';
 import { EMPTY_PRODUCTS } from '../constants';
 
-const inputCls =
-  'px-2 py-1 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md';
-const btnCls =
-  'px-3 py-1 rounded-md border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700';
-const primaryCls =
-  'px-3 py-1 rounded-md bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50';
+const inputCls = 'input input-sm';
+const btnCls = 'btn btn-secondary btn-sm';
+const primaryCls = 'btn btn-primary btn-sm';
 const emptySupplier = { name: '', contact: '', email: '', phone: '', notes: '' };
 
 const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
@@ -105,10 +102,9 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
       <PageHeader
         title="Purchase Orders"
         subtitle="Suppliers and purchase orders are stored locally on this device."
-        icon={ClipboardList}
       />
 
-      <section className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 space-y-3">
+      <section className="card p-4 space-y-3">
         <h3 className="font-semibold text-gray-900 dark:text-white">Suppliers</h3>
         <form
           className="flex flex-wrap gap-2"
@@ -148,7 +144,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
                 {[s.contact, s.email, s.phone].filter(Boolean).join(' · ')}
               </span>
               <button
-                className="ml-auto text-blue-600 dark:text-blue-400"
+                className="btn-link ml-auto"
                 aria-label={`${t('edit', language)} ${s.name}`}
                 onClick={() => {
                   const { name, contact, email, phone, notes } = s;
@@ -159,7 +155,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
                 {t('edit', language)}
               </button>
               <button
-                className="text-red-600 dark:text-red-400"
+                className="btn-link text-red-600 dark:text-red-400"
                 aria-label={`Delete supplier ${s.name}`}
                 onClick={() => actions.removeSupplier(storeId, s.id)}
               >
@@ -170,7 +166,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
         </ul>
       </section>
 
-      <section className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 space-y-3">
+      <section className="card p-4 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="font-semibold text-gray-900 dark:text-white">Orders</h3>
           <select
@@ -243,10 +239,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
       </section>
 
       {open && (
-        <section
-          aria-label={`Purchase order ${open.number}`}
-          className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 space-y-3"
-        >
+        <section aria-label={`Purchase order ${open.number}`} className="card p-4 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-semibold text-gray-900 dark:text-white">
               PO-{open.number} - {open.supplierName} ({open.status})
@@ -267,7 +260,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
                 </button>
               )}
               <button
-                className="text-red-600 dark:text-red-400"
+                className="btn-link text-red-600 dark:text-red-400"
                 onClick={() => {
                   actions.removeOrder(storeId, open.id);
                   setOpenId(null);

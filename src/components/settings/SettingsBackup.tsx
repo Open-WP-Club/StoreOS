@@ -207,7 +207,7 @@ const SettingsBackup = memo(function SettingsBackup({ language, showToast }: Set
             setShowRestoreConfirm(false);
             setPendingRestore(null);
           }}
-          className="bg-white dark:bg-gray-800 rounded-xl p-6 w-full max-w-md shadow-2xl"
+          className="modal-panel p-6 w-full max-w-md"
         >
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
@@ -219,7 +219,7 @@ const SettingsBackup = memo(function SettingsBackup({ language, showToast }: Set
                 setShowRestoreConfirm(false);
                 setPendingRestore(null);
               }}
-              className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
+              className="btn-icon"
             >
               <X className="w-5 h-5 text-gray-400" />
             </button>
@@ -278,13 +278,13 @@ const SettingsBackup = memo(function SettingsBackup({ language, showToast }: Set
                 setShowRestoreConfirm(false);
                 setPendingRestore(null);
               }}
-              className="flex-1 px-4 py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+              className="btn btn-secondary flex-1"
             >
               {t('cancel', language)}
             </button>
             <button
               onClick={handleConfirmRestore}
-              className="flex-1 px-4 py-3 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-medium transition-colors"
+              className="btn flex-1 bg-amber-600 text-white hover:bg-amber-700"
             >
               {t('confirm', language)}
             </button>

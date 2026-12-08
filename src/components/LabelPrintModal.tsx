@@ -15,9 +15,8 @@ interface LabelPrintModalProps {
 }
 
 const MAX_HTML = 190 * 1024; // main process rejects > 200 KB
-const inputCls =
-  'px-2 py-1 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md';
-const btnCls = 'px-3 py-1.5 text-sm rounded-md disabled:opacity-50';
+const inputCls = 'input input-sm';
+const btnCls = 'btn btn-sm';
 
 const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
   products,
@@ -82,7 +81,7 @@ const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
     <Modal
       onClose={onClose}
       title="Print labels"
-      className="w-full max-w-md mx-4 bg-white dark:bg-gray-800 rounded-lg shadow-xl p-5 text-gray-900 dark:text-white"
+      className="modal-panel w-full max-w-md mx-4 p-5 text-gray-900 dark:text-white"
     >
       <div className="space-y-3 text-sm">
         <p className="text-gray-600 dark:text-gray-300">
@@ -129,23 +128,20 @@ const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
           </p>
         )}
         <div className="flex justify-end gap-2 pt-2">
-          <button
-            onClick={onClose}
-            className={`${btnCls} bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-100`}
-          >
+          <button onClick={onClose} className={`${btnCls} btn-secondary`}>
             Cancel
           </button>
           <button
             onClick={() => void handlePdf()}
             disabled={busy}
-            className={`${btnCls} bg-gray-600 text-white hover:bg-gray-700`}
+            className={`${btnCls} btn-secondary`}
           >
             PDF
           </button>
           <button
             onClick={() => void handlePrint()}
             disabled={busy}
-            className={`${btnCls} bg-blue-600 text-white hover:bg-blue-700`}
+            className={`${btnCls} btn-primary`}
           >
             Print
           </button>

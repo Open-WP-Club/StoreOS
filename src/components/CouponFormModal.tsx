@@ -28,27 +28,17 @@ function CouponFormModal({
   onClose,
 }: CouponFormModalProps): React.ReactElement {
   const inputClass = (field: keyof CouponFormErrors) =>
-    `w-full px-3 py-2 border ${
-      formErrors[field]
-        ? 'border-red-500 dark:border-red-400'
-        : 'border-gray-300 dark:border-gray-600'
-    } bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500`;
+    `input w-full ${formErrors[field] ? 'input-error' : ''}`;
 
   return (
     <Modal
       onClose={onClose}
-      className="mx-4 bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+      className="modal-panel mx-4 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
     >
       <div className="p-6">
         <div className="flex justify-between items-start mb-6">
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white">
-            {editingCoupon ? 'Edit Coupon' : 'Create Coupon'}
-          </h3>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-          >
+          <h3 className="modal-title">{editingCoupon ? 'Edit Coupon' : 'Create Coupon'}</h3>
+          <button onClick={onClose} aria-label="Close" className="btn-icon">
             <X className="w-6 h-6" />
           </button>
         </div>
@@ -70,7 +60,7 @@ function CouponFormModal({
                 onChange={(e) => onUpdate({ code: e.target.value.toUpperCase() })}
                 onBlur={() => onBlur('code')}
                 placeholder="e.g., SUMMER20"
-                className={`flex-1 px-3 py-2 border ${formErrors.code ? 'border-red-500 dark:border-red-400' : 'border-gray-300 dark:border-gray-600'} bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md focus:ring-blue-500 focus:border-blue-500 font-mono uppercase`}
+                className={`input flex-1 ${formErrors.code ? 'input-error' : ''}`}
               />
               <button
                 type="button"
@@ -293,16 +283,16 @@ function CouponFormModal({
         </div>
 
         {/* Actions */}
-        <div className="flex gap-3 mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+        <div className="modal-footer mt-6">
+          <button onClick={onClose} className="btn btn-secondary">
+            Cancel
+          </button>
           <button
             onClick={onSave}
             disabled={saving || Object.keys(formErrors).length > 0}
-            className="btn btn-primary flex-1"
+            className="btn btn-primary"
           >
             {saving ? 'Saving...' : editingCoupon ? 'Update Coupon' : 'Create Coupon'}
-          </button>
-          <button onClick={onClose} className="btn btn-secondary">
-            Cancel
           </button>
         </div>
       </div>

@@ -19,11 +19,78 @@
   .btn-danger {
     @apply bg-red-600 text-white hover:bg-red-700;
   }
+  .btn-success {
+    @apply bg-green-600 text-white hover:bg-green-700;
+  }
   .btn-icon {
     @apply inline-flex items-center justify-center rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white;
   }
   .input {
     @apply rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500;
+  }
+  .input-sm {
+    @apply px-2 py-1;
+  }
+  .input-error {
+    @apply border-red-500 dark:border-red-400;
+  }
+  .btn-link {
+    @apply inline-flex items-center gap-1 rounded font-medium text-blue-600 hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-400;
+  }
+  /* Surfaces: calm, thin borders. Shadows are only for things that float. */
+  .card {
+    @apply rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800;
+  }
+  .card-link {
+    @apply transition-colors hover:border-blue-300 dark:hover:border-blue-700;
+  }
+  .modal-panel {
+    @apply rounded-xl border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-800;
+  }
+  .modal-title {
+    @apply text-lg font-semibold text-gray-900 dark:text-white;
+  }
+  .modal-footer {
+    @apply flex justify-end gap-2 border-t border-gray-200 pt-4 dark:border-gray-700;
+  }
+  /* Underline tabs (page sections) */
+  .tab {
+    @apply inline-flex items-center gap-2 border-b-2 border-transparent px-4 py-3 text-sm font-medium text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white;
+  }
+  .tab-active {
+    @apply border-blue-600 text-blue-600 hover:text-blue-600 dark:border-blue-400 dark:text-blue-400 dark:hover:text-blue-400;
+  }
+  /* Segmented control (pick one view/period) */
+  .segmented {
+    @apply inline-flex gap-1 rounded-lg bg-gray-100 p-1 dark:bg-gray-800;
+  }
+  .segment {
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium text-gray-600 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white;
+  }
+  .segment-active {
+    @apply bg-white text-gray-900 shadow-sm dark:bg-gray-600 dark:text-white;
+  }
+  /* Filter chips (toggle any) */
+  .chip {
+    @apply rounded-full border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700;
+  }
+  .chip-active {
+    @apply border-blue-600 bg-blue-600 text-white hover:bg-blue-700 dark:hover:bg-blue-700;
+  }
+  /* List toolbar: search takes its own row until there is room beside the buttons. */
+  .toolbar {
+    @apply flex flex-wrap items-center gap-2;
+  }
+  .toolbar-search {
+    @apply relative w-full min-w-0 xl:w-auto xl:min-w-44 xl:flex-1;
+  }
+}
+
+/* One focus ring for everything clickable (rows, tiles, keypads included). */
+@layer base {
+  :where(button, a, summary, [role='button'], [tabindex='0']):focus-visible {
+    outline: 2px solid var(--color-blue-500);
+    outline-offset: 2px;
   }
 }
 

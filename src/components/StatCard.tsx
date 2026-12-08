@@ -55,13 +55,13 @@ export default function StatCard({
     </>
   );
 
-  const baseClasses = 'bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 transition-colors';
+  const baseClasses = 'card p-4 transition-colors';
 
   if (link) {
     return (
       <Link
         to={link}
-        className={`${baseClasses} block hover:shadow-lg`}
+        className={`${baseClasses} block card-link`}
         aria-label={ariaLabel || `${label}: ${value}`}
       >
         {content}

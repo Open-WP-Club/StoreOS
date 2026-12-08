@@ -163,11 +163,11 @@ const AnalyticsPage: React.FC = () => {
   const selectedLabel = TIME_RANGES.find((r) => r.value === selectedTimeRange)?.label;
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <LoadingIndicator loadingState={loadingState} />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Analytics</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -201,7 +201,7 @@ const AnalyticsPage: React.FC = () => {
             onClick={loadAnalytics}
             disabled={dataQuality.isCalculating}
             aria-label="Refresh analytics data"
-            className="px-4 py-2 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="btn btn-primary"
           >
             {dataQuality.isCalculating ? 'Calculating...' : 'Refresh'}
           </button>
@@ -271,10 +271,7 @@ const AnalyticsPage: React.FC = () => {
 
       {/* Trend Charts */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <section
-          aria-labelledby="revenue-trend-heading"
-          className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow"
-        >
+        <section aria-labelledby="revenue-trend-heading" className="card p-6">
           <h2
             id="revenue-trend-heading"
             className="text-lg font-semibold text-gray-900 dark:text-white mb-4"
@@ -286,10 +283,7 @@ const AnalyticsPage: React.FC = () => {
           </div>
         </section>
 
-        <section
-          aria-labelledby="orders-trend-heading"
-          className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow"
-        >
+        <section aria-labelledby="orders-trend-heading" className="card p-6">
           <h2
             id="orders-trend-heading"
             className="text-lg font-semibold text-gray-900 dark:text-white mb-4"
@@ -304,10 +298,7 @@ const AnalyticsPage: React.FC = () => {
 
       {/* Doughnut Charts */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <section
-          aria-labelledby="order-status-heading"
-          className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow"
-        >
+        <section aria-labelledby="order-status-heading" className="card p-6">
           <h2
             id="order-status-heading"
             className="text-lg font-semibold text-gray-900 dark:text-white mb-4"
@@ -337,10 +328,7 @@ const AnalyticsPage: React.FC = () => {
           </dl>
         </section>
 
-        <section
-          aria-labelledby="stock-distribution-heading"
-          className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow"
-        >
+        <section aria-labelledby="stock-distribution-heading" className="card p-6">
           <h2
             id="stock-distribution-heading"
             className="text-lg font-semibold text-gray-900 dark:text-white mb-4"

@@ -35,7 +35,7 @@ const DashboardTodayPerformance = React.memo(function DashboardTodayPerformance(
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Orders Today Card */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 transition-colors">
+        <div className="card p-6 transition-colors">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <ShoppingCart
@@ -78,7 +78,7 @@ const DashboardTodayPerformance = React.memo(function DashboardTodayPerformance(
         </div>
 
         {/* Revenue Today Card */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 transition-colors">
+        <div className="card p-6 transition-colors">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <TrendingUp

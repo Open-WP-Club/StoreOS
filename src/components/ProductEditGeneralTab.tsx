@@ -58,15 +58,11 @@ export function ProductEditGeneralTab({
           >
             Description
           </label>
-          <div className="flex rounded-md overflow-hidden border border-gray-300 dark:border-gray-600">
+          <div className="segmented">
             <button
               type="button"
               onClick={() => onModeSwitch('description', 'visual')}
-              className={`flex items-center gap-1 px-3 py-1 text-xs font-medium transition-colors ${
-                descriptionMode === 'visual'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
-              }`}
+              className={`segment ${descriptionMode === 'visual' ? 'segment-active' : ''}`}
             >
               <Eye className="w-3 h-3" />
               Visual
@@ -74,11 +70,7 @@ export function ProductEditGeneralTab({
             <button
               type="button"
               onClick={() => onModeSwitch('description', 'code')}
-              className={`flex items-center gap-1 px-3 py-1 text-xs font-medium transition-colors ${
-                descriptionMode === 'code'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
-              }`}
+              className={`segment ${descriptionMode === 'code' ? 'segment-active' : ''}`}
             >
               <Code className="w-3 h-3" />
               Code
@@ -119,15 +111,11 @@ export function ProductEditGeneralTab({
           >
             Short Description
           </label>
-          <div className="flex rounded-md overflow-hidden border border-gray-300 dark:border-gray-600">
+          <div className="segmented">
             <button
               type="button"
               onClick={() => onModeSwitch('short_description', 'visual')}
-              className={`flex items-center gap-1 px-3 py-1 text-xs font-medium transition-colors ${
-                shortDescriptionMode === 'visual'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
-              }`}
+              className={`segment ${shortDescriptionMode === 'visual' ? 'segment-active' : ''}`}
             >
               <Eye className="w-3 h-3" />
               Visual
@@ -135,11 +123,7 @@ export function ProductEditGeneralTab({
             <button
               type="button"
               onClick={() => onModeSwitch('short_description', 'code')}
-              className={`flex items-center gap-1 px-3 py-1 text-xs font-medium transition-colors ${
-                shortDescriptionMode === 'code'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
-              }`}
+              className={`segment ${shortDescriptionMode === 'code' ? 'segment-active' : ''}`}
             >
               <Code className="w-3 h-3" />
               Code

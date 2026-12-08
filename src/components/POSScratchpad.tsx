@@ -28,18 +28,14 @@ export function POSScratchpad({
           {note.trim() && (
             <button
               onClick={onClear}
-              className="p-1 hover:bg-yellow-100 dark:hover:bg-gray-700 rounded text-gray-500 dark:text-gray-400 hover:text-red-500"
+              className="btn-icon hover:text-red-600 dark:hover:text-red-400"
               title="Изчисти"
               aria-label="Изчисти бележника"
             >
               <Trash2 className="w-4 h-4" />
             </button>
           )}
-          <button
-            onClick={onClose}
-            aria-label="Затвори"
-            className="p-1 hover:bg-yellow-100 dark:hover:bg-gray-700 rounded"
-          >
+          <button onClick={onClose} aria-label="Затвори" className="btn-icon">
             <X className="w-4 h-4 text-gray-400" />
           </button>
         </div>
@@ -49,7 +45,7 @@ export function POSScratchpad({
         onChange={(e) => onNoteChange(e.target.value)}
         placeholder="Запиши си нещо..."
         rows={6}
-        className="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-yellow-200 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-500 resize-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent"
+        className="input w-full resize-none"
       />
       <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">Запазва се автоматично</p>
     </div>

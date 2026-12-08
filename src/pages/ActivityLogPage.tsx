@@ -148,14 +148,11 @@ function ActivityLogPage(): React.ReactElement {
   }, [entries]);
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-            <Clock className="w-6 h-6" />
-            Activity Log
-          </h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Activity Log</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
             Track all changes made across your stores
           </p>
@@ -164,7 +161,7 @@ function ActivityLogPage(): React.ReactElement {
           {entries.length > 0 && (
             <button
               onClick={() => setShowClearConfirm(true)}
-              className="flex items-center gap-1.5 px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+              className="btn text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20"
             >
               <Trash2 className="w-4 h-4" />
               Clear Log
@@ -323,7 +320,7 @@ function ActivityLogPage(): React.ReactElement {
       {showClearConfirm && (
         <Modal
           onClose={() => setShowClearConfirm(false)}
-          className="mx-4 bg-white dark:bg-gray-800 rounded-xl shadow-xl p-6 max-w-sm w-full"
+          className="modal-panel mx-4 p-6 max-w-sm w-full"
         >
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
             Clear Activity Log?
@@ -333,10 +330,7 @@ function ActivityLogPage(): React.ReactElement {
             be undone.
           </p>
           <div className="flex items-center gap-3 justify-end">
-            <button
-              onClick={() => setShowClearConfirm(false)}
-              className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
-            >
+            <button onClick={() => setShowClearConfirm(false)} className="btn btn-secondary">
               Cancel
             </button>
             <button onClick={handleClearLog} className="btn btn-danger">

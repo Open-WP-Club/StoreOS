@@ -1,5 +1,4 @@
 import { ReactElement } from 'react';
-import { Settings } from 'lucide-react';
 import useAppSettings from '../stores/appSettingsStore';
 import useSettings from '../stores/settingsStore';
 import useNotifications from '../stores/notificationStore';
@@ -76,9 +75,6 @@ export default function SettingsPage(): ReactElement {
     <div className="p-6 max-w-3xl mx-auto">
       {/* Header */}
       <div className="flex items-center gap-3 mb-8">
-        <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-xl">
-          <Settings className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-        </div>
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
             {t('settingsTitle', language)}

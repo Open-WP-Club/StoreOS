@@ -92,7 +92,7 @@ export default function CopyToStoreModal(props: Props): ReactElement {
       closeOnEscape={!busy}
       closeOnBackdrop={!busy}
       aria-label={`Copy ${kind} to another store`}
-      className="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-lg max-h-[85vh] overflow-y-auto p-6"
+      className="modal-panel w-full max-w-lg max-h-[85vh] overflow-y-auto p-6"
     >
       <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
         Copy {props.items.length} {noun}

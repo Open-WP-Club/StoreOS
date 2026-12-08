@@ -203,7 +203,7 @@ function KPIDashboardPage(): React.ReactElement {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">KPI Dashboard</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -213,16 +213,12 @@ function KPIDashboardPage(): React.ReactElement {
 
         {/* Period Selector + Export */}
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
+          <div className="segmented">
             {PERIODS.map((p) => (
               <button
                 key={p.value}
                 onClick={() => setPeriod(p.value)}
-                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                  period === p.value
-                    ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm'
-                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
-                }`}
+                className={`segment ${period === p.value ? 'segment-active' : ''}`}
               >
                 {p.label}
               </button>

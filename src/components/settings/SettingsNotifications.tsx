@@ -64,7 +64,7 @@ const SettingsNotifications = memo(function SettingsNotifications({
           <button
             type="button"
             className={`w-12 h-6 rounded-full transition-colors ${
-              notifyNewOrders ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'
+              notifyNewOrders ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-600'
             }`}
             onClick={() => setNotifyNewOrders(!notifyNewOrders)}
             aria-label={
@@ -94,7 +94,7 @@ const SettingsNotifications = memo(function SettingsNotifications({
           <button
             type="button"
             className={`w-12 h-6 rounded-full transition-colors ${
-              notifyLowStock ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'
+              notifyLowStock ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-600'
             }`}
             onClick={() => setNotifyLowStock(!notifyLowStock)}
             aria-label={
@@ -176,7 +176,7 @@ const SettingsNotifications = memo(function SettingsNotifications({
           <button
             type="button"
             className={`w-12 h-6 rounded-full transition-colors ${
-              soundEnabled ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'
+              soundEnabled ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-600'
             }`}
             onClick={() => setSoundEnabled(!soundEnabled)}
             aria-label={soundEnabled ? 'Disable notification sound' : 'Enable notification sound'}
@@ -207,7 +207,7 @@ const SettingsNotifications = memo(function SettingsNotifications({
           <button
             type="button"
             className={`w-12 h-6 rounded-full transition-colors ${
-              confettiEnabled ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'
+              confettiEnabled ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-600'
             }`}
             onClick={() => setConfettiEnabled(!confettiEnabled)}
             aria-label={confettiEnabled ? 'Disable order celebration' : 'Enable order celebration'}
@@ -236,7 +236,7 @@ const SettingsNotifications = memo(function SettingsNotifications({
             </div>
             <button
               onClick={onClearNotifications}
-              className="px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+              className="btn btn-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30"
             >
               {language === 'bg' ? 'Изчисти' : 'Clear'}
             </button>

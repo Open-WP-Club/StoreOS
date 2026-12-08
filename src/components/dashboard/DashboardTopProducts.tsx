@@ -14,10 +14,7 @@ const DashboardTopProducts = React.memo(function DashboardTopProducts({
   if (topProducts.length === 0) return null;
 
   return (
-    <section
-      aria-labelledby="top-products-heading"
-      className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-6 transition-colors"
-    >
+    <section aria-labelledby="top-products-heading" className="card p-6 mb-6 transition-colors">
       <h2
         id="top-products-heading"
         className="text-lg font-semibold text-gray-900 dark:text-white mb-4"

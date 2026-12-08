@@ -58,7 +58,7 @@ function OrdersTable({
       </th>
     );
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden transition-colors">
+    <div className="card overflow-hidden transition-colors">
       <div
         ref={scrollContainer}
         className={virtualized ? 'overflow-auto max-h-[70vh]' : 'overflow-x-auto'}

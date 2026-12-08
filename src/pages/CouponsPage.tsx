@@ -486,9 +486,9 @@ function CouponsPage(): React.ReactElement {
       </div>
 
       {/* Search and Actions */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 mb-6 transition-colors">
-        <div className="flex flex-wrap gap-4">
-          <div className="flex-1 min-w-[200px] relative">
+      <div className="card p-4 mb-6 transition-colors">
+        <div className="toolbar">
+          <div className="toolbar-search">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
               type="text"
@@ -531,10 +531,7 @@ function CouponsPage(): React.ReactElement {
             Bulk Generate
           </button>
           {selectedIds.length > 0 && (
-            <button
-              onClick={() => setCopyOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors"
-            >
+            <button onClick={() => setCopyOpen(true)} className="btn btn-secondary">
               Copy to store ({selectedIds.length})
             </button>
           )}
@@ -572,7 +569,7 @@ function CouponsPage(): React.ReactElement {
           <p className="mt-4 text-gray-600 dark:text-gray-400">Loading coupons...</p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden transition-colors">
+        <div className="card overflow-hidden transition-colors">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
               <thead className="bg-gray-50 dark:bg-gray-700">

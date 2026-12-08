@@ -512,28 +512,20 @@ function CommandPalette(): React.ReactElement | null {
       position="top"
       onClose={() => setIsOpen(false)}
       aria-label="Command palette"
-      className="relative w-full max-w-2xl bg-white dark:bg-gray-800 rounded-xl shadow-2xl overflow-hidden"
+      className="modal-panel relative w-full max-w-2xl overflow-hidden"
     >
       {/* Header with mode tabs */}
       <div className="flex items-center border-b border-gray-200 dark:border-gray-700">
         <button
           onClick={() => setMode('commands')}
-          className={`flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors ${
-            mode === 'commands'
-              ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
-              : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
-          }`}
+          className={`tab ${mode === 'commands' ? 'tab-active' : ''}`}
         >
           <Command className="w-4 h-4" />
           Commands
         </button>
         <button
           onClick={() => setMode('search')}
-          className={`flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors ${
-            mode === 'search'
-              ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
-              : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
-          }`}
+          className={`tab ${mode === 'search' ? 'tab-active' : ''}`}
         >
           <Search className="w-4 h-4" />
           Search

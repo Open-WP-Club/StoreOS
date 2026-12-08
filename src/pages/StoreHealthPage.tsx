@@ -269,7 +269,7 @@ function StoreHealthPage(): ReactElement | null {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Store Health</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -321,8 +321,8 @@ function StoreHealthPage(): ReactElement | null {
         <HealthSection icon={Shield} title="Security & API" checks={securityChecks} />
 
         {/* Store Settings */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
-          <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700 flex items-center gap-2">
+        <div className="card overflow-hidden">
+          <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center gap-2">
             <Settings className="w-5 h-5 text-gray-600 dark:text-gray-300" />
             <h2 className="text-base font-semibold text-gray-900 dark:text-white">
               Store Settings
@@ -343,8 +343,8 @@ function StoreHealthPage(): ReactElement | null {
         </div>
 
         {/* Database */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
-          <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700 flex items-center gap-2">
+        <div className="card overflow-hidden">
+          <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center gap-2">
             <Database className="w-5 h-5 text-gray-600 dark:text-gray-300" />
             <h2 className="text-base font-semibold text-gray-900 dark:text-white">Database</h2>
           </div>
@@ -355,8 +355,8 @@ function StoreHealthPage(): ReactElement | null {
         </div>
 
         {/* Theme */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
-          <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700 flex items-center gap-2">
+        <div className="card overflow-hidden">
+          <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center gap-2">
             <Palette className="w-5 h-5 text-gray-600 dark:text-gray-300" />
             <h2 className="text-base font-semibold text-gray-900 dark:text-white">Active Theme</h2>
           </div>
@@ -381,8 +381,8 @@ function StoreHealthPage(): ReactElement | null {
         </div>
 
         {/* Server Info */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
-          <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700 flex items-center gap-2">
+        <div className="card overflow-hidden">
+          <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center gap-2">
             <Globe className="w-5 h-5 text-gray-600 dark:text-gray-300" />
             <h2 className="text-base font-semibold text-gray-900 dark:text-white">Server</h2>
           </div>
@@ -396,8 +396,8 @@ function StoreHealthPage(): ReactElement | null {
 
         {/* Integrations */}
         {integrations && (
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden lg:col-span-2">
-            <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700 flex items-center gap-2">
+          <div className="card overflow-hidden lg:col-span-2">
+            <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center gap-2">
               <Puzzle className="w-5 h-5 text-gray-600 dark:text-gray-300" />
               <h2 className="text-base font-semibold text-gray-900 dark:text-white">
                 Integrations
@@ -435,8 +435,8 @@ function StoreHealthPage(): ReactElement | null {
         )}
 
         {/* Active Plugins */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden lg:col-span-2">
-          <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700 flex items-center gap-2">
+        <div className="card overflow-hidden lg:col-span-2">
+          <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center gap-2">
             <Puzzle className="w-5 h-5 text-gray-600 dark:text-gray-300" />
             <h2 className="text-base font-semibold text-gray-900 dark:text-white">
               Active Plugins ({plugins.length})
@@ -518,8 +518,8 @@ function HealthSection({
   checks: HealthCheck[];
 }): ReactElement {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
-      <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700 flex items-center gap-2">
+    <div className="card overflow-hidden">
+      <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center gap-2">
         <Icon className="w-5 h-5 text-gray-600 dark:text-gray-300" />
         <h2 className="text-base font-semibold text-gray-900 dark:text-white">{title}</h2>
       </div>
