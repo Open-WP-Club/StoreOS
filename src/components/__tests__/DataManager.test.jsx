@@ -44,6 +44,7 @@ const mockGetCurrentStore = vi.fn();
 const mockGetCachedData = vi.fn();
 const mockSetCachedData = vi.fn();
 const mockSetProductsLastSync = vi.fn();
+const mockSetLoadError = vi.fn();
 const mockSetRefreshFunctions = vi.fn();
 const mockStartLoading = vi.fn();
 const mockUpdateProgress = vi.fn();
@@ -142,6 +143,7 @@ describe('DataManager', () => {
 
     useSettings.getState.mockReturnValue({
       setRefreshFunctions: mockSetRefreshFunctions,
+      setLoadError: mockSetLoadError,
     });
 
     useProgressiveLoading.mockReturnValue({
@@ -295,6 +297,20 @@ describe('DataManager', () => {
       });
     });
 
+    it('records a load error for the page to show', async () => {
+      mockGetCachedData.mockResolvedValue(null);
+      mockGetAllOrders.mockResolvedValue({ success: false, error: 'Unauthorized' });
+
+      render(<DataManager />);
+
+      await waitFor(() => {
+        expect(mockSetLoadError).toHaveBeenCalledWith('orders', {
+          storeId: expect.any(String),
+          message: 'Failed to load orders. Please try again.',
+        });
+      });
+    });
+
     it('should show a toast when products API throws', async () => {
       mockGetCachedData.mockResolvedValue(null);
       mockGetAllProducts.mockRejectedValue(new Error('Timeout'));
@@ -416,6 +432,7 @@ describe('DataManager', () => {
       useCache.setState = vi.fn();
       useSettings.getState.mockReturnValue({
         setRefreshFunctions: mockSetRefreshFunctions,
+        setLoadError: mockSetLoadError,
       });
       useProgressiveLoading.mockReturnValue({
         startLoading: mockStartLoading,

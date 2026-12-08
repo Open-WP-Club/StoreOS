@@ -36,6 +36,7 @@ const mockGetOrdersSince = vi.fn();
 const mockSetCachedData = vi.fn();
 const mockLoadOrdersSync = vi.fn();
 const mockSaveOrdersSync = vi.fn();
+const mockSetLoadError = vi.fn();
 const mockSetRefreshFunctions = vi.fn();
 let cacheState;
 
@@ -71,6 +72,7 @@ describe('DataManager orders delta sync', () => {
     useCache.setState.mockImplementation(() => {});
     useSettings.getState.mockReturnValue({
       setRefreshFunctions: mockSetRefreshFunctions,
+      setLoadError: mockSetLoadError,
       notifyNewOrders: true,
     });
     useProgressiveLoading.mockReturnValue({

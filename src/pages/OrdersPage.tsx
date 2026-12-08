@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback, useDeferredValue, ChangeEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { RefreshCw, Filter } from 'lucide-react';
+import { RefreshCw, Filter, AlertTriangle } from 'lucide-react';
 import { useStoreConfig, useCache, useSettings, useActivityLog } from '../stores';
 import { batchErrorIds } from '../utils/batchResult';
 import WooCommerceService from '../services/woocommerce';
@@ -59,7 +59,7 @@ function OrdersPage(): React.ReactElement {
   const [loading, setLoading] = useState<boolean>(ordersFromCache === EMPTY_ORDERS);
 
   const { loadingState } = useProgressiveLoading();
-  const [error] = useState<string>('');
+  const loadError = useSettings((state) => state.loadErrors.orders);
   const [searchTerm, setSearchTerm] = useState<string>(searchParams.get('search') || '');
   const [showAdvancedFilters, setShowAdvancedFilters] = useState<boolean>(false);
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -714,14 +714,18 @@ function OrdersPage(): React.ReactElement {
         )}
       </div>
 
-      {loading ? (
+      {ordersFromCache === EMPTY_ORDERS && loadError?.storeId === currentStore.id ? (
+        <EmptyState
+          icon={AlertTriangle}
+          title="Couldn't load orders"
+          message={loadError.message}
+          actionLabel="Retry"
+          onAction={() => refreshOrders?.()}
+        />
+      ) : loading ? (
         <div className="text-center py-12">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
           <p className="mt-4 text-gray-600">Loading orders...</p>
-        </div>
-      ) : error ? (
-        <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-md">
-          {error}
         </div>
       ) : (
         <OrdersTable
