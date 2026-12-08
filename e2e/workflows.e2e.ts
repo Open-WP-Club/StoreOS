@@ -1,8 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { launchApp, newProfile, seedStore } from './app';
+import { test, launchApp, newProfile, seedStore } from './app';
 import { CK, CS, startMockWoo } from './mockWoo';
 
 const goto = (page: Page, route: string) =>

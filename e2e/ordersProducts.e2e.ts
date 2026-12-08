@@ -1,5 +1,5 @@
-import { test, expect } from '@playwright/test';
-import { launchApp, newProfile, seedStore, seedStores } from './app';
+import { expect } from '@playwright/test';
+import { test, launchApp, newProfile, seedStore, seedStores } from './app';
 import { startMockWoo, CK, CS, type Item } from './mockWoo';
 
 test('partial refund from the order detail page', async () => {

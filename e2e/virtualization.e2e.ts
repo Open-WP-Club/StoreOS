@@ -1,5 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
-import { launchApp, newProfile, seedStore, ARTIFACTS } from './app';
+import { expect, type Page } from '@playwright/test';
+import { test, launchApp, newProfile, seedStore, ARTIFACTS } from './app';
 import { startMockWoo, CK, CS } from './mockWoo';
 
 // 4. List virtualization with 6k rows loaded + 200 rows per page; also 5. production CSP

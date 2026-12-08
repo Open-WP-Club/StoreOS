@@ -1,5 +1,5 @@
-import { test, expect } from '@playwright/test';
-import { launchApp, newProfile, ARTIFACTS } from './app';
+import { expect } from '@playwright/test';
+import { test, launchApp, newProfile, ARTIFACTS } from './app';
 
 // Packaged app loads from file://; in-app routing must survive a reload (View > Reload,
 // "clear cache" actions and ErrorBoundary all call location.reload()).

@@ -1,5 +1,5 @@
-import { test, expect } from '@playwright/test';
-import { launchApp, newProfile, seedStore, ARTIFACTS } from './app';
+import { expect } from '@playwright/test';
+import { test, launchApp, newProfile, seedStore, ARTIFACTS } from './app';
 import { startMockWoo, CK, CS } from './mockWoo';
 
 // 1. safeStorage: credentials encrypted at rest, survive restart, legacy plaintext migrated.

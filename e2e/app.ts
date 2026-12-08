@@ -1,4 +1,4 @@
-import { chromium, test, type Browser, type Page } from '@playwright/test';
+import { chromium, test as base, type Browser, type Page } from '@playwright/test';
 import { spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -25,10 +25,24 @@ const freePort = () =>
   });
 
 // Every launched app is tracked and force-killed after each test (even when it failed).
+// Spec files must import `test` from here: a top-level test.afterEach in a helper module is only
+// attached to the first spec file that imports it.
 const running = new Set<ChildProcess>();
-test.afterEach(() => {
+const killRunning = () => {
   for (const p of running) p.kill('SIGKILL');
   running.clear();
+};
+process.once('exit', killRunning);
+
+export const test = base.extend<{ killApps: void }>({
+  killApps: [
+    // eslint-disable-next-line no-empty-pattern -- Playwright requires the destructuring form
+    async ({}, use) => {
+      await use();
+      killRunning();
+    },
+    { auto: true },
+  ],
 });
 
 export const newProfile = () => fs.mkdtempSync(path.join(os.tmpdir(), 'storeos-e2e-'));

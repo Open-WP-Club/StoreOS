@@ -1,5 +1,5 @@
-import { test, expect } from '@playwright/test';
-import { launchApp, newProfile, seedStore } from './app';
+import { expect } from '@playwright/test';
+import { test, launchApp, newProfile, seedStore } from './app';
 import { startMockWoo, CK, CS } from './mockWoo';
 
 // 5. Production CSP on the packaged file:// load: policy is enforced (inline/eval blocked),

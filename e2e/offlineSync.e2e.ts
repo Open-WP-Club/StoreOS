@@ -1,5 +1,5 @@
-import { test, expect } from '@playwright/test';
-import { launchApp, newProfile, seedStore, setOffline } from './app';
+import { expect } from '@playwright/test';
+import { test, launchApp, newProfile, seedStore, setOffline } from './app';
 import { startMockWoo, CK, CS } from './mockWoo';
 
 // Offline POS sale then sync, and an offline-created product placeholder then sync.
