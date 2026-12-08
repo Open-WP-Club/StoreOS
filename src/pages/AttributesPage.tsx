@@ -187,7 +187,7 @@ function AttributesPage(): React.ReactElement {
           ? service.updateProductAttribute(editingAttrId, data)
           : service.createProductAttribute(data),
       (msg) => showToast(msg, 'error'),
-      'Failed to save attribute',
+      tx('rest.failedToSaveAttribute'),
       loadedAttributes as unknown as Record<string, unknown>[]
     );
     if (res.queued || res.success) {
@@ -251,7 +251,7 @@ function AttributesPage(): React.ReactElement {
           ? service.updateAttributeTerm(termAttrId, editingTermId, data)
           : service.createAttributeTerm(termAttrId, data),
       (msg) => showToast(msg, 'error'),
-      'Failed to save term',
+      tx('rest.failedToSaveTerm'),
       (termsMap[termAttrId] ?? []) as unknown as Record<string, unknown>[]
     );
     if (res.queued || res.success) {
@@ -289,7 +289,7 @@ function AttributesPage(): React.ReactElement {
         currentStore!.id,
         () => service.deleteProductAttribute(attrId),
         (msg) => showToast(msg, 'error'),
-        'Failed to delete'
+        tx('rest.failedToDelete')
       );
       if (res.queued) setAttributes((prev) => prev.filter((a) => a.id !== attrId));
       if (res.success) {
@@ -303,7 +303,7 @@ function AttributesPage(): React.ReactElement {
         currentStore!.id,
         () => service.deleteAttributeTerm(attrId, termId),
         (msg) => showToast(msg, 'error'),
-        'Failed to delete'
+        tx('rest.failedToDelete')
       );
       if (res.queued) {
         setTermsMap((prev) => ({

@@ -8,7 +8,7 @@ import { WEBHOOK_TOPICS, validateWebhookInput } from '../utils/webhookValidation
 import type WooCommerceService from '../services/woocommerce';
 import type { WooCommercePaymentGateway, WooCommerceWebhook } from '../services/woocommerce/admin';
 import type { ApiResponse } from '../types';
-import { tx } from '../utils/i18n';
+import { tx, wordLabel } from '../utils/i18n';
 
 interface Props {
   service: WooCommerceService;
@@ -94,16 +94,16 @@ function IntegrationsManager({
     const next = h.status === 'active' ? 'paused' : 'active';
     return run(
       () => service.setWebhookStatus(h.id, next),
-      () => log('webhook_updated', h.id, h.name, `Status: ${h.status} -> ${next}`),
-      `Webhook ${next === 'active' ? 'enabled' : 'disabled'}`
+      () => log('webhook_updated', h.id, h.name, tx('rest.status', h.status, next)),
+      tx('rest.webhook', next === 'active' ? tx('misc.enabled') : tx('misc.disabled'))
     );
   };
 
   const toggleGateway = (g: WooCommercePaymentGateway): Promise<boolean> =>
     run(
       () => service.setPaymentGatewayEnabled(g.id, !g.enabled),
-      () => log('gateway_toggled', g.id, g.title, `Enabled: ${g.enabled} -> ${!g.enabled}`),
-      `${g.title} ${g.enabled ? 'disabled' : 'enabled'}`
+      () => log('gateway_toggled', g.id, g.title, tx('rest.enabled', g.enabled, !g.enabled)),
+      `${g.title} ${g.enabled ? tx('misc.disabled') : tx('misc.enabled')}`
     );
 
   const submit = async (): Promise<void> => {
@@ -119,8 +119,9 @@ function IntegrationsManager({
           ...(form.secret ? { secret: form.secret } : {}),
         }),
       // Never log the secret.
-      () => log('webhook_created', form.name.trim(), form.name.trim(), `Topic: ${form.topic}`),
-      'Webhook created'
+      () =>
+        log('webhook_created', form.name.trim(), form.name.trim(), tx('rest.topic', form.topic)),
+      tx('rest.webhookCreated')
     );
     if (ok) {
       setShowForm(false);
@@ -135,8 +136,8 @@ function IntegrationsManager({
     if (p.kind === 'webhook') {
       await run(
         () => service.deleteWebhook(p.hook.id),
-        () => log('webhook_deleted', p.hook.id, p.hook.name, `Topic: ${p.hook.topic}`),
-        'Webhook deleted'
+        () => log('webhook_deleted', p.hook.id, p.hook.name, tx('rest.topic', p.hook.topic)),
+        tx('rest.webhookDeleted')
       );
     } else {
       await toggleGateway(p.gw);
@@ -221,7 +222,7 @@ function IntegrationsManager({
           </h3>
           {(
             [
-              ['name', 'Name', 'text'],
+              ['name', wordLabel('Name'), 'text'],
               ['delivery_url', 'Delivery URL (https)', 'url'],
               ['secret', 'Secret (optional, write-only)', 'password'],
             ] as const

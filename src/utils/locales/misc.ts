@@ -1,4 +1,8 @@
 export const en = {
+  'misc.withCarrier': ' with {0}',
+  'misc.restocked': ' (restocked)',
+  'misc.disabled': 'disabled',
+  'misc.enabled': 'enabled',
   'misc.loadFailed': 'Failed to load {0}. Please try again.',
   'misc.invalidCredentials':
     'Invalid credentials – check the store keys in Setup ({0} not loaded).',
@@ -46,6 +50,10 @@ export const en = {
 };
 
 export const bg: Record<keyof typeof en, string> = {
+  'misc.withCarrier': ' с {0}',
+  'misc.restocked': ' (върнати в наличност)',
+  'misc.disabled': 'изключен',
+  'misc.enabled': 'включен',
   'misc.loadFailed': 'Неуспешно зареждане ({0}). Опитайте отново.',
   'misc.invalidCredentials': 'Невалидни ключове – проверете ги в Настройка (не са заредени: {0}).',
   'misc.dayAgo': 'преди {0} дни',

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAppSettings, useCache, useTheme } from '../stores';
-import { t } from '../utils/i18n';
+import { t, wordLabel } from '../utils/i18n';
 import { getCurrencyCode } from '../utils/currency';
 import type { ChartOptions } from 'chart.js';
 import '../utils/chartSetup';
@@ -180,7 +180,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
   };
 
   const orderDistributionData = {
-    labels: Object.keys(customerData.orderDistribution),
+    labels: Object.keys(customerData.orderDistribution).map(wordLabel),
     datasets: [
       {
         data: Object.values(customerData.orderDistribution),
@@ -234,7 +234,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
   );
 
   const { handleExportCSV, handleExportPDF, handlePrint } = useReportExport({
-    reportName: 'Customer Analytics',
+    reportName: wordLabel('Customer Analytics'),
     filenamePrefix: 'customer-analytics',
     timeRange: timeRangeLabel,
     summaryMetrics: [
@@ -419,7 +419,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
                   'Customers',
                   t('segmentsActive', language),
                   'Revenue',
-                  'Revenue share',
+                  tx('rest.revenueShare'),
                   '',
                 ].map((h) => (
                   <th
@@ -436,7 +436,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
               {segmentation.summary.map((s) => (
                 <tr key={s.segment}>
                   <td className="px-6 py-3 text-sm font-medium text-gray-900 dark:text-white">
-                    {s.segment}
+                    {wordLabel(s.segment)}
                   </td>
                   <td className="px-6 py-3 text-sm text-gray-600 dark:text-gray-400">{s.count}</td>
                   <td className="px-6 py-3 text-sm text-gray-600 dark:text-gray-400">{s.active}</td>

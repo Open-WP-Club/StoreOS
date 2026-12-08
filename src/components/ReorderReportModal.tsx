@@ -91,9 +91,7 @@ const ReorderReportModal: React.FC<ReorderReportModalProps> = ({
       });
     }
     setCreated(
-      groups.size
-        ? `Created ${groups.size} draft purchase order(s) - see Purchase Orders.`
-        : 'Nothing to order.'
+      groups.size ? tx('rest.createdDraftPurchaseOrderS', groups.size) : tx('rest.nothingToOrder')
     );
   };
 

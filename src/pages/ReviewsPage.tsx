@@ -33,7 +33,7 @@ import StatCard from '../components/StatCard';
 import PageHeader from '../components/PageHeader';
 import EmptyState from '../components/EmptyState';
 import ConfirmDialog from '../components/ConfirmDialog';
-import { tx } from '../utils/i18n';
+import { tx, wordLabel, statusLabel } from '../utils/i18n';
 
 interface ReviewStats {
   total: number;
@@ -93,7 +93,7 @@ function ReviewsPage(): React.ReactElement {
         }
       } catch (err) {
         showToast(
-          tx('orders.error', err instanceof Error ? err.message : 'Unknown error'),
+          tx('orders.error', err instanceof Error ? err.message : wordLabel('Unknown error')),
           'error'
         );
       } finally {
@@ -196,7 +196,10 @@ function ReviewsPage(): React.ReactElement {
         showToast(result.error || tx('manage.failedToRefreshReviews'), 'error');
       }
     } catch (err) {
-      showToast(tx('orders.error', err instanceof Error ? err.message : 'Unknown error'), 'error');
+      showToast(
+        tx('orders.error', err instanceof Error ? err.message : wordLabel('Unknown error')),
+        'error'
+      );
     } finally {
       setLoading(false);
     }
@@ -222,7 +225,7 @@ function ReviewsPage(): React.ReactElement {
             .updateReview(reviewId, { status: newStatus })
             .catch((err: unknown) => {
               throw new Error(
-                tx('orders.error', err instanceof Error ? err.message : 'Unknown error')
+                tx('orders.error', err instanceof Error ? err.message : wordLabel('Unknown error'))
               );
             });
           if (!result.success) throw new Error(result.error || tx('manage.failedToUpdateReview'));
@@ -248,7 +251,10 @@ function ReviewsPage(): React.ReactElement {
         showToast(tx('manage.review', statusLabels[newStatus]), 'success');
       }
     } catch (err) {
-      showToast(tx('orders.error', err instanceof Error ? err.message : 'Unknown error'), 'error');
+      showToast(
+        tx('orders.error', err instanceof Error ? err.message : wordLabel('Unknown error')),
+        'error'
+      );
     } finally {
       setActionLoading(null);
     }
@@ -299,7 +305,10 @@ function ReviewsPage(): React.ReactElement {
         }
       }
     } catch (err) {
-      showToast(tx('orders.error', err instanceof Error ? err.message : 'Unknown error'), 'error');
+      showToast(
+        tx('orders.error', err instanceof Error ? err.message : wordLabel('Unknown error')),
+        'error'
+      );
     } finally {
       setLoading(false);
     }
@@ -317,7 +326,7 @@ function ReviewsPage(): React.ReactElement {
         currentStore.id,
         () => service.deleteReview(reviewId),
         (msg) => showToast(msg, 'error'),
-        'Failed to delete review'
+        tx('rest.failedToDeleteReview')
       );
 
       if (res.queued || res.success) {
@@ -325,7 +334,10 @@ function ReviewsPage(): React.ReactElement {
         if (res.success) showToast(tx('manage.reviewDeletedPermanently'), 'success');
       }
     } catch (err) {
-      showToast(tx('orders.error', err instanceof Error ? err.message : 'Unknown error'), 'error');
+      showToast(
+        tx('orders.error', err instanceof Error ? err.message : wordLabel('Unknown error')),
+        'error'
+      );
     } finally {
       setActionLoading(null);
       setDeleteConfirm({ isOpen: false, reviewId: null });
@@ -410,10 +422,10 @@ function ReviewsPage(): React.ReactElement {
       trash: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-400',
     };
     const labels: Record<string, string> = {
-      approved: 'Approved',
-      hold: 'Pending',
-      spam: 'Spam',
-      trash: 'Trashed',
+      approved: statusLabel('approved'),
+      hold: statusLabel('pending'),
+      spam: statusLabel('spam'),
+      trash: statusLabel('trash'),
     };
 
     return (

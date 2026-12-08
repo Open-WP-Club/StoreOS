@@ -269,10 +269,10 @@ export function usePOSDailyReport(): UsePOSDailyReportResult {
     const todayTx = getTodayTransactions();
     const today = new Date().toLocaleDateString(getAppLocale());
 
-    let csv = `Дневен отчет - ${today}\n\n`;
-    csv += `Общо продажби,${stats.totalSales.toFixed(2)} ${currencySymbol}\n`;
-    csv += `Брой поръчки,${stats.orderCount}\n`;
-    csv += `Средна стойност,${stats.averageOrder.toFixed(2)} ${currencySymbol}\n\n`;
+    let csv = tx('rest.dailyReport', today);
+    csv += tx('rest.totalSales', stats.totalSales.toFixed(2), currencySymbol);
+    csv += tx('rest.orders', stats.orderCount);
+    csv += tx('rest.averageValue', stats.averageOrder.toFixed(2), currencySymbol);
 
     csv += tx('pos.byPaymentMethod2');
     csv += tx('pos.methodAmountOrders');
@@ -296,7 +296,7 @@ export function usePOSDailyReport(): UsePOSDailyReportResult {
         });
         csv += `${r.orderId},${time},${r.method === 'cash' ? tx('pos.cash') : tx('pos.originalMethod')},-${r.total.toFixed(2)} ${currencySymbol}\n`;
       });
-      csv += `Нетни продажби,${stats.netSales.toFixed(2)} ${currencySymbol}\n`;
+      csv += tx('rest.netSales', stats.netSales.toFixed(2), currencySymbol);
     }
 
     csv += tx('pos.transactionDetails');

@@ -133,7 +133,7 @@ export function exportToCSV<T extends object>(
     downloadCSV(csvContent, finalFilename);
     return { success: true, message: tx('settings.csvExportedSuccessfully') };
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = error instanceof Error ? error.message : tx('orders.unknownError');
     return { success: false, message: tx('settings.exportFailed', errorMessage) };
   }
 }

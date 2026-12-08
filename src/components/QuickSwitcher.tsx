@@ -8,7 +8,7 @@ import { searchProducts, searchOrders } from '../utils/searchService';
 import type { WooCommerceProduct, WooCommerceOrder } from '../types';
 import { EMPTY_ARRAY } from '../constants';
 import Modal from './Modal';
-import { tx } from '../utils/i18n';
+import { tx, wordLabel } from '../utils/i18n';
 
 interface QuickAction {
   icon: LucideIcon;
@@ -95,7 +95,7 @@ function QuickSwitcher(): React.ReactElement | null {
       const recentItems: QuickAction[] = recentSearches.slice(0, 5).map((search) => ({
         icon: Clock,
         label: search.query,
-        sublabel: `${search.type} - Recent search`,
+        sublabel: tx('rest.recentSearch', search.type),
         action: () => {
           navigate(`/${search.type}?search=${encodeURIComponent(search.query)}`);
           setIsOpen(false);
@@ -228,7 +228,7 @@ function QuickSwitcher(): React.ReactElement | null {
           Object.entries(groupedResults).map(([category, items]) => (
             <div key={category}>
               <div className="px-4 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase bg-gray-50 dark:bg-gray-700/50">
-                {category}
+                {wordLabel(category)}
               </div>
               {items.map((item) => {
                 const globalIndex = results.indexOf(item);

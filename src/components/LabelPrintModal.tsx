@@ -6,7 +6,7 @@ import { formatPrice } from '../utils/currency';
 import useAppSettings from '../stores/appSettingsStore';
 import Modal from './Modal';
 import type { Product } from '../types';
-import { tx, enSuffix } from '../utils/i18n';
+import { tx, enSuffix, wordLabel } from '../utils/i18n';
 
 interface LabelPrintModalProps {
   products: Product[];
@@ -114,8 +114,8 @@ const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
         <div className="flex gap-4">
           {(
             [
-              ['Name', showName, setShowName],
-              ['Price', showPrice, setShowPrice],
+              [wordLabel('Name'), showName, setShowName],
+              [wordLabel('Price'), showPrice, setShowPrice],
               ['SKU + barcode', showSku, setShowSku],
             ] as const
           ).map(([label, val, set]) => (

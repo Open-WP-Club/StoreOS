@@ -35,7 +35,7 @@ import { EMPTY_ORDERS } from '../constants';
 import StatCard from '../components/StatCard';
 import PageHeader from '../components/PageHeader';
 import EmptyState from '../components/EmptyState';
-import { tx, statusLabel } from '../utils/i18n';
+import { tx, statusLabel, wordLabel } from '../utils/i18n';
 
 interface OrderStats {
   total: number;
@@ -288,7 +288,7 @@ function OrdersPage(): React.ReactElement {
         entityType: 'order',
         storeId: currentStore?.id ?? null,
         storeName: currentStore?.name,
-        details: `Bulk updated ${succeededIds.length} orders to "${newStatus}"`,
+        details: tx('rest.bulkUpdatedOrdersTo', succeededIds.length, newStatus),
         changes: { status: { from: 'various', to: newStatus } },
       });
       setSelectedOrderIds(failedIds);
@@ -333,7 +333,7 @@ function OrdersPage(): React.ReactElement {
       );
     } catch (err) {
       showToast(
-        tx('orders.updateError', err instanceof Error ? err.message : 'Unknown error'),
+        tx('orders.updateError', err instanceof Error ? err.message : wordLabel('Unknown error')),
         'error'
       );
     } finally {
@@ -376,7 +376,7 @@ function OrdersPage(): React.ReactElement {
           entityType: 'order',
           storeId: currentStore.id ?? null,
           storeName: currentStore.name,
-          details: `Bulk marked ${succeededIds.length} orders as shipped`,
+          details: tx('rest.bulkMarkedOrdersAsShipped', succeededIds.length),
           changes: { status: { from: 'various', to: 'completed' } },
         });
       }
@@ -390,7 +390,7 @@ function OrdersPage(): React.ReactElement {
       }
     } catch (err) {
       showToast(
-        tx('orders.updateError', err instanceof Error ? err.message : 'Unknown error'),
+        tx('orders.updateError', err instanceof Error ? err.message : wordLabel('Unknown error')),
         'error'
       );
     } finally {
@@ -480,7 +480,7 @@ function OrdersPage(): React.ReactElement {
         entityType: 'order',
         storeId: currentStore?.id ?? null,
         storeName: currentStore?.name,
-        details: `Bulk deleted ${deletedIds.length} orders`,
+        details: tx('rest.bulkDeletedOrders', deletedIds.length),
       });
 
       if (failedIds.length > 0) {
@@ -494,7 +494,7 @@ function OrdersPage(): React.ReactElement {
       setSelectedOrderIds(failedIds);
     } catch (err) {
       showToast(
-        tx('orders.deleteError', err instanceof Error ? err.message : 'Unknown error'),
+        tx('orders.deleteError', err instanceof Error ? err.message : wordLabel('Unknown error')),
         'error'
       );
     } finally {

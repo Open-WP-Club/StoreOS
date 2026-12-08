@@ -169,24 +169,26 @@ function OfflineIndicator(): React.ReactElement | null {
           // Batch sent without its conflicting items; those stay as a conflicted op.
           updatePendingOperation(operation.id, {
             ...result.held,
-            lastError: 'Changed on the server',
+            lastError: tx('settings.changedOnTheServer'),
           });
           return 'conflict';
         }
         if (result.conflict) {
           updatePendingOperation(operation.id, {
             conflict: result.conflict,
-            lastError: 'Changed on the server',
+            lastError: tx('settings.changedOnTheServer'),
           });
           return 'conflict';
         }
         if (!result.success) {
-          updatePendingOperation(operation.id, { lastError: result.error ?? 'Sync failed' });
+          updatePendingOperation(operation.id, {
+            lastError: result.error ?? tx('rest.syncFailed'),
+          });
         }
         return result.success;
       } catch (error) {
         updatePendingOperation(operation.id, {
-          lastError: error instanceof Error ? error.message : 'Unknown error',
+          lastError: error instanceof Error ? error.message : tx('orders.unknownError'),
         });
         return false;
       }
@@ -227,7 +229,7 @@ function OfflineIndicator(): React.ReactElement | null {
     const service = serviceFor(op);
     const data = service ? await freshStockDeltaData(service, op) : null;
     if (data) await sendResolved(op, data);
-    else updatePendingOperation(op.id, { lastError: 'Could not read the current server quantity' });
+    else updatePendingOperation(op.id, { lastError: tx('rest.couldNotReadTheCurrent') });
   };
 
   const takeServer = (op: PendingOperation): void => {

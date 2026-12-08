@@ -39,7 +39,7 @@ const SettingsFiscal = memo(function SettingsFiscal() {
   const report = (kind: 'X' | 'Z') => (): Promise<void> =>
     run(async () => {
       const r = await fiscalReport(kind, cfg);
-      return r.success ? `${kind} отчет: готово` : `Грешка: ${r.error}`;
+      return r.success ? tx('rest.reportDone', kind) : tx('rest.error', r.error);
     });
 
   return (
@@ -160,7 +160,7 @@ const SettingsFiscal = memo(function SettingsFiscal() {
               onClick={() =>
                 void run(async () => {
                   const r = await retryPending(cfg);
-                  return `Издадени: ${r.done}, останали: ${r.left}`;
+                  return tx('rest.issuedRemaining', r.done, r.left);
                 })
               }
             >

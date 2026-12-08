@@ -103,9 +103,12 @@ function OrderDetailPage(): ReactElement {
           entityName: `Order #${order.number}`,
           storeId: activeStore.id ?? null,
           storeName: activeStore.name,
-          details: `Refunded ${request.amount}${request.api_restock ? ' (restocked)' : ''}${
+          details: tx(
+            'rest.refunded',
+            request.amount,
+            request.api_restock ? tx('misc.restocked') : '',
             request.reason ? ` - ${request.reason}` : ''
-          }`,
+          ),
         });
         showToast(tx('orders.refundCreated'), 'success');
         setRefundOpen(false);

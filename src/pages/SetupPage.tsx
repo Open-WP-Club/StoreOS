@@ -5,7 +5,7 @@ import { Store, Trash2, Edit2, Plus, X, ExternalLink, CheckCircle } from 'lucide
 import type { WooCommerceStore } from '../types';
 import NumberInput from '../components/NumberInput';
 import appIcon from '../../assets/icon.svg';
-import { tx, enSuffix } from '../utils/i18n';
+import { tx, enSuffix, wordLabel } from '../utils/i18n';
 
 interface FormData {
   name: string;
@@ -83,7 +83,7 @@ function SetupPage(): React.ReactElement {
           currency: result.data.settings?.currency,
           currencySymbol: result.data.settings?.currency_symbol,
         });
-        setSuccess('Store added successfully!');
+        setSuccess(tx('rest.storeAddedSuccessfully'));
         setFormData({
           name: '',
           url: '',
@@ -100,7 +100,7 @@ function SetupPage(): React.ReactElement {
         setError(tx('manage.connectionFailed2', result.error));
       }
     } catch (err) {
-      setError(tx('orders.error', err instanceof Error ? err.message : 'Unknown error'));
+      setError(tx('orders.error', err instanceof Error ? err.message : wordLabel('Unknown error')));
     } finally {
       setTesting(false);
     }
@@ -153,7 +153,7 @@ function SetupPage(): React.ReactElement {
           currencySymbol: result.data.settings?.currency_symbol,
         });
         setEditingStoreId(null);
-        setSuccess('Store updated successfully!');
+        setSuccess(tx('rest.storeUpdatedSuccessfully'));
         setTimeout(() => {
           setSuccess('');
         }, 3000);
@@ -161,7 +161,7 @@ function SetupPage(): React.ReactElement {
         setError(tx('manage.connectionFailed2', result.error));
       }
     } catch (err) {
-      setError(tx('orders.error', err instanceof Error ? err.message : 'Unknown error'));
+      setError(tx('orders.error', err instanceof Error ? err.message : wordLabel('Unknown error')));
     } finally {
       setTesting(false);
     }

@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { CheckCircle, XCircle, AlertCircle, Info, X } from 'lucide-react';
 import type { ToastType } from '../types';
 import type { ToastAction } from '../hooks/useToast';
-import { tx } from '../utils/i18n';
+import { tx, wordLabel } from '../utils/i18n';
 
 interface ToastProps {
   id: string;
@@ -72,10 +72,10 @@ const Toast: React.FC<ToastProps> = ({
   };
 
   const typeLabels: Record<ToastType, string> = {
-    success: 'Success',
+    success: wordLabel('Success'),
     error: tx('common.error'),
-    warning: 'Warning',
-    info: 'Information',
+    warning: wordLabel('Warning'),
+    info: wordLabel('Information'),
   };
 
   const role = type === 'error' ? 'alert' : 'status';

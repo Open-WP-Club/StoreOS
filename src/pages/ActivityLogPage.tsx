@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useActivityLog, useStoreConfig, useShallow } from '../stores';
 import type { ActivityEntityType, ActivityLogEntry } from '../types';
-import { tx } from '../utils/i18n';
+import { tx, wordLabel } from '../utils/i18n';
 
 const ENTITY_TYPE_OPTIONS: { value: ActivityEntityType | 'all'; label: string }[] = [
   {
@@ -87,7 +87,7 @@ function formatRelativeTime(timestamp: string): string {
   const diffHours = Math.floor(diffMs / 3600000);
   const diffDays = Math.floor(diffMs / 86400000);
 
-  if (diffMins < 1) return 'Just now';
+  if (diffMins < 1) return tx('rest.justNow');
   if (diffMins < 60) return `${diffMins}m ago`;
   if (diffHours < 24) return `${diffHours}h ago`;
   if (diffDays < 7) return `${diffDays}d ago`;
@@ -158,7 +158,7 @@ function ActivityLogPage(): React.ReactElement {
   };
 
   const getStoreName = (storeId: string | null): string => {
-    if (!storeId) return 'System';
+    if (!storeId) return wordLabel('System');
     const store = stores.find((s) => s.id === storeId);
     return store?.name || 'Unknown Store';
   };

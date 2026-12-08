@@ -321,7 +321,7 @@ async function applyCategoryPlan(
       (got) => ids.push(...got)
     );
     failed += res.failed;
-    messages.push(...res.messages.map((m) => `Categories: ${m}`));
+    messages.push(...res.messages.map((m) => tx('rest.categories', m)));
     level.forEach((c, i) => {
       const id = ids[i];
       if (id) {
@@ -331,9 +331,7 @@ async function applyCategoryPlan(
     });
   }
   if (failed) {
-    messages.push(
-      `${failed} of ${plan.toCreate.length} categories could not be created; affected products keep their other categories`
-    );
+    messages.push(tx('rest.ofCategoriesCouldNotBe', failed, plan.toCreate.length));
   }
 }
 
@@ -445,8 +443,8 @@ export const emptyResult = (total: number): CopyResult => ({
 
 /** "X of Y failed" style summary line. */
 export function summarizeCopy(r: CopyResult): string {
-  const ok = `${r.created} created, ${r.updated} updated, ${r.skipped} skipped`;
-  return r.failed > 0 ? `${ok}; ${r.failed} of ${r.total} failed` : ok;
+  const ok = tx('rest.createdUpdatedSkipped', r.created, r.updated, r.skipped);
+  return r.failed > 0 ? tx('rest.ofFailed', ok, r.failed, r.total) : ok;
 }
 
 type BatchCall<P> = (b: {
@@ -525,7 +523,7 @@ export async function executeProductCopy(opts: ProductCopyOptions): Promise<Copy
   const { source, target, products, collision, onProgress } = opts;
   const result = emptyResult(products.length);
 
-  onProgress?.('Reading target store...');
+  onProgress?.(tx('rest.readingTargetStore'));
   const loaded = await loadProductTargetContext(target);
   if (!loaded.ok) {
     result.failed = products.length;
@@ -578,7 +576,7 @@ export async function executeProductCopy(opts: ProductCopyOptions): Promise<Copy
     else creates.push({ src: p, payload });
   }
 
-  onProgress?.('Copying products...');
+  onProgress?.(tx('rest.copyingProducts'));
   const createdVariable: Array<{ src: Product; id: number }> = [];
   const newIdBySrc = new Map<number, number>();
   let cursor = 0;
@@ -657,7 +655,7 @@ export async function executeProductCopy(opts: ProductCopyOptions): Promise<Copy
     else {
       const bad =
         batchErrorIds(res.data, 'create').length + batchErrorIds(res.data, 'update').length;
-      if (bad) result.messages.push(`${src.name}: ${bad} of ${vars.data.length} variations failed`);
+      if (bad) result.messages.push(tx('rest.ofVariationsFailed', src.name, bad, vars.data.length));
     }
   };
   for (const { src, id } of createdVariable) await syncVariations(src, id, false);

@@ -44,7 +44,7 @@ import PageHeader from '../components/PageHeader';
 import EmptyState from '../components/EmptyState';
 import BulkGenerateCouponsModal from '../components/BulkGenerateCouponsModal';
 import CopyToStoreModal from '../components/CopyToStoreModal';
-import { tx } from '../utils/i18n';
+import { tx, wordLabel } from '../utils/i18n';
 
 interface CouponStats {
   total: number;
@@ -130,7 +130,7 @@ function CouponsPage(): React.ReactElement {
         }
       } catch (err) {
         toast.showToast(
-          tx('orders.error', err instanceof Error ? err.message : 'Unknown error'),
+          tx('orders.error', err instanceof Error ? err.message : wordLabel('Unknown error')),
           'error'
         );
         setLoadError(err instanceof Error ? err.message : tx('orders.unknownError'));
@@ -237,7 +237,7 @@ function CouponsPage(): React.ReactElement {
       }
     } catch (err) {
       toast.showToast(
-        tx('orders.error', err instanceof Error ? err.message : 'Unknown error'),
+        tx('orders.error', err instanceof Error ? err.message : wordLabel('Unknown error')),
         'error'
       );
       setLoadError(err instanceof Error ? err.message : tx('orders.unknownError'));
@@ -330,7 +330,7 @@ function CouponsPage(): React.ReactElement {
             entityName: result.data.code,
             storeId: currentStore.id ?? null,
             storeName: currentStore.name,
-            details: `Duplicated from "${coupon.code}"`,
+            details: tx('rest.duplicatedFrom', coupon.code),
           });
           toast.showToast(tx('manage.couponDuplicatedSuccessfully'), 'success');
         },
@@ -401,7 +401,7 @@ function CouponsPage(): React.ReactElement {
           entityType: 'coupon',
           storeId: currentStore.id ?? null,
           storeName: currentStore.name,
-          details: `Bulk deleted ${deletedIds.length} coupons`,
+          details: tx('rest.bulkDeletedCoupons', deletedIds.length),
         });
         setSelectedIds(failedIds);
         if (failedIds.length > 0) {
@@ -626,7 +626,7 @@ function CouponsPage(): React.ReactElement {
                       key={h}
                       className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                     >
-                      {h}
+                      {wordLabel(h)}
                     </th>
                   ))}
                 </tr>

@@ -123,6 +123,6 @@ export function buildDiscountOrderParts(
     };
   });
   if (totals.saleDiscountCents <= 0) return { line_items };
-  const name = sale?.type === 'percent' ? `Отстъпка ${sale.value}%` : tx('pos.discount');
+  const name = sale?.type === 'percent' ? tx('rest.discount', sale.value) : tx('pos.discount');
   return { line_items, fee_lines: [{ name, total: '-' + money(totals.saleDiscountCents) }] };
 }

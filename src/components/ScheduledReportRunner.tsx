@@ -70,7 +70,7 @@ async function runOnce(now: Date): Promise<void> {
   const storeName = useStoreConfig.getState().getCurrentStore()?.name || 'store';
   const day = slot.toISOString().slice(0, 10);
   const name = `${cfg.reportType}-${storeName.replace(/[^\w]+/g, '_')}-${day}.${cfg.format}`;
-  const title = cfg.reportType === 'pos-daily' ? 'POS daily report' : 'Sales summary';
+  const title = cfg.reportType === 'pos-daily' ? 'POS daily report' : tx('rest.salesSummary');
 
   let data: string | Uint8Array;
   if (cfg.format === 'csv') {

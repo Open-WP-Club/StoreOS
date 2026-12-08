@@ -158,7 +158,7 @@ const initDB = async (): Promise<IDBDatabase> => {
       const isCorrupted =
         error?.name === 'UnknownError' ||
         error?.message?.includes('backing store') ||
-        error?.message?.includes('Internal error');
+        error?.message?.includes(tx('rest.internalError'));
 
       // Only attempt recovery once
       if (isCorrupted && initAttempts < MAX_INIT_ATTEMPTS) {

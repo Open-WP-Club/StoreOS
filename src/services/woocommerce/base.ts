@@ -99,7 +99,7 @@ export class WooCommerceServiceBase {
   }
 
   protected getErrorMessage(error: WooCommerceApiError): string {
-    return error.response?.data?.message || error.message || 'Unknown error';
+    return error.response?.data?.message || error.message || tx('orders.unknownError');
   }
 
   /** Map any thrown API error to an ApiErrorResponse with a typed `code` the UI can branch on. */

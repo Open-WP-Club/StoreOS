@@ -1,3 +1,4 @@
+import { tx } from './i18n';
 import { useMemo } from 'react';
 import useOffline from '../stores/offlineStore';
 import type {
@@ -273,7 +274,7 @@ export function usePlaceholders<K extends Kind>(
 }
 
 type Outcome = { queued: true; success: false } | { queued: false; success: false; error: string };
-const SYNCED = 'This item has already synced. Refresh and retry.';
+const SYNCED = (): string => tx('rest.thisItemHasAlreadySynced');
 
 const findCreate = (kind: Kind, id: unknown, storeId: string): PendingOperation | undefined =>
   useOffline
@@ -325,7 +326,7 @@ export function mutatePlaceholder(
   const id = stock ? (data.productId ?? data.id) : data.id;
   if (!kind || !isPlaceholderId(id)) return null;
   const create = findCreate(kind, id, storeId);
-  if (!create) return { queued: false, success: false, error: SYNCED };
+  if (!create) return { queued: false, success: false, error: SYNCED() };
   if (type === (KINDS[kind] as KindDef).delete)
     useOffline.getState().removePendingOperation(create.id);
   else if (stock) {
@@ -363,7 +364,7 @@ export function interceptBatch(
 
   const targets = [...phUpdates.map((u) => u.id), ...phDeletes];
   const creates = targets.map((id) => findCreate(kind, id, storeId));
-  if (creates.some((c) => !c)) return { error: SYNCED };
+  if (creates.some((c) => !c)) return { error: SYNCED() };
 
   phUpdates.forEach((u) => mergeInto(findCreate(kind, u.id, storeId)!, u));
   phDeletes.forEach((id) =>

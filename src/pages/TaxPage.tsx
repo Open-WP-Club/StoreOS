@@ -171,7 +171,7 @@ function TaxPage(): React.ReactElement {
       () =>
         editingRateId ? service.updateTaxRate(editingRateId, data) : service.createTaxRate(data),
       (msg) => showToast(msg, 'error'),
-      'Failed to save tax rate',
+      tx('rest.failedToSaveTaxRate'),
       loadedRates as unknown as Record<string, unknown>[]
     );
     if (res.queued || res.success) {
@@ -204,7 +204,7 @@ function TaxPage(): React.ReactElement {
       currentStore!.id,
       () => service.createTaxClass({ name: newClassName }),
       (msg) => showToast(msg, 'error'),
-      'Failed to create tax class'
+      tx('rest.failedToCreateTaxClass')
     );
     if (res.queued || res.success) {
       if (res.success) {
@@ -231,7 +231,7 @@ function TaxPage(): React.ReactElement {
         currentStore!.id,
         () => service.deleteTaxRate(id),
         (msg) => showToast(msg, 'error'),
-        'Failed to delete'
+        tx('rest.failedToDelete')
       );
       queued = res.queued;
       if (res.queued) setTaxRates((prev) => prev.filter((r) => r.id !== id));
@@ -245,7 +245,7 @@ function TaxPage(): React.ReactElement {
         currentStore!.id,
         () => service.deleteTaxClass(slug),
         (msg) => showToast(msg, 'error'),
-        'Failed to delete'
+        tx('rest.failedToDelete')
       );
       queued = res.queued;
       if (res.queued) setTaxClasses((prev) => prev.filter((c) => c.slug !== slug));

@@ -30,7 +30,7 @@ interface SearchCategory {
  * GlobalSearch - Universal search across products, orders, and customers
  */
 function GlobalSearch({
-  placeholder = 'Search products, orders, customers... (⌘K)',
+  placeholder = tx('rest.searchProductsOrdersCustomersK'),
   compact = false,
 }: GlobalSearchProps): React.ReactElement {
   const navigate = useNavigate();

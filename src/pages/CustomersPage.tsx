@@ -1,4 +1,4 @@
-import { statusLabel } from '../utils/i18n';
+import { statusLabel, wordLabel } from '../utils/i18n';
 import React, {
   useEffect,
   useState,
@@ -151,7 +151,7 @@ function CustomersPage(): React.ReactElement {
         }
       } catch (err) {
         showToast(
-          tx('orders.error', err instanceof Error ? err.message : 'Unknown error'),
+          tx('orders.error', err instanceof Error ? err.message : wordLabel('Unknown error')),
           'error'
         );
         setLoadError(err instanceof Error ? err.message : tx('orders.unknownError'));
@@ -272,7 +272,10 @@ function CustomersPage(): React.ReactElement {
         setLoadError(result.error || tx('manage.failedToRefreshCustomers'));
       }
     } catch (err) {
-      showToast(tx('orders.error', err instanceof Error ? err.message : 'Unknown error'), 'error');
+      showToast(
+        tx('orders.error', err instanceof Error ? err.message : wordLabel('Unknown error')),
+        'error'
+      );
       setLoadError(err instanceof Error ? err.message : tx('orders.unknownError'));
     } finally {
       setLoading(false);
@@ -493,7 +496,7 @@ function CustomersPage(): React.ReactElement {
               }}
               className={`chip ${segmentFilter === s ? 'chip-active' : ''}`}
             >
-              {s || tx('manage.allSegments')}
+              {s ? wordLabel(s) : tx('manage.allSegments')}
             </button>
           ))}
         </div>

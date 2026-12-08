@@ -167,7 +167,7 @@ function validate(field: ImportField, v: string): string | null {
     case 'regular_price':
     case 'sale_price':
     case 'cost':
-      return isMoney(v) ? null : `${field} must be a non-negative number (got "${v}")`;
+      return isMoney(v) ? null : tx('rest.mustBeANonNegative', field, v);
     case 'stock_quantity':
       return /^-?\d+$/.test(v) ? null : `stock_quantity must be an integer (got "${v}")`;
     case 'stock_status':

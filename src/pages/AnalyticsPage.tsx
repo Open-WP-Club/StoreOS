@@ -11,7 +11,7 @@ import AnalyticsRevenueCards from '../components/analytics/AnalyticsRevenueCards
 import AnalyticsTopProducts from '../components/analytics/AnalyticsTopProducts';
 import { useAnalyticsData } from '../hooks/useAnalyticsData';
 import { Calendar } from 'lucide-react';
-import { tx, enSuffix } from '../utils/i18n';
+import { tx, enSuffix, wordLabel } from '../utils/i18n';
 
 const AnalyticsPage: React.FC = () => {
   const getCachedData = useCache((state) => state.getCachedData);
@@ -37,13 +37,13 @@ const AnalyticsPage: React.FC = () => {
   const formatCurrency = (amount: number) => formatCurrencyUtil(amount, currencyCode);
 
   const formatLastUpdated = (date: Date | null): string => {
-    if (!date) return 'Never';
+    if (!date) return wordLabel('Never');
     // Relative "time ago" display - freshness only needs to be approximately
     // correct and updates whenever the component next re-renders.
     // eslint-disable-next-line react-hooks/purity
     const diffMs = Date.now() - date.getTime();
     const diffMins = Math.floor(diffMs / 60000);
-    if (diffMins < 1) return 'Just now';
+    if (diffMins < 1) return tx('rest.justNow');
     if (diffMins < 60) return tx('misc.minuteAgo', diffMins, enSuffix(diffMins > 1 ? 's' : ''));
     const diffHours = Math.floor(diffMins / 60);
     if (diffHours < 24) return tx('misc.hourAgo', diffHours, enSuffix(diffHours > 1 ? 's' : ''));
@@ -141,7 +141,7 @@ const AnalyticsPage: React.FC = () => {
   };
 
   const stockChartData = {
-    labels: ['In Stock', 'Low Stock', 'Out of Stock'],
+    labels: [wordLabel('In Stock'), wordLabel('Low Stock'), wordLabel('Out of Stock')],
     datasets: [
       {
         data: [stats.products.inStock, stats.products.lowStock, stats.products.outOfStock],

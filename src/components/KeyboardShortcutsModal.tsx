@@ -2,7 +2,7 @@ import React from 'react';
 import { X, Keyboard } from 'lucide-react';
 import { useIsMac } from '../hooks/useKeyboardShortcut';
 import Modal from './Modal';
-import { tx } from '../utils/i18n';
+import { tx, wordLabel } from '../utils/i18n';
 
 interface ShortcutEntry {
   keys: string[];
@@ -143,7 +143,7 @@ function KeyboardShortcutsModal({
         {SHORTCUT_CATEGORIES.map(({ category, shortcuts }) => (
           <div key={category} className="px-5 py-3">
             <div className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
-              {category}
+              {wordLabel(category)}
             </div>
             <ul className="space-y-2">
               {shortcuts.map(({ keys, description }) => (

@@ -24,7 +24,7 @@ import type {
   WooCommerceShippingZone,
   WooCommerceWebhook,
 } from '../services/woocommerce/admin';
-import { tx } from '../utils/i18n';
+import { tx, wordLabel } from '../utils/i18n';
 
 type HealthStatus = 'good' | 'warning' | 'error';
 
@@ -187,13 +187,13 @@ function StoreHealthPage(): ReactElement | null {
       label: tx('manage.wordpressVersion'),
       value: env.wp_version,
       status: getWpVersionStatus(env.wp_version),
-      detail: parseFloat(env.wp_version) < 6.0 ? 'Update recommended' : undefined,
+      detail: parseFloat(env.wp_version) < 6.0 ? tx('rest.updateRecommended') : undefined,
     },
     {
       label: tx('manage.woocommerceVersion'),
       value: env.wc_version,
       status: getWcVersionStatus(env.wc_version),
-      detail: parseFloat(env.wc_version) < 7.0 ? 'Update recommended' : undefined,
+      detail: parseFloat(env.wc_version) < 7.0 ? tx('rest.updateRecommended') : undefined,
     },
     {
       label: tx('manage.phpVersion'),
@@ -216,28 +216,28 @@ function StoreHealthPage(): ReactElement | null {
           : env.wp_memory_limit >= 134217728
             ? 'warning'
             : 'error',
-      detail: env.wp_memory_limit < 134217728 ? 'Increase to at least 256MB' : undefined,
+      detail: env.wp_memory_limit < 134217728 ? tx('rest.increaseToAtLeast256mb') : undefined,
     },
     {
       label: tx('manage.debugMode'),
-      value: env.wp_debug_mode ? 'Enabled' : 'Disabled',
+      value: env.wp_debug_mode ? wordLabel('Enabled') : wordLabel('Disabled'),
       status: env.wp_debug_mode ? 'warning' : 'good',
-      detail: env.wp_debug_mode ? 'Should be disabled in production' : undefined,
+      detail: env.wp_debug_mode ? tx('rest.shouldBeDisabledInProduction') : undefined,
     },
     {
       label: tx('manage.wpCron'),
-      value: env.wp_cron ? 'Enabled' : 'Disabled',
+      value: env.wp_cron ? wordLabel('Enabled') : wordLabel('Disabled'),
       status: env.wp_cron ? 'good' : 'warning',
-      detail: !env.wp_cron ? 'Scheduled tasks may not run' : undefined,
+      detail: !env.wp_cron ? tx('rest.scheduledTasksMayNotRun') : undefined,
     },
     {
       label: tx('manage.curlEnabled'),
-      value: env.fsockopen_or_curl_enabled ? 'Yes' : 'No',
+      value: env.fsockopen_or_curl_enabled ? wordLabel('Yes') : wordLabel('No'),
       status: env.fsockopen_or_curl_enabled ? 'good' : 'error',
     },
     {
       label: tx('manage.multisite'),
-      value: env.wp_multisite ? 'Yes' : 'No',
+      value: env.wp_multisite ? wordLabel('Yes') : wordLabel('No'),
       status: 'good',
     },
   ];
@@ -245,13 +245,13 @@ function StoreHealthPage(): ReactElement | null {
   const securityChecks: HealthCheck[] = [
     {
       label: tx('manage.forceSsl'),
-      value: settings.force_ssl ? 'Enabled' : 'Disabled',
+      value: settings.force_ssl ? wordLabel('Enabled') : wordLabel('Disabled'),
       status: settings.force_ssl ? 'good' : 'warning',
       detail: !settings.force_ssl ? 'HTTPS recommended for security' : undefined,
     },
     {
       label: tx('manage.restApi'),
-      value: settings.api_enabled ? 'Enabled' : 'Disabled',
+      value: settings.api_enabled ? wordLabel('Enabled') : wordLabel('Disabled'),
       status: settings.api_enabled ? 'good' : 'error',
       detail: !settings.api_enabled ? 'API must be enabled for this app' : undefined,
     },
@@ -267,10 +267,10 @@ function StoreHealthPage(): ReactElement | null {
 
   const overallLabel =
     overallStatus === 'good'
-      ? 'All systems operational'
+      ? tx('rest.allSystemsOperational')
       : overallStatus === 'warning'
-        ? 'Some items need attention'
-        : 'Critical issues detected';
+        ? tx('rest.someItemsNeedAttention')
+        : tx('rest.criticalIssuesDetected');
 
   return (
     <div>
@@ -381,7 +381,10 @@ function StoreHealthPage(): ReactElement | null {
           <div className="divide-y divide-gray-100 dark:divide-gray-700">
             <InfoRow label={tx('products.name2')} value={theme.name} />
             <InfoRow label={tx('manage.version')} value={theme.version} />
-            <InfoRow label={tx('manage.childTheme')} value={theme.is_child_theme ? 'Yes' : 'No'} />
+            <InfoRow
+              label={tx('manage.childTheme')}
+              value={theme.is_child_theme ? wordLabel('Yes') : wordLabel('No')}
+            />
             <div className="px-5 py-3 flex items-center justify-between">
               <span className="text-sm text-gray-600 dark:text-gray-400">
                 {tx('manage.woocommerceSupport')}
@@ -432,7 +435,7 @@ function StoreHealthPage(): ReactElement | null {
                   integrations.gateways
                     .filter((g) => g.enabled)
                     .map((g) => g.title)
-                    .join(', ') || 'None enabled'
+                    .join(', ') || tx('rest.noneEnabled')
                 }
               />
               <InfoRow
@@ -443,8 +446,12 @@ function StoreHealthPage(): ReactElement | null {
                 label={tx('manage.webhooks')}
                 value={
                   integrations.webhooks.length === 0
-                    ? 'None'
-                    : `${integrations.webhooks.filter((w) => w.status === 'active').length} active / ${integrations.webhooks.length} total`
+                    ? wordLabel('None')
+                    : tx(
+                        'rest.activeTotal',
+                        integrations.webhooks.filter((w) => w.status === 'active').length,
+                        integrations.webhooks.length
+                      )
                 }
               />
             </div>

@@ -139,7 +139,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
             error: null,
           };
         } catch (err) {
-          const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+          const errorMessage = err instanceof Error ? err.message : tx('orders.unknownError');
           return {
             store,
             orders: [],
@@ -171,7 +171,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
 
       setAllOrders(combinedOrders);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+      const errorMessage = err instanceof Error ? err.message : tx('orders.unknownError');
       setError(tx('manage.errorLoadingStoresData', errorMessage));
     } finally {
       setLoading(false);
@@ -249,7 +249,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
       });
       if (res.queued) applyLocal();
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+      const errorMessage = err instanceof Error ? err.message : tx('orders.unknownError');
       showToast(tx('manage.failedToUpdateOrderStatus', errorMessage), 'error');
     }
   };

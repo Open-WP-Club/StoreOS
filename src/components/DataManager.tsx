@@ -14,7 +14,7 @@ import type { NotificationType } from '../stores/notificationStore';
 
 import type { OrderCelebrationData } from '../stores/notificationStore';
 import { isStaleStore } from '../stores/cache/staleStore';
-import { tx } from '../utils/i18n';
+import { tx, wordLabel } from '../utils/i18n';
 
 function sendNotification(
   type: NotificationType,
@@ -56,7 +56,8 @@ function notifyLowStockCrossings(products: WooCommerceProduct[], storeId: string
   );
   alertedLowStock.set(storeId, next);
   const body = lowStockMessage(crossed);
-  if (body) sendNotification('low_stock', 'Low Stock Alert', body, '/inventory', storeId);
+  if (body)
+    sendNotification('low_stock', wordLabel('Low Stock Alert'), body, '/inventory', storeId);
 }
 
 interface LoadingRefState {
@@ -86,13 +87,13 @@ function detectNewOrders(
         const notifBody =
           newOrders.length === 1
             ? `Order #${first.id} — ${first.billing?.first_name || ''} ${first.billing?.last_name || ''}`
-            : `${newOrders.length} new orders received`;
+            : tx('rest.newOrdersReceived', newOrders.length);
         const customerName =
           newOrders.length === 1
             ? `${first.billing?.first_name || ''} ${first.billing?.last_name || ''}`.trim() ||
               undefined
             : undefined;
-        sendNotification('new_order', 'New Order', notifBody, '/orders', storeId, {
+        sendNotification('new_order', wordLabel('New Order'), notifBody, '/orders', storeId, {
           orderCount: newOrders.length,
           orderId: newOrders.length === 1 ? first.id : undefined,
           orderTotal: newOrders.length === 1 ? first.total : undefined,
@@ -104,9 +105,15 @@ function detectNewOrders(
         if (failedOrders.length > 0) {
           const failedBody =
             failedOrders.length === 1
-              ? `Order #${failedOrders[0]!.id} payment failed`
-              : `${failedOrders.length} orders with failed payments`;
-          sendNotification('failed_payment', 'Failed Payment', failedBody, '/orders', storeId);
+              ? tx('rest.orderPaymentFailed', failedOrders[0]!.id)
+              : tx('rest.ordersWithFailedPayments', failedOrders.length);
+          sendNotification(
+            'failed_payment',
+            wordLabel('Failed Payment'),
+            failedBody,
+            '/orders',
+            storeId
+          );
         }
       }
     }
@@ -310,7 +317,7 @@ function DataManager(): null {
           await useCache.getState().saveOrdersSync(currentStore.id, ordersSyncRef.current);
         }
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Unknown error';
+        const message = err instanceof Error ? err.message : tx('orders.unknownError');
         if (stale()) return;
         useSettings.getState().setLoadError('orders', {
           storeId: currentStore.id,
@@ -439,7 +446,7 @@ function DataManager(): null {
           notifyLowStockCrossings(result.data as WooCommerceProduct[], currentStore.id);
         }
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Unknown error';
+        const message = err instanceof Error ? err.message : tx('orders.unknownError');
         if (stale()) return;
         useSettings.getState().setLoadError('products', {
           storeId: currentStore.id,

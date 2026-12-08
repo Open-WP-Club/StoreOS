@@ -20,7 +20,7 @@ import {
 import ExportMenu from '../components/ExportMenu';
 import { useReportExport } from '../hooks/useReportExport';
 import type { Order } from '../types';
-import { tx } from '../utils/i18n';
+import { tx, wordLabel } from '../utils/i18n';
 
 interface DailyOrderData {
   date: string;
@@ -242,11 +242,11 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
 
   const formatProcessingTime = (hours: number): string => {
     if (hours < 1) {
-      return `${Math.round(hours * 60)} minutes`;
+      return tx('rest.minutes', Math.round(hours * 60));
     } else if (hours < 24) {
-      return `${hours.toFixed(1)} hours`;
+      return tx('rest.hours', hours.toFixed(1));
     } else {
-      return `${(hours / 24).toFixed(1)} days`;
+      return tx('rest.days', (hours / 24).toFixed(1));
     }
   };
 
@@ -341,7 +341,7 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
   })) as Record<string, unknown>[];
 
   const { handleExportCSV, handleExportPDF, handlePrint } = useReportExport({
-    reportName: 'Order Analytics',
+    reportName: wordLabel('Order Analytics'),
     filenamePrefix: 'order-analytics',
     timeRange: timeRangeLabel,
     summaryMetrics: [

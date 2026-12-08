@@ -40,13 +40,13 @@ export default function ProductEditSeoTab({
   const displayUrl = productUrl.length > 60 ? productUrl.slice(0, 57) + '...' : productUrl;
 
   // SERP preview values — use product name/description as fallbacks
-  const serpTitle = truncate(formData.name || 'Product name', 60);
+  const serpTitle = truncate(formData.name || tx('rest.productName'), 60);
   const serpDesc = truncate(
     formData.short_description
       ? formData.short_description.replace(/<[^>]+>/g, '').trim()
       : formData.description
         ? formData.description.replace(/<[^>]+>/g, '').trim()
-        : 'Product description will appear here.',
+        : tx('rest.productDescriptionWillAppearHere'),
     160
   );
 

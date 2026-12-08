@@ -34,7 +34,7 @@ import type {
 } from '../types';
 import { EMPTY_ARRAY } from '../constants';
 import Modal from './Modal';
-import { tx } from '../utils/i18n';
+import { tx, wordLabel } from '../utils/i18n';
 
 interface CommandAction {
   id: string;
@@ -316,7 +316,7 @@ function CommandPalette(): React.ReactElement | null {
         id: 'action-export',
         icon: Download,
         label: tx('common.exportCurrentView'),
-        sublabel: 'Export data from current page',
+        sublabel: tx('rest.exportDataFromCurrentPage'),
         action: () => {
           // Trigger export based on current page
           const path = location.pathname;
@@ -338,7 +338,7 @@ function CommandPalette(): React.ReactElement | null {
         id: `view-${p.id}`,
         icon: Bookmark,
         label: tx('common.view', p.name),
-        sublabel: `Saved ${p.type} view`,
+        sublabel: tx('rest.savedView', p.type),
         action: () => {
           navigate(`/${p.type}?view=${encodeURIComponent(p.id)}`);
           setIsOpen(false);
@@ -575,7 +575,7 @@ function CommandPalette(): React.ReactElement | null {
           Object.entries(groupedResults).map(([category, items]) => (
             <div key={category}>
               <div className="px-4 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase bg-gray-50 dark:bg-gray-700/50">
-                {category}
+                {wordLabel(category)}
               </div>
               {items.map((item) => {
                 const globalIndex = allResults.indexOf(item);

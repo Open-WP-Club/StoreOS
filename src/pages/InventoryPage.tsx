@@ -282,7 +282,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
         entityType: 'product',
         storeId: currentStore?.id ?? null,
         storeName: currentStore?.name,
-        details: `Bulk deleted ${deletedIds.length} products`,
+        details: tx('rest.bulkDeletedProducts', deletedIds.length),
       });
     };
     const res = await offlineMutate({
@@ -362,13 +362,13 @@ const InventoryPage: React.FC = (): React.ReactElement => {
           entityType: 'product',
           storeId: currentStore?.id ?? null,
           storeName: currentStore?.name,
-          details: `Bulk updated ${updates.length} products`,
+          details: tx('rest.bulkUpdatedProducts', updates.length),
         });
         setSelectedProductIds([]);
         const saveMsg =
           failedIds.length > 0
-            ? `${failedIds.length} of ${updates.length} products failed to update`
-            : `Successfully updated ${updates.length} products`;
+            ? tx('products.ofProductsFailedToUpdate', failedIds.length, updates.length)
+            : tx('products.successfullyUpdatedProducts', updates.length);
         showToast(saveMsg, failedIds.length > 0 ? 'warning' : 'success', 5000, {
           label: tx('orders.undo'),
           onClick: async () => {

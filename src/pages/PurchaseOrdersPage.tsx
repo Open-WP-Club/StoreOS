@@ -1,4 +1,4 @@
-import { statusLabel } from '../utils/i18n';
+import { statusLabel, wordLabel } from '../utils/i18n';
 import React, { useState } from 'react';
 import {} from 'lucide-react';
 import { useStoreConfig, useCache } from '../stores';
@@ -195,7 +195,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
               const s = data.suppliers.find((x) => x.id === newPoSupplier);
               const o = actions.addOrder(storeId, {
                 supplierId: s?.id ?? null,
-                supplierName: s?.name ?? 'Unassigned',
+                supplierName: s?.name ?? wordLabel('Unassigned'),
                 lines: [],
               });
               setOpenId(o.id);

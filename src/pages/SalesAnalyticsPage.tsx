@@ -23,7 +23,7 @@ import TopSellingDays from '../components/TopSellingDays';
 import OrderFunnel from '../components/OrderFunnel';
 import type { Order, Product } from '../types';
 import { EMPTY_ARRAY } from '../constants';
-import { tx } from '../utils/i18n';
+import { tx, wordLabel } from '../utils/i18n';
 
 interface DailySalesData {
   date: string;
@@ -389,7 +389,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
   );
 
   const { handleExportCSV, handleExportPDF, handlePrint } = useReportExport({
-    reportName: 'Sales Analytics',
+    reportName: wordLabel('Sales Analytics'),
     filenamePrefix: 'sales-analytics',
     timeRange: timeRangeLabel,
     summaryMetrics: [

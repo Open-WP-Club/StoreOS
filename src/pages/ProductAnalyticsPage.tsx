@@ -20,7 +20,7 @@ import {
 import ExportMenu from '../components/ExportMenu';
 import { useReportExport } from '../hooks/useReportExport';
 import type { Order, Product, OrderLineItem } from '../types';
-import { tx } from '../utils/i18n';
+import { tx, wordLabel } from '../utils/i18n';
 
 interface ProductPerformance {
   id: number;
@@ -225,7 +225,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
 
   // Chart data
   const stockDistributionData = {
-    labels: Object.keys(productData.stockDistribution),
+    labels: Object.keys(productData.stockDistribution).map(wordLabel),
     datasets: [
       {
         data: Object.values(productData.stockDistribution),
@@ -288,7 +288,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
   );
 
   const { handleExportCSV, handleExportPDF, handlePrint } = useReportExport({
-    reportName: 'Product Analytics',
+    reportName: wordLabel('Product Analytics'),
     filenamePrefix: 'product-analytics',
     timeRange: timeRangeLabel,
     summaryMetrics: [

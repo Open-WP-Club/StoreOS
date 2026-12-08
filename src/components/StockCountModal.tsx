@@ -2,7 +2,7 @@ import { useState, type ReactElement } from 'react';
 import Modal from './Modal';
 import { countDifferences, findProductByCode } from '../utils/barcodeScanner';
 import type { Product } from '../types';
-import { tx, enSuffix } from '../utils/i18n';
+import { tx, enSuffix, wordLabel } from '../utils/i18n';
 
 interface StockCountModalProps {
   products: Product[];
@@ -114,7 +114,7 @@ export default function StockCountModal({
                       <input
                         type="number"
                         min="0"
-                        aria-label={`${receive ? 'Received' : 'Counted'} ${r.product.name}`}
+                        aria-label={`${receive ? wordLabel('Received') : wordLabel('Counted')} ${r.product.name}`}
                         value={counts[r.product.id] ?? ''}
                         onChange={(e) =>
                           setCounts((c) => ({ ...c, [r.product.id]: e.target.value }))

@@ -200,7 +200,7 @@ function CategoriesPage(): React.ReactElement {
           ? service.updateProductCategory(editingId, data)
           : service.createProductCategory(data),
       (msg) => showToast(msg, 'error'),
-      'Failed to save category',
+      tx('rest.failedToSaveCategory'),
       loadedCategories as unknown as Record<string, unknown>[]
     );
 
@@ -236,7 +236,7 @@ function CategoriesPage(): React.ReactElement {
       currentStore!.id,
       () => service.deleteProductCategory(id),
       (msg) => showToast(msg, 'error'),
-      'Failed to delete category'
+      tx('rest.failedToDeleteCategory')
     );
     if (res.queued) setCategories((prev) => prev.filter((c) => c.id !== id));
     if (res.queued || res.success) {

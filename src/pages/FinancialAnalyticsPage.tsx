@@ -12,7 +12,7 @@ import ExportMenu from '../components/ExportMenu';
 import { useReportExport } from '../hooks/useReportExport';
 import type { Order, Product } from '../types';
 import useAppSettings from '../stores/appSettingsStore';
-import { t } from '../utils/i18n';
+import { t, wordLabel } from '../utils/i18n';
 import {
   computeProfit,
   ordersWithRefunds,
@@ -334,16 +334,16 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
   );
 
   const financialSummaryData = [
-    { metric: 'Gross Revenue', amount: formatCurrency(financialData.totalRevenue) },
-    { metric: 'Net Revenue', amount: formatCurrency(financialData.netRevenue) },
-    { metric: 'Shipping', amount: formatCurrency(financialData.shipping) },
-    { metric: 'Taxes', amount: formatCurrency(financialData.taxes) },
-    { metric: 'Discounts', amount: formatCurrency(financialData.discounts) },
-    { metric: 'Refunds', amount: formatCurrency(financialData.refunds) },
+    { metric: wordLabel('Gross Revenue'), amount: formatCurrency(financialData.totalRevenue) },
+    { metric: wordLabel('Net Revenue'), amount: formatCurrency(financialData.netRevenue) },
+    { metric: wordLabel('Shipping'), amount: formatCurrency(financialData.shipping) },
+    { metric: wordLabel('Taxes'), amount: formatCurrency(financialData.taxes) },
+    { metric: wordLabel('Discounts'), amount: formatCurrency(financialData.discounts) },
+    { metric: wordLabel('Refunds'), amount: formatCurrency(financialData.refunds) },
   ] as Record<string, unknown>[];
 
   const { handleExportCSV, handleExportPDF, handlePrint } = useReportExport({
-    reportName: 'Financial Analytics',
+    reportName: wordLabel('Financial Analytics'),
     filenamePrefix: 'financial-analytics',
     timeRange: timeRangeLabel,
     summaryMetrics: [
@@ -527,10 +527,10 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
           )}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             {[
-              ['Revenue', formatCurrency(profit.revenue)],
+              [wordLabel('Revenue'), formatCurrency(profit.revenue)],
               ['COGS', formatCurrency(profit.cogs)],
-              ['Gross Profit', formatCurrency(profit.grossProfit)],
-              ['Margin', profit.margin === null ? '-' : `${profit.margin.toFixed(1)}%`],
+              [wordLabel('Gross Profit'), formatCurrency(profit.grossProfit)],
+              [wordLabel('Margin'), profit.margin === null ? '-' : `${profit.margin.toFixed(1)}%`],
             ].map(([label, value]) => (
               <div key={label}>
                 <div className="text-sm text-gray-500 dark:text-gray-400">{label}</div>

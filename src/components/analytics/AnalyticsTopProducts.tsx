@@ -1,6 +1,6 @@
 import React from 'react';
 import type { TopProduct } from '../../hooks/useAnalyticsData';
-import { tx } from '../../utils/i18n';
+import { tx, wordLabel } from '../../utils/i18n';
 
 interface AnalyticsTopProductsProps {
   products: TopProduct[];
@@ -33,7 +33,7 @@ function AnalyticsTopProducts({
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                   >
-                    {h}
+                    {wordLabel(h)}
                   </th>
                 ))}
               </tr>

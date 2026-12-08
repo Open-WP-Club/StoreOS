@@ -1,4 +1,5 @@
 import type { WooCommerceMetaData } from '../types';
+import { tx } from './i18n';
 
 export const TRACKING_META_KEY = '_storeos_tracking';
 /** wc-shipment-tracking plugin meta shape */
@@ -30,5 +31,5 @@ export function buildTrackingMeta(
 }
 
 export function trackingNote(number: string, carrier: string): string {
-  return `Поръчката е изпратена${carrier ? ` с ${carrier}` : ''}. Номер за проследяване: ${number}`;
+  return tx('rest.yourOrderHasBeenShipped', carrier ? tx('misc.withCarrier', carrier) : '', number);
 }

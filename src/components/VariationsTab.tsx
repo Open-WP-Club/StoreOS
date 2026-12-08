@@ -178,7 +178,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
           delete next[variation.id];
           return next;
         });
-        if (res.success) showMessage('Variation updated', 'success');
+        if (res.success) showMessage(tx('rest.variationUpdated'), 'success');
       }
       setSaving(false);
     },
@@ -197,11 +197,11 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
         storeConfig.id,
         () => service.deleteProductVariation(product.id, variationId),
         (msg) => showMessage(msg, 'error'),
-        'Delete failed'
+        tx('rest.deleteFailed')
       );
       if (res.queued || res.success) {
         setVariations((prev) => prev.filter((v) => v.id !== variationId));
-        if (res.success) showMessage('Variation deleted', 'success');
+        if (res.success) showMessage(tx('rest.variationDeleted'), 'success');
       }
       setDeletingId(null);
     },
@@ -213,7 +213,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
     // Validate at least one attribute selected
     const hasAttrs = addForm.attributes.some((a) => a.option !== '');
     if (!hasAttrs) {
-      showMessage('Select at least one attribute option', 'error');
+      showMessage(tx('rest.selectAtLeastOneAttribute'), 'error');
       return;
     }
 
@@ -246,7 +246,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
       if (created) setVariations((prev) => [...prev, created as ProductVariation]);
       setAddForm(emptyForm(product.attributes));
       setShowAddForm(false);
-      if (res.success) showMessage('Variation created', 'success');
+      if (res.success) showMessage(tx('rest.variationCreated'), 'success');
     }
     setSaving(false);
   }, [addForm, service, product.id, product.attributes, showMessage, mutate, storeConfig.id]);
@@ -256,7 +256,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
     if (variationAttrs.length === 0) return;
     // Batch creates have no idempotency key, so they are not queued offline.
     if (!isOnline) {
-      showMessage('Generating variations requires a connection', 'error');
+      showMessage(tx('rest.generatingVariationsRequiresAConnection'), 'error');
       return;
     }
 
@@ -292,7 +292,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
     });
 
     if (missing.length === 0) {
-      showMessage('All combinations already exist', 'success');
+      showMessage(tx('rest.allCombinationsAlreadyExist'), 'success');
       return;
     }
 
@@ -305,9 +305,9 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
     const result = await service.batchProductVariations(product.id, { create: batchData });
     if (result.success && result.data.create) {
       setVariations((prev) => [...prev, ...result.data.create!]);
-      showMessage(`${result.data.create.length} variations generated`, 'success');
+      showMessage(tx('rest.variationsGenerated', result.data.create.length), 'success');
     } else {
-      showMessage(('error' in result && result.error) || 'Batch create failed', 'error');
+      showMessage(('error' in result && result.error) || tx('rest.batchCreateFailed'), 'error');
     }
     setGenerating(false);
   }, [variationAttrs, variations, service, product.id, showMessage, isOnline]);

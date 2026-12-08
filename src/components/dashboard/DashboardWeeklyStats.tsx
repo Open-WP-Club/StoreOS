@@ -62,7 +62,7 @@ const DashboardWeeklyStats = React.memo(function DashboardWeeklyStats({
       link: '/orders',
       color: 'blue',
       icon: ShoppingCart,
-      ariaLabel: `View all ${stats.totalOrders} orders`,
+      ariaLabel: tx('rest.viewAllOrders', stats.totalOrders),
     },
     {
       title: tx('common.pendingOrders'),
@@ -70,7 +70,7 @@ const DashboardWeeklyStats = React.memo(function DashboardWeeklyStats({
       link: '/orders',
       color: 'yellow',
       icon: Clock,
-      ariaLabel: `View ${stats.pendingOrders} pending orders`,
+      ariaLabel: tx('rest.viewPendingOrders', stats.pendingOrders),
     },
     {
       title: tx('products.totalProducts'),
@@ -78,7 +78,7 @@ const DashboardWeeklyStats = React.memo(function DashboardWeeklyStats({
       link: '/products',
       color: 'green',
       icon: Package,
-      ariaLabel: `View all ${stats.totalProducts} products`,
+      ariaLabel: tx('rest.viewAllProducts', stats.totalProducts),
     },
     {
       title: tx('analytics.lowStockItems'),
@@ -86,7 +86,7 @@ const DashboardWeeklyStats = React.memo(function DashboardWeeklyStats({
       link: '/inventory',
       color: 'red',
       icon: AlertCircle,
-      ariaLabel: `View ${stats.lowStock} low stock items`,
+      ariaLabel: tx('rest.viewLowStockItems', stats.lowStock),
     },
   ];
 

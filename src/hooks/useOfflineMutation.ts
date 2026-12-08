@@ -87,7 +87,7 @@ export function useOfflineMutation() {
         await onSuccess?.(result);
         return { queued: false, success: true };
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Operation failed';
+        const message = err instanceof Error ? err.message : tx('rest.operationFailed');
         onError?.(message);
         return { queued: false, success: false, error: message };
       }
@@ -103,7 +103,7 @@ export function useOfflineMutation() {
       storeId: string,
       call: () => Promise<{ success: boolean; error?: string }>,
       onError?: (error: string) => void,
-      fallback = 'Operation failed',
+      fallback = tx('rest.operationFailed'),
       current?: Record<string, unknown> | Record<string, unknown>[]
     ) =>
       mutate({

@@ -644,3 +644,9 @@ export function englishText(text: string): string {
   }
   return text;
 }
+
+/** Display label for an English value that code also uses as an identifier (category, segment...). */
+export function wordLabel(word: string): string {
+  const key = `word.${word}` as TextKey;
+  return key in areaEn ? tx(key) : word;
+}

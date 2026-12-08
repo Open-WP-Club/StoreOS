@@ -102,7 +102,8 @@ export function renderReceiptHtml(r: Receipt, currencySymbol: string | null = nu
         (l.discount > 0 ? row(tx('pos.discount'), '-' + money(l.discount)) : '')
     )
     .join('');
-  const order = r.orderId === null ? tx('pos.pendingSync') : `Поръчка #${escapeHtml(r.orderId)}`;
+  const order =
+    r.orderId === null ? tx('pos.pendingSync') : tx('rest.order', escapeHtml(r.orderId));
 
   return `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https:; style-src 'unsafe-inline'">
@@ -123,7 +124,7 @@ ${r.logoUrl ? `<img class="logo" src="${escapeHtml(r.logoUrl)}" alt="">` : ''}
 ${r.kind === 'refund' ? tx('pos.divClassCBRefund') : ''}
 <hr>${lines}<hr>
 ${r.discount > 0 ? row(tx('pos.subtotal'), money(r.subtotal)) + row(tx('pos.discount'), '-' + money(r.discount)) : ''}
-${r.vatRate > 0 ? row(`ДДС ${escapeHtml(r.vatRate)}% (вкл.)`, money(r.vat)) : ''}
+${r.vatRate > 0 ? row(tx('rest.vatIncl', escapeHtml(r.vatRate)), money(r.vat)) : ''}
 <div class="row total"><span>ОБЩО</span><span>${money(r.total)}</span></div>
 <hr>
 ${

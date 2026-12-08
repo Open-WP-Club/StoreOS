@@ -29,7 +29,7 @@ interface VariantStyles {
 const ConfirmDialog = memo(function ConfirmDialog({
   isOpen,
   title = 'Confirm Action',
-  message = 'Are you sure you want to proceed?',
+  message = tx('rest.areYouSureYouWant'),
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
   variant = 'danger',

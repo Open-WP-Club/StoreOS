@@ -21,7 +21,7 @@ import ExportMenu from '../components/ExportMenu';
 import { useReportExport } from '../hooks/useReportExport';
 import type { KPIPeriod } from '../hooks/useKPIs';
 import { useTheme } from '../stores';
-import { tx } from '../utils/i18n';
+import { tx, wordLabel } from '../utils/i18n';
 
 const PERIODS: { value: KPIPeriod; label: string }[] = [
   {
@@ -60,63 +60,63 @@ function KPIDashboardPage(): React.ReactElement {
   const kpiTableData = kpis
     ? ([
         {
-          category: 'Revenue',
-          metric: 'Total Revenue',
+          category: wordLabel('Revenue'),
+          metric: wordLabel('Total Revenue'),
           value: formatCurrency(kpis.revenue.totalRevenue.current, currencyCode),
         },
         {
-          category: 'Revenue',
-          metric: 'Avg Order Value',
+          category: wordLabel('Revenue'),
+          metric: wordLabel('Avg Order Value'),
           value: formatCurrency(kpis.revenue.averageOrderValue.current, currencyCode),
         },
         {
-          category: 'Revenue',
-          metric: 'Revenue Growth',
+          category: wordLabel('Revenue'),
+          metric: wordLabel('Revenue Growth'),
           value: `${kpis.revenue.revenueGrowthRate.toFixed(1)}%`,
         },
         {
-          category: 'Customers',
-          metric: 'Repeat Purchase Rate',
+          category: wordLabel('Customers'),
+          metric: wordLabel('Repeat Purchase Rate'),
           value: `${kpis.customer.repeatPurchaseRate.current.toFixed(1)}%`,
         },
         {
-          category: 'Customers',
-          metric: 'Avg Basket Size',
-          value: `${kpis.customer.avgItemsPerOrder.current.toFixed(1)} items`,
+          category: wordLabel('Customers'),
+          metric: wordLabel('Avg Basket Size'),
+          value: tx('pos.items', kpis.customer.avgItemsPerOrder.current.toFixed(1)),
         },
         {
-          category: 'Customers',
-          metric: 'Customer Lifetime Value',
+          category: wordLabel('Customers'),
+          metric: wordLabel('Customer Lifetime Value'),
           value: formatCurrency(kpis.customer.customerLifetimeValue.current, currencyCode),
         },
         {
-          category: 'Operations',
-          metric: 'Refund Rate',
+          category: wordLabel('Operations'),
+          metric: wordLabel('Refund Rate'),
           value: `${kpis.operations.refundRate.current.toFixed(1)}%`,
         },
         {
-          category: 'Operations',
-          metric: 'Completion Rate',
+          category: wordLabel('Operations'),
+          metric: wordLabel('Completion Rate'),
           value: `${kpis.operations.orderCompletionRate.current.toFixed(1)}%`,
         },
         {
-          category: 'Operations',
-          metric: 'Avg Processing Time',
-          value: `${kpis.operations.avgProcessingTimeDays.current.toFixed(1)} days`,
+          category: wordLabel('Operations'),
+          metric: wordLabel('Avg Processing Time'),
+          value: tx('rest.days', kpis.operations.avgProcessingTimeDays.current.toFixed(1)),
         },
         {
-          category: 'Inventory',
-          metric: 'Stock Turnover',
+          category: wordLabel('Inventory'),
+          metric: wordLabel('Stock Turnover'),
           value: kpis.inventory.stockTurnoverRate.current.toFixed(1),
         },
         {
-          category: 'Inventory',
-          metric: 'Inventory Value',
+          category: wordLabel('Inventory'),
+          metric: wordLabel('Inventory Value'),
           value: formatCurrency(kpis.inventory.inventoryValue.current, currencyCode),
         },
         {
-          category: 'Inventory',
-          metric: 'Low Stock Items',
+          category: wordLabel('Inventory'),
+          metric: wordLabel('Low Stock Items'),
           value: String(Math.round(kpis.inventory.lowStockCount.current)),
         },
       ] as Record<string, unknown>[])
@@ -303,7 +303,7 @@ function KPIDashboardPage(): React.ReactElement {
           />
           <KPICard
             label={tx('analytics.avgBasketSize')}
-            value={`${num(kpis.customer.avgItemsPerOrder.current)} items`}
+            value={tx('pos.items', num(kpis.customer.avgItemsPerOrder.current))}
             changePercent={kpis.customer.avgItemsPerOrder.changePercent}
             direction={kpis.customer.avgItemsPerOrder.direction}
             icon={ShoppingCart}
@@ -341,7 +341,7 @@ function KPIDashboardPage(): React.ReactElement {
           />
           <KPICard
             label={tx('analytics.avgProcessingTime2')}
-            value={`${num(kpis.operations.avgProcessingTimeDays.current)} days`}
+            value={tx('rest.days', num(kpis.operations.avgProcessingTimeDays.current))}
             changePercent={kpis.operations.avgProcessingTimeDays.changePercent}
             direction={kpis.operations.avgProcessingTimeDays.direction}
             icon={Clock}

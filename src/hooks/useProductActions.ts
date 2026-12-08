@@ -167,7 +167,7 @@ export function useProductActions(
           entityName: editData.name,
           storeId: currentStore?.id ?? null,
           storeName: currentStore?.name,
-          details: 'Product details updated',
+          details: tx('rest.productDetailsUpdated'),
         });
         showToast(tx('products.productUpdatedSuccessfully'), 'success');
       },
@@ -261,7 +261,7 @@ export function useProductActions(
           entityName: created.name,
           storeId: currentStore?.id ?? null,
           storeName: currentStore?.name,
-          details: `Duplicated from "${product.name}"`,
+          details: tx('rest.duplicatedFrom', product.name),
         });
         showToast(tx('products.productDuplicatedSuccessfullyEditThe'), 'success');
         refreshProducts?.();
@@ -319,7 +319,7 @@ export function useProductActions(
             entityName: data.name,
             storeId: currentStore?.id ?? null,
             storeName: currentStore?.name,
-            details: 'Price updated',
+            details: tx('rest.priceUpdated'),
             changes: {
               regular_price: {
                 from: products.find((p) => p.id === productId)?.regular_price,
@@ -359,7 +359,7 @@ export function useProductActions(
         entityType: 'product',
         storeId: currentStore?.id ?? null,
         storeName: currentStore?.name,
-        details: `Bulk deleted ${deletedIds.length} products`,
+        details: tx('rest.bulkDeletedProducts', deletedIds.length),
       });
     };
     const res = await mutate({
@@ -437,7 +437,7 @@ export function useProductActions(
           entityType: 'product',
           storeId: currentStore?.id ?? null,
           storeName: currentStore?.name,
-          details: `Bulk updated ${updates.length} products`,
+          details: tx('rest.bulkUpdatedProducts', updates.length),
         });
         setSelectedProductIds([]);
         if (failedIds.length > 0) {
