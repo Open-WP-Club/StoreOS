@@ -476,7 +476,7 @@ export function POSCart({
                     value={amountTendered || ''}
                     onChange={(e) => setAmountTendered(parseFloat(e.target.value) || 0)}
                     placeholder="Платена сума"
-                    className="input flex-1 text-lg text-center"
+                    className="input h-auto flex-1 text-lg text-center"
                   />
                   <button
                     onClick={onOpenAmountNumpad}

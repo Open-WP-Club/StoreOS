@@ -287,7 +287,7 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
               placeholder={t('posReturnSearchPlaceholder', language)}
               aria-label={t('posReturnSearchPlaceholder', language)}
-              className={`flex-1 ${inputCls} py-2`}
+              className={'input flex-1'}
             />
             <button
               onClick={handleSearch}
@@ -440,7 +440,7 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Причина (по избор)"
                 aria-label="Причина за връщане"
-                className={`w-full ${inputCls} py-2 mb-3`}
+                className={'input w-full mb-3'}
               />
             </>
           )}
