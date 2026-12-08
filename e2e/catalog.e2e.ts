@@ -51,6 +51,7 @@ test('product clone then delete, quick price edit and inventory stock update', a
   await expect(copy).toBeVisible();
   const id = mock.created.products[0]!.id!;
   await copy.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   await expect.poll(() => mock.find('products', id)).toBeUndefined();
   await expect(copy).toHaveCount(0);
 
