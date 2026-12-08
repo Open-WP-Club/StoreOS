@@ -1,14 +1,10 @@
-import { productMargin } from '../utils/costPrice';
-import type { Product } from '../types';
-
 function MarginCell({
-  product,
+  margin,
   className,
 }: {
-  product: Product;
+  margin: number | null;
   className: string;
 }): React.ReactElement {
-  const margin = productMargin(product);
   return (
     <td
       className={`${className} whitespace-nowrap text-sm ${

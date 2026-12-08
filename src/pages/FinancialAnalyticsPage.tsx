@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { useCache, useTheme } from '../stores';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useCache, useStoreConfig, useTheme } from '../stores';
 import { getCurrencyCode } from '../utils/currency';
 import type { ChartOptions } from 'chart.js';
 import '../utils/chartSetup';
@@ -7,13 +7,19 @@ import { useAnalyticsBase } from '../hooks/useAnalyticsBase';
 import TimeRangeSelect from '../components/analytics/TimeRangeSelect';
 import { formatShortDate as formatDate } from '../utils/dateTime';
 import { Bar, Line, Doughnut } from 'react-chartjs-2';
-import { DollarSign, TrendingUp, PieChart, CreditCard, ArrowUp, ArrowDown } from 'lucide-react';
+import { DollarSign, TrendingUp, CreditCard, ArrowUp, ArrowDown } from 'lucide-react';
 import ExportMenu from '../components/ExportMenu';
 import { useReportExport } from '../hooks/useReportExport';
 import type { Order, Product } from '../types';
 import useAppSettings from '../stores/appSettingsStore';
 import { t } from '../utils/i18n';
-import { computeProfit, refundedAmount, type ProfitReport } from '../utils/profitReport';
+import {
+  computeProfit,
+  ordersWithRefunds,
+  refundedAmount,
+  type ProfitReport,
+} from '../utils/profitReport';
+import { loadRefundDetails } from '../utils/refundDetails';
 
 interface DailyRevenueData {
   date: string;
@@ -35,7 +41,6 @@ interface FinancialData {
   revenueByDay: DailyRevenueData[];
   revenueByMonth: MonthlyRevenueData[];
   revenueByPaymentMethod: Record<string, number>;
-  profitMargin: number;
   averageTransactionValue: number;
   growthRate: number;
   revenueBreakdown: Record<string, number>;
@@ -55,6 +60,8 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
   } = useAnalyticsBase();
   const [profit, setProfit] = useState<ProfitReport | null>(null);
   const language = useAppSettings((state) => state.language);
+  const getCurrentStore = useStoreConfig((state) => state.getCurrentStore);
+  const loadSeq = useRef(0);
   const [financialData, setFinancialData] = useState<FinancialData>({
     totalRevenue: 0,
     netRevenue: 0,
@@ -65,7 +72,6 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
     revenueByDay: [],
     revenueByMonth: [],
     revenueByPaymentMethod: {},
-    profitMargin: 0,
     averageTransactionValue: 0,
     growthRate: 0,
     revenueBreakdown: {},
@@ -187,10 +193,6 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
         Taxes: taxes,
       };
 
-      // Simple profit margin estimate (product revenue - discounts) / total revenue
-      const profitMargin =
-        totalRevenue > 0 ? ((productRevenue - discounts) / totalRevenue) * 100 : 0;
-
       setFinancialData({
         totalRevenue,
         netRevenue,
@@ -201,7 +203,6 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
         revenueByDay,
         revenueByMonth,
         revenueByPaymentMethod: paymentMethodMap,
-        profitMargin,
         averageTransactionValue,
         growthRate,
         revenueBreakdown,
@@ -211,6 +212,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
   );
 
   const loadFinancialAnalytics = useCallback(async (): Promise<void> => {
+    const seq = ++loadSeq.current;
     try {
       const orders = (await getCachedData('orders')) as Order[] | null;
       if (orders) {
@@ -219,13 +221,23 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
         const since = new Date();
         since.setDate(since.getDate() - selectedTimeRange);
         setProfit(computeProfit(orders, products, since));
+        // Show the estimate at once, then replace it with exact refund lines.
+        const refunded = ordersWithRefunds(orders, since);
+        const store = refunded.length ? getCurrentStore() : null;
+        if (store) {
+          setLoading(false);
+          const refunds = await loadRefundDetails(store, refunded);
+          if (seq === loadSeq.current) {
+            setProfit(computeProfit(orders, products, since, refunds));
+          }
+        }
       }
     } catch {
       // Error loading financial analytics - silently handle
     } finally {
       setLoading(false);
     }
-  }, [getCachedData, calculateFinancialMetrics, selectedTimeRange]);
+  }, [getCachedData, getCurrentStore, calculateFinancialMetrics, selectedTimeRange]);
 
   useEffect(() => {
     void Promise.resolve().then(() => loadFinancialAnalytics());
@@ -339,7 +351,15 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
       { label: 'Shipping', value: formatCurrency(financialData.shipping) },
       { label: 'Taxes', value: formatCurrency(financialData.taxes) },
       { label: 'Refunds', value: formatCurrency(financialData.refunds) },
-      { label: 'Profit Margin', value: `${financialData.profitMargin.toFixed(1)}%` },
+      ...(profit
+        ? [
+            { label: 'Gross Profit', value: formatCurrency(profit.grossProfit) },
+            {
+              label: 'Gross Margin',
+              value: profit.margin === null ? '-' : `${profit.margin.toFixed(1)}%`,
+            },
+          ]
+        : []),
     ],
     columns: [
       { key: 'metric', label: 'Metric' },
@@ -380,7 +400,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
       </div>
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
@@ -428,19 +448,6 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
             {formatCurrency(financialData.averageTransactionValue)}
           </div>
           <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">Per completed order</div>
-        </div>
-
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-          <div className="flex items-center justify-between">
-            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Profit Margin
-            </div>
-            <PieChart className="w-5 h-5 text-green-600 dark:text-green-400" />
-          </div>
-          <div className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
-            {financialData.profitMargin.toFixed(1)}%
-          </div>
-          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">Estimated margin</div>
         </div>
       </div>
 
@@ -490,6 +497,14 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
             excl. tax; COGS uses the cost price set on each product.{' '}
             {t('profitRefundNote', language)}
           </p>
+          {profit.estimatedRefunds > 0 && (
+            <p role="status" className="text-sm text-amber-700 dark:text-amber-400 mb-4">
+              {t('profitRefundEstimated', language).replace(
+                '{count}',
+                String(profit.estimatedRefunds)
+              )}
+            </p>
+          )}
           {profit.missingCost > 0 && (
             <p role="status" className="text-sm text-amber-700 dark:text-amber-400 mb-4">
               {t('profitMissingCost', language).replace('{count}', String(profit.missingCost))}

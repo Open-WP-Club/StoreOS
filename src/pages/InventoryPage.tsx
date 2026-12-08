@@ -11,9 +11,10 @@ import { useStoreConfig, useCache, useActivityLog, useSettings } from '../stores
 import WooCommerceService from '../services/woocommerce';
 import { batchErrorIds } from '../utils/batchResult';
 import { formatPrice } from '../utils/currency';
-import useAppSettings from '../stores/appSettingsStore';
-import { t } from '../utils/i18n';
 import MarginCell from '../components/MarginCell';
+import { SortableTh } from '../components/ListViewControls';
+import { useMarginTax } from '../hooks/useMarginTax';
+import { sortItems } from '../utils/listView';
 import { exportToCSV } from '../utils/csvExport';
 import { exportTableToPDF } from '../utils/pdfExport';
 import { useVirtualRows } from '../hooks/useVirtualRows';
@@ -38,7 +39,7 @@ import {
   ScanBarcode,
   PackagePlus,
 } from 'lucide-react';
-import type { Order, Product, StockStatus } from '../types';
+import type { Order, Product, SortState, StockStatus } from '../types';
 import { EMPTY_PRODUCTS } from '../constants';
 import StatCard from '../components/StatCard';
 import PageHeader from '../components/PageHeader';
@@ -63,7 +64,8 @@ const InventoryPage: React.FC = (): React.ReactElement => {
   const logActivity = useActivityLog((state) => state.logActivity);
   const lowStockThreshold = useSettings((state) => state.lowStockThreshold);
   const currentStore = getCurrentStore();
-  const language = useAppSettings((state) => state.language);
+  const { marginOf, marginLabel } = useMarginTax();
+  const [sort, setSort] = useState<SortState | null>(null);
   const { mutate: offlineMutate } = useOfflineMutation();
   const { toasts, showToast, removeToast } = useToast();
 
@@ -159,14 +161,21 @@ const InventoryPage: React.FC = (): React.ReactElement => {
     return filtered;
   };
 
-  const filteredProducts = getFilteredProducts();
+  const filteredProducts = sortItems(getFilteredProducts(), sort, {
+    margin: (p) => marginOf(p) ?? NaN,
+  });
+  const marginColumn = {
+    key: 'margin',
+    label: `${marginLabel} %`,
+    format: (_: unknown, p: unknown) => marginOf(p as Product)?.toFixed(1) ?? '',
+  };
 
   const handleExportCSV = (): void => {
     if (!currentStore) return;
     const columns: Array<{
       key: string;
       label: string;
-      format?: (value: unknown) => string;
+      format?: (value: unknown, item: unknown) => string;
     }> = [
       { key: 'id', label: 'Product ID' },
       { key: 'name', label: 'Product Name' },
@@ -183,6 +192,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
         label: 'Regular Price',
         format: (val: unknown) => formatPrice(val as string | number),
       },
+      marginColumn,
     ];
 
     const filename = `inventory-${currentStore.name}-${new Date().toISOString().split('T')[0] ?? ''}.csv`;
@@ -202,6 +212,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
         label: 'Price',
         format: (val: unknown) => formatPrice(val as string | number),
       },
+      marginColumn,
     ];
 
     exportTableToPDF(filteredProducts as unknown as Record<string, unknown>[], columns, {
@@ -561,12 +572,16 @@ const InventoryPage: React.FC = (): React.ReactElement => {
                   >
                     Price
                   </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
-                  >
-                    {t('margin', language)}
-                  </th>
+                  <SortableTh
+                    label={marginLabel}
+                    sortKey="margin"
+                    sort={sort}
+                    onSort={(next) => {
+                      setSort(next);
+                      setCurrentPage(1);
+                    }}
+                    className="px-6"
+                  />
                   <th
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
@@ -664,7 +679,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
                           {formatPrice(product.price)}
                         </td>
-                        <MarginCell product={product} className="px-6 py-4" />
+                        <MarginCell margin={marginOf(product)} className="px-6 py-4" />
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span
                             className={`px-2 py-1 text-xs font-semibold rounded-full ${

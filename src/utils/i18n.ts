@@ -181,6 +181,8 @@ interface TranslationStrings {
   margin: string;
   profitMissingCost: string;
   profitRefundNote: string;
+  profitRefundEstimated: string;
+  marginTaxUnknown: string;
 
   // Backup & Restore
   backupRestore: string;
@@ -351,7 +353,10 @@ const translations: Record<Language, TranslationStrings> = {
     profitMissingCost:
       'Продадени продукти без въведена себестойност: {count}. Разходът им се брои за 0.',
     profitRefundNote:
-      'Частичните възстановявания намаляват приходите (приблизително), но не и себестойността.',
+      'Възстановяванията намаляват приходите, а върнатите артикули — и себестойността.',
+    profitRefundEstimated:
+      'Поръчки с възстановяване без достъпни детайли: {count}. Приходът им е приблизителен, а себестойността не е намалена.',
+    marginTaxUnknown: 'Марж (цената може да е с ДДС)',
 
     // Backup & Restore
     backupRestore: 'Backup и възстановяване',
@@ -515,7 +520,10 @@ const translations: Record<Language, TranslationStrings> = {
     lowStock: 'Low Stock',
     margin: 'Margin',
     profitMissingCost: 'Sold products with no cost price: {count}. Their cost counts as 0.',
-    profitRefundNote: 'Partial refunds reduce revenue (estimated), but not COGS.',
+    profitRefundNote: 'Refunds reduce revenue, and returned items also reduce COGS.',
+    profitRefundEstimated:
+      'Orders with refunds whose details are unavailable: {count}. Their revenue is estimated and COGS is not reduced.',
+    marginTaxUnknown: 'Margin (price may include tax)',
 
     // Backup & Restore
     backupRestore: 'Backup & Restore',

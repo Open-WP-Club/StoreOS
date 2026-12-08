@@ -90,7 +90,7 @@ describe('FinancialAnalyticsPage', () => {
       expect(screen.getAllByText('Total Revenue').length).toBeGreaterThanOrEqual(1);
       expect(screen.getAllByText('Net Revenue').length).toBeGreaterThanOrEqual(1);
       expect(screen.getByText('Avg. Transaction')).toBeInTheDocument();
-      expect(screen.getByText('Profit Margin')).toBeInTheDocument();
+      expect(screen.queryByText('Profit Margin')).not.toBeInTheDocument();
     });
   });
 

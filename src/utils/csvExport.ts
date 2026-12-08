@@ -32,7 +32,11 @@ function escapeCSVValue(value: unknown): string {
   let stringValue = String(value);
 
   // Neutralize spreadsheet formulas in text cells (numbers keep their sign)
-  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(stringValue)) {
+  if (
+    typeof value === 'string' &&
+    /^[=+\-@\t\r]/.test(stringValue) &&
+    !/^-\d+(\.\d+)?$/.test(stringValue)
+  ) {
     stringValue = `'${stringValue}`;
   }
 
