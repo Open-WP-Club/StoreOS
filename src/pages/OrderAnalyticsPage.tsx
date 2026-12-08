@@ -630,14 +630,14 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
           {tx('analytics.detailedStatusBreakdown')}
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          <div className="text-center p-4 bg-green-50 dark:bg-green-900/30 rounded">
+          <div className="text-center p-4 bg-green-50 dark:bg-green-900/30 rounded-lg">
             <CheckCircle className="w-8 h-8 mx-auto mb-2 text-green-600 dark:text-green-400" />
             <div className="text-2xl font-bold text-green-600 dark:text-green-400">
               {orderData.completedOrders}
             </div>
             <div className="text-sm text-gray-600 dark:text-gray-400">{tx('status.completed')}</div>
           </div>
-          <div className="text-center p-4 bg-blue-50 dark:bg-blue-900/30 rounded">
+          <div className="text-center p-4 bg-blue-50 dark:bg-blue-900/30 rounded-lg">
             <RefreshCw className="w-8 h-8 mx-auto mb-2 text-blue-600 dark:text-blue-400" />
             <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
               {orderData.processingOrders}
@@ -646,28 +646,28 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
               {tx('status.processing')}
             </div>
           </div>
-          <div className="text-center p-4 bg-yellow-50 dark:bg-yellow-900/30 rounded">
+          <div className="text-center p-4 bg-yellow-50 dark:bg-yellow-900/30 rounded-lg">
             <Clock className="w-8 h-8 mx-auto mb-2 text-yellow-600 dark:text-yellow-400" />
             <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
               {orderData.pendingOrders}
             </div>
             <div className="text-sm text-gray-600 dark:text-gray-400">{tx('status.pending')}</div>
           </div>
-          <div className="text-center p-4 bg-red-50 dark:bg-red-900/30 rounded">
+          <div className="text-center p-4 bg-red-50 dark:bg-red-900/30 rounded-lg">
             <XCircle className="w-8 h-8 mx-auto mb-2 text-red-600 dark:text-red-400" />
             <div className="text-2xl font-bold text-red-600 dark:text-red-400">
               {orderData.cancelledOrders}
             </div>
             <div className="text-sm text-gray-600 dark:text-gray-400">{tx('status.cancelled')}</div>
           </div>
-          <div className="text-center p-4 bg-purple-50 dark:bg-purple-900/30 rounded">
+          <div className="text-center p-4 bg-purple-50 dark:bg-purple-900/30 rounded-lg">
             <RefreshCw className="w-8 h-8 mx-auto mb-2 text-purple-600 dark:text-purple-400" />
             <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
               {orderData.refundedOrders}
             </div>
             <div className="text-sm text-gray-600 dark:text-gray-400">{tx('status.refunded')}</div>
           </div>
-          <div className="text-center p-4 bg-gray-50 dark:bg-gray-700/50 rounded">
+          <div className="text-center p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
             <AlertCircle className="w-8 h-8 mx-auto mb-2 text-gray-600 dark:text-gray-400" />
             <div className="text-2xl font-bold text-gray-600 dark:text-gray-400">
               {orderData.failedOrders}

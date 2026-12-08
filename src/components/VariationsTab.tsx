@@ -8,6 +8,7 @@ import React, {
   ReactElement,
   ChangeEvent,
 } from 'react';
+import { confirmAction } from './confirmAction';
 import { Plus, Trash2, Save, Loader2, ChevronDown, ChevronUp, Layers } from 'lucide-react';
 import { useOfflineMutation } from '../hooks/useOfflineMutation';
 import ConfirmDialog from './ConfirmDialog';
@@ -188,7 +189,12 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
   // Delete a variation
   const handleDelete = useCallback(
     async (variationId: number): Promise<void> => {
-      if (!confirm(tx('products.deleteThisVariationThisCannot'))) return;
+      const ok = await confirmAction({
+        title: tx('common.delete2'),
+        message: tx('products.deleteThisVariationThisCannot'),
+        confirmLabel: tx('common.delete2'),
+      });
+      if (!ok) return;
 
       setDeletingId(variationId);
       const res = await mutateApi(
@@ -657,7 +663,7 @@ const VariationRow = React.memo(function VariationRow({
               expanded ? tx('products.collapseVariation') : tx('products.expandVariation')
             }
             aria-expanded={expanded}
-            className="btn-icon p-1"
+            className="btn-icon btn-icon-sm"
           >
             {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
@@ -711,7 +717,7 @@ const VariationRow = React.memo(function VariationRow({
               <button
                 onClick={onSave}
                 disabled={saving}
-                className="btn-icon p-1.5"
+                className="btn-icon btn-icon-sm"
                 title={tx('products.saveChanges2')}
               >
                 {saving ? (
@@ -724,7 +730,7 @@ const VariationRow = React.memo(function VariationRow({
             <button
               onClick={onDelete}
               disabled={deleting}
-              className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1.5"
+              className="btn-icon btn-icon-sm hover:text-red-600 dark:hover:text-red-400"
               title={tx('products.deleteVariation')}
             >
               {deleting ? (

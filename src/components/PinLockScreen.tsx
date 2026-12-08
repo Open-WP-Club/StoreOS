@@ -81,7 +81,7 @@ export default function PinLockScreen(): ReactElement | null {
     <div className="fixed inset-0 bg-white dark:bg-gray-900 flex items-center justify-center z-[9999]">
       <div className={`text-center ${shake ? 'animate-shake' : ''}`}>
         {/* Logo */}
-        <div className="w-20 h-20 mx-auto mb-6 bg-gray-100 dark:bg-gray-800 rounded-2xl flex items-center justify-center border border-gray-200 dark:border-gray-700">
+        <div className="w-20 h-20 mx-auto mb-6 bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center border border-gray-200 dark:border-gray-700">
           <img src={appIcon} alt="" aria-hidden="true" className="w-12 h-12 object-contain" />
         </div>
 

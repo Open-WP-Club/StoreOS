@@ -315,7 +315,7 @@ function Dashboard(): React.ReactElement {
               <li>
                 <Link
                   to="/orders"
-                  className="block w-full text-left px-4 py-3 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="block w-full text-left px-4 py-3 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
                   aria-label={tx('analytics.navigateToOrdersPage')}
                 >
                   <span className="font-medium text-blue-900 dark:text-blue-300">
@@ -326,7 +326,7 @@ function Dashboard(): React.ReactElement {
               <li>
                 <Link
                   to="/products"
-                  className="block w-full text-left px-4 py-3 bg-green-50 dark:bg-green-900/30 hover:bg-green-100 dark:hover:bg-green-900/50 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="block w-full text-left px-4 py-3 bg-green-50 dark:bg-green-900/30 hover:bg-green-100 dark:hover:bg-green-900/50 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-green-500"
                   aria-label={tx('analytics.navigateToProductsPage')}
                 >
                   <span className="font-medium text-green-900 dark:text-green-300">
@@ -337,7 +337,7 @@ function Dashboard(): React.ReactElement {
               <li>
                 <Link
                   to="/inventory"
-                  className="block w-full text-left px-4 py-3 bg-purple-50 dark:bg-purple-900/30 hover:bg-purple-100 dark:hover:bg-purple-900/50 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="block w-full text-left px-4 py-3 bg-purple-50 dark:bg-purple-900/30 hover:bg-purple-100 dark:hover:bg-purple-900/50 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500"
                   aria-label={tx('analytics.navigateToInventoryPage')}
                 >
                   <span className="font-medium text-purple-900 dark:text-purple-300">

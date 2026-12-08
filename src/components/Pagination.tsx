@@ -117,7 +117,7 @@ const Pagination: React.FC<PaginationProps> = ({
             id="pagination-page-size"
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="input py-1"
+            className="input input-sm"
           >
             {pageSizeOptions.map((size) => (
               <option key={size} value={size}>

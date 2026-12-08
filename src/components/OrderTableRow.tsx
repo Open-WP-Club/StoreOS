@@ -117,7 +117,7 @@ const OrderTableRow = memo(function OrderTableRow({
           type="checkbox"
           checked={isSelected}
           onChange={() => onSelect(order.id)}
-          className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+          className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
           onClick={(e) => e.stopPropagation()}
         />
       </td>
@@ -166,7 +166,7 @@ const OrderTableRow = memo(function OrderTableRow({
                 <ChevronDown className="w-3 h-3" />
               </button>
               {open && (
-                <div className="absolute z-50 mt-1 left-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-md shadow-lg min-w-[160px]">
+                <div className="absolute z-50 mt-1 left-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl shadow-xl min-w-[160px]">
                   {ORDER_STATUSES.map((s) => (
                     <button
                       key={s.value}

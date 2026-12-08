@@ -1,4 +1,7 @@
 export const en = {
+  'common.delete2': 'Delete',
+  'common.confirm2': 'Confirm',
+  'common.confirmTitle': 'Confirm action',
   'common.loading': 'Loading...',
   'common.cacheClearedSuccessfully': 'Cache cleared successfully!',
   'common.dashboard': 'Dashboard',
@@ -226,6 +229,9 @@ export const en = {
 };
 
 export const bg: Record<keyof typeof en, string> = {
+  'common.delete2': 'Изтрий',
+  'common.confirm2': 'Потвърди',
+  'common.confirmTitle': 'Потвърждение',
   'common.loading': 'Зареждане...',
   'common.cacheClearedSuccessfully': 'Кешът е изчистен!',
   'common.dashboard': 'Табло',

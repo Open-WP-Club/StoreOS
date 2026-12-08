@@ -41,15 +41,13 @@ const ConfirmDialog = memo(function ConfirmDialog({
     (e: KeyboardEvent): void => {
       if (!isOpen) return;
 
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onCancel();
-      } else if (e.key === 'Enter' && !isLoading) {
+      if (e.key === 'Enter' && !isLoading && !(e.target instanceof HTMLButtonElement)) {
+        // a focused button handles Enter itself, so Enter on Cancel never confirms
         e.preventDefault();
         onConfirm();
       }
     },
-    [isOpen, onCancel, onConfirm, isLoading]
+    [isOpen, onConfirm, isLoading]
   );
 
   useEffect(() => {
@@ -89,7 +87,6 @@ const ConfirmDialog = memo(function ConfirmDialog({
   return (
     <Modal
       onClose={onCancel}
-      closeOnEscape={false}
       aria-labelledby="modal-title"
       className="modal-panel relative overflow-hidden text-left w-full max-w-lg mx-4"
     >

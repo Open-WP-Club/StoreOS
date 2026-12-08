@@ -119,7 +119,7 @@ export default function StockCountModal({
                         onChange={(e) =>
                           setCounts((c) => ({ ...c, [r.product.id]: e.target.value }))
                         }
-                        className="input w-20 py-1"
+                        className="input w-20 input-sm"
                       />
                     </td>
                     <td

@@ -198,7 +198,7 @@ function ProductsPage(): React.ReactElement {
                       onChange={(e) =>
                         actions.handleSelectAll(filtersHook.paginatedProducts, e.target.checked)
                       }
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                      className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
                     />
                   </th>
                   <SortableTh
@@ -292,17 +292,17 @@ function ProductsPage(): React.ReactElement {
                             type="checkbox"
                             checked={actions.selectedProductIds.includes(product.id)}
                             onChange={() => actions.handleSelectProduct(product.id)}
-                            className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                            className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
                           />
                         </td>
                         <td className="px-4 py-4">
                           <div className="flex items-center">
                             {product.images?.length > 0 ? (
-                              <div className="w-10 h-10 rounded mr-3 flex-shrink-0">
+                              <div className="w-10 h-10 rounded-lg mr-3 flex-shrink-0">
                                 <img
                                   src={product.images[0]?.src}
                                   alt={product.name}
-                                  className="w-10 h-10 object-cover rounded"
+                                  className="w-10 h-10 object-cover rounded-lg"
                                   onError={(e) => {
                                     const target = e.currentTarget;
                                     target.style.display = 'none';
@@ -311,12 +311,12 @@ function ProductsPage(): React.ReactElement {
                                     if (placeholder) placeholder.style.display = 'flex';
                                   }}
                                 />
-                                <div className="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded items-center justify-center hidden">
+                                <div className="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded-lg items-center justify-center hidden">
                                   <ImageOff className="w-5 h-5 text-gray-400 dark:text-gray-500" />
                                 </div>
                               </div>
                             ) : (
-                              <div className="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded mr-3 flex items-center justify-center">
+                              <div className="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded-lg mr-3 flex items-center justify-center">
                                 <ImageOff className="w-5 h-5 text-gray-400 dark:text-gray-500" />
                               </div>
                             )}
@@ -356,7 +356,7 @@ function ProductsPage(): React.ReactElement {
                                       );
                                     }
                                   }}
-                                  className="input w-24 text-center py-1"
+                                  className="input w-24 text-center input-sm"
                                   disabled={actions.updating}
                                 />
                                 <button
@@ -634,7 +634,7 @@ function ProductsPage(): React.ReactElement {
                   <img
                     src={actions.selectedProduct.images[0]?.src}
                     alt={actions.selectedProduct.name}
-                    className="w-full h-64 object-cover rounded-md"
+                    className="w-full h-64 object-cover rounded-lg"
                   />
                 )}
 
@@ -642,7 +642,7 @@ function ProductsPage(): React.ReactElement {
                   <h4 className="font-semibold text-gray-900 mb-2 dark:text-white">
                     {tx('products.productInformation')}
                   </h4>
-                  <div className="bg-gray-50 p-4 rounded-md space-y-2">
+                  <div className="bg-gray-50 p-4 rounded-lg space-y-2">
                     <p className="text-sm">
                       <span className="font-medium">{tx('products.id')}</span>{' '}
                       {actions.selectedProduct.id}
@@ -669,7 +669,7 @@ function ProductsPage(): React.ReactElement {
                       {tx('products.description')}
                     </h4>
                     <div
-                      className="bg-gray-50 p-4 rounded-md text-sm prose prose-sm max-w-none"
+                      className="bg-gray-50 p-4 rounded-lg text-sm prose prose-sm max-w-none"
                       dangerouslySetInnerHTML={{
                         __html: DOMPurify.sanitize(actions.selectedProduct.description),
                       }}

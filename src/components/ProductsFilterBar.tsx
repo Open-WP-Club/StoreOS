@@ -275,7 +275,7 @@ export function ProductsFilterBar({
 
       {/* Bulk Actions Toolbar */}
       {selectedProductIds.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-md">
+        <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg">
           <span className="text-sm font-medium text-blue-900 dark:text-blue-200">
             {tx('products.product', selectedProductIds.length)}
             {selectedProductIds.length !== 1 ? enSuffix('s') : ''}

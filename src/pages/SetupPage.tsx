@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { confirmAction } from '../components/confirmAction';
 import { useStoreConfig } from '../stores';
 import WooCommerceService from '../services/woocommerce';
 import { Store, Trash2, Edit2, Plus, X, ExternalLink, CheckCircle } from 'lucide-react';
@@ -106,8 +107,13 @@ function SetupPage(): React.ReactElement {
     }
   };
 
-  const handleDeleteStore = (id: string): void => {
-    if (window.confirm(tx('manage.areYouSureYouWant6'))) {
+  const handleDeleteStore = async (id: string): Promise<void> => {
+    const ok = await confirmAction({
+      title: tx('common.remove'),
+      message: tx('manage.areYouSureYouWant6'),
+      confirmLabel: tx('common.remove'),
+    });
+    if (ok) {
       removeStore(id);
     }
   };

@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { confirmAction } from '../components/confirmAction';
 import { useStoreConfig, useCache, useSettings, useActivityLog } from '../stores';
 import WooCommerceService from '../services/woocommerce';
 import { batchErrorIds } from '../utils/batchResult';
@@ -180,7 +181,15 @@ export function useProductActions(
     products: Product[],
     setProducts: (p: Product[]) => void
   ): Promise<void> => {
-    if (!window.confirm(tx('products.areYouSureYouWant4')) || !currentStore) return;
+    if (
+      !currentStore ||
+      !(await confirmAction({
+        title: tx('common.delete2'),
+        message: tx('products.areYouSureYouWant4'),
+        confirmLabel: tx('common.delete2'),
+      }))
+    )
+      return;
 
     const service = new WooCommerceService(currentStore);
     const deletedProduct = products.find((p) => p.id === productId);
@@ -222,7 +231,16 @@ export function useProductActions(
     products: Product[],
     setProducts: (p: Product[]) => void
   ): Promise<void> => {
-    if (!window.confirm(tx('products.duplicate', product.name)) || !currentStore) return;
+    if (
+      !currentStore ||
+      !(await confirmAction({
+        title: tx('common.confirmTitle'),
+        message: `Duplicate product.name}"?`,
+        confirmLabel: tx('common.confirm2'),
+        variant: 'info',
+      }))
+    )
+      return;
 
     const service = new WooCommerceService(currentStore);
     const duplicateData = {
@@ -341,8 +359,12 @@ export function useProductActions(
     setProducts: (p: Product[]) => void
   ): Promise<void> => {
     if (
-      !window.confirm(tx('products.areYouSureYouWant', selectedProductIds.length)) ||
-      !currentStore
+      !currentStore ||
+      !(await confirmAction({
+        title: tx('common.delete2'),
+        message: `Are you sure you want to delete selectedProductIds.length} products?`,
+        confirmLabel: tx('common.delete2'),
+      }))
     ) {
       return;
     }

@@ -35,8 +35,8 @@ test('setup form: bad key is rejected, then add, edit and remove a store', async
   await expect(page.getByText('Store updated successfully!')).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: 'Renamed Shop' })).toBeVisible();
 
-  page.once('dialog', (d) => void d.accept());
   await page.getByRole('button', { name: 'Remove store' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
   await expect(page.getByText('Connect your WooCommerce store to get started')).toBeVisible();
   await app.close();
   await mock.close();
@@ -60,9 +60,9 @@ test("switching stores shows that store's products and writes go to it only", as
   await expect(page.getByRole('link', { name: 'Bravo Widget' })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole('link', { name: 'Alpha Widget' })).toHaveCount(0);
 
-  page.once('dialog', (d) => void d.accept());
   const row = page.getByRole('row').filter({ hasText: 'Bravo Widget' });
   await row.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   await expect.poll(() => b.find('products', 1)).toBeUndefined();
   expect(a.calls).toHaveLength(0);
   await app.close();
@@ -92,12 +92,12 @@ test('server 500: load failure and a failed delete are reported, data is unchang
   await goto(page, 'products');
   await expect(page.getByRole('link', { name: 'Product 2' })).toBeVisible({ timeout: 30_000 });
   mock.fail = (method) => (method === 'DELETE' ? 500 : undefined);
-  page.once('dialog', (d) => void d.accept());
   await page
     .getByRole('row')
     .filter({ hasText: 'Product 2' })
     .getByRole('button', { name: 'Delete' })
     .click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByText(/Failed to delete product/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Product 2' })).toBeVisible();
   expect(mock.find('products', 2)).toBeDefined();

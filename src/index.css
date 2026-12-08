@@ -2,13 +2,15 @@
 
 @variant dark (.dark &);
 
-/* Shared controls. In the components layer so utilities (w-full, pl-10, ...) still override. */
+/* Shared controls. In the components layer so utilities (w-full, pl-10, ...) still override.
+   Radius: controls rounded-lg, panels/popovers rounded-xl, rounded-full only for badges, toggles,
+   chips, avatars, counters. Height: 38px (default) or 30px (-sm). Guarded by designScale.test.ts. */
 @layer components {
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-lg border border-transparent px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-sm {
-    @apply gap-1.5 px-3 py-1.5;
+    @apply gap-1.5 px-3 py-1;
   }
   .btn-primary {
     @apply bg-blue-600 text-white hover:bg-blue-700;
@@ -25,17 +27,29 @@
   .btn-icon {
     @apply inline-flex items-center justify-center rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white;
   }
+  .input:not(textarea) {
+    @apply h-9.5;
+  }
   .input {
     @apply rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500;
   }
+  .input-sm:not(textarea) {
+    @apply h-7.5;
+  }
   .input-sm {
     @apply px-2 py-1;
+  }
+  .btn-icon-sm {
+    @apply p-1.5;
+  }
+  .kbd {
+    @apply rounded-lg border border-gray-300 bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300;
   }
   .input-error {
     @apply border-red-500 dark:border-red-400;
   }
   .btn-link {
-    @apply inline-flex items-center gap-1 rounded font-medium text-blue-600 hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-400;
+    @apply inline-flex items-center gap-1 rounded-lg font-medium text-blue-600 hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-400;
   }
   /* Surfaces: calm, thin borders. Shadows are only for things that float. */
   .card {
@@ -62,10 +76,10 @@
   }
   /* Segmented control (pick one view/period) */
   .segmented {
-    @apply inline-flex gap-1 rounded-lg bg-gray-100 p-1 dark:bg-gray-800;
+    @apply inline-flex h-9.5 gap-1 rounded-lg bg-gray-100 p-1 dark:bg-gray-800;
   }
   .segment {
-    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium text-gray-600 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white;
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium text-gray-600 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white;
   }
   .segment-active {
     @apply bg-white text-gray-900 shadow-sm dark:bg-gray-600 dark:text-white;

@@ -110,7 +110,7 @@ export default function NotificationCenter(): React.ReactElement {
       {/* Bell Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-1.5 rounded text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+        className="relative btn-icon btn-icon-sm"
         title={tx('common.notifications')}
         aria-label={tx('common.notifications2', unreadCount > 0 ? `, ${unreadCount} unread` : '')}
       >
@@ -134,7 +134,7 @@ export default function NotificationCenter(): React.ReactElement {
               {unreadCount > 0 && (
                 <button
                   onClick={markAllAsRead}
-                  className="p-1 rounded text-xs text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors"
+                  className="p-1 rounded-lg text-xs text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors"
                   title={tx('common.markAllAsRead')}
                   aria-label={tx('common.markAllNotificationsAsRead')}
                 >
@@ -144,7 +144,7 @@ export default function NotificationCenter(): React.ReactElement {
               {notifications.length > 0 && (
                 <button
                   onClick={clearAll}
-                  className="p-1 rounded text-xs text-gray-500 dark:text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
+                  className="p-1 rounded-lg text-xs text-gray-500 dark:text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
                   title={tx('common.clearAll')}
                   aria-label={tx('common.clearAllNotifications')}
                 >
@@ -219,7 +219,7 @@ export default function NotificationCenter(): React.ReactElement {
                             e.stopPropagation();
                             markAsRead(notification.id);
                           }}
-                          className="p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                          className="p-1 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                           title={tx('common.markAsRead')}
                           aria-label={tx('common.markNotificationAsRead')}
                         >
@@ -231,7 +231,7 @@ export default function NotificationCenter(): React.ReactElement {
                           e.stopPropagation();
                           removeNotification(notification.id);
                         }}
-                        className="p-1 rounded hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
+                        className="p-1 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
                         title={tx('common.remove')}
                         aria-label={tx('common.removeNotification')}
                       >

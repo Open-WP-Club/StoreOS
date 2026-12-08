@@ -79,7 +79,7 @@ export function ColumnsMenu({ columns, hidden, onChange }: ColumnsMenuProps): Re
         {tx('common.columns')}
       </button>
       {open && (
-        <div className="absolute right-0 z-20 mt-1 min-w-[160px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-md shadow-lg p-2">
+        <div className="absolute right-0 z-20 mt-1 min-w-[160px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl shadow-xl p-2">
           {columns.map((c) => (
             <label
               key={c.key}

@@ -195,7 +195,7 @@ const BulkEditForm: React.FC<BulkEditFormProps> = ({
                 id="changePrice"
                 checked={editFields.changePrice}
                 onChange={() => onFieldToggle('changePrice')}
-                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
               />
               <label
                 htmlFor="changePrice"
@@ -244,7 +244,7 @@ const BulkEditForm: React.FC<BulkEditFormProps> = ({
                 id="changeSalePrice"
                 checked={editFields.changeSalePrice}
                 onChange={() => onFieldToggle('changeSalePrice')}
-                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
               />
               <label
                 htmlFor="changeSalePrice"
@@ -339,7 +339,7 @@ const BulkEditForm: React.FC<BulkEditFormProps> = ({
                 id="changeStock"
                 checked={editFields.changeStock}
                 onChange={() => onFieldToggle('changeStock')}
-                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
               />
               <label
                 htmlFor="changeStock"
@@ -378,7 +378,7 @@ const BulkEditForm: React.FC<BulkEditFormProps> = ({
                 id="changeStockStatus"
                 checked={editFields.changeStockStatus}
                 onChange={() => onFieldToggle('changeStockStatus')}
-                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
               />
               <label
                 htmlFor="changeStockStatus"
@@ -410,7 +410,7 @@ const BulkEditForm: React.FC<BulkEditFormProps> = ({
                 id="changeManageStock"
                 checked={editFields.changeManageStock}
                 onChange={() => onFieldToggle('changeManageStock')}
-                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
               />
               <label
                 htmlFor="changeManageStock"
@@ -448,7 +448,7 @@ const BulkEditForm: React.FC<BulkEditFormProps> = ({
                 id="changeTaxStatus"
                 checked={editFields.changeTaxStatus}
                 onChange={() => onFieldToggle('changeTaxStatus')}
-                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
               />
               <label
                 htmlFor="changeTaxStatus"
@@ -480,7 +480,7 @@ const BulkEditForm: React.FC<BulkEditFormProps> = ({
                 id="changeCatalogVisibility"
                 checked={editFields.changeCatalogVisibility}
                 onChange={() => onFieldToggle('changeCatalogVisibility')}
-                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
               />
               <label
                 htmlFor="changeCatalogVisibility"
@@ -515,7 +515,7 @@ const BulkEditForm: React.FC<BulkEditFormProps> = ({
                 id="changeFeatured"
                 checked={editFields.changeFeatured}
                 onChange={() => onFieldToggle('changeFeatured')}
-                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
               />
               <label
                 htmlFor="changeFeatured"

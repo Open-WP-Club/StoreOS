@@ -1,5 +1,6 @@
 import { getAppLocale } from '../utils/dateTime';
 import React, { useEffect, useState, useMemo, useCallback, ChangeEvent } from 'react';
+import { confirmAction } from '../components/confirmAction';
 import { useSearchParams } from 'react-router-dom';
 import { useStoreConfig, useCache, useActivityLog } from '../stores';
 import { batchErrorIds } from '../utils/batchResult';
@@ -343,7 +344,15 @@ function CouponsPage(): React.ReactElement {
 
   const handleDeleteCoupon = useCallback(
     async (couponId: number): Promise<void> => {
-      if (!window.confirm(tx('manage.areYouSureYouWant')) || !currentStore) return;
+      if (
+        !currentStore ||
+        !(await confirmAction({
+          title: tx('common.delete2'),
+          message: tx('manage.areYouSureYouWant'),
+          confirmLabel: tx('common.delete2'),
+        }))
+      )
+        return;
       const deleted = coupons.find((c) => c.id === couponId);
 
       await offlineMutate({
@@ -378,7 +387,12 @@ function CouponsPage(): React.ReactElement {
 
   const handleBulkDelete = useCallback(async (): Promise<void> => {
     if (selectedIds.length === 0 || !currentStore) return;
-    if (!window.confirm(tx('manage.areYouSureYouWant2', selectedIds.length))) return;
+    const ok = await confirmAction({
+      title: tx('common.delete2'),
+      message: `Are you sure you want to delete selectedIds.length} coupons?`,
+      confirmLabel: tx('common.delete2'),
+    });
+    if (!ok) return;
     const ids = selectedIds;
 
     const res = await offlineMutate({

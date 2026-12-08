@@ -264,7 +264,7 @@ export function POSProductGrid({
                     className="bg-white dark:bg-gray-800 rounded-xl p-3 text-left hover:shadow-lg hover:scale-[1.02] transition-all border border-gray-200 dark:border-gray-700 group relative"
                   >
                     {isVariable && (
-                      <div className="absolute top-2 left-2 px-1.5 py-0.5 bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400 text-xs rounded font-medium">
+                      <div className="absolute top-2 left-2 px-1.5 py-0.5 bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400 text-xs rounded-full font-medium">
                         {tx('pos.variants')}
                       </div>
                     )}

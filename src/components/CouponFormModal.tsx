@@ -277,7 +277,7 @@ function CouponFormModal({
                   type="checkbox"
                   checked={formData[field] as boolean}
                   onChange={(e) => onUpdate({ [field]: e.target.checked })}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
                 />
                 <span className="text-sm text-gray-700 dark:text-gray-300">{label}</span>
               </label>

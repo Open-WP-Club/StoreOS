@@ -24,53 +24,37 @@ export function POSShortcutsPanel({ onClose }: POSShortcutsPanelProps): ReactEle
       <div className="space-y-2 text-sm">
         <div className="flex justify-between">
           <span className="text-gray-600 dark:text-gray-400">{tx('pos.payment')}</span>
-          <kbd className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-xs font-mono">
-            F8
-          </kbd>
+          <kbd className="kbd font-mono">F8</kbd>
         </div>
         <div className="flex justify-between">
           <span className="text-gray-600 dark:text-gray-400">{tx('pos.quantity')}</span>
-          <kbd className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-xs font-mono">
-            +
-          </kbd>
+          <kbd className="kbd font-mono">+</kbd>
         </div>
         <div className="flex justify-between">
           <span className="text-gray-600 dark:text-gray-400">{tx('pos.quantity2')}</span>
-          <kbd className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-xs font-mono">
-            -
-          </kbd>
+          <kbd className="kbd font-mono">-</kbd>
         </div>
         <div className="flex justify-between">
           <span className="text-gray-600 dark:text-gray-400">{tx('pos.close')}</span>
-          <kbd className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-xs font-mono">
-            Esc
-          </kbd>
+          <kbd className="kbd font-mono">Esc</kbd>
         </div>
         <div className="border-t border-gray-200 dark:border-gray-700 pt-2 mt-2">
           <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">{tx('pos.whenPaying')}</p>
           <div className="flex justify-between">
             <span className="text-gray-600 dark:text-gray-400">{tx('pos.cash')}</span>
-            <kbd className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-xs font-mono">
-              F1
-            </kbd>
+            <kbd className="kbd font-mono">F1</kbd>
           </div>
           <div className="flex justify-between">
             <span className="text-gray-600 dark:text-gray-400">{tx('pos.card')}</span>
-            <kbd className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-xs font-mono">
-              F2
-            </kbd>
+            <kbd className="kbd font-mono">F2</kbd>
           </div>
           <div className="flex justify-between">
             <span className="text-gray-600 dark:text-gray-400">{tx('pos.other')}</span>
-            <kbd className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-xs font-mono">
-              F3
-            </kbd>
+            <kbd className="kbd font-mono">F3</kbd>
           </div>
           <div className="flex justify-between">
             <span className="text-gray-600 dark:text-gray-400">{tx('pos.complete')}</span>
-            <kbd className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-xs font-mono">
-              F4
-            </kbd>
+            <kbd className="kbd font-mono">F4</kbd>
           </div>
         </div>
       </div>

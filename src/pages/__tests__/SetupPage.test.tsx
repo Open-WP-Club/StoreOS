@@ -237,14 +237,14 @@ describe('SetupPage', () => {
   });
 
   describe('delete store', () => {
-    it('calls removeStore after confirmation', () => {
+    it('calls removeStore after confirmation', async () => {
       const store = createMockStore({ id: 'store-1', name: 'Delete Me' });
       mockStores = [store];
 
       render(<SetupPage />);
       fireEvent.click(screen.getByTitle('Remove store'));
       expect(window.confirm).toHaveBeenCalled();
-      expect(mockRemoveStore).toHaveBeenCalledWith('store-1');
+      await vi.waitFor(() => expect(mockRemoveStore).toHaveBeenCalledWith('store-1'));
     });
 
     it('does not remove if confirm is cancelled', () => {

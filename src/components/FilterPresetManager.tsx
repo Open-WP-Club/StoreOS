@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { confirmAction } from './confirmAction';
 import { Pencil, Save, Star, Trash2, X } from 'lucide-react';
 import { useStoreConfig, useSearch } from '../stores';
 import Modal from './Modal';
@@ -76,8 +77,13 @@ function FilterPresetManager({
     setIsOpen(false);
   };
 
-  const handleDeletePreset = (presetId: string): void => {
-    if (window.confirm(tx('common.deleteThisFilterPreset'))) {
+  const handleDeletePreset = async (presetId: string): Promise<void> => {
+    const ok = await confirmAction({
+      title: tx('common.delete2'),
+      message: tx('common.deleteThisFilterPreset'),
+      confirmLabel: tx('common.delete2'),
+    });
+    if (ok) {
       deleteFilterPreset(presetId);
     }
   };
@@ -129,13 +135,13 @@ function FilterPresetManager({
             onClick={() => setIsOpen(false)}
             onKeyDown={(e) => e.key === 'Escape' && setIsOpen(false)}
           />
-          <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50">
+          <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 z-50">
             <div className="p-3 border-b border-gray-200 dark:border-gray-700">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
                   {tx('common.filterPresets')}
                 </h3>
-                <button onClick={() => setIsOpen(false)} className="btn-icon p-1">
+                <button onClick={() => setIsOpen(false)} className="btn-icon btn-icon-sm">
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -163,7 +169,7 @@ function FilterPresetManager({
                             {preset.name}
                           </span>
                           {preset.storeId === 'all' && (
-                            <span className="text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 px-1.5 py-0.5 rounded">
+                            <span className="text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 px-1.5 py-0.5 rounded-full">
                               {tx('common.global')}
                             </span>
                           )}
@@ -177,13 +183,13 @@ function FilterPresetManager({
                       <button
                         onClick={() => handleRenamePreset(preset)}
                         aria-label={tx('common.rename', preset.name)}
-                        className="btn-icon ml-1 p-1 opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
+                        className="btn-icon btn-icon-sm ml-1 opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
                       >
                         <Pencil className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleDeletePreset(preset.id)}
-                        className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1 opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
+                        className="btn-icon btn-icon-sm hover:text-red-600 dark:hover:text-red-400 opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -275,14 +281,14 @@ function FilterPresetManager({
                   id="saveAsGlobal"
                   checked={saveAsGlobal}
                   onChange={(e) => setSaveAsGlobal(e.target.checked)}
-                  className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                  className="w-4 h-4 text-purple-600 border-gray-300 focus:ring-purple-500"
                 />
                 <label htmlFor="saveAsGlobal" className="text-sm text-gray-700 dark:text-gray-300">
                   {tx('common.availableForAllStores')}
                 </label>
               </div>
 
-              <div className="bg-gray-50 dark:bg-gray-700 rounded-md p-3">
+              <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
                 <p className="text-xs text-gray-600 dark:text-gray-400">
                   <strong>{tx('common.activeFilters')}</strong>
                 </p>

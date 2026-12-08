@@ -64,14 +64,16 @@ export default function Modal({
     >
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
       <div
-        className={className}
+        className={`${className} outline-none`}
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
         ref={panelRef}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
+          // stopPropagation keeps global shortcuts out, so Escape from inside is handled here
           e.stopPropagation();
+          if (e.key === 'Escape' && closeOnEscape) onClose();
           if (e.key !== 'Tab') return;
           // Focus trap: cycle Tab / Shift+Tab inside the dialog.
           const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE));

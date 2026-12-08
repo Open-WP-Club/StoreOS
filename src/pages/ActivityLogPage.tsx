@@ -11,7 +11,6 @@ import {
   Store,
   Settings,
   Search,
-  ChevronDown,
   ArrowUpDown,
 } from 'lucide-react';
 import { useActivityLog, useStoreConfig, useShallow } from '../stores';
@@ -261,7 +260,7 @@ function ActivityLogPage(): React.ReactElement {
                 setFilterType(e.target.value as ActivityEntityType | 'all');
                 setCurrentPage(1);
               }}
-              className="input pl-9 pr-8"
+              className="input pl-9"
             >
               {ENTITY_TYPE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -269,7 +268,6 @@ function ActivityLogPage(): React.ReactElement {
                 </option>
               ))}
             </select>
-            <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
           </div>
 
           {/* Store Filter */}
@@ -282,7 +280,7 @@ function ActivityLogPage(): React.ReactElement {
                   setFilterStore(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="input pl-9 pr-8"
+                className="input pl-9"
               >
                 <option value="all">{tx('manage.allStores')}</option>
                 {stores.map((s) => (
@@ -291,7 +289,6 @@ function ActivityLogPage(): React.ReactElement {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
             </div>
           )}
 
@@ -444,7 +441,7 @@ function ActivityRow({
 
           {/* Expanded: show changes */}
           {expanded && entry.changes && Object.keys(entry.changes).length > 0 && (
-            <div className="mt-2 p-2 bg-gray-50 dark:bg-gray-900 rounded text-xs space-y-1">
+            <div className="mt-2 p-2 bg-gray-50 dark:bg-gray-900 rounded-lg text-xs space-y-1">
               {Object.entries(entry.changes).map(([field, change]) => (
                 <div key={field} className="flex items-center gap-2">
                   <span className="text-gray-500 dark:text-gray-400 font-medium">{field}:</span>

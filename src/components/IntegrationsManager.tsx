@@ -202,7 +202,7 @@ function IntegrationsManager({
                 disabled={busy}
                 aria-label={tx('manage.deleteWebhook', h.name)}
                 onClick={() => setPending({ kind: 'webhook', hook: h })}
-                className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1"
+                className="btn-icon btn-icon-sm hover:text-red-600 dark:hover:text-red-400"
               >
                 <Trash2 className="w-4 h-4" />
               </button>

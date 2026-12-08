@@ -38,7 +38,7 @@ export default function NoteTemplatesModal({ onClose }: { onClose: () => void })
                     update(t.id, val);
                     setEdits(({ [t.id]: _drop, ...rest }) => rest);
                   }}
-                  className="btn-icon p-1 text-green-600 dark:text-green-400"
+                  className="btn-icon btn-icon-sm text-green-600 dark:text-green-400"
                 >
                   <Check className="w-4 h-4" />
                 </button>
@@ -46,7 +46,7 @@ export default function NoteTemplatesModal({ onClose }: { onClose: () => void })
               <button
                 aria-label={tx('orders.deleteTemplate')}
                 onClick={() => remove(t.id)}
-                className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1"
+                className="btn-icon btn-icon-sm hover:text-red-600 dark:hover:text-red-400"
               >
                 <Trash2 className="w-4 h-4" />
               </button>

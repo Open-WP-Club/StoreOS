@@ -289,7 +289,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
 
   if (error) {
     return (
-      <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-300 px-4 py-3 rounded-md">
+      <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-300 px-4 py-3 rounded-lg">
         {error}
       </div>
     );
@@ -416,7 +416,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
             value={periodDays}
             onChange={(e) => setPeriodDays(Number(e.target.value))}
             aria-label={tx('manage.comparisonPeriod')}
-            className="input py-1"
+            className="input input-sm"
           >
             {[7, 30, 90, 365].map((d) => (
               <option key={d} value={d}>
@@ -741,7 +741,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
                       <img
                         src={product.images[0].src}
                         alt={product.name}
-                        className="w-12 h-12 object-cover rounded"
+                        className="w-12 h-12 object-cover rounded-lg"
                       />
                     )}
                     <div>
@@ -804,11 +804,11 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
                     <span className="font-medium text-gray-900 dark:text-white">
                       {tx('pos.order', order.id)}
                     </span>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300">
                       {order.storeName}
                     </span>
                     <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${getStatusColor(
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(
                         order.status
                       )}`}
                     >

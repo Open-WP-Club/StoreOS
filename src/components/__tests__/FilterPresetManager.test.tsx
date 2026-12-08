@@ -239,7 +239,7 @@ describe('FilterPresetManager', () => {
     expect(screen.queryByText('Save Filter Preset')).not.toBeInTheDocument();
   });
 
-  it('should delete preset with confirmation', () => {
+  it('should delete preset with confirmation', async () => {
     window.confirm = vi.fn().mockReturnValue(true);
 
     render(<FilterPresetManager {...defaultProps} />);
@@ -257,7 +257,7 @@ describe('FilterPresetManager', () => {
     if (trashButtons.length > 0) {
       fireEvent.click(trashButtons[0]!);
       expect(window.confirm).toHaveBeenCalledWith('Delete this filter preset?');
-      expect(mockDeleteFilterPreset).toHaveBeenCalledWith('preset-1');
+      await vi.waitFor(() => expect(mockDeleteFilterPreset).toHaveBeenCalledWith('preset-1'));
     }
   });
 

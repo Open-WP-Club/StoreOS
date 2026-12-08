@@ -264,7 +264,7 @@ function CategoriesPage(): React.ReactElement {
               {hasChildren ? (
                 <button
                   onClick={() => toggleExpand(cat.id)}
-                  className="p-0.5 rounded hover:bg-gray-200 dark:hover:bg-gray-600"
+                  className="p-0.5 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600"
                 >
                   {isExpanded ? (
                     <ChevronDown className="w-4 h-4 text-gray-500" />
@@ -289,14 +289,14 @@ function CategoriesPage(): React.ReactElement {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => handleEdit(cat)}
-                className="btn-icon p-1.5"
+                className="btn-icon btn-icon-sm"
                 title={tx('products.edit')}
               >
                 <Edit className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setDeleteConfirm({ isOpen: true, id: cat.id })}
-                className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1.5"
+                className="btn-icon btn-icon-sm hover:text-red-600 dark:hover:text-red-400"
                 title={tx('orders.delete')}
               >
                 <Trash2 className="w-4 h-4" />

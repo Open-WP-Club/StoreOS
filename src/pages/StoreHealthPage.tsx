@@ -520,7 +520,7 @@ function StoreHealthPage(): ReactElement | null {
                       </td>
                       <td className="px-5 py-2.5 text-center">
                         {plugin.network_activated && (
-                          <span className="inline-flex px-2 py-0.5 rounded text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
+                          <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
                             {tx('manage.network')}
                           </span>
                         )}

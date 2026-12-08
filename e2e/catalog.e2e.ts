@@ -38,9 +38,9 @@ test('products list shows what was just saved on the edit page', async () => {
 
 test('product clone then delete, quick price edit and inventory stock update', async () => {
   const { page, mock, done } = await open();
-  page.on('dialog', (d) => void d.accept());
   await goto(page, 'products');
   await productRow(page, 'SKU-1').getByRole('button', { name: 'Clone' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Duplicate' }).click();
   expect(await body(mock, 'POST', 'products')).toMatchObject({
     name: 'Product 1 (Copy)',
     status: 'draft',
@@ -51,6 +51,7 @@ test('product clone then delete, quick price edit and inventory stock update', a
   await expect(copy).toBeVisible();
   const id = mock.created.products[0]!.id!;
   await copy.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   await expect.poll(() => mock.find('products', id)).toBeUndefined();
   await expect(copy).toHaveCount(0);
 
@@ -177,7 +178,6 @@ test('attributes: create attribute and term, rename and delete them', async () =
 
 test('coupons: create, edit, delete and bulk generate', async () => {
   const { page, mock, done } = await open();
-  page.on('dialog', (d) => void d.accept());
   await goto(page, 'coupons');
   await page.getByRole('button', { name: 'Create Coupon' }).first().click();
   const form = page.getByRole('dialog');
@@ -201,6 +201,7 @@ test('coupons: create, edit, delete and bulk generate', async () => {
   await expect(row).toContainText('25');
 
   await row.getByRole('button', { name: 'Delete coupon' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByText('Coupon deleted successfully')).toBeVisible();
   await expect(row).toHaveCount(0);
   expect(mock.created.coupons).toHaveLength(0);

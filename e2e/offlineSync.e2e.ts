@@ -53,10 +53,10 @@ test('product cloned offline shows a pending placeholder and is created on recon
     location.hash = '#/products';
   });
   await expect(page.getByText('Product 1').first()).toBeVisible({ timeout: 30_000 });
-  page.on('dialog', (d) => void d.accept());
 
   await setOffline(page, true);
   await page.getByRole('button', { name: 'Clone' }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Duplicate' }).click();
   await expect(page.getByText('Pending sync').first()).toBeVisible({ timeout: 10_000 });
   expect(mock.created.products).toHaveLength(0);
 

@@ -56,7 +56,7 @@ export default function OrderCelebrationOverlay(): React.ReactElement | null {
       aria-live="assertive"
     >
       <div
-        className="pointer-events-auto relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 px-8 py-6 mx-4 max-w-sm w-full text-center animate-bounce-in"
+        className="pointer-events-auto relative bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 px-8 py-6 mx-4 max-w-sm w-full text-center animate-bounce-in"
         style={{ animation: 'celebrationIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards' }}
       >
         <button

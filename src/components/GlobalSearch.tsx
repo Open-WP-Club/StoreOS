@@ -146,20 +146,6 @@ function GlobalSearch({
     }
   }, [totalItems, query]);
 
-  // Keyboard shortcut to open search (Cmd+K or Ctrl+K)
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent): void => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        inputRef.current?.focus();
-        setIsOpen(true);
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
   const handleResultClick = useCallback(
     (result: UniversalSearchResult): void => {
       // Save to recent searches
@@ -306,7 +292,7 @@ function GlobalSearch({
       {showDropdown && (
         <div
           ref={dropdownRef}
-          className="absolute z-50 mt-2 w-full bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 max-h-96 overflow-y-auto"
+          className="absolute z-50 mt-2 w-full bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 max-h-96 overflow-y-auto"
         >
           {/* Recent searches when no query */}
           {query.trim() === '' && relevantRecentSearches.length > 0 && (

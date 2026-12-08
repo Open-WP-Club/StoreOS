@@ -102,7 +102,7 @@ const Toast: React.FC<ToastProps> = ({
         <button
           type="button"
           onClick={handleAction}
-          className={`${actionColors[type]} font-semibold text-sm underline underline-offset-2 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-current rounded shrink-0`}
+          className={`${actionColors[type]} font-semibold text-sm underline underline-offset-2 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-current rounded-lg shrink-0`}
         >
           {action.label}
         </button>
@@ -110,7 +110,7 @@ const Toast: React.FC<ToastProps> = ({
       <button
         type="button"
         onClick={() => onClose(id)}
-        className={`${textColors[type]} hover:opacity-70 transition-opacity focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-current rounded`}
+        className={`${textColors[type]} hover:opacity-70 transition-opacity focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-current rounded-lg`}
         aria-label={tx('common.dismissNotification')}
       >
         <X className="w-4 h-4" aria-hidden="true" />

@@ -1,4 +1,5 @@
 import { isLowButInStock, isOutOfStock, isStockAtOrBelow } from '../utils/stock';
+import { confirmAction } from '../components/confirmAction';
 import React, {
   useState,
   useRef,
@@ -268,7 +269,12 @@ const InventoryPage: React.FC = (): React.ReactElement => {
 
   const handleBulkDelete = async (): Promise<void> => {
     if (!currentStore) return;
-    if (!window.confirm(tx('products.areYouSureYouWant', selectedProductIds.length))) {
+    const ok = await confirmAction({
+      title: tx('common.delete2'),
+      message: `Are you sure you want to delete selectedProductIds.length} products?`,
+      confirmLabel: tx('common.delete2'),
+    });
+    if (!ok) {
       return;
     }
 
@@ -500,7 +506,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
 
         {/* Bulk Actions Toolbar */}
         {selectedProductIds.length > 0 && (
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 p-3 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-md">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 p-3 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg">
             <span className="text-sm font-medium text-blue-900 dark:text-blue-200">
               {tx('products.product', selectedProductIds.length)}
               {selectedProductIds.length !== 1 ? enSuffix('s') : ''}
@@ -564,7 +570,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
                         paginatedProducts.length > 0
                       }
                       onChange={handleSelectAll}
-                      className="w-4 h-4 text-blue-600 border-gray-300 dark:border-gray-600 rounded focus:ring-blue-500"
+                      className="w-4 h-4 text-blue-600 border-gray-300 dark:border-gray-600 focus:ring-blue-500"
                     />
                   </th>
                   <th
@@ -651,17 +657,17 @@ const InventoryPage: React.FC = (): React.ReactElement => {
                             type="checkbox"
                             checked={selectedProductIds.includes(product.id)}
                             onChange={() => handleSelectProduct(product.id)}
-                            className="w-4 h-4 text-blue-600 border-gray-300 dark:border-gray-600 rounded focus:ring-blue-500"
+                            className="w-4 h-4 text-blue-600 border-gray-300 dark:border-gray-600 focus:ring-blue-500"
                           />
                         </td>
                         <td className="px-6 py-4">
                           <div className="flex items-center">
                             {product.images && product.images.length > 0 ? (
-                              <div className="w-10 h-10 rounded mr-3 flex-shrink-0">
+                              <div className="w-10 h-10 rounded-lg mr-3 flex-shrink-0">
                                 <img
                                   src={product.images[0]?.src}
                                   alt={product.name}
-                                  className="w-10 h-10 object-cover rounded"
+                                  className="w-10 h-10 object-cover rounded-lg"
                                   onError={(e) => {
                                     const target = e.currentTarget;
                                     target.style.display = 'none';
@@ -670,12 +676,12 @@ const InventoryPage: React.FC = (): React.ReactElement => {
                                     if (placeholder) placeholder.style.display = 'flex';
                                   }}
                                 />
-                                <div className="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded items-center justify-center hidden">
+                                <div className="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded-lg items-center justify-center hidden">
                                   <ImageOff className="w-5 h-5 text-gray-400 dark:text-gray-500" />
                                 </div>
                               </div>
                             ) : (
-                              <div className="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded mr-3 flex items-center justify-center">
+                              <div className="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded-lg mr-3 flex items-center justify-center">
                                 <ImageOff className="w-5 h-5 text-gray-400 dark:text-gray-500" />
                               </div>
                             )}
@@ -742,7 +748,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
                                     target.blur();
                                   }
                                 }}
-                                className="input w-20 text-center py-1"
+                                className="input w-20 text-center input-sm"
                                 disabled={updating}
                               />
                             </div>

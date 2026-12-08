@@ -129,7 +129,7 @@ export default function BulkActionsBar({
             </span>
           </div>
           <div className="hidden sm:flex items-center gap-3 text-blue-100 text-sm">
-            <span className="px-2 py-1 bg-white/20 rounded">
+            <span className="px-2 py-1 bg-white/20 rounded-lg">
               {tx('orders.total2', totalValue.toFixed(2), currencySymbol)}
             </span>
           </div>
@@ -164,7 +164,9 @@ export default function BulkActionsBar({
                       selectedStatus === status.value ? 'bg-gray-100 dark:bg-gray-700' : ''
                     }`}
                   >
-                    <span className={`px-2 py-0.5 rounded text-xs font-medium ${status.color}`}>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-xs font-medium ${status.color}`}
+                    >
                       {status.label}
                     </span>
                     {selectedStatus === status.value && (

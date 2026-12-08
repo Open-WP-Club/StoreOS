@@ -1,4 +1,5 @@
 import { memo, useState } from 'react';
+import { confirmAction } from '../confirmAction';
 import { Receipt } from 'lucide-react';
 import useAppSettings from '../../stores/appSettingsStore';
 import {
@@ -111,8 +112,15 @@ const SettingsFiscal = memo(function SettingsFiscal() {
           <button
             className={btn}
             disabled={busy || !fiscal.port}
-            onClick={() => {
-              if (window.confirm(tx('settings.theZReportClosesThe'))) void report('Z')();
+            onClick={async () => {
+              const ok = await confirmAction({
+                title: tx('common.confirmTitle'),
+                message: tx('settings.theZReportClosesThe'),
+                confirmLabel: tx('common.confirm2'),
+                cancelLabel: tx('common.cancel'),
+                variant: 'warning',
+              });
+              if (ok) void report('Z')();
             }}
           >
             {tx('settings.zReport')}
@@ -133,8 +141,15 @@ const SettingsFiscal = memo(function SettingsFiscal() {
                 {p.ambiguous && (
                   <button
                     className={btn}
-                    onClick={() => {
-                      if (window.confirm(tx('settings.iCheckedTheDeviceThe'))) {
+                    onClick={async () => {
+                      const ok = await confirmAction({
+                        title: tx('common.confirmTitle'),
+                        message: tx('settings.iCheckedTheDeviceThe'),
+                        confirmLabel: tx('common.confirm2'),
+                        cancelLabel: tx('common.cancel'),
+                        variant: 'warning',
+                      });
+                      if (ok) {
                         confirmNotPrinted(p.id);
                         setPending(loadPending());
                       }
