@@ -314,6 +314,32 @@ describe('usePOSCheckout', () => {
       );
     });
 
+    it('sends tax-exclusive line totals and no fee on a tax-inclusive store', async () => {
+      localStorage.setItem(
+        `pos_tax_${mockActiveStore!.id}`,
+        JSON.stringify({
+          inclusive: true,
+          country: 'BG',
+          state: '',
+          rates: [{ class: 'standard', country: 'BG', state: '', rate: '20.0000' }],
+        })
+      );
+      mockDiscountValue = 10;
+      mockCart = [{ product: { id: 1 }, quantity: 3, price: 12 }];
+      mockCreateOrder.mockResolvedValue({ success: true, data: { id: 1, total: '32.40' } });
+
+      const { result } = renderHook(() => usePOSCheckout(mockSaveRecentTransaction));
+      await act(async () => {
+        await result.current.handleCheckout();
+      });
+
+      const sent = mockCreateOrder.mock.calls[0]![0];
+      expect(sent.fee_lines).toBeUndefined();
+      expect(sent.line_items[0]).toMatchObject({ subtotal: '30.000000', total: '27.000000' });
+      expect(mockToast.warning).not.toHaveBeenCalled();
+      localStorage.clear();
+    });
+
     it('does not include fee_lines when discount is 0', async () => {
       mockDiscountValue = 0;
       mockCart = [{ product: { id: 1 }, quantity: 1 }];

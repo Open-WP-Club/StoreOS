@@ -83,6 +83,8 @@ export function usePOSVariants(
       stock_status: variation.stock_status,
       stock_quantity: variation.stock_quantity,
       manage_stock: variation.manage_stock,
+      ...(variation.tax_class !== undefined && { tax_class: variation.tax_class }),
+      ...(variation.tax_status && { tax_status: variation.tax_status }),
       name: selectedVariableProduct
         ? `${selectedVariableProduct.name} - ${getVariationName(variation)}`
         : `Variation #${variation.id}`,

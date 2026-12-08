@@ -13,6 +13,7 @@ import {
 import {
   apiRefundFor,
   buildReturnReceipt,
+  confirmReturns,
   parseOrderNumber,
   RETURN_METHOD_LABEL,
   submitReturn,
@@ -72,7 +73,7 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
     apiRefund: apiRefundFor(method),
   });
 
-  const lookup = async (id: number): Promise<void> => {
+  const lookup = async (id: number, phone?: string): Promise<void> => {
     if (!currentStore) return;
     if (offline) return setError('Няма връзка. Връщанията не се записват офлайн.');
     setLoading(true);
@@ -83,9 +84,13 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
     try {
       const service = new WooCommerceService(currentStore);
       const [o, r] = await Promise.all([service.getOrder(id), service.getOrderRefunds(id)]);
+      // An all-digit "order number" that misses may be a phone typed without its leading 0.
+      if (!o.success && phone)
+        return await searchCustomer(phone, 'Поръчката не е намерена: ' + o.error);
       if (!o.success) setError('Поръчката не е намерена: ' + o.error);
       else if (!r.success) setError('Грешка при зареждане на връщанията: ' + r.error);
       else {
+        confirmReturns(id, currentStore.id, r.data);
         setOrder(o.data);
         setRefunds(r.data);
       }
@@ -96,7 +101,7 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
     }
   };
 
-  const searchCustomer = async (term: string): Promise<void> => {
+  const searchCustomer = async (term: string, noMatches?: string): Promise<void> => {
     if (!currentStore) return;
     if (offline) return setError('Няма връзка. Връщанията не се записват офлайн.');
     setLoading(true);
@@ -114,7 +119,7 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
       else {
         const found = r.data.filter((o) => !NOT_RETURNABLE.has(o.status));
         setMatches(found);
-        if (found.length === 0) setError(t('posReturnNoMatches', language));
+        if (found.length === 0) setError(noMatches ?? t('posReturnNoMatches', language));
       }
     } catch {
       setError(t('posReturnSearchFailed', language));
@@ -128,7 +133,7 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
     const term = query.trim();
     // A leading 0 (or +) is a phone number, not an order number.
     const id = term.startsWith('0') ? null : parseOrderNumber(term);
-    if (id !== null) return void lookup(id);
+    if (id !== null) return void lookup(id, /^\d{6,}$/.test(term) ? term : undefined);
     if (term.length < 2) return setError(t('posReturnQueryTooShort', language));
     void searchCustomer(term);
   };
@@ -163,11 +168,14 @@ export function POSReturnModal({ recentTransactions, onClose }: POSReturnModalPr
     try {
       const r = await new WooCommerceService(currentStore).getOrderRefunds(order.id);
       if (r.success) {
+        const recorded = confirmReturns(order.id, currentStore.id, r.data);
         setRefunds(r.data);
         setSelections({});
         setStale(false);
         setError(
-          'Връщането може да е преминало. Данните са опреснени - проверете остатъка преди нов опит.'
+          recorded
+            ? 'Връщането е преминало и е записано. Не го повтаряйте.'
+            : 'Връщането може да е преминало. Данните са опреснени - проверете остатъка преди нов опит.'
         );
       } else {
         setError('Неясен резултат и опресняването не успя. Натиснете "Опресни".');

@@ -4,6 +4,8 @@ import { useToast } from '../contexts/ToastContext';
 import { usePOSStore } from '../stores/posStore';
 import WooCommerceService from '../services/woocommerce';
 import { downloadCSV } from '../utils/csvExport';
+import { allocate } from '../utils/refunds';
+import { fromCents, toCents } from '../utils/posPricing';
 import { posTransactionsInRange } from '../utils/reportRows';
 import { getAppLocale } from '../utils/dateTime';
 import { storeCurrencySymbol } from '../utils/currency';
@@ -16,6 +18,7 @@ import {
   remainingSale,
   returnsInRange,
   submitReturn,
+  confirmReturns,
   POS_RETURNS_EVENT,
   type PosReturn,
 } from '../utils/posReturn';
@@ -205,14 +208,19 @@ export function usePOSDailyReport(): UsePOSDailyReportResult {
 
     const productSales: Record<number, { name: string; quantity: number; revenue: number }> = {};
     todayTx.forEach((tx) => {
-      tx.items?.forEach((item) => {
+      // What was actually paid per line: line discounts, then the sale discount pro rata.
+      const paid = allocate(
+        toCents(tx.total),
+        (tx.items ?? []).map((i) => toCents(i.price * i.quantity - (i.discount ?? 0)))
+      );
+      tx.items?.forEach((item, idx) => {
         const pid = item.productId;
         if (!productSales[pid]) {
           productSales[pid] = { name: item.name, quantity: 0, revenue: 0 };
         }
         const sale = productSales[pid];
         sale.quantity += item.quantity;
-        sale.revenue += item.price * item.quantity;
+        sale.revenue += fromCents(paid[idx] ?? 0);
       });
     });
 
@@ -313,13 +321,16 @@ export function usePOSDailyReport(): UsePOSDailyReportResult {
         toast.error('Грешка при възстановяване: ' + prior.error);
         return;
       }
+      // An earlier attempt may have gone through with its response lost: record it now.
+      const recovered = confirmReturns(transaction.id, currentStore.id, prior.data);
       const refunded = prior.data.reduce(
         (sum, r) => sum + Math.abs(parseFloat(r.amount ?? r.total) || 0),
         0
       );
       const amount = Math.round((transaction.total - refunded) * 100) / 100;
       if (amount <= 0) {
-        toast.error(t('posRefundNothingLeft', useAppSettings.getState().language));
+        if (recovered) toast.success(`Поръчка #${transaction.id} е възстановена успешно!`);
+        else toast.error(t('posRefundNothingLeft', useAppSettings.getState().language));
         return;
       }
 

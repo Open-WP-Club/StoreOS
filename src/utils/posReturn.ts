@@ -2,7 +2,7 @@ import type WooCommerceService from '../services/woocommerce';
 import type { ApiResponse, CreateRefundRequest, OrderLineItem, WooCommerceOrder } from '../types';
 import { allocate } from './refunds';
 import { buildReceipt, type Receipt } from './receipt';
-import { RECENT_TRANSACTIONS_KEY, POS_TX_EVENT } from './posOfflineSale';
+import { CLIENT_ID_META, RECENT_TRANSACTIONS_KEY, POS_TX_EVENT } from './posOfflineSale';
 
 export const POS_RETURNS_KEY = 'pos_returns';
 export const POS_RETURNS_EVENT = 'pos-returns-changed';
@@ -114,6 +114,55 @@ export function saveReturn(r: PosReturn, fullyRefunded = false): void {
   window.dispatchEvent(new Event(POS_RETURNS_EVENT));
 }
 
+/** Refunds sent but not confirmed: the server may have completed them and the response got lost. */
+const UNCONFIRMED_KEY = 'pos_returns_unconfirmed';
+interface Unconfirmed {
+  clientId: string;
+  record: PosReturn;
+  fully: boolean;
+}
+
+function loadUnconfirmed(): Unconfirmed[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(UNCONFIRMED_KEY) ?? '[]');
+    return Array.isArray(v) ? (v as Unconfirmed[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function storeUnconfirmed(list: Unconfirmed[]): void {
+  try {
+    localStorage.setItem(UNCONFIRMED_KEY, JSON.stringify(list.slice(-50)));
+  } catch {
+    // Intentional: best-effort, like the return history itself.
+  }
+}
+
+/**
+ * Record any earlier refund of this order that the server turns out to have made.
+ * Call with the order's server refunds; never creates a refund. Returns how many were recorded.
+ */
+export function confirmReturns(
+  orderId: number,
+  storeId: string,
+  refunds: Array<{ id: number; meta_data?: Array<{ key: string; value: unknown }> }>
+): number {
+  let recorded = 0;
+  const left = loadUnconfirmed().filter((u) => {
+    if (u.record.orderId !== orderId || u.record.storeId !== storeId) return true;
+    const hit = refunds.find((r) =>
+      r.meta_data?.some((m) => m.key === CLIENT_ID_META && m.value === u.clientId)
+    );
+    if (!hit) return true;
+    saveReturn({ ...u.record, refundId: hit.id }, u.fully);
+    recorded++;
+    return false;
+  });
+  if (recorded) storeUnconfirmed(left);
+  return recorded;
+}
+
 /**
  * The one way POS creates a refund: server first, then record it in `pos_returns`.
  * Never queued offline. `items` overrides the record's items for amount-only refunds.
@@ -124,12 +173,19 @@ export async function submitReturn(
   request: CreateRefundRequest,
   opts: { method: ReturnMethod; storeId: string; fully: boolean; items?: PosReturn['items'] }
 ): Promise<ApiResponse<PosReturn>> {
-  const res = await service.createRefund(order.id, request);
-  if (!res.success) return res;
-  const record = toPosReturn(order, request, res.data.id, opts.method, opts.storeId);
+  const clientId = crypto.randomUUID();
+  const record = toPosReturn(order, request, 0, opts.method, opts.storeId);
   if (opts.items) record.items = opts.items;
-  saveReturn(record, opts.fully);
-  return { success: true, data: record };
+  storeUnconfirmed([...loadUnconfirmed(), { clientId, record, fully: opts.fully }]);
+  const res = await service.createRefund(order.id, {
+    ...request,
+    meta_data: [{ key: CLIENT_ID_META, value: clientId }],
+  });
+  if (!res.success) return res;
+  storeUnconfirmed(loadUnconfirmed().filter((u) => u.clientId !== clientId));
+  const done = { ...record, refundId: res.data.id };
+  saveReturn(done, opts.fully);
+  return { success: true, data: done };
 }
 
 /** What a sale still has left after the returns recorded on this till. */

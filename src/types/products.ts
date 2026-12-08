@@ -136,6 +136,8 @@ export interface VariationAttribute {
 
 export interface ProductVariation {
   id: number;
+  tax_class?: string;
+  tax_status?: TaxStatus;
   date_created: string;
   date_modified: string;
   description: string;

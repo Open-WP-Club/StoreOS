@@ -14,7 +14,8 @@ import {
   isOfflineFailure,
   type PosSaleOpData,
 } from '../utils/posOfflineSale';
-import { buildDiscountOrderParts } from '../utils/posPricing';
+import { buildDiscountOrderParts, toCents } from '../utils/posPricing';
+import { lineTaxRates, loadStoreTax, refreshStoreTax } from '../utils/posTax';
 import { PAYMENTS_META, paymentTitle } from '../utils/payments';
 import { buildFiscalSale, fiscalize } from '../utils/fiscal';
 import type { WooCommerceCustomer } from '../types';
@@ -69,6 +70,12 @@ export function usePOSCheckout(
   const [selectedCustomer, setSelectedCustomer] = useState<WooCommerceCustomer | null>(null);
   const [orderNote, setOrderNote] = useState('');
 
+  // Cache the store's tax setup while online, so offline discounted sales can use it too.
+  useEffect(() => {
+    if (!currentStore || !useOffline.getState().isOnline) return;
+    void refreshStoreTax(new WooCommerceService(currentStore), currentStore.id);
+  }, [currentStore]);
+
   // Debounced customer search; `cancelled` drops out-of-order/stale responses
   useEffect(() => {
     let cancelled = false;
@@ -119,6 +126,18 @@ export function usePOSCheckout(
       const service = new WooCommerceService(currentStore);
 
       const totals = getTotals();
+      const discounted = totals.lineDiscountCents + totals.saleDiscountCents > 0;
+      let tax = discounted ? loadStoreTax(currentStore.id) : null;
+      if (discounted && !tax && useOffline.getState().isOnline) {
+        tax = await refreshStoreTax(service, currentStore.id);
+      }
+      const products = cart.map((i) => i.product);
+      const taxRates = tax?.inclusive ? lineTaxRates(tax, products) : null;
+      if (discounted && (!tax || (tax.inclusive && !taxRates))) {
+        toast.warning(
+          'Данъчните настройки не могат да се определят: проверете сумата на поръчката в WooCommerce.'
+        );
+      }
       const parts = buildDiscountOrderParts(
         cart.map((i) => ({
           productId: i.product.id,
@@ -127,7 +146,8 @@ export function usePOSCheckout(
           discount: i.discount,
         })),
         { type: discountType, value: discountValue },
-        totals
+        totals,
+        taxRates
       );
       const pay = getPaymentSummary();
       const payTitle = paymentTitle(pay.applied);
@@ -248,6 +268,12 @@ export function usePOSCheckout(
         setOrderNote('');
         setShowCheckout(false);
         toast.success(`Поръчка #${result.data?.id} създадена успешно!`);
+        const wooTotal = parseFloat(result.data?.total ?? '');
+        if (discounted && !Number.isNaN(wooTotal) && toCents(wooTotal) !== totals.totalCents) {
+          toast.warning(
+            `Сумата в WooCommerce (${wooTotal.toFixed(2)}) се различава от платената (${(totals.totalCents / 100).toFixed(2)}).`
+          );
+        }
       } else {
         toast.error('Грешка при създаване на поръчка: ' + result.error);
       }
