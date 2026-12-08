@@ -1,6 +1,7 @@
 import { ReactElement, useEffect, useState } from 'react';
 import { useTheme } from '../stores';
 import appIcon from '../../assets/icon.svg';
+import { tx } from '../utils/i18n';
 
 interface LoadingScreenProps {
   onComplete: () => void;
@@ -13,18 +14,18 @@ export default function LoadingScreen({
 }: LoadingScreenProps): ReactElement {
   const theme = useTheme((state) => state.theme);
   const [progress, setProgress] = useState(0);
-  const [message, setMessage] = useState('Инициализиране...');
+  const [message, setMessage] = useState(tx('common.initializing2'));
 
   useEffect(() => {
     const startTime = Date.now();
 
     // Simulate loading stages
     const stages = [
-      { progress: 20, message: 'Зареждане на настройки...' },
-      { progress: 40, message: 'Проверка на магазини...' },
-      { progress: 60, message: 'Подготовка на интерфейса...' },
-      { progress: 80, message: 'Финализиране...' },
-      { progress: 100, message: 'Готово!' },
+      { progress: 20, message: tx('common.loadingSettings') },
+      { progress: 40, message: tx('common.checkingStores') },
+      { progress: 60, message: tx('common.preparingTheInterface') },
+      { progress: 80, message: tx('common.finishingUp') },
+      { progress: 100, message: tx('common.done') },
     ];
 
     let currentStage = 0;
@@ -80,7 +81,7 @@ export default function LoadingScreen({
           StoreOS
         </h1>
         <p className={`mb-8 ${isDark ? 'text-gray-500 dark:text-gray-400' : 'text-gray-500'}`}>
-          Desktop Edition
+          {tx('common.desktopEdition')}
         </p>
 
         {/* Progress Bar */}

@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStoreConfig, useShallow } from '../stores';
 import { Plus } from 'lucide-react';
+import { tx } from '../utils/i18n';
 
 function StoreSelector(): React.ReactElement | null {
   const navigate = useNavigate();
@@ -31,7 +32,7 @@ function StoreSelector(): React.ReactElement | null {
         htmlFor="store-selector"
         className="text-sm font-medium text-gray-700 dark:text-gray-300"
       >
-        Store:
+        {tx('common.store2')}
       </label>
       <select
         id="store-selector"
@@ -48,8 +49,8 @@ function StoreSelector(): React.ReactElement | null {
       <button
         onClick={handleAddStore}
         className="p-1.5 rounded text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors"
-        title="Add Store"
-        aria-label="Add new store"
+        title={tx('common.addStore')}
+        aria-label={tx('common.addNewStore')}
       >
         <Plus className="w-4 h-4" />
       </button>

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { createSecureStorage } from '../utils/secureStorage';
-import type { Language } from '../utils/i18n';
+import { setCurrentLanguage, type Language } from '../utils/i18n';
 import { MAX_DISCOUNT_PERCENT } from '../utils/posPricing';
 import { hashPin, verifyPinHash, isLegacyHash } from '../utils/pinHash';
 import { DEFAULT_VAT_MAP } from '../utils/fiscal';
@@ -306,3 +306,7 @@ const useAppSettings = create<AppSettingsStore>()(
 );
 
 export default useAppSettings;
+
+useAppSettings.subscribe?.((state, prev) => {
+  if (state.language !== prev.language) setCurrentLanguage(state.language);
+});

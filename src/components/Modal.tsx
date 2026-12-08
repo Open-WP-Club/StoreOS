@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactElement, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { tx } from '../utils/i18n';
 
 interface ModalProps {
   onClose: () => void;
@@ -95,7 +96,7 @@ export default function Modal({
         {title && (
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{title}</h3>
-            <button onClick={onClose} aria-label="Затвори" className="btn-icon">
+            <button onClick={onClose} aria-label={tx('common.close2')} className="btn-icon">
               <X className="w-5 h-5" />
             </button>
           </div>

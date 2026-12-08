@@ -2,6 +2,7 @@ import { ReactElement, useState, useEffect } from 'react';
 import { Lock, X, AlertCircle } from 'lucide-react';
 import useAppSettings from '../stores/appSettingsStore';
 import appIcon from '../../assets/icon.svg';
+import { tx } from '../utils/i18n';
 
 export default function PinLockScreen(): ReactElement | null {
   const isLocked = useAppSettings((state) => state.isLocked);
@@ -37,7 +38,7 @@ export default function PinLockScreen(): ReactElement | null {
           } else {
             const { pinLockedUntil } = useAppSettings.getState();
             const secs = pinLockedUntil ? Math.ceil((pinLockedUntil - Date.now()) / 1000) : 0;
-            setError(secs > 0 ? `Твърде много опити. Опитай след ${secs} сек.` : 'Грешен PIN код');
+            setError(secs > 0 ? tx('common.tooManyAttemptsTryAgain', secs) : tx('common.incorrectPinCode'));
             setShake(true);
             setTimeout(() => {
               setShake(false);
@@ -85,10 +86,10 @@ export default function PinLockScreen(): ReactElement | null {
         {/* Lock Icon */}
         <div className="flex items-center justify-center gap-2 mb-2">
           <Lock className="w-5 h-5 text-gray-400" />
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Заключено</h2>
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">{tx('common.locked')}</h2>
         </div>
 
-        <p className="text-gray-500 dark:text-gray-400 mb-8">Въведи PIN код за достъп</p>
+        <p className="text-gray-500 dark:text-gray-400 mb-8">{tx('common.enterYourPinCodeTo')}</p>
 
         {/* PIN Display */}
         <div className="flex justify-center gap-3 mb-8">
@@ -139,7 +140,7 @@ export default function PinLockScreen(): ReactElement | null {
 
         {/* Hint */}
         <p className="text-gray-500 dark:text-gray-500 text-xs mt-6">
-          Натисни цифри на клавиатурата или използвай бутоните
+          {tx('common.typeDigitsOnTheKeyboard')}
         </p>
       </div>
 

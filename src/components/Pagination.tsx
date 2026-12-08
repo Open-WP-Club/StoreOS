@@ -1,4 +1,5 @@
 import React from 'react';
+import { tx } from '../utils/i18n';
 
 interface PaginationProps {
   currentPage: number;
@@ -76,9 +77,9 @@ const Pagination: React.FC<PaginationProps> = ({
     return (
       <div className="mt-6 flex items-center justify-center border-t border-gray-200 dark:border-gray-700 pt-4 px-4">
         <div className="text-sm text-gray-700 dark:text-gray-300">
-          Showing <span className="font-medium">{startItem}</span> to{' '}
-          <span className="font-medium">{endItem}</span> of{' '}
-          <span className="font-medium">{totalItems}</span> results
+          {tx('common.showing')}<span className="font-medium">{startItem}</span>{tx('common.to')}
+          <span className="font-medium">{endItem}</span>{tx('common.of')}
+          <span className="font-medium">{totalItems}</span>{tx('common.results')}
         </div>
       </div>
     );
@@ -92,9 +93,9 @@ const Pagination: React.FC<PaginationProps> = ({
           aria-live="polite"
           aria-atomic="true"
         >
-          Showing <span className="font-medium">{startItem}</span> to{' '}
-          <span className="font-medium">{endItem}</span> of{' '}
-          <span className="font-medium">{totalItems}</span> results
+          {tx('common.showing')}<span className="font-medium">{startItem}</span>{tx('common.to')}
+          <span className="font-medium">{endItem}</span>{tx('common.of')}
+          <span className="font-medium">{totalItems}</span>{tx('common.results')}
         </div>
 
         <div className="flex items-center gap-2">
@@ -102,7 +103,7 @@ const Pagination: React.FC<PaginationProps> = ({
             htmlFor="pagination-page-size"
             className="text-sm text-gray-700 dark:text-gray-300"
           >
-            Per page:
+            {tx('common.perPage')}
           </label>
           <select
             id="pagination-page-size"
@@ -119,18 +120,18 @@ const Pagination: React.FC<PaginationProps> = ({
         </div>
       </div>
 
-      <nav className="flex items-center gap-1" aria-label="Pagination navigation" role="navigation">
+      <nav className="flex items-center gap-1" aria-label={tx('common.paginationNavigation')} role="navigation">
         <button
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
-          aria-label="Go to previous page"
+          aria-label={tx('common.goToPreviousPage')}
           className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
             currentPage === 1
               ? 'text-gray-500 dark:text-gray-600 cursor-not-allowed'
               : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
           }`}
         >
-          Previous
+          {tx('common.previous')}
         </button>
 
         <div className="flex items-center gap-1" role="list">
@@ -142,7 +143,7 @@ const Pagination: React.FC<PaginationProps> = ({
                   className="px-3 py-1 text-gray-500 dark:text-gray-400"
                   aria-hidden="true"
                 >
-                  &hellip;
+                  {tx('common.text2')}
                 </span>
               );
             }
@@ -153,7 +154,7 @@ const Pagination: React.FC<PaginationProps> = ({
               <button
                 key={page}
                 onClick={() => onPageChange(page)}
-                aria-label={`Go to page ${page}`}
+                aria-label={tx('common.goToPage', page)}
                 aria-current={isCurrentPage ? 'page' : undefined}
                 className={`min-w-[2.25rem] px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
                   isCurrentPage
@@ -170,14 +171,14 @@ const Pagination: React.FC<PaginationProps> = ({
         <button
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
-          aria-label="Go to next page"
+          aria-label={tx('common.goToNextPage')}
           className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
             currentPage === totalPages
               ? 'text-gray-500 dark:text-gray-600 cursor-not-allowed'
               : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
           }`}
         >
-          Next
+          {tx('common.next')}
         </button>
       </nav>
     </div>

@@ -10,6 +10,7 @@ import type {
   RecentSearch,
 } from '../types';
 import { EMPTY_ARRAY } from '../constants';
+import { tx } from '../utils/i18n';
 
 interface GlobalSearchProps {
   placeholder?: string;
@@ -70,7 +71,7 @@ function GlobalSearch({
     if (searchResults.products.length > 0) {
       cats.push({
         type: 'products',
-        label: 'Products',
+        label: tx('common.products'),
         icon: <Package className="h-4 w-4" />,
         results: searchResults.products,
       });
@@ -79,7 +80,7 @@ function GlobalSearch({
     if (searchResults.orders.length > 0) {
       cats.push({
         type: 'orders',
-        label: 'Orders',
+        label: tx('common.orders'),
         icon: <ShoppingCart className="h-4 w-4" />,
         results: searchResults.orders,
       });
@@ -88,7 +89,7 @@ function GlobalSearch({
     if (searchResults.customers.length > 0) {
       cats.push({
         type: 'customers',
-        label: 'Customers',
+        label: tx('common.customers'),
         icon: <Users className="h-4 w-4" />,
         results: searchResults.customers,
       });
@@ -295,7 +296,7 @@ function GlobalSearch({
               inputRef.current?.focus();
             }}
             className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-            aria-label="Clear search"
+            aria-label={tx('common.clearSearch')}
           >
             <X className="h-4 w-4" />
           </button>
@@ -311,7 +312,7 @@ function GlobalSearch({
           {query.trim() === '' && relevantRecentSearches.length > 0 && (
             <div className="py-1">
               <div className="px-3 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">
-                Recent Searches
+                {tx('common.recentSearches')}
               </div>
               {relevantRecentSearches.map((search, index) => {
                 const isSelected = index === selectedIndex;
@@ -338,7 +339,7 @@ function GlobalSearch({
                     <button
                       onClick={(e) => handleRemoveRecentSearch(e, search.id)}
                       className="ml-2 text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 flex-shrink-0"
-                      aria-label={`Remove recent search: ${search.query}`}
+                      aria-label={tx('common.removeRecentSearch', search.query)}
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -407,7 +408,7 @@ function GlobalSearch({
                 >
                   <div className="flex items-center gap-2 text-sm text-blue-600 dark:text-blue-400">
                     <Search className="h-4 w-4" />
-                    <span>Search for &ldquo;{query}&rdquo;</span>
+                    <span>{tx('common.searchFor', query)}</span>
                   </div>
                 </div>
               )}
@@ -418,7 +419,7 @@ function GlobalSearch({
           {query.trim() && !hasResults && (
             <div className="py-4 px-3 text-center">
               <div className="text-sm text-gray-500 dark:text-gray-400">
-                No results found for &ldquo;{query}&rdquo;
+                {tx('common.noResultsFoundFor', query)}
               </div>
               <div
                 role="option"
@@ -428,7 +429,7 @@ function GlobalSearch({
                 onKeyDown={(e) => e.key === 'Enter' && handleSearch(query)}
                 className="mt-2 cursor-pointer text-sm text-blue-600 dark:text-blue-400 hover:underline"
               >
-                Search in all products
+                {tx('common.searchInAllProducts')}
               </div>
             </div>
           )}

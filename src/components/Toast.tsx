@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { CheckCircle, XCircle, AlertCircle, Info, X } from 'lucide-react';
 import type { ToastType } from '../types';
 import type { ToastAction } from '../hooks/useToast';
+import { tx } from '../utils/i18n';
 
 interface ToastProps {
   id: string;
@@ -72,7 +73,7 @@ const Toast: React.FC<ToastProps> = ({
 
   const typeLabels: Record<ToastType, string> = {
     success: 'Success',
-    error: 'Error',
+    error: tx('common.error'),
     warning: 'Warning',
     info: 'Information',
   };
@@ -110,7 +111,7 @@ const Toast: React.FC<ToastProps> = ({
         type="button"
         onClick={() => onClose(id)}
         className={`${textColors[type]} hover:opacity-70 transition-opacity focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-current rounded`}
-        aria-label="Dismiss notification"
+        aria-label={tx('common.dismissNotification')}
       >
         <X className="w-4 h-4" aria-hidden="true" />
       </button>

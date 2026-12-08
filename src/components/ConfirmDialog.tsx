@@ -1,6 +1,7 @@
 import React, { memo, useEffect, useCallback } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 import Modal from './Modal';
+import { tx } from '../utils/i18n';
 
 type DialogVariant = 'danger' | 'warning' | 'info';
 
@@ -92,7 +93,7 @@ const ConfirmDialog = memo(function ConfirmDialog({
       aria-labelledby="modal-title"
       className="modal-panel relative overflow-hidden text-left w-full max-w-lg mx-4"
     >
-      <button onClick={onCancel} className="btn-icon absolute right-3 top-3" aria-label="Close">
+      <button onClick={onCancel} className="btn-icon absolute right-3 top-3" aria-label={tx('common.close')}>
         <X className="h-5 w-5" />
       </button>
 
@@ -142,7 +143,7 @@ const ConfirmDialog = memo(function ConfirmDialog({
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                 />
               </svg>
-              Processing...
+              {tx('common.processing')}
             </span>
           ) : (
             confirmLabel

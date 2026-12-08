@@ -14,6 +14,7 @@ import type { NotificationType } from '../stores/notificationStore';
 
 import type { OrderCelebrationData } from '../stores/notificationStore';
 import { isStaleStore } from '../stores/cache/staleStore';
+import { tx } from '../utils/i18n';
 
 function sendNotification(
   type: NotificationType,
@@ -315,7 +316,7 @@ function DataManager(): null {
           storeId: currentStore.id,
           message: loadFailureMessage('orders', {}),
         });
-        toast.error(`Failed to load orders. Please try again. (${message})`);
+        toast.error(tx('common.failedToLoadOrdersPlease', message));
       } finally {
         // A switch already reset the flags; they may now belong to the next store's load.
         if (!stale()) {
@@ -444,7 +445,7 @@ function DataManager(): null {
           storeId: currentStore.id,
           message: loadFailureMessage('products', {}),
         });
-        toast.error(`Failed to load products. Please try again. (${message})`);
+        toast.error(tx('common.failedToLoadProductsPlease', message));
       } finally {
         // A switch already reset the flags; they may now belong to the next store's load.
         if (!stale()) {

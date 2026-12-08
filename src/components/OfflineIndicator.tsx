@@ -16,6 +16,7 @@ import {
   withoutHeldItem,
 } from '../utils/offlineConflicts';
 import type { PendingOperation } from '../types';
+import { tx } from '../utils/i18n';
 
 function ConflictPanel({
   op,
@@ -46,9 +47,9 @@ function ConflictPanel({
     <table className="w-full text-xs text-gray-700 dark:text-gray-200">
       <thead>
         <tr className="text-left text-gray-500 dark:text-gray-400">
-          <th className="font-normal">Field</th>
-          <th className="font-normal">Mine</th>
-          <th className="font-normal">Server</th>
+          <th className="font-normal">{tx('common.field')}</th>
+          <th className="font-normal">{tx('common.mine')}</th>
+          <th className="font-normal">{tx('common.server')}</th>
         </tr>
       </thead>
       <tbody>
@@ -67,12 +68,12 @@ function ConflictPanel({
   return (
     <div className="mt-1 space-y-1" data-testid="conflict-panel">
       <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
-        Changed on the server while you were offline
+        {tx('common.changedOnTheServerWhile')}
       </p>
       {c.items ? (
         c.items.map((it) => (
           <div key={it.id} className="space-y-1" data-testid="conflict-item">
-            <p className="text-xs font-medium text-gray-800 dark:text-gray-100">Item #{it.id}</p>
+            <p className="text-xs font-medium text-gray-800 dark:text-gray-100">{tx('common.item', it.id)}</p>
             {diff(
               it.fields,
               heldDeletes.includes(it.id)
@@ -82,10 +83,10 @@ function ConflictPanel({
             )}
             <div className="flex flex-wrap gap-1">
               <button className={btn} disabled={disabled} onClick={() => onKeepMineItem(it.id)}>
-                Keep mine
+                {tx('common.keepMine')}
               </button>
               <button className={btn} onClick={() => onUseServerItem(it.id)}>
-                Use server
+                {tx('common.useServer')}
               </button>
             </div>
           </div>
@@ -95,14 +96,14 @@ function ConflictPanel({
           {diff(c.fields, editedFields(op), c.server)}
           <div className="flex flex-wrap gap-1">
             <button className={btn} disabled={disabled} onClick={onKeepMine}>
-              Keep mine
+              {tx('common.keepMine')}
             </button>
             <button className={btn} onClick={onUseServer}>
-              Use server
+              {tx('common.useServer')}
             </button>
             {stockDeltaData(op) && (
               <button className={btn} disabled={disabled} onClick={onApplyDelta}>
-                Apply as delta ({c.stockDelta! > 0 ? '+' : ''}
+                {tx('common.applyAsDelta')}{c.stockDelta! > 0 ? '+' : ''}
                 {c.stockDelta})
               </button>
             )}
@@ -321,23 +322,23 @@ function OfflineIndicator(): React.ReactElement | null {
           <>
             <WifiOff className="w-5 h-5" />
             <span className="font-medium">
-              Offline{hasPendingOps && ` · ${pendingOperations.length} pending`}
+              {tx('common.offline')}{hasPendingOps && tx('common.pending', pendingOperations.length)}
             </span>
           </>
         ) : isSyncing ? (
           <>
             <RefreshCw className="w-5 h-5 animate-spin" />
-            <span className="font-medium">Syncing... {syncProgress}%</span>
+            <span className="font-medium">{tx('common.syncing2', syncProgress)}</span>
           </>
         ) : hasPendingOps ? (
           <>
             <Clock className="w-5 h-5" />
-            <span className="font-medium">{pendingOperations.length} pending</span>
+            <span className="font-medium">{tx('common.pending2', pendingOperations.length)}</span>
           </>
         ) : (
           <>
             <Check className="w-5 h-5" />
-            <span className="font-medium">Synced</span>
+            <span className="font-medium">{tx('common.synced')}</span>
           </>
         )}
       </button>
@@ -349,7 +350,7 @@ function OfflineIndicator(): React.ReactElement | null {
         >
           <div className="p-4 border-b border-gray-200 dark:border-gray-700">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900 dark:text-white">Sync Status</h3>
+              <h3 className="font-semibold text-gray-900 dark:text-white">{tx('common.syncStatus')}</h3>
               <div
                 className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium ${
                   isOnline
@@ -360,7 +361,7 @@ function OfflineIndicator(): React.ReactElement | null {
                 <div
                   className={`w-2 h-2 rounded-full ${isOnline ? 'bg-green-500' : 'bg-red-500'}`}
                 />
-                {isOnline ? 'Online' : 'Offline'}
+                {isOnline ? tx('common.online') : tx('common.offline')}
               </div>
             </div>
           </div>
@@ -368,7 +369,7 @@ function OfflineIndicator(): React.ReactElement | null {
           <div className="p-4 max-h-60 overflow-y-auto">
             {pendingOperations.length === 0 ? (
               <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
-                No pending operations
+                {tx('common.noPendingOperations')}
               </p>
             ) : (
               <div className="space-y-2">
@@ -390,7 +391,7 @@ function OfflineIndicator(): React.ReactElement | null {
                       </p>
                       <p className="text-xs text-gray-500 dark:text-gray-400">
                         {new Date(op.timestamp).toLocaleTimeString()}
-                        {op.retryCount > 0 && ` (${op.retryCount} retries)`}
+                        {op.retryCount > 0 && tx('common.retries', op.retryCount)}
                       </p>
                       {op.conflict ? (
                         <ConflictPanel
@@ -413,7 +414,7 @@ function OfflineIndicator(): React.ReactElement | null {
                         onClick={() => discardOperation(op)}
                         className="text-xs text-red-600 dark:text-red-400 hover:underline"
                       >
-                        Discard
+                        {tx('common.discard')}
                       </button>
                     )}
                   </div>
@@ -430,7 +431,7 @@ function OfflineIndicator(): React.ReactElement | null {
                 className="btn btn-primary w-full justify-center"
               >
                 <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
-                {isSyncing ? 'Syncing...' : 'Sync Now'}
+                {isSyncing ? tx('common.syncing') : tx('common.syncNow')}
               </button>
             </div>
           )}
@@ -439,7 +440,7 @@ function OfflineIndicator(): React.ReactElement | null {
             <div className="p-4 border-t border-gray-200 dark:border-gray-700">
               <button onClick={checkStatus} className="btn btn-secondary w-full">
                 <RefreshCw className="w-4 h-4" />
-                Check Connection
+                {tx('common.checkConnection')}
               </button>
             </div>
           )}

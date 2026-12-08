@@ -1,6 +1,7 @@
 import React, { ReactElement } from 'react';
 import { X, Check } from 'lucide-react';
 import Modal from './Modal';
+import { tx } from '../utils/i18n';
 
 interface NumpadProps {
   value: string;
@@ -19,7 +20,7 @@ export function Numpad({
   onChange,
   onClose,
   onConfirm,
-  title = 'Въведи стойност',
+  title = tx('common.enterAValue'),
   allowDecimal = true,
 }: NumpadProps): ReactElement {
   const handleKey = (key: string): void => {
@@ -42,7 +43,7 @@ export function Numpad({
     <Modal onClose={onClose} className="modal-panel p-4 w-80">
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-semibold text-gray-900 dark:text-white">{title}</h3>
-        <button onClick={onClose} aria-label="Затвори" className="btn-icon">
+        <button onClick={onClose} aria-label={tx('common.close2')} className="btn-icon">
           <X className="w-5 h-5 text-gray-400" />
         </button>
       </div>
@@ -77,14 +78,14 @@ export function Numpad({
           onClick={() => handleKey('⌫')}
           className="w-full p-3 mb-2 bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors font-semibold"
         >
-          ⌫ Изтрий
+          {tx('common.delete')}
         </button>
       )}
 
       {/* Confirm Button */}
       <button onClick={onConfirm} className="btn btn-primary w-full p-4 text-base font-semibold">
         <Check className="w-5 h-5" />
-        Потвърди
+        {tx('common.confirm')}
       </button>
     </Modal>
   );

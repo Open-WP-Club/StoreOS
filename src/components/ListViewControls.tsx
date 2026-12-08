@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Columns3 } from 'lucide-react';
 import { nextSort, toggleHidden } from '../utils/listView';
 import type { SortState } from '../types';
+import { tx } from '../utils/i18n';
 
 interface SortableThProps {
   label: string;
@@ -75,7 +76,7 @@ export function ColumnsMenu({ columns, hidden, onChange }: ColumnsMenuProps): Re
         className="btn btn-secondary"
       >
         <Columns3 className="w-4 h-4" />
-        Columns
+        {tx('common.columns')}
       </button>
       {open && (
         <div className="absolute right-0 z-20 mt-1 min-w-[160px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-md shadow-lg p-2">

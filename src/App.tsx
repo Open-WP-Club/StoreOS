@@ -23,6 +23,7 @@ import Dashboard from './pages/Dashboard';
 import OrdersPage from './pages/OrdersPage';
 import ProductsPage from './pages/ProductsPage';
 import SetupPage from './pages/SetupPage';
+import { tx } from './utils/i18n';
 
 // Lazy-loaded pages (less frequently accessed, can load on demand)
 const MultiStoreView = lazy(() => import('./pages/MultiStoreView'));
@@ -97,7 +98,7 @@ function PageLoadingFallback(): React.ReactElement {
     <div className="flex items-center justify-center min-h-[400px]">
       <div className="text-center">
         <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mb-4"></div>
-        <p className="text-gray-600 dark:text-gray-400">Loading...</p>
+        <p className="text-gray-600 dark:text-gray-400">{tx('common.loading')}</p>
       </div>
     </div>
   );
@@ -108,6 +109,8 @@ function AppContent(): React.ReactElement {
   const clearCache = useCache((state) => state.clearCache);
   const theme = useTheme((state) => state.theme);
   const hasStores = stores.length > 0;
+  // Remount the UI when the language changes so every tx() call re-evaluates.
+  const language = useAppSettings((state) => state.language);
   const toast = useToast();
 
   // App settings for loading screen and PIN lock
@@ -211,7 +214,7 @@ function AppContent(): React.ReactElement {
     if (window.electronAPI) {
       const handleClearCache = (): void => {
         clearCache();
-        toast.success('Cache cleared successfully!');
+        toast.success(tx('common.cacheClearedSuccessfully'));
         // Reload the page to refresh all data
         setTimeout(() => {
           window.location.reload();
@@ -229,7 +232,7 @@ function AppContent(): React.ReactElement {
   }
 
   return (
-    <ErrorBoundary>
+    <ErrorBoundary key={language}>
       {/* PIN Lock Screen - shows when locked */}
       <PinLockScreen />
 

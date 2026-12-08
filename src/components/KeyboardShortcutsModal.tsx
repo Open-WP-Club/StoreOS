@@ -2,6 +2,7 @@ import React from 'react';
 import { X, Keyboard } from 'lucide-react';
 import { useIsMac } from '../hooks/useKeyboardShortcut';
 import Modal from './Modal';
+import { tx } from '../utils/i18n';
 
 interface ShortcutEntry {
   keys: string[];
@@ -17,27 +18,49 @@ const SHORTCUT_CATEGORIES: ShortcutCategory[] = [
   {
     category: 'Navigation',
     shortcuts: [
-      { keys: ['⌘K', 'Ctrl+K'], description: 'Open command palette / quick search' },
-      { keys: ['⌘P', 'Ctrl+P'], description: 'Open command palette' },
-      { keys: ['Alt+H'], description: 'Go to Dashboard' },
-      { keys: ['Alt+O'], description: 'Go to Orders' },
-      { keys: ['Alt+P'], description: 'Go to Products' },
-      { keys: ['Alt+C'], description: 'Go to Customers' },
-      { keys: ['Alt+U'], description: 'Go to Coupons' },
+      { keys: ['⌘K', 'Ctrl+K'], get description() {
+ return tx('common.openCommandPaletteQuickSearch');
+ } },
+      { keys: ['⌘P', 'Ctrl+P'], get description() {
+ return tx('common.openCommandPalette');
+ } },
+      { keys: ['Alt+H'], get description() {
+ return tx('common.goToDashboard');
+ } },
+      { keys: ['Alt+O'], get description() {
+ return tx('common.goToOrders');
+ } },
+      { keys: ['Alt+P'], get description() {
+ return tx('common.goToProducts');
+ } },
+      { keys: ['Alt+C'], get description() {
+ return tx('common.goToCustomers');
+ } },
+      { keys: ['Alt+U'], get description() {
+ return tx('common.goToCoupons');
+ } },
     ],
   },
   {
     category: 'Data',
     shortcuts: [
-      { keys: ['⌘R', 'Ctrl+R'], description: 'Refresh / reload page' },
-      { keys: ['⌘N', 'Ctrl+N'], description: 'Navigate to Products (create new)' },
+      { keys: ['⌘R', 'Ctrl+R'], get description() {
+ return tx('common.refreshReloadPage');
+ } },
+      { keys: ['⌘N', 'Ctrl+N'], get description() {
+ return tx('common.navigateToProductsCreateNew');
+ } },
     ],
   },
   {
     category: 'General',
     shortcuts: [
-      { keys: ['?', 'Ctrl+/'], description: 'Show this keyboard shortcuts help' },
-      { keys: ['Esc'], description: 'Close modal / dismiss overlay' },
+      { keys: ['?', 'Ctrl+/'], get description() {
+ return tx('common.showThisKeyboardShortcutsHelp');
+ } },
+      { keys: ['Esc'], get description() {
+ return tx('common.closeModalDismissOverlay');
+ } },
     ],
   },
 ];
@@ -66,7 +89,7 @@ function KeyboardShortcutsModal({
   return (
     <Modal
       onClose={onClose}
-      aria-label="Keyboard Shortcuts"
+      aria-label={tx('common.keyboardShortcuts2')}
       className="modal-panel relative w-full max-w-lg mx-4 overflow-hidden"
     >
       {/* Header */}
@@ -74,10 +97,10 @@ function KeyboardShortcutsModal({
         <div className="flex items-center gap-2">
           <Keyboard className="w-5 h-5 text-blue-600 dark:text-blue-400" />
           <h2 className="text-base font-semibold text-gray-900 dark:text-white">
-            Keyboard Shortcuts
+            {tx('common.keyboardShortcuts2')}
           </h2>
         </div>
-        <button onClick={onClose} className="btn-icon" aria-label="Close">
+        <button onClick={onClose} className="btn-icon" aria-label={tx('common.close')}>
           <X className="w-5 h-5" />
         </button>
       </div>
@@ -111,7 +134,7 @@ function KeyboardShortcutsModal({
       {/* Footer */}
       <div className="px-5 py-3 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50">
         <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-          Press <Kbd>?</Kbd> or <Kbd>Ctrl+/</Kbd> to open this panel at any time
+          {tx('common.press')}<Kbd>?</Kbd>{tx('common.or')}<Kbd>Ctrl+/</Kbd>{tx('common.toOpenThisPanelAt')}
         </p>
       </div>
     </Modal>

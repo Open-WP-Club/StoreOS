@@ -8,6 +8,7 @@ import { searchProducts, searchOrders } from '../utils/searchService';
 import type { WooCommerceProduct, WooCommerceOrder } from '../types';
 import { EMPTY_ARRAY } from '../constants';
 import Modal from './Modal';
+import { tx } from '../utils/i18n';
 
 interface QuickAction {
   icon: LucideIcon;
@@ -55,26 +56,26 @@ function QuickSwitcher(): React.ReactElement | null {
 
   // Quick actions (shown when query is empty)
   const quickActions: QuickAction[] = [
-    { icon: Package, label: 'Products', action: () => navigate('/products'), category: 'Navigate' },
+    { icon: Package, label: tx('common.products'), action: () => navigate('/products'), category: 'Navigate' },
     {
       icon: ShoppingCart,
-      label: 'Orders',
+      label: tx('common.orders'),
       action: () => navigate('/orders'),
       category: 'Navigate',
     },
     {
       icon: BarChart3,
-      label: 'Analytics',
+      label: tx('common.analytics'),
       action: () => navigate('/analytics'),
       category: 'Navigate',
     },
     {
       icon: Store,
-      label: 'Multi-Store View',
+      label: tx('common.multiStoreView'),
       action: () => navigate('/multi-store'),
       category: 'Navigate',
     },
-    { icon: Settings, label: 'Settings', action: () => navigate('/setup'), category: 'Navigate' },
+    { icon: Settings, label: tx('common.settings'), action: () => navigate('/setup'), category: 'Navigate' },
   ];
 
   // Search results
@@ -121,7 +122,7 @@ function QuickSwitcher(): React.ReactElement | null {
       .slice(0, 5)
       .map((order) => ({
         icon: ShoppingCart,
-        label: `Order #${order.id}`,
+        label: tx('common.order', order.id),
         sublabel: `${order.billing?.first_name} ${order.billing?.last_name} - $${order.total}`,
         action: () => {
           navigate(`/orders/${order.id}`);
@@ -179,7 +180,7 @@ function QuickSwitcher(): React.ReactElement | null {
     <Modal
       position="top"
       onClose={() => setIsOpen(false)}
-      aria-label="Quick switcher"
+      aria-label={tx('common.quickSwitcher')}
       className="modal-panel relative w-full max-w-2xl overflow-hidden"
     >
       {/* Search Input */}
@@ -194,7 +195,7 @@ function QuickSwitcher(): React.ReactElement | null {
             setSelectedIndex(0);
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Search products, orders, or navigate..."
+          placeholder={tx('common.searchProductsOrdersOrNavigate')}
           className="flex-1 bg-transparent border-none outline-none text-gray-900 dark:text-white placeholder-gray-500 text-lg"
         />
         <button
@@ -210,8 +211,8 @@ function QuickSwitcher(): React.ReactElement | null {
         {results.length === 0 ? (
           <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             <Search className="h-12 w-12 mx-auto mb-3 opacity-50" />
-            <p>No results found</p>
-            {query && <p className="text-sm mt-1">Try searching for products or orders</p>}
+            <p>{tx('common.noResultsFound')}</p>
+            {query && <p className="text-sm mt-1">{tx('common.trySearchingForProductsOr')}</p>}
           </div>
         ) : (
           Object.entries(groupedResults).map(([category, items]) => (
@@ -266,24 +267,24 @@ function QuickSwitcher(): React.ReactElement | null {
               <kbd className="px-1.5 py-0.5 bg-white dark:bg-gray-600 border border-gray-300 dark:border-gray-500 rounded text-xs">
                 ↑↓
               </kbd>
-              Navigate
+              {tx('common.navigate')}
             </span>
             <span className="flex items-center gap-1">
               <kbd className="px-1.5 py-0.5 bg-white dark:bg-gray-600 border border-gray-300 dark:border-gray-500 rounded text-xs">
                 ↵
               </kbd>
-              Select
+              {tx('common.select')}
             </span>
             <span className="flex items-center gap-1">
               <kbd className="px-1.5 py-0.5 bg-white dark:bg-gray-600 border border-gray-300 dark:border-gray-500 rounded text-xs">
                 ESC
               </kbd>
-              Close
+              {tx('common.close')}
             </span>
           </div>
           <span className="flex items-center gap-1">
             <kbd className="px-1.5 py-0.5 bg-white dark:bg-gray-600 border border-gray-300 dark:border-gray-500 rounded text-xs">
-              {getShortcutDisplay(['cmd+k', 'ctrl+k'])}+K
+              {tx('common.k', getShortcutDisplay(['cmd+k', 'ctrl+k']))}
             </kbd>
           </span>
         </div>

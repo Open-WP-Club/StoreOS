@@ -3,6 +3,7 @@ import { Pencil, Save, Star, Trash2, X } from 'lucide-react';
 import { useStoreConfig, useSearch } from '../stores';
 import Modal from './Modal';
 import type { FilterPreset, SortState } from '../types';
+import { tx } from '../utils/i18n';
 
 type FilterType = 'products' | 'orders' | 'customers';
 
@@ -76,7 +77,7 @@ function FilterPresetManager({
   };
 
   const handleDeletePreset = (presetId: string): void => {
-    if (window.confirm('Delete this filter preset?')) {
+    if (window.confirm(tx('common.deleteThisFilterPreset'))) {
       deleteFilterPreset(presetId);
     }
   };
@@ -106,10 +107,10 @@ function FilterPresetManager({
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="btn btn-secondary"
-        title="Manage filter presets"
+        title={tx('common.manageFilterPresets')}
       >
         <Star className="w-4 h-4" />
-        <span>Presets</span>
+        <span>{tx('common.presets')}</span>
         {presets.length > 0 && (
           <span className="bg-blue-600 text-white px-1.5 py-0.5 rounded-full text-xs">
             {presets.length}
@@ -123,7 +124,7 @@ function FilterPresetManager({
           <div
             role="button"
             tabIndex={0}
-            aria-label="Close menu"
+            aria-label={tx('common.closeMenu')}
             className="fixed inset-0 z-40"
             onClick={() => setIsOpen(false)}
             onKeyDown={(e) => e.key === 'Escape' && setIsOpen(false)}
@@ -132,7 +133,7 @@ function FilterPresetManager({
             <div className="p-3 border-b border-gray-200 dark:border-gray-700">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-                  Filter Presets
+                  {tx('common.filterPresets')}
                 </h3>
                 <button onClick={() => setIsOpen(false)} className="btn-icon p-1">
                   <X className="w-4 h-4" />
@@ -143,7 +144,7 @@ function FilterPresetManager({
             <div className="max-h-64 overflow-y-auto">
               {presets.length === 0 ? (
                 <div className="p-4 text-center text-sm text-gray-500 dark:text-gray-400">
-                  No saved presets yet
+                  {tx('common.noSavedPresetsYet')}
                 </div>
               ) : (
                 <div className="py-1">
@@ -163,19 +164,19 @@ function FilterPresetManager({
                           </span>
                           {preset.storeId === 'all' && (
                             <span className="text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 px-1.5 py-0.5 rounded">
-                              Global
+                              {tx('common.global')}
                             </span>
                           )}
                         </div>
                         <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                          {Object.keys(preset.filters).length} filter
+                          {tx('common.filter', Object.keys(preset.filters).length)}
                           {Object.keys(preset.filters).length !== 1 ? 's' : ''}
-                          {preset.pageSize ? ` · ${preset.pageSize}/page` : ''}
+                          {preset.pageSize ? tx('common.page', preset.pageSize) : ''}
                         </div>
                       </button>
                       <button
                         onClick={() => handleRenamePreset(preset)}
-                        aria-label={`Rename ${preset.name}`}
+                        aria-label={tx('common.rename', preset.name)}
                         className="btn-icon ml-1 p-1 opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
                       >
                         <Pencil className="w-4 h-4" />
@@ -203,7 +204,7 @@ function FilterPresetManager({
                 className="btn btn-primary w-full"
               >
                 <Save className="w-4 h-4" />
-                Save Current Filters
+                {tx('common.saveCurrentFilters')}
               </button>
             </div>
           </div>
@@ -211,7 +212,7 @@ function FilterPresetManager({
       )}
 
       {renaming && (
-        <Modal title="Rename view" onClose={() => setRenaming(null)}>
+        <Modal title={tx('common.renameView')} onClose={() => setRenaming(null)}>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -221,17 +222,17 @@ function FilterPresetManager({
             <input
               // eslint-disable-next-line jsx-a11y/no-autofocus -- dialog's only field
               autoFocus
-              aria-label="View name"
+              aria-label={tx('common.viewName')}
               value={renaming.name}
               onChange={(e) => setRenaming({ ...renaming, name: e.target.value })}
               className="input w-full"
             />
             <div className="flex justify-end gap-2 mt-4">
               <button type="button" onClick={() => setRenaming(null)} className="btn btn-secondary">
-                Cancel
+                {tx('common.cancel')}
               </button>
               <button type="submit" className="btn btn-primary">
-                Rename
+                {tx('common.rename2')}
               </button>
             </div>
           </form>
@@ -242,12 +243,12 @@ function FilterPresetManager({
       {showSaveModal && (
         <Modal
           onClose={() => setShowSaveModal(false)}
-          aria-label="Save Filter Preset"
+          aria-label={tx('common.saveFilterPreset')}
           className="modal-panel relative w-full max-w-md mx-4"
         >
           <div className="p-6">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-              Save Filter Preset
+              {tx('common.saveFilterPreset')}
             </h3>
 
             <div className="space-y-4">
@@ -256,14 +257,14 @@ function FilterPresetManager({
                   htmlFor="preset-name"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Preset Name
+                  {tx('common.presetName')}
                 </label>
                 <input
                   id="preset-name"
                   type="text"
                   value={presetName}
                   onChange={(e) => setPresetName(e.target.value)}
-                  placeholder="e.g., Low Stock Products"
+                  placeholder={tx('common.eGLowStockProducts')}
                   className="input w-full"
                 />
               </div>
@@ -277,21 +278,20 @@ function FilterPresetManager({
                   className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
                 />
                 <label htmlFor="saveAsGlobal" className="text-sm text-gray-700 dark:text-gray-300">
-                  Available for all stores
+                  {tx('common.availableForAllStores')}
                 </label>
               </div>
 
               <div className="bg-gray-50 dark:bg-gray-700 rounded-md p-3">
                 <p className="text-xs text-gray-600 dark:text-gray-400">
-                  <strong>Active Filters:</strong>
+                  <strong>{tx('common.activeFilters')}</strong>
                 </p>
                 <ul className="mt-1 text-xs text-gray-500 dark:text-gray-400 space-y-0.5">
                   {Object.entries(currentFilters || {}).map(([key, value]) => {
                     if (value && value !== 'all') {
                       return (
                         <li key={key}>
-                          &bull; {key}:{' '}
-                          {typeof value === 'object' ? JSON.stringify(value) : String(value)}
+                          {tx('common.text', key, typeof value === 'object' ? JSON.stringify(value) : String(value))}
                         </li>
                       );
                     }
@@ -310,14 +310,14 @@ function FilterPresetManager({
                 }}
                 className="btn btn-secondary"
               >
-                Cancel
+                {tx('common.cancel')}
               </button>
               <button
                 onClick={handleSavePreset}
                 disabled={!presetName.trim()}
                 className="btn btn-primary"
               >
-                Save Preset
+                {tx('common.savePreset')}
               </button>
             </div>
           </div>

@@ -11,6 +11,8 @@
  * Missing translations will fallback to Bulgarian, then to the key itself.
  */
 
+import { en as areaEn, bg as areaBg } from './locales';
+
 // ============================================
 // Supported Languages Configuration
 // ============================================
@@ -595,3 +597,27 @@ export function getSupportedLanguages(): LanguageInfo[] {
 
 // Export translations for direct access if needed
 export { translations };
+
+// ============================================
+// Per-area strings (src/utils/locales)
+// ============================================
+
+export type TextKey = keyof typeof areaEn;
+const areas: Record<Language, Record<TextKey, string>> = { bg: areaBg, en: areaEn };
+
+// Mirrors useAppSettings.language (the store pushes changes here, so this module stays store-free).
+let current: Language = (globalThis as { __STOREOS_LANG__?: Language }).__STOREOS_LANG__ ?? 'bg';
+
+export const setCurrentLanguage = (language: Language): void => {
+  current = language;
+};
+export const getCurrentLanguage = (): Language => current;
+
+/** Translate in the current UI language; `{0}`, `{1}`... are replaced by the extra arguments. */
+export function tx(key: TextKey, ...params: unknown[]): string {
+  const text = areas[current]?.[key] ?? areaBg[key] ?? key;
+  return text.replace(/\{(\d+)\}/g, (_, i) => {
+    const value = params[Number(i)];
+    return value === null || value === undefined || value === false ? '' : String(value);
+  });
+}

@@ -44,6 +44,7 @@ import { useTheme, useSettings, useCache, useShallow, useStoreConfig } from '../
 import { prefetchAnalyticsPages } from '../App';
 import type { WooCommerceProduct, WooCommerceOrder } from '../types';
 import StoreLogo from './StoreLogo';
+import { tx } from '../utils/i18n';
 
 type ApiStatus = 'online' | 'degraded' | 'offline';
 type SyncType = 'orders' | 'products' | 'inventory' | null;
@@ -210,59 +211,59 @@ function Layout(): React.ReactElement {
   }, [getCachedData, autoRefresh, lowStockThreshold]);
 
   const navItems: NavItem[] = [
-    { path: '/', label: 'Dashboard', icon: LayoutDashboard },
-    { path: '/pos', label: 'POS', icon: Monitor },
+    { path: '/', label: tx('common.dashboard'), icon: LayoutDashboard },
+    { path: '/pos', label: tx('common.pos'), icon: Monitor },
     {
-      label: 'Sales',
+      label: tx('common.sales'),
       icon: ShoppingCart,
       id: 'sales',
       submenu: [
-        { path: '/orders', label: 'Orders', icon: ShoppingCart },
-        { path: '/customers', label: 'Customers', icon: Users },
-        { path: '/coupons', label: 'Coupons', icon: Tag },
-        { path: '/reviews', label: 'Reviews', icon: MessageSquare },
+        { path: '/orders', label: tx('common.orders'), icon: ShoppingCart },
+        { path: '/customers', label: tx('common.customers'), icon: Users },
+        { path: '/coupons', label: tx('common.coupons'), icon: Tag },
+        { path: '/reviews', label: tx('common.reviews'), icon: MessageSquare },
       ],
     },
     {
-      label: 'Catalog',
+      label: tx('common.catalog'),
       icon: ShoppingBag,
       id: 'catalog',
       submenu: [
-        { path: '/products', label: 'Products', icon: ShoppingBag },
-        { path: '/inventory', label: 'Inventory', icon: Package },
-        { path: '/purchase-orders', label: 'Purchase Orders', icon: ClipboardList },
-        { path: '/categories', label: 'Categories', icon: FolderTree },
-        { path: '/attributes', label: 'Attributes', icon: Layers },
-        { path: '/tax', label: 'Tax', icon: Receipt },
+        { path: '/products', label: tx('common.products'), icon: ShoppingBag },
+        { path: '/inventory', label: tx('common.inventory'), icon: Package },
+        { path: '/purchase-orders', label: tx('common.purchaseOrders'), icon: ClipboardList },
+        { path: '/categories', label: tx('common.categories'), icon: FolderTree },
+        { path: '/attributes', label: tx('common.attributes'), icon: Layers },
+        { path: '/tax', label: tx('common.tax'), icon: Receipt },
       ],
     },
     {
-      label: 'Analytics',
+      label: tx('common.analytics'),
       icon: TrendingUp,
       id: 'analytics',
       submenu: [
-        { path: '/analytics/kpis', label: 'KPIs', icon: Activity },
-        { path: '/analytics', label: 'Overview', icon: PieChart },
-        { path: '/analytics/sales', label: 'Sales', icon: DollarSign },
-        { path: '/analytics/customers', label: 'Customers', icon: Users },
-        { path: '/analytics/products', label: 'Products', icon: Box },
-        { path: '/analytics/orders', label: 'Orders', icon: FileText },
-        { path: '/analytics/financial', label: 'Financial', icon: TrendingUp },
-        { path: '/analytics/geographic', label: 'Geographic', icon: Globe },
+        { path: '/analytics/kpis', label: tx('common.kpis'), icon: Activity },
+        { path: '/analytics', label: tx('common.overview'), icon: PieChart },
+        { path: '/analytics/sales', label: tx('common.sales'), icon: DollarSign },
+        { path: '/analytics/customers', label: tx('common.customers'), icon: Users },
+        { path: '/analytics/products', label: tx('common.products'), icon: Box },
+        { path: '/analytics/orders', label: tx('common.orders'), icon: FileText },
+        { path: '/analytics/financial', label: tx('common.financial'), icon: TrendingUp },
+        { path: '/analytics/geographic', label: tx('common.geographic'), icon: Globe },
       ],
     },
     {
-      label: 'Store',
+      label: tx('common.store'),
       icon: Store,
       id: 'store',
       submenu: [
-        { path: '/multi-store', label: 'Multi-Store', icon: Store },
-        { path: '/store-health', label: 'Health Check', icon: HeartPulse },
-        { path: '/activity-log', label: 'Activity Log', icon: Activity },
+        { path: '/multi-store', label: tx('common.multiStore'), icon: Store },
+        { path: '/store-health', label: tx('common.healthCheck'), icon: HeartPulse },
+        { path: '/activity-log', label: tx('common.activityLog'), icon: Activity },
       ],
     },
-    { path: '/setup', label: 'Stores', icon: Database },
-    { path: '/settings', label: 'Settings', icon: Settings },
+    { path: '/setup', label: tx('common.stores'), icon: Database },
+    { path: '/settings', label: tx('common.settings'), icon: Settings },
   ];
 
   const toggleMenu = useCallback((menuId: string): void => {
@@ -313,7 +314,7 @@ function Layout(): React.ReactElement {
                   ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400'
                   : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
             }`}
-            title={`API Status: ${healthIndicators.apiStatus}`}
+            title={tx('common.apiStatus', healthIndicators.apiStatus)}
           >
             <div
               className={`w-1.5 h-1.5 rounded-full ${
@@ -330,7 +331,7 @@ function Layout(): React.ReactElement {
 
         {/* Center - Global Search */}
         <div className="flex-1 max-w-md mx-4">
-          <GlobalSearch placeholder="Search... (⌘K)" compact={true} />
+          <GlobalSearch placeholder={tx('common.searchK')} compact={true} />
         </div>
 
         {/* Title Bar Controls */}
@@ -348,8 +349,8 @@ function Layout(): React.ReactElement {
                 ? 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/30'
                 : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
             }`}
-            title={autoRefresh ? 'Auto-refresh is ON' : 'Auto-refresh is OFF'}
-            aria-label={autoRefresh ? 'Disable auto-refresh' : 'Enable auto-refresh'}
+            title={autoRefresh ? tx('common.autoRefreshIsOn') : tx('common.autoRefreshIsOff')}
+            aria-label={autoRefresh ? tx('common.disableAutoRefresh') : tx('common.enableAutoRefresh')}
             aria-pressed={autoRefresh}
           >
             <RefreshCw className={`w-4 h-4 ${autoRefresh ? 'animate-spin' : ''}`} />
@@ -359,8 +360,8 @@ function Layout(): React.ReactElement {
           <button
             onClick={() => setShortcutsOpen(true)}
             className="p-1.5 rounded text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-            title="Keyboard shortcuts (?)"
-            aria-label="Show keyboard shortcuts"
+            title={tx('common.keyboardShortcuts')}
+            aria-label={tx('common.showKeyboardShortcuts')}
           >
             <Keyboard className="w-4 h-4" />
           </button>
@@ -373,8 +374,8 @@ function Layout(): React.ReactElement {
               toggleTheme();
             }}
             className="p-1.5 rounded text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-            title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+            title={tx('common.switchToMode', theme === 'light' ? 'dark' : 'light')}
+            aria-label={tx('common.switchToMode', theme === 'light' ? 'dark' : 'light')}
           >
             {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
           </button>
@@ -475,10 +476,10 @@ function Layout(): React.ReactElement {
               <button
                 onClick={() => navigate('/orders?status=pending')}
                 className="w-full flex items-center gap-2 px-3 py-2 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-md text-xs font-medium hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
-                title="Pending Orders"
+                title={tx('common.pendingOrders')}
               >
                 <ShoppingCart className="w-4 h-4" />
-                <span>{healthIndicators.pendingOrders} Pending Orders</span>
+                <span>{tx('common.pendingOrders2', healthIndicators.pendingOrders)}</span>
               </button>
             )}
 
@@ -486,45 +487,45 @@ function Layout(): React.ReactElement {
               <button
                 onClick={() => navigate('/inventory?filter=low')}
                 className="w-full flex items-center gap-2 px-3 py-2 bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 rounded-md text-xs font-medium hover:bg-yellow-100 dark:hover:bg-yellow-900/50 transition-colors"
-                title="Low Stock Alert"
+                title={tx('common.lowStockAlert')}
               >
                 <AlertTriangle className="w-4 h-4" />
-                <span>{healthIndicators.lowStock} Low Stock</span>
+                <span>{tx('common.lowStock', healthIndicators.lowStock)}</span>
               </button>
             )}
 
             {/* Quick Sync Actions */}
             <div className="pt-2 border-t border-gray-200 dark:border-gray-700">
               <div className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2 px-1">
-                Quick Sync
+                {tx('common.quickSync')}
               </div>
               <div className="space-y-1">
                 <button
                   onClick={() => handleSync('orders')}
                   disabled={syncingType === 'orders'}
                   className="w-full flex items-center gap-2 px-2 py-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 rounded hover:bg-blue-100 dark:hover:bg-blue-900/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                  title="Refresh orders data"
+                  title={tx('common.refreshOrdersData')}
                 >
                   <ShoppingCart className="w-3.5 h-3.5" />
-                  {syncingType === 'orders' ? 'Syncing...' : 'Orders'}
+                  {syncingType === 'orders' ? tx('common.syncing') : tx('common.orders')}
                 </button>
                 <button
                   onClick={() => handleSync('products')}
                   disabled={syncingType === 'products'}
                   className="w-full flex items-center gap-2 px-2 py-1.5 text-xs font-medium text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/30 rounded hover:bg-green-100 dark:hover:bg-green-900/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                  title="Refresh products data"
+                  title={tx('common.refreshProductsData')}
                 >
                   <ShoppingBag className="w-3.5 h-3.5" />
-                  {syncingType === 'products' ? 'Syncing...' : 'Products'}
+                  {syncingType === 'products' ? tx('common.syncing') : tx('common.products')}
                 </button>
                 <button
                   onClick={() => handleSync('inventory')}
                   disabled={syncingType === 'inventory'}
                   className="w-full flex items-center gap-2 px-2 py-1.5 text-xs font-medium text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/30 rounded hover:bg-purple-100 dark:hover:bg-purple-900/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                  title="Refresh inventory data"
+                  title={tx('common.refreshInventoryData')}
                 >
                   <Package className="w-3.5 h-3.5" />
-                  {syncingType === 'inventory' ? 'Syncing...' : 'Inventory'}
+                  {syncingType === 'inventory' ? tx('common.syncing') : tx('common.inventory')}
                 </button>
               </div>
             </div>

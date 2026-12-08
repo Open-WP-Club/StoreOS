@@ -34,6 +34,7 @@ import type {
 } from '../types';
 import { EMPTY_ARRAY } from '../constants';
 import Modal from './Modal';
+import { tx } from '../utils/i18n';
 
 interface CommandAction {
   id: string;
@@ -119,7 +120,7 @@ function CommandPalette(): React.ReactElement | null {
       {
         id: 'nav-home',
         icon: Home,
-        label: 'Go to Dashboard',
+        label: tx('common.goToDashboard'),
         shortcut: 'G H',
         action: () => {
           navigate('/');
@@ -131,7 +132,7 @@ function CommandPalette(): React.ReactElement | null {
       {
         id: 'nav-orders',
         icon: ShoppingCart,
-        label: 'Go to Orders',
+        label: tx('common.goToOrders'),
         shortcut: 'G O',
         action: () => {
           navigate('/orders');
@@ -143,7 +144,7 @@ function CommandPalette(): React.ReactElement | null {
       {
         id: 'nav-products',
         icon: Package,
-        label: 'Go to Products',
+        label: tx('common.goToProducts'),
         shortcut: 'G P',
         action: () => {
           navigate('/products');
@@ -155,7 +156,7 @@ function CommandPalette(): React.ReactElement | null {
       {
         id: 'nav-customers',
         icon: Users,
-        label: 'Go to Customers',
+        label: tx('common.goToCustomers'),
         shortcut: 'G C',
         action: () => {
           navigate('/customers');
@@ -167,7 +168,7 @@ function CommandPalette(): React.ReactElement | null {
       {
         id: 'nav-coupons',
         icon: Tag,
-        label: 'Go to Coupons',
+        label: tx('common.goToCoupons'),
         shortcut: 'G U',
         action: () => {
           navigate('/coupons');
@@ -179,7 +180,7 @@ function CommandPalette(): React.ReactElement | null {
       {
         id: 'nav-inventory',
         icon: Box,
-        label: 'Go to Inventory',
+        label: tx('common.goToInventory'),
         action: () => {
           navigate('/inventory');
           setIsOpen(false);
@@ -190,7 +191,7 @@ function CommandPalette(): React.ReactElement | null {
       {
         id: 'nav-analytics',
         icon: BarChart3,
-        label: 'Go to Analytics',
+        label: tx('common.goToAnalytics'),
         action: () => {
           navigate('/analytics');
           setIsOpen(false);
@@ -201,7 +202,7 @@ function CommandPalette(): React.ReactElement | null {
       {
         id: 'nav-pos',
         icon: Monitor,
-        label: 'Go to POS',
+        label: tx('common.goToPos'),
         action: () => {
           navigate('/pos');
           setIsOpen(false);
@@ -212,7 +213,7 @@ function CommandPalette(): React.ReactElement | null {
       {
         id: 'nav-multi-store',
         icon: Store,
-        label: 'Go to Multi-Store View',
+        label: tx('common.goToMultiStoreView'),
         action: () => {
           navigate('/multi-store');
           setIsOpen(false);
@@ -223,7 +224,7 @@ function CommandPalette(): React.ReactElement | null {
       {
         id: 'nav-settings',
         icon: Settings,
-        label: 'Go to Settings',
+        label: tx('common.goToSettings'),
         action: () => {
           navigate('/settings');
           setIsOpen(false);
@@ -237,7 +238,7 @@ function CommandPalette(): React.ReactElement | null {
       {
         id: 'action-toggle-theme',
         icon: theme === 'light' ? Moon : Sun,
-        label: theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode',
+        label: theme === 'light' ? tx('common.switchToDarkMode') : tx('common.switchToLightMode'),
         action: () => {
           toggleTheme();
           setIsOpen(false);
@@ -248,7 +249,7 @@ function CommandPalette(): React.ReactElement | null {
       {
         id: 'action-refresh-orders',
         icon: RefreshCw,
-        label: 'Refresh Orders',
+        label: tx('common.refreshOrders'),
         action: async () => {
           await clearCacheForType('orders');
           window.location.reload();
@@ -259,7 +260,7 @@ function CommandPalette(): React.ReactElement | null {
       {
         id: 'action-refresh-products',
         icon: RefreshCw,
-        label: 'Refresh Products',
+        label: tx('common.refreshProducts'),
         action: async () => {
           await clearCacheForType('products');
           window.location.reload();
@@ -270,7 +271,7 @@ function CommandPalette(): React.ReactElement | null {
       {
         id: 'action-refresh-customers',
         icon: RefreshCw,
-        label: 'Refresh Customers',
+        label: tx('common.refreshCustomers'),
         action: async () => {
           await clearCacheForType('customers');
           window.location.reload();
@@ -281,7 +282,7 @@ function CommandPalette(): React.ReactElement | null {
       {
         id: 'action-clear-cache',
         icon: Database,
-        label: 'Clear All Cache',
+        label: tx('common.clearAllCache'),
         action: async () => {
           await clearCache();
           window.location.reload();
@@ -292,7 +293,7 @@ function CommandPalette(): React.ReactElement | null {
       {
         id: 'action-new-order',
         icon: Plus,
-        label: 'Create New Order (POS)',
+        label: tx('common.createNewOrderPos'),
         action: () => {
           navigate('/pos');
           setIsOpen(false);
@@ -303,7 +304,7 @@ function CommandPalette(): React.ReactElement | null {
       {
         id: 'action-new-coupon',
         icon: Plus,
-        label: 'Create New Coupon',
+        label: tx('common.createNewCoupon'),
         action: () => {
           navigate('/coupons?action=new');
           setIsOpen(false);
@@ -314,7 +315,7 @@ function CommandPalette(): React.ReactElement | null {
       {
         id: 'action-export',
         icon: Download,
-        label: 'Export Current View',
+        label: tx('common.exportCurrentView'),
         sublabel: 'Export data from current page',
         action: () => {
           // Trigger export based on current page
@@ -336,7 +337,7 @@ function CommandPalette(): React.ReactElement | null {
       .map((p) => ({
         id: `view-${p.id}`,
         icon: Bookmark,
-        label: `View: ${p.name}`,
+        label: tx('common.view', p.name),
         sublabel: `Saved ${p.type} view`,
         action: () => {
           navigate(`/${p.type}?view=${encodeURIComponent(p.id)}`);
@@ -387,7 +388,7 @@ function CommandPalette(): React.ReactElement | null {
       .map((order): CommandAction => ({
         id: `order-${order.id}`,
         icon: ShoppingCart,
-        label: `Order #${order.id}`,
+        label: tx('common.order', order.id),
         sublabel: `${order.billing?.first_name || ''} ${order.billing?.last_name || ''} - ${order.total}`,
         action: () => {
           navigate(`/orders/${order.id}`);
@@ -511,7 +512,7 @@ function CommandPalette(): React.ReactElement | null {
     <Modal
       position="top"
       onClose={() => setIsOpen(false)}
-      aria-label="Command palette"
+      aria-label={tx('common.commandPalette')}
       className="modal-panel relative w-full max-w-2xl overflow-hidden"
     >
       {/* Header with mode tabs */}
@@ -521,19 +522,18 @@ function CommandPalette(): React.ReactElement | null {
           className={`tab ${mode === 'commands' ? 'tab-active' : ''}`}
         >
           <Command className="w-4 h-4" />
-          Commands
+          {tx('common.commands')}
         </button>
         <button
           onClick={() => setMode('search')}
           className={`tab ${mode === 'search' ? 'tab-active' : ''}`}
         >
           <Search className="w-4 h-4" />
-          Search
+          {tx('common.search')}
         </button>
         <div className="flex-1" />
         <div className="px-4 text-xs text-gray-500 dark:text-gray-400">
-          <kbd className="px-1.5 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-xs">Tab</kbd> to
-          switch
+          <kbd className="px-1.5 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-xs">{tx('common.tab')}</kbd>{tx('common.toSwitch')}
         </div>
       </div>
 
@@ -551,8 +551,8 @@ function CommandPalette(): React.ReactElement | null {
           onKeyDown={handleKeyDown}
           placeholder={
             mode === 'commands'
-              ? 'Type a command or search...'
-              : 'Search products, orders, customers, coupons...'
+              ? tx('common.typeACommandOrSearch')
+              : tx('common.searchProductsOrdersCustomersCoupons')
           }
           className="flex-1 bg-transparent border-none outline-none text-gray-900 dark:text-white placeholder-gray-500 text-lg"
         />
@@ -563,9 +563,9 @@ function CommandPalette(): React.ReactElement | null {
         {allResults.length === 0 ? (
           <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             <Search className="h-12 w-12 mx-auto mb-3 opacity-50" />
-            <p>No results found</p>
+            <p>{tx('common.noResultsFound')}</p>
             {mode === 'search' && query.length < 2 && (
-              <p className="text-sm mt-1">Type at least 2 characters to search</p>
+              <p className="text-sm mt-1">{tx('common.typeAtLeast2Characters')}</p>
             )}
           </div>
         ) : (
@@ -639,24 +639,24 @@ function CommandPalette(): React.ReactElement | null {
               <kbd className="px-1.5 py-0.5 bg-white dark:bg-gray-600 border border-gray-300 dark:border-gray-500 rounded text-xs">
                 ↑↓
               </kbd>
-              Navigate
+              {tx('common.navigate')}
             </span>
             <span className="flex items-center gap-1">
               <kbd className="px-1.5 py-0.5 bg-white dark:bg-gray-600 border border-gray-300 dark:border-gray-500 rounded text-xs">
                 ↵
               </kbd>
-              Select
+              {tx('common.select')}
             </span>
             <span className="flex items-center gap-1">
               <kbd className="px-1.5 py-0.5 bg-white dark:bg-gray-600 border border-gray-300 dark:border-gray-500 rounded text-xs">
                 ESC
               </kbd>
-              Close
+              {tx('common.close')}
             </span>
           </div>
           <span className="flex items-center gap-1">
             <kbd className="px-1.5 py-0.5 bg-white dark:bg-gray-600 border border-gray-300 dark:border-gray-500 rounded text-xs">
-              {getShortcutDisplay(['cmd+k', 'ctrl+k'])}+K
+              {tx('common.k', getShortcutDisplay(['cmd+k', 'ctrl+k']))}
             </kbd>
           </span>
         </div>

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import useNotifications from '../stores/notificationStore';
 import type { NotificationType } from '../stores/notificationStore';
+import { tx } from '../utils/i18n';
 
 const TYPE_CONFIG: Record<NotificationType, { icon: typeof Bell; color: string; bgColor: string }> =
   {
@@ -109,8 +110,8 @@ export default function NotificationCenter(): React.ReactElement {
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="relative p-1.5 rounded text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-        title="Notifications"
-        aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
+        title={tx('common.notifications')}
+        aria-label={tx('common.notifications2', unreadCount > 0 ? `, ${unreadCount} unread` : '')}
       >
         <Bell className="w-4 h-4" />
         {unreadCount > 0 && (
@@ -125,14 +126,14 @@ export default function NotificationCenter(): React.ReactElement {
         <div className="absolute right-0 top-full mt-2 w-96 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl z-50 overflow-hidden">
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700">
-            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Notifications</h3>
+            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{tx('common.notifications')}</h3>
             <div className="flex items-center gap-1">
               {unreadCount > 0 && (
                 <button
                   onClick={markAllAsRead}
                   className="p-1 rounded text-xs text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors"
-                  title="Mark all as read"
-                  aria-label="Mark all notifications as read"
+                  title={tx('common.markAllAsRead')}
+                  aria-label={tx('common.markAllNotificationsAsRead')}
                 >
                   <CheckCheck className="w-4 h-4" />
                 </button>
@@ -141,8 +142,8 @@ export default function NotificationCenter(): React.ReactElement {
                 <button
                   onClick={clearAll}
                   className="p-1 rounded text-xs text-gray-500 dark:text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
-                  title="Clear all"
-                  aria-label="Clear all notifications"
+                  title={tx('common.clearAll')}
+                  aria-label={tx('common.clearAllNotifications')}
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -155,7 +156,7 @@ export default function NotificationCenter(): React.ReactElement {
             {notifications.length === 0 ? (
               <div className="py-12 text-center">
                 <Bell className="w-8 h-8 mx-auto text-gray-300 dark:text-gray-600 mb-2" />
-                <p className="text-sm text-gray-500 dark:text-gray-400">No notifications</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{tx('common.noNotifications')}</p>
               </div>
             ) : (
               notifications.map((notification) => {
@@ -214,8 +215,8 @@ export default function NotificationCenter(): React.ReactElement {
                             markAsRead(notification.id);
                           }}
                           className="p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
-                          title="Mark as read"
-                          aria-label="Mark notification as read"
+                          title={tx('common.markAsRead')}
+                          aria-label={tx('common.markNotificationAsRead')}
                         >
                           <Check className="w-3 h-3 text-gray-400" />
                         </button>
@@ -226,8 +227,8 @@ export default function NotificationCenter(): React.ReactElement {
                           removeNotification(notification.id);
                         }}
                         className="p-1 rounded hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
-                        title="Remove"
-                        aria-label="Remove notification"
+                        title={tx('common.remove')}
+                        aria-label={tx('common.removeNotification')}
                       >
                         <X className="w-3 h-3 text-gray-400 hover:text-red-500" />
                       </button>

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { Options as ConfettiOptions } from 'canvas-confetti';
 import { ShoppingCart, X } from 'lucide-react';
 import useNotifications from '../stores/notificationStore';
+import { tx } from '../utils/i18n';
 
 const AUTO_DISMISS_MS = 6000;
 
@@ -61,7 +62,7 @@ export default function OrderCelebrationOverlay(): React.ReactElement | null {
         <button
           onClick={clearCelebration}
           className="btn-icon absolute right-3 top-3"
-          aria-label="Dismiss"
+          aria-label={tx('common.dismiss')}
         >
           <X className="w-4 h-4" />
         </button>
@@ -73,14 +74,14 @@ export default function OrderCelebrationOverlay(): React.ReactElement | null {
 
         {/* Title */}
         <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-1">
-          {isMultiple ? `${orderCount} New Orders!` : 'New Order!'}
+          {isMultiple ? tx('common.newOrders', orderCount) : tx('common.newOrder')}
         </h2>
 
         {/* Details */}
         {!isMultiple && (
           <div className="space-y-1 mb-3">
             {orderId && (
-              <p className="text-sm text-gray-500 dark:text-gray-400">Order #{orderId}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{tx('common.order', orderId)}</p>
             )}
             {customerName && (
               <p className="text-sm font-medium text-gray-700 dark:text-gray-300">{customerName}</p>

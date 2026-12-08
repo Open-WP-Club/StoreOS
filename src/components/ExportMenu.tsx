@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, ReactElement } from 'react';
 import { Download, ChevronDown, Printer } from 'lucide-react';
+import { tx } from '../utils/i18n';
 
 interface ExportMenuProps {
   onExportCSV: () => void;
@@ -35,7 +36,7 @@ export default function ExportMenu({
     <div className="relative" ref={menuRef}>
       <button onClick={() => setOpen(!open)} disabled={disabled} className="btn btn-secondary">
         <Download className="w-4 h-4" />
-        Export
+        {tx('common.export')}
         <ChevronDown className={`w-3 h-3 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
@@ -48,7 +49,7 @@ export default function ExportMenu({
             }}
             className="w-full px-4 py-2.5 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
           >
-            Export CSV
+            {tx('common.exportCsv')}
           </button>
           <button
             onClick={() => {
@@ -57,7 +58,7 @@ export default function ExportMenu({
             }}
             className="w-full px-4 py-2.5 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
           >
-            Export PDF
+            {tx('common.exportPdf')}
           </button>
           {onImport && (
             <button
@@ -67,7 +68,7 @@ export default function ExportMenu({
               }}
               className="w-full px-4 py-2.5 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors border-t border-gray-200 dark:border-gray-700"
             >
-              Import CSV
+              {tx('common.importCsv')}
             </button>
           )}
           {onPrint && (
@@ -81,7 +82,7 @@ export default function ExportMenu({
                 className="w-full px-4 py-2.5 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center gap-2"
               >
                 <Printer className="w-4 h-4" />
-                Print
+                {tx('common.print')}
               </button>
             </>
           )}

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, ReactElement } from 'react';
 import { ZoomIn, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import Modal from './Modal';
+import { tx } from '../utils/i18n';
 
 interface LightboxImage {
   src: string;
@@ -52,7 +53,7 @@ export function ImageLightbox({ images, initialIndex, onClose }: ImageLightboxPr
       <button
         onClick={onClose}
         className="absolute top-2 right-2 z-10 p-2 bg-black/50 rounded-full text-white hover:bg-black/70 transition-colors"
-        aria-label="Close lightbox"
+        aria-label={tx('common.closeLightbox')}
       >
         <X className="w-6 h-6" />
       </button>
@@ -81,7 +82,7 @@ export function ImageLightbox({ images, initialIndex, onClose }: ImageLightboxPr
               goPrev();
             }}
             className="absolute left-0 top-1/2 -translate-y-1/2 p-3 bg-black/50 rounded-r-lg text-white hover:bg-black/70 transition-colors"
-            aria-label="Previous image"
+            aria-label={tx('common.previousImage')}
           >
             <ChevronLeft className="w-8 h-8" />
           </button>
@@ -91,7 +92,7 @@ export function ImageLightbox({ images, initialIndex, onClose }: ImageLightboxPr
               goNext();
             }}
             className="absolute right-0 top-1/2 -translate-y-1/2 p-3 bg-black/50 rounded-l-lg text-white hover:bg-black/70 transition-colors"
-            aria-label="Next image"
+            aria-label={tx('common.nextImage')}
           >
             <ChevronRight className="w-8 h-8" />
           </button>

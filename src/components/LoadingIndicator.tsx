@@ -1,6 +1,7 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
 import type { LoadingState } from '../hooks/useProgressiveLoading';
+import { tx } from '../utils/i18n';
 
 interface LoadingIndicatorProps {
   loadingState?: LoadingState;
@@ -23,7 +24,7 @@ function LoadingIndicator({
         className="fixed bottom-4 right-4 z-50 bg-white dark:bg-gray-800 shadow-lg rounded-lg p-4 border border-gray-200 dark:border-gray-700 transition-all"
         role="status"
         aria-live="polite"
-        aria-label={message ?? 'Loading...'}
+        aria-label={message ?? tx('common.loading')}
       >
         <div className="flex items-center gap-3">
           <Loader2
@@ -31,7 +32,7 @@ function LoadingIndicator({
             aria-hidden="true"
           />
           <div className="text-sm font-medium text-gray-900 dark:text-white">
-            {message ?? 'Loading...'}
+            {message ?? tx('common.loading')}
           </div>
         </div>
       </div>
@@ -47,7 +48,7 @@ function LoadingIndicator({
       className="fixed bottom-4 right-4 z-50 bg-white dark:bg-gray-800 shadow-lg rounded-lg p-4 border border-gray-200 dark:border-gray-700 transition-all"
       role="status"
       aria-live="polite"
-      aria-label={`Loading ${dataType}: ${loaded} of ${total} items`}
+      aria-label={tx('common.loadingOfItems', dataType, loaded, total)}
     >
       <div className="flex items-center gap-3">
         <Loader2
@@ -55,9 +56,9 @@ function LoadingIndicator({
           aria-hidden="true"
         />
         <div className="text-sm">
-          <div className="font-medium text-gray-900 dark:text-white">Loading {dataType}...</div>
+          <div className="font-medium text-gray-900 dark:text-white">{tx('common.loading3', dataType)}</div>
           <div className="text-gray-600 dark:text-gray-400">
-            {total > 0 ? `${loaded} / ${total} items (${progress}%)` : 'Initializing...'}
+            {total > 0 ? tx('common.items', loaded, total, progress) : tx('common.initializing')}
           </div>
         </div>
       </div>
