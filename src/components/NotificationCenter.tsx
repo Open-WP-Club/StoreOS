@@ -1,3 +1,4 @@
+import { getAppLocale } from '../utils/dateTime';
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -53,7 +54,7 @@ function formatTimeAgo(timestamp: number): string {
   if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;
   if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`;
   if (diff < 604_800_000) return `${Math.floor(diff / 86_400_000)}d ago`;
-  return new Date(timestamp).toLocaleDateString();
+  return new Date(timestamp).toLocaleDateString(getAppLocale());
 }
 
 export default function NotificationCenter(): React.ReactElement {

@@ -73,7 +73,7 @@ describe('OrderTableRow', () => {
 
   it('renders status badge', () => {
     renderRow();
-    const badge = screen.getByText('processing');
+    const badge = screen.getByText('Processing');
     expect(badge).toBeInTheDocument();
     expect(badge.className).toContain('color-processing');
   });

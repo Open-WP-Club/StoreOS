@@ -1,8 +1,11 @@
+import { setCurrentLanguage } from '../../utils/i18n';
 import { vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import BulkActionsBar from '../BulkActionsBar';
 import useAppSettings from '../../stores/appSettingsStore';
 import { createMockOrder } from '../../__test_utils__/mockFactories';
+
+beforeAll(() => setCurrentLanguage('bg'));
 
 function createOrders(count: number) {
   return Array.from({ length: count }, (_, i) =>
@@ -77,13 +80,13 @@ describe('BulkActionsBar', () => {
     it('shows all 7 order statuses', () => {
       renderBar();
       fireEvent.click(screen.getByText('Смени статус').closest('button')!);
-      expect(screen.getByText('Pending Payment')).toBeInTheDocument();
-      expect(screen.getByText('Processing')).toBeInTheDocument();
-      expect(screen.getByText('On Hold')).toBeInTheDocument();
-      expect(screen.getByText('Completed')).toBeInTheDocument();
-      expect(screen.getByText('Cancelled')).toBeInTheDocument();
-      expect(screen.getByText('Refunded')).toBeInTheDocument();
-      expect(screen.getByText('Failed')).toBeInTheDocument();
+      expect(screen.getByText('Чакащо плащане')).toBeInTheDocument();
+      expect(screen.getByText('Обработва се')).toBeInTheDocument();
+      expect(screen.getByText('Задържана')).toBeInTheDocument();
+      expect(screen.getByText('Завършена')).toBeInTheDocument();
+      expect(screen.getByText('Отказана')).toBeInTheDocument();
+      expect(screen.getByText('Възстановена')).toBeInTheDocument();
+      expect(screen.getByText('Неуспешна')).toBeInTheDocument();
     });
 
     it('calls onStatusChange when Apply clicked', () => {
@@ -99,7 +102,7 @@ describe('BulkActionsBar', () => {
       const onStatusChange = vi.fn(() => Promise.resolve());
       renderBar({ onStatusChange });
       fireEvent.click(screen.getByText('Смени статус').closest('button')!);
-      fireEvent.click(screen.getByText('Completed'));
+      fireEvent.click(screen.getByText('Завършена'));
       fireEvent.click(screen.getByText('Приложи'));
       expect(onStatusChange).toHaveBeenCalledWith('completed');
     });

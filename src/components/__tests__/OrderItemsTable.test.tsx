@@ -61,7 +61,7 @@ describe('OrderItemsTable', () => {
   it('calls onOpenLightbox with item index when image clicked', () => {
     const onOpenLightbox = vi.fn();
     render(<OrderItemsTable order={createOrder()} onOpenLightbox={onOpenLightbox} />);
-    const button = screen.getByTitle('Виж Widget');
+    const button = screen.getByTitle('View Widget');
     fireEvent.click(button);
     expect(onOpenLightbox).toHaveBeenCalledWith(0);
   });

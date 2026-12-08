@@ -1,3 +1,4 @@
+import { setCurrentLanguage } from '../../utils/i18n';
 import { vi, Mock } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { useOrderNotes } from '../useOrderNotes';
@@ -9,6 +10,8 @@ import {
 import type { WooCommerceStore, Order } from '../../types';
 import WooCommerceService from '../../services/woocommerce';
 import { useStoreConfig } from '../../stores';
+
+beforeAll(() => setCurrentLanguage('bg'));
 
 // ============================================
 // Mocks

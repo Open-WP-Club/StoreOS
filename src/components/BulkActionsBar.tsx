@@ -14,7 +14,7 @@ import {
 import Modal from './Modal';
 import useAppSettings from '../stores/appSettingsStore';
 import type { Order, OrderStatus } from '../types';
-import { tx } from '../utils/i18n';
+import { tx, statusLabel } from '../utils/i18n';
 
 interface BulkActionsBarProps {
   selectedCount: number;
@@ -40,7 +40,7 @@ const ORDER_STATUSES: Array<{ value: OrderStatus; label: string; color: string }
   {
     value: 'processing',
     get label() {
-      return tx('orders.processing');
+      return statusLabel('processing');
     },
     color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
   },
@@ -54,7 +54,7 @@ const ORDER_STATUSES: Array<{ value: OrderStatus; label: string; color: string }
   {
     value: 'completed',
     get label() {
-      return tx('orders.completed');
+      return statusLabel('completed');
     },
     color: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
   },

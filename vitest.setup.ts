@@ -102,14 +102,25 @@ Object.defineProperty(window, 'location', {
 // jsdom emits these via window._virtualConsole as "jsdomError" events.
 const originalConsoleError = console.error;
 console.error = (...args: unknown[]) => {
-  const message = typeof args[0] === 'string' ? args[0] : args[0] instanceof Error ? args[0].message : String(args[0]);
+  const message =
+    typeof args[0] === 'string'
+      ? args[0]
+      : args[0] instanceof Error
+        ? args[0].message
+        : String(args[0]);
   if (message.includes('Not implemented: navigation')) return;
   originalConsoleError.apply(console, args);
 };
 
 // Also suppress at the jsdom virtual console level
-if (typeof window !== 'undefined' && (window as unknown as Record<string, unknown>)._virtualConsole) {
-  const vc = (window as unknown as Record<string, unknown>)._virtualConsole as { on: (event: string, handler: (error: Error) => void) => void; removeAllListeners: (event: string) => void };
+if (
+  typeof window !== 'undefined' &&
+  (window as unknown as Record<string, unknown>)._virtualConsole
+) {
+  const vc = (window as unknown as Record<string, unknown>)._virtualConsole as {
+    on: (event: string, handler: (error: Error) => void) => void;
+    removeAllListeners: (event: string) => void;
+  };
   vc.removeAllListeners('jsdomError');
   vc.on('jsdomError', (error: Error) => {
     if (error.message?.includes('Not implemented: navigation')) return;
@@ -117,3 +128,6 @@ if (typeof window !== 'undefined' && (window as unknown as Record<string, unknow
     originalConsoleError(error);
   });
 }
+
+// UI strings default to Bulgarian; the suite asserts English unless a test switches language.
+(globalThis as { __STOREOS_LANG__?: string }).__STOREOS_LANG__ = 'en';

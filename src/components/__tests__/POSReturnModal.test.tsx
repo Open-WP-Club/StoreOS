@@ -1,7 +1,10 @@
+import { setCurrentLanguage } from '../../utils/i18n';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { POSReturnModal } from '../POSReturnModal';
 import { createMockOrder, createMockLineItem } from '../../__test_utils__/mockFactories';
+
+beforeAll(() => setCurrentLanguage('bg'));
 
 const svc = vi.hoisted(() => ({
   getOrder: vi.fn(),

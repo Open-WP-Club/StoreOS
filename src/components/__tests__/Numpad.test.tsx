@@ -1,7 +1,10 @@
+import { setCurrentLanguage } from '../../utils/i18n';
 import { vi } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { Numpad } from '../Numpad';
+
+beforeAll(() => setCurrentLanguage('bg'));
 
 describe('Numpad', () => {
   const defaultProps = {

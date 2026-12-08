@@ -1,3 +1,4 @@
+import { getAppLocale } from '../../utils/dateTime';
 import { memo } from 'react';
 import { CalendarClock } from 'lucide-react';
 import useScheduledReports from '../../stores/scheduledReportsStore';
@@ -146,7 +147,7 @@ const SettingsScheduledReports = memo(function SettingsScheduledReports({
       {cfg.enabled && (
         <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
           {tr('Next run: ', 'Следващо изпълнение: ')}
-          {nextRun(new Date(), cfg).toLocaleString()}
+          {nextRun(new Date(), cfg).toLocaleString(getAppLocale())}
         </p>
       )}
     </div>

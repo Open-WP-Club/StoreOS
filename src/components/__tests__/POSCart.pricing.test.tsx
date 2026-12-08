@@ -1,8 +1,11 @@
+import { setCurrentLanguage } from '../../utils/i18n';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { POSCart } from '../POSCart';
 import { usePOSStore } from '../../stores/posStore';
 import { createMockProduct } from '../../__test_utils__';
+
+beforeAll(() => setCurrentLanguage('bg'));
 
 // Drives POSCart against the real POS store so pricing, caps and payment validity are end to end.
 function Harness({ showCheckout = true }: { showCheckout?: boolean }) {

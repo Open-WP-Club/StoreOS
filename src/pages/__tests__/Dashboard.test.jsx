@@ -26,6 +26,7 @@ vi.mock('../../utils/currency', () => ({
 
 vi.mock('../../utils/dateTime', () => ({
   formatDate: vi.fn(),
+  getAppLocale: () => 'en-GB',
 }));
 
 vi.mock('../../constants', () => ({

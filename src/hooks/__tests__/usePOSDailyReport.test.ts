@@ -1,3 +1,4 @@
+import { setCurrentLanguage } from '../../utils/i18n';
 import { vi, Mock } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { usePOSDailyReport } from '../usePOSDailyReport';
@@ -6,6 +7,8 @@ import { summarizePayments } from '../../utils/payments';
 import { usePOSStore } from '../../stores/posStore';
 import WooCommerceService from '../../services/woocommerce';
 import { createMockStore } from '../../__test_utils__';
+
+beforeAll(() => setCurrentLanguage('bg'));
 
 const mockToast = vi.hoisted(() => ({
   success: vi.fn(),

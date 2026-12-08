@@ -1,13 +1,13 @@
+import { getCurrentLanguage } from './i18n';
 /**
  * Date and time formatting utilities
  * Enhanced with Temporal API support (Chromium 144+, Node.js 24+)
  */
 
-import useAppSettings from '../stores/appSettingsStore';
 
 /** BCP-47 locale for the app language setting (bg -> bg-BG, the historic default). */
 export function getAppLocale(): string {
-  return useAppSettings.getState().language === 'en' ? 'en-GB' : 'bg-BG';
+  return getCurrentLanguage() === 'en' ? 'en-GB' : 'bg-BG';
 }
 
 // ============================================
@@ -83,4 +83,4 @@ export const toPlainDate = (date: DateInput): string | null => {
 
 /** "Jan 5" style short date (en-US). */
 export const formatShortDate = (dateString: string): string =>
-  new Date(dateString).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  new Date(dateString).toLocaleDateString(getAppLocale(), { month: 'short', day: 'numeric' });

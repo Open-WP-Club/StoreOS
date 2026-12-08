@@ -1,7 +1,10 @@
+import { setCurrentLanguage } from '../../utils/i18n';
 import { vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { usePOSVariants } from '../usePOSVariants';
 import WooCommerceService from '../../services/woocommerce';
+
+beforeAll(() => setCurrentLanguage('bg'));
 
 // Mock stores
 vi.mock('../../stores', () => ({

@@ -1,3 +1,4 @@
+import { getAppLocale } from '../utils/dateTime';
 import { useState, useEffect, useCallback, ReactElement } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -287,7 +288,7 @@ function StoreHealthPage(): ReactElement | null {
         <div className="flex items-center gap-3">
           {lastChecked && (
             <span className="text-xs text-gray-500 dark:text-gray-500">
-              {tx('manage.lastChecked', lastChecked.toLocaleTimeString())}
+              {tx('manage.lastChecked', lastChecked.toLocaleTimeString(getAppLocale()))}
             </span>
           )}
           <button onClick={fetchHealth} disabled={loading} className="btn btn-secondary">

@@ -1,8 +1,11 @@
+import { setCurrentLanguage } from '../../utils/i18n';
 import { vi, Mock } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import SettingsPage from '../SettingsPage';
 import useAppSettings from '../../stores/appSettingsStore';
 import useSettings from '../../stores/settingsStore';
+
+beforeAll(() => setCurrentLanguage('bg'));
 
 const mockSetLanguage = vi.fn();
 const mockSetDefaultPrinter = vi.fn();
@@ -24,7 +27,8 @@ vi.mock('../../stores/settingsStore', () => {
   return { __esModule: true, default: mock };
 });
 
-vi.mock('../../utils/i18n', () => ({
+vi.mock('../../utils/i18n', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../utils/i18n')>()),
   t: (key: string) => key,
   getSupportedLanguages: () => [
     { code: 'bg', name: 'Български', flag: '🇧🇬' },

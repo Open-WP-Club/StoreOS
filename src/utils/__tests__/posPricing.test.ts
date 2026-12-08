@@ -1,6 +1,9 @@
+import { setCurrentLanguage } from '../i18n';
 import useAppSettings from '../../stores/appSettingsStore';
 import { describe, it, expect } from 'vitest';
 import { computeTotals, discountCents, buildDiscountOrderParts } from '../posPricing';
+
+beforeAll(() => setCurrentLanguage('bg'));
 
 describe('posPricing', () => {
   it('rounds percent discounts to the cent (half up)', () => {

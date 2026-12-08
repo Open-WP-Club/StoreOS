@@ -1,3 +1,4 @@
+import { getAppLocale } from '../utils/dateTime';
 import { useEffect } from 'react';
 import { useCache, useStoreConfig } from '../stores';
 import useScheduledReports from '../stores/scheduledReportsStore';
@@ -89,7 +90,7 @@ async function runOnce(now: Date): Promise<void> {
       {
         title,
         storeName,
-        timeRange: `${new Date(start).toLocaleString()} - ${new Date(end).toLocaleString()}`,
+        timeRange: `${new Date(start).toLocaleString(getAppLocale())} - ${new Date(end).toLocaleString(getAppLocale())}`,
         returnBytes: true,
       }
     );

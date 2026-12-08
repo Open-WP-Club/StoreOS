@@ -1,4 +1,6 @@
 export const en = {
+  'misc.descending': 'descending',
+  'misc.ascending': 'ascending',
   'misc.withCarrier': ' with {0}',
   'misc.restocked': ' (restocked)',
   'misc.disabled': 'disabled',
@@ -50,6 +52,8 @@ export const en = {
 };
 
 export const bg: Record<keyof typeof en, string> = {
+  'misc.descending': 'низходящо',
+  'misc.ascending': 'възходящо',
   'misc.withCarrier': ' с {0}',
   'misc.restocked': ' (върнати в наличност)',
   'misc.disabled': 'изключен',

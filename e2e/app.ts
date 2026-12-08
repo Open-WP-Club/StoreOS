@@ -105,8 +105,28 @@ export async function launchApp(userData: string): Promise<RunningApp> {
   };
 }
 
+export type Lang = 'bg' | 'en';
+
+/** The UI defaults to Bulgarian; specs asserting English text seed the setting. Keeps an existing one. */
+const seedLanguage = (page: Page, language: Lang) =>
+  page.evaluate((l) => {
+    if (!localStorage.getItem('woocommerce-app-settings')) {
+      localStorage.setItem(
+        'woocommerce-app-settings',
+        JSON.stringify({ state: { language: l }, version: 0 })
+      );
+    }
+  }, language);
+
 /** Write a store config straight into localStorage (legacy plaintext shape) and reload. */
-export async function seedStore(page: Page, url: string, ck: string, cs: string) {
+export async function seedStore(
+  page: Page,
+  url: string,
+  ck: string,
+  cs: string,
+  language: Lang = 'en'
+) {
+  await seedLanguage(page, language);
   await page.evaluate(
     ([u, k, s]) => {
       localStorage.setItem(
@@ -138,8 +158,10 @@ export async function seedStore(page: Page, url: string, ck: string, cs: string)
 /** Seed several stores (first one is current) and reload. */
 export async function seedStores(
   page: Page,
-  stores: Array<{ id: string; name: string; url: string; ck: string; cs: string }>
+  stores: Array<{ id: string; name: string; url: string; ck: string; cs: string }>,
+  language: Lang = 'en'
 ) {
+  await seedLanguage(page, language);
   await page.evaluate((list) => {
     localStorage.setItem(
       'woocommerce-stores',

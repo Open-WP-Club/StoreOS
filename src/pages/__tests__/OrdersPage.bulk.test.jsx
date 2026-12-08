@@ -1,3 +1,4 @@
+import { setCurrentLanguage } from '../../utils/i18n';
 import { vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -130,6 +131,8 @@ vi.mock('../../components/EmptyState', () => ({
 // Import mocks
 import { useStoreConfig, useCache, useSettings, useActivityLog } from '../../stores';
 import WooCommerceService from '../../services/woocommerce';
+
+beforeAll(() => setCurrentLanguage('bg'));
 
 const mockOrders = [
   {

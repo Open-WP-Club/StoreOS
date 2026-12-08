@@ -21,6 +21,7 @@ export const en = {
   ...rest.en,
   ...settings.en,
   ...status.en,
+  ...word.en,
 };
 export const bg: Record<keyof typeof en, string> = {
   ...analytics.bg,
@@ -33,4 +34,5 @@ export const bg: Record<keyof typeof en, string> = {
   ...rest.bg,
   ...settings.bg,
   ...status.bg,
+  ...word.bg,
 };

@@ -1,3 +1,4 @@
+import { englishText } from './i18n';
 /**
  * Utility functions for exporting data to PDF format
  */
@@ -433,7 +434,7 @@ export async function exportReportToPDF<T extends object>(
   // Title
   doc.setFontSize(18);
   doc.setFont('helvetica', 'bold');
-  doc.text(title, pageWidth / 2, y, { align: 'center' });
+  doc.text(englishText(title), pageWidth / 2, y, { align: 'center' });
   y += 8;
 
   // Store name
@@ -476,7 +477,7 @@ export async function exportReportToPDF<T extends object>(
       doc.setFontSize(8);
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(60);
-      doc.text(`${metric.label}:`, x, my);
+      doc.text(`${englishText(metric.label)}:`, x, my);
 
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(40);
@@ -488,7 +489,7 @@ export async function exportReportToPDF<T extends object>(
 
   // Data table
   if (data && data.length > 0) {
-    const headers = columns.map((col) => col.label);
+    const headers = columns.map((col) => englishText(col.label));
     const body = data.map((item) =>
       columns.map((col) => {
         const value = col.key
@@ -525,7 +526,8 @@ export async function exportReportToPDF<T extends object>(
   }
 
   const timestamp = new Date().toISOString().split('T')[0];
-  const finalFilename = filename || `${title.toLowerCase().replace(/\s+/g, '-')}-${timestamp}.pdf`;
+  const finalFilename =
+    filename || `${englishText(title).toLowerCase().replace(/\s+/g, '-')}-${timestamp}.pdf`;
   if (returnBytes) return doc.output('arraybuffer');
   doc.save(finalFilename);
 }
@@ -553,7 +555,7 @@ export async function exportTableToPDF<T extends object>(
   // Title
   doc.setFontSize(16);
   doc.setFont('helvetica', 'bold');
-  doc.text(title, pageWidth / 2, 20, { align: 'center' });
+  doc.text(englishText(title), pageWidth / 2, 20, { align: 'center' });
 
   doc.setFontSize(8);
   doc.setFont('helvetica', 'normal');
@@ -561,7 +563,7 @@ export async function exportTableToPDF<T extends object>(
   doc.text(`Generated: ${new Date().toLocaleString()}`, pageWidth / 2, 27, { align: 'center' });
 
   // Table
-  const headers = columns.map((col) => col.label);
+  const headers = columns.map((col) => englishText(col.label));
   const body = data.map((item) =>
     columns.map((col) => {
       const value = col.key
@@ -597,7 +599,8 @@ export async function exportTableToPDF<T extends object>(
   });
 
   const timestamp = new Date().toISOString().split('T')[0];
-  const finalFilename = filename || `${title.toLowerCase().replace(/\s+/g, '-')}-${timestamp}.pdf`;
+  const finalFilename =
+    filename || `${englishText(title).toLowerCase().replace(/\s+/g, '-')}-${timestamp}.pdf`;
   doc.save(finalFilename);
 }
 

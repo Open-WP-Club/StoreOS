@@ -1,3 +1,4 @@
+import { getAppLocale } from '../../utils/dateTime';
 import { memo, useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import useBackupSchedule from '../../stores/backupScheduleStore';
@@ -187,13 +188,13 @@ const SettingsAutoBackup = memo(function SettingsAutoBackup({
         <p
           className={`mt-3 text-sm ${cfg.lastResult.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
         >
-          {new Date(cfg.lastResult.at).toLocaleString()}: {cfg.lastResult.message}
+          {new Date(cfg.lastResult.at).toLocaleString(getAppLocale())}: {cfg.lastResult.message}
         </p>
       )}
       {cfg.enabled && (
         <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
           {tr('Next run: ', 'Следващо изпълнение: ')}
-          {nextRun(new Date(), cfg).toLocaleString()}
+          {nextRun(new Date(), cfg).toLocaleString(getAppLocale())}
         </p>
       )}
     </div>

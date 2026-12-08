@@ -1,3 +1,4 @@
+import { getAppLocale } from './dateTime';
 import { formatPrice } from './currency';
 import { PAY_LABEL, type Payment } from './payments';
 import { tx } from './i18n';
@@ -93,7 +94,7 @@ export function renderReceiptHtml(r: Receipt, currencySymbol: string | null = nu
   const money = (n: number): string => escapeHtml(formatPrice(n, currencySymbol));
   const row = (l: string, v: string): string =>
     `<div class="row"><span>${l}</span><span>${v}</span></div>`;
-  const when = new Date(r.date).toLocaleString('bg-BG');
+  const when = new Date(r.date).toLocaleString(getAppLocale());
   const lines = r.lines
     .map(
       (l) =>

@@ -1,3 +1,4 @@
+import { setCurrentLanguage } from '../i18n';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   apiRefundFor,
@@ -15,6 +16,8 @@ import {
 import { renderReceiptHtml } from '../receipt';
 import { RECENT_TRANSACTIONS_KEY } from '../posOfflineSale';
 import { createMockOrder, createMockLineItem } from '../../__test_utils__/mockFactories';
+
+beforeAll(() => setCurrentLanguage('bg'));
 
 const order = createMockOrder({
   id: 55,

@@ -1,3 +1,4 @@
+import { getAppLocale } from '../utils/dateTime';
 import { statusLabel, enSuffix } from '../utils/i18n';
 import { isStockAtOrBelow } from '../utils/stock';
 import React, { useEffect, useState, useCallback, ChangeEvent } from 'react';
@@ -666,7 +667,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {new Date(order.date_created).toLocaleDateString()}
+                      {new Date(order.date_created).toLocaleDateString(getAppLocale())}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
                       {order.currency_symbol || '$'}
@@ -822,10 +823,10 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
                 </div>
                 <div className="text-right">
                   <p className="text-sm text-gray-500 dark:text-gray-400">
-                    {new Date(order.date_created).toLocaleDateString()}
+                    {new Date(order.date_created).toLocaleDateString(getAppLocale())}
                   </p>
                   <p className="text-xs text-gray-500 dark:text-gray-500">
-                    {new Date(order.date_created).toLocaleTimeString()}
+                    {new Date(order.date_created).toLocaleTimeString(getAppLocale())}
                   </p>
                 </div>
               </div>

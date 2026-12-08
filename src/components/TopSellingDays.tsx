@@ -1,3 +1,4 @@
+import { getAppLocale } from '../utils/dateTime';
 import React, { useMemo } from 'react';
 import { Calendar } from 'lucide-react';
 import type { WooCommerceOrder } from '../types';
@@ -51,7 +52,7 @@ export default function TopSellingDays({
   const maxRevenue = derivedTopDays[0]?.revenue ?? 1;
 
   const formatDay = (dateStr: string): string =>
-    new Date(dateStr).toLocaleDateString('en-US', {
+    new Date(dateStr).toLocaleDateString(getAppLocale(), {
       weekday: 'short',
       month: 'short',
       day: 'numeric',

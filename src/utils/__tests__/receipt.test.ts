@@ -1,6 +1,9 @@
+import { setCurrentLanguage } from '../i18n';
 import { describe, it, expect } from 'vitest';
 import { buildReceipt, renderReceiptHtml, escapeHtml } from '../receipt';
 import useAppSettings from '../../stores/appSettingsStore';
+
+beforeAll(() => setCurrentLanguage('bg'));
 
 const base = {
   storeName: 'Shop',

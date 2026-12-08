@@ -1,8 +1,11 @@
+import { setCurrentLanguage } from '../../utils/i18n';
 import { vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import OrderTrackingSection from '../OrderTrackingSection';
 import { createMockOrder } from '../../__test_utils__/mockFactories';
 import { TRACKING_META_KEY } from '../../utils/tracking';
+
+beforeAll(() => setCurrentLanguage('bg'));
 
 const updateOrder = vi.fn();
 const addOrderNote = vi.fn();

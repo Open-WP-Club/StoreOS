@@ -1,6 +1,9 @@
+import { setCurrentLanguage } from '../i18n';
 import { describe, it, expect } from 'vitest';
 import { summarizePayments, methodTotals, paymentTitle } from '../payments';
 import { buildReceipt, renderReceiptHtml } from '../receipt';
+
+beforeAll(() => setCurrentLanguage('bg'));
 
 describe('summarizePayments', () => {
   it('cash + card exact', () => {

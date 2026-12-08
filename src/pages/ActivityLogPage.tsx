@@ -1,3 +1,4 @@
+import { getAppLocale } from '../utils/dateTime';
 import React, { useState, useMemo } from 'react';
 import Modal from '../components/Modal';
 import {
@@ -91,11 +92,11 @@ function formatRelativeTime(timestamp: string): string {
   if (diffMins < 60) return `${diffMins}m ago`;
   if (diffHours < 24) return `${diffHours}h ago`;
   if (diffDays < 7) return `${diffDays}d ago`;
-  return date.toLocaleDateString();
+  return date.toLocaleDateString(getAppLocale());
 }
 
 function formatFullDate(timestamp: string): string {
-  return new Date(timestamp).toLocaleString();
+  return new Date(timestamp).toLocaleString(getAppLocale());
 }
 
 const PAGE_SIZE = 25;

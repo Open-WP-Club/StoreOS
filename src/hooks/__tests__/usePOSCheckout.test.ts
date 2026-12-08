@@ -1,3 +1,4 @@
+import { setCurrentLanguage } from '../../utils/i18n';
 import { vi, Mock } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { usePOSCheckout } from '../usePOSCheckout';
@@ -14,6 +15,8 @@ import { summarizePayments } from '../../utils/payments';
 import { usePOSStore } from '../../stores/posStore';
 import useOffline from '../../stores/offlineStore';
 import { CLIENT_ID_META } from '../../utils/posOfflineSale';
+
+beforeAll(() => setCurrentLanguage('bg'));
 
 // ============================================
 // Mocks

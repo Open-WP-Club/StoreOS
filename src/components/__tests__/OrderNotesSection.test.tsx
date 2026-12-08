@@ -1,7 +1,10 @@
+import { setCurrentLanguage } from '../../utils/i18n';
 import { vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { OrderNotesSection } from '../OrderNotesSection';
 import { createMockOrderNote } from '../../__test_utils__/mockFactories';
+
+beforeAll(() => setCurrentLanguage('bg'));
 
 const defaultProps = {
   notes: [],

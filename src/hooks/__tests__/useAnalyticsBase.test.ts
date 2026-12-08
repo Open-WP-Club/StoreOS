@@ -21,6 +21,6 @@ describe('useAnalyticsBase', () => {
 
 describe('formatShortDate', () => {
   it('formats as short month and day', () => {
-    expect(formatShortDate('2024-03-05T12:00:00')).toBe('Mar 5');
+    expect(formatShortDate('2024-03-05T12:00:00')).toBe('5 Mar');
   });
 });

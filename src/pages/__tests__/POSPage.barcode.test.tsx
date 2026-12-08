@@ -1,9 +1,12 @@
+import { setCurrentLanguage } from '../../utils/i18n';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import POSPage from '../POSPage';
 import { createMockProduct, createMockStore } from '../../__test_utils__';
 import { usePOSStore } from '../../stores/posStore';
+
+beforeAll(() => setCurrentLanguage('bg'));
 
 const toast = { warning: vi.fn(), error: vi.fn(), success: vi.fn(), info: vi.fn() };
 const getProductVariations = vi.fn();

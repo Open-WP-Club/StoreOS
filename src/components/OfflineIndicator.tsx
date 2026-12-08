@@ -1,3 +1,4 @@
+import { getAppLocale } from '../utils/dateTime';
 import React, { useState, useEffect, useCallback, useSyncExternalStore } from 'react';
 import { WifiOff, RefreshCw, AlertCircle, Check, Clock } from 'lucide-react';
 import useOffline from '../stores/offlineStore';
@@ -398,7 +399,7 @@ function OfflineIndicator(): React.ReactElement | null {
                         {op.type.replace(/_/g, ' ')}
                       </p>
                       <p className="text-xs text-gray-500 dark:text-gray-400">
-                        {new Date(op.timestamp).toLocaleTimeString()}
+                        {new Date(op.timestamp).toLocaleTimeString(getAppLocale())}
                         {op.retryCount > 0 && tx('common.retries', op.retryCount)}
                       </p>
                       {op.conflict ? (

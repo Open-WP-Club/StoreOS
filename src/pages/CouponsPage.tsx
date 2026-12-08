@@ -1,3 +1,4 @@
+import { getAppLocale } from '../utils/dateTime';
 import React, { useEffect, useState, useMemo, useCallback, ChangeEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useStoreConfig, useCache, useActivityLog } from '../stores';
@@ -695,7 +696,7 @@ function CouponsPage(): React.ReactElement {
                         </td>
                         <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                           {coupon.date_expires
-                            ? new Date(coupon.date_expires).toLocaleDateString()
+                            ? new Date(coupon.date_expires).toLocaleDateString(getAppLocale())
                             : tx('manage.never')}
                         </td>
                         <td className="px-4 py-4 whitespace-nowrap">

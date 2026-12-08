@@ -1,3 +1,4 @@
+import { getAppLocale } from '../utils/dateTime';
 import { statusLabel, wordLabel } from '../utils/i18n';
 import React, {
   useEffect,
@@ -660,7 +661,7 @@ function CustomersPage(): React.ReactElement {
                       )}
                       {show('registered') && (
                         <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                          {new Date(customer.date_created).toLocaleDateString()}
+                          {new Date(customer.date_created).toLocaleDateString(getAppLocale())}
                         </td>
                       )}
                       <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">
@@ -866,7 +867,7 @@ function CustomersPage(): React.ReactElement {
                           {tx('pos.order', order.id)}
                         </span>
                         <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">
-                          {new Date(order.date_created).toLocaleDateString()}
+                          {new Date(order.date_created).toLocaleDateString(getAppLocale())}
                         </span>
                       </div>
                       <div className="flex items-center gap-3">

@@ -6,7 +6,7 @@ import { ColumnsMenu } from './ListViewControls';
 import { PRODUCT_COLUMNS } from '../utils/listView';
 import type { FilterPreset, SortState } from '../types';
 import type { ProductFilters } from '../hooks/useProductFilters';
-import { tx, enSuffix } from '../utils/i18n';
+import { tx, enSuffix, statusLabel } from '../utils/i18n';
 
 interface ProductsFilterBarProps {
   searchTerm: string;
@@ -192,7 +192,7 @@ export function ProductsFilterBar({
                   <option value="all">{tx('orders.allStatus')}</option>
                   <option value="publish">{tx('status.publish')}</option>
                   <option value="draft">{tx('status.draft')}</option>
-                  <option value="pending">{tx('status.pending')}</option>
+                  <option value="pending">{statusLabel('pending')}</option>
                   <option value="private">{tx('status.private')}</option>
                 </select>
               </div>

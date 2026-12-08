@@ -281,7 +281,7 @@ describe('SetupPage', () => {
       mockStores = [createMockStore()];
       render(<SetupPage />);
       fireEvent.click(screen.getByTitle('Edit store'));
-      expect(screen.getByText('POS Настройки')).toBeInTheDocument();
+      expect(screen.getByText('POS settings')).toBeInTheDocument();
     });
 
     it('saves edit with connection test', async () => {

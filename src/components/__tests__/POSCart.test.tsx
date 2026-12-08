@@ -1,3 +1,4 @@
+import { setCurrentLanguage } from '../../utils/i18n';
 import type React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
@@ -5,6 +6,8 @@ import { POSCart } from '../POSCart';
 import { createMockProduct, createMockCustomer } from '../../__test_utils__';
 import useAppSettings from '../../stores/appSettingsStore';
 import type { CartItem } from '../../stores/posStore';
+
+beforeAll(() => setCurrentLanguage('bg'));
 
 const item = (id: number, name: string, price: number, quantity: number): CartItem => ({
   product: createMockProduct({ id, name }),

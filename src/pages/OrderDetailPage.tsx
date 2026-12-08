@@ -1,3 +1,4 @@
+import { getAppLocale } from '../utils/dateTime';
 import { useState, useCallback, ReactElement } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { FileText, ClipboardList } from 'lucide-react';
@@ -173,7 +174,7 @@ function OrderDetailPage(): ReactElement {
               {tx('common.order', order.id)}
             </h1>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              {tx('orders.placedOn', new Date(order.date_created).toLocaleString())}
+              {tx('orders.placedOn', new Date(order.date_created).toLocaleString(getAppLocale()))}
             </p>
           </div>
           <div className="mt-4 sm:mt-0 flex flex-wrap items-center gap-3">

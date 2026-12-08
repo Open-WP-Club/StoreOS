@@ -1,3 +1,4 @@
+import { getAppLocale } from '../utils/dateTime';
 import { useEffect, useState } from 'react';
 import { formatPrice } from '../utils/currency';
 import useCustomerNotes, { getCustomerNote } from '../stores/customerNotesStore';
@@ -76,7 +77,9 @@ function CustomerProfileExtras({ customer, storeId, orders }: Props): React.Reac
         </div>
         <div className={BOX}>
           <p className="font-bold" data-testid="profile-last">
-            {stats.lastOrderDate ? new Date(stats.lastOrderDate).toLocaleDateString() : 'N/A'}
+            {stats.lastOrderDate
+              ? new Date(stats.lastOrderDate).toLocaleDateString(getAppLocale())
+              : 'N/A'}
           </p>
           <p className={LABEL}>{tx('analytics.lastOrder')}</p>
         </div>

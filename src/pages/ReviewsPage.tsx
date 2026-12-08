@@ -1,3 +1,4 @@
+import { getAppLocale } from '../utils/dateTime';
 import React, { useEffect, useState, useMemo, ChangeEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useStoreConfig } from '../stores';
@@ -625,7 +626,9 @@ function ReviewsPage(): React.ReactElement {
                         <div className="flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
                           <span>{review.reviewer_email}</span>
                           <span>|</span>
-                          <span>{new Date(review.date_created).toLocaleDateString()}</span>
+                          <span>
+                            {new Date(review.date_created).toLocaleDateString(getAppLocale())}
+                          </span>
                           {review.product_name && (
                             <>
                               <span>|</span>

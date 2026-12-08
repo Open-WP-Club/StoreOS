@@ -1,3 +1,4 @@
+import { getAppLocale } from '../../utils/dateTime';
 import { memo, useState, useRef } from 'react';
 import { HardDrive, AlertTriangle, Download, Upload, X } from 'lucide-react';
 import Modal from '../Modal';
@@ -250,7 +251,7 @@ const SettingsBackup = memo(function SettingsBackup({ language, showToast }: Set
               <span className="font-medium text-gray-900 dark:text-white">
                 {language === 'bg' ? 'Дата' : 'Date'}:
               </span>{' '}
-              {new Date(pendingRestore.createdAt).toLocaleString()}
+              {new Date(pendingRestore.createdAt).toLocaleString(getAppLocale())}
             </p>
             <p className="text-gray-600 dark:text-gray-400">
               <span className="font-medium text-gray-900 dark:text-white">

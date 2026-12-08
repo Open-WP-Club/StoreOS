@@ -1,3 +1,4 @@
+import { getAppLocale } from '../utils/dateTime';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useCache, useStoreConfig, useTheme } from '../stores';
 import { getCurrencyCode } from '../utils/currency';
@@ -249,7 +250,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
     const year = parts[0] ?? '2024';
     const month = parts[1] ?? '01';
     const date = new Date(parseInt(year), parseInt(month) - 1);
-    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+    return date.toLocaleDateString(getAppLocale(), { year: 'numeric', month: 'short' });
   };
 
   // Chart data

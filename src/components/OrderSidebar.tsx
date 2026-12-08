@@ -1,7 +1,8 @@
+import { getAppLocale } from '../utils/dateTime';
 import { ChangeEvent, ReactElement, useState, useCallback } from 'react';
 import { Copy, Check } from 'lucide-react';
 import type { Order, OrderStatus } from '../types';
-import { tx } from '../utils/i18n';
+import { tx, statusLabel } from '../utils/i18n';
 
 interface OrderSidebarProps {
   order: Order;
@@ -73,10 +74,10 @@ export function OrderSidebar({
             disabled={updatingStatus}
             className="input block w-full"
           >
-            <option value="pending">{tx('orders.pendingPayment')}</option>
-            <option value="processing">{tx('orders.processing')}</option>
+            <option value="pending">{statusLabel('pending')}</option>
+            <option value="processing">{statusLabel('processing')}</option>
             <option value="on-hold">{tx('orders.onHold')}</option>
-            <option value="completed">{tx('orders.completed')}</option>
+            <option value="completed">{statusLabel('completed')}</option>
             <option value="cancelled">{tx('orders.cancelled')}</option>
             <option value="refunded">{tx('orders.refunded')}</option>
             <option value="failed">{tx('orders.failed')}</option>
@@ -227,7 +228,7 @@ export function OrderSidebar({
                 {tx('orders.datePaid')}
               </span>
               <span className="text-sm text-gray-900 dark:text-white">
-                {new Date(order.date_paid).toLocaleString()}
+                {new Date(order.date_paid).toLocaleString(getAppLocale())}
               </span>
             </div>
           )}
@@ -237,7 +238,7 @@ export function OrderSidebar({
                 {tx('orders.dateCompleted')}
               </span>
               <span className="text-sm text-gray-900 dark:text-white">
-                {new Date(order.date_completed).toLocaleString()}
+                {new Date(order.date_completed).toLocaleString(getAppLocale())}
               </span>
             </div>
           )}
@@ -265,7 +266,7 @@ export function OrderSidebar({
               {tx('orders.created')}
             </span>
             <span className="text-sm text-gray-900 dark:text-white">
-              {new Date(order.date_created).toLocaleString()}
+              {new Date(order.date_created).toLocaleString(getAppLocale())}
             </span>
           </div>
           <div>
@@ -273,7 +274,7 @@ export function OrderSidebar({
               {tx('orders.lastModified')}
             </span>
             <span className="text-sm text-gray-900 dark:text-white">
-              {new Date(order.date_modified).toLocaleString()}
+              {new Date(order.date_modified).toLocaleString(getAppLocale())}
             </span>
           </div>
           {order.customer_id > 0 && (

@@ -34,9 +34,9 @@ export function SortableTh({
         {label}
         {active &&
           (active.dir === 'asc' ? (
-            <ArrowUp className="w-3 h-3" aria-label="ascending" />
+            <ArrowUp className="w-3 h-3" aria-label={tx('misc.ascending')} />
           ) : (
-            <ArrowDown className="w-3 h-3" aria-label="descending" />
+            <ArrowDown className="w-3 h-3" aria-label={tx('misc.descending')} />
           ))}
       </button>
     </th>

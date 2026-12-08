@@ -1,7 +1,7 @@
 import React, { ChangeEvent } from 'react';
 import { X } from 'lucide-react';
 import type { OrderFilters } from '../types';
-import { tx } from '../utils/i18n';
+import { tx, statusLabel } from '../utils/i18n';
 
 interface OrdersAdvancedFiltersProps {
   filters: OrderFilters;
@@ -54,10 +54,10 @@ function OrdersAdvancedFilters({
             className="input w-full"
           >
             <option value="all">{tx('orders.allStatus')}</option>
-            <option value="pending">{tx('orders.pending')}</option>
-            <option value="processing">{tx('orders.processing')}</option>
+            <option value="pending">{statusLabel('pending')}</option>
+            <option value="processing">{statusLabel('processing')}</option>
             <option value="on-hold">{tx('orders.onHold')}</option>
-            <option value="completed">{tx('orders.completed')}</option>
+            <option value="completed">{statusLabel('completed')}</option>
             <option value="cancelled">{tx('orders.cancelled')}</option>
             <option value="refunded">{tx('orders.refunded')}</option>
             <option value="failed">{tx('orders.failed')}</option>

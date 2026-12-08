@@ -230,13 +230,13 @@ describe('OrderDetailPage', () => {
         order: orderWithNote,
       });
       renderPage();
-      expect(screen.getByText('Бележка от клиента')).toBeInTheDocument();
+      expect(screen.getByText('Customer note')).toBeInTheDocument();
       expect(screen.getByText('Please deliver fast')).toBeInTheDocument();
     });
 
     it('hides customer note section when no customer_note', () => {
       renderPage();
-      expect(screen.queryByText('Бележка от клиента')).not.toBeInTheDocument();
+      expect(screen.queryByText('Customer note')).not.toBeInTheDocument();
     });
   });
 });

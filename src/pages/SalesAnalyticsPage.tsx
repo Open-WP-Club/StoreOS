@@ -1,3 +1,4 @@
+import { getAppLocale } from '../utils/dateTime';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useCache, useTheme } from '../stores';
 import type { WooCommerceOrder } from '../types';
@@ -315,7 +316,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
   const formatMonth = (monthString: string): string => {
     const [year = '0', month = '1'] = monthString.split('-');
     const date = new Date(parseInt(year), parseInt(month) - 1);
-    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+    return date.toLocaleDateString(getAppLocale(), { year: 'numeric', month: 'short' });
   };
 
   // Chart data
