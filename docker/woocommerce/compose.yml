@@ -1,0 +1,58 @@
+# Disposable WooCommerce for `pnpm run test:woo`. Local only: every credential here is fake.
+name: storeos-woo
+
+x-wp-env: &wp-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_USER: woo
+  WORDPRESS_DB_PASSWORD: woo-local-only
+  WORDPRESS_DB_NAME: woo
+
+services:
+  db:
+    image: mariadb:12
+    environment:
+      MARIADB_DATABASE: woo
+      MARIADB_USER: woo
+      MARIADB_PASSWORD: woo-local-only
+      MARIADB_RANDOM_ROOT_PASSWORD: '1'
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 3s
+      retries: 40
+
+  wordpress:
+    image: wordpress:7-php8.3-apache
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:8889:80'
+    environment: *wp-env
+    volumes:
+      - wp:/var/www/html
+    healthcheck:
+      test: [CMD, curl, -fsS, -o, /dev/null, 'http://localhost/wp-admin/install.php']
+      interval: 3s
+      retries: 40
+
+  setup:
+    image: wordpress:cli-3-php8.3
+    profiles: [setup]
+    # uid of www-data in the Debian-based wordpress image (the Alpine cli image uses another one)
+    user: '33:33'
+    depends_on:
+      wordpress:
+        condition: service_healthy
+    environment:
+      <<: *wp-env
+      HOME: /tmp
+    volumes:
+      - wp:/var/www/html
+      - ./:/setup:ro
+    entrypoint: [sh, /setup/setup.sh]
+
+volumes:
+  db:
+  wp:

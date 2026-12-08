@@ -17,6 +17,24 @@ Vitest does not type-check. Run `pnpm run typecheck` and `pnpm run lint` separat
 
 Manual checks for features the automated tests cannot cover (printers, OS dialogs, real stores): see [MANUAL_TEST.md](MANUAL_TEST.md).
 
+## Real WooCommerce (Docker)
+
+A throwaway store in `docker/woocommerce/` (EUR, Bulgaria, 20% VAT, prices include tax). Needs Docker; the first start downloads the images and WooCommerce.
+
+```bash
+pnpm run woo:up     # start and set up (safe to re-run)
+pnpm run test:woo   # integration/woo.itest.ts, not part of `pnpm test`; removes what it creates
+pnpm run woo:down   # stop and delete all data
+```
+
+To use the desktop app with it, run `pnpm run dev` and add a store with these fake, local-only values (`woo:up` prints them):
+
+- URL: `http://localhost:8889` (type `http://`, and `localhost` rather than `127.0.0.1`: the request signature must match the site URL)
+- Consumer key: `ck_` followed by 40 zeros
+- Consumer secret: `cs_` followed by 40 ones
+
+Over plain http WooCommerce expects OAuth 1.0a instead of basic auth, and the REST library signs that way by itself for `http://` URLs, so neither the app nor WordPress needs an SSL workaround. WP Admin: `http://localhost:8889/wp-admin`, `admin` / `admin`.
+
 ## Configuration
 
 `vitest.config.ts` + `vitest.setup.ts` (localStorage/IndexedDB/matchMedia style mocks):
