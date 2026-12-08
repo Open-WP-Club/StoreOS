@@ -488,7 +488,7 @@ function CouponsPage(): React.ReactElement {
       {/* Search and Actions */}
       <div className="card p-4 mb-6 transition-colors">
         <div className="toolbar">
-          <div className="toolbar-search">
+          <div className="toolbar-search xl:w-full xl:flex-none">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
               type="text"

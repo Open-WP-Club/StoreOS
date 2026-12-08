@@ -82,7 +82,7 @@
     @apply flex flex-wrap items-center gap-2;
   }
   .toolbar-search {
-    @apply relative w-full min-w-0 xl:w-auto xl:min-w-44 xl:flex-1;
+    @apply relative w-full min-w-0 xl:w-auto xl:min-w-60 xl:flex-1;
   }
 }
 
