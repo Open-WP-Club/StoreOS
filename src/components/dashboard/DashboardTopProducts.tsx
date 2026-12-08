@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import type { TopProduct } from '../../hooks/useDashboardStats';
+import { tx } from '../../utils/i18n';
 
 interface Props {
   topProducts: TopProduct[];
@@ -19,7 +20,7 @@ const DashboardTopProducts = React.memo(function DashboardTopProducts({
         id="top-products-heading"
         className="text-lg font-semibold text-gray-900 dark:text-white mb-4"
       >
-        Top Selling Products
+        {tx('analytics.topSellingProducts')}
       </h2>
       <div className="overflow-x-auto">
         <table className="w-full">
@@ -29,13 +30,13 @@ const DashboardTopProducts = React.memo(function DashboardTopProducts({
                 #
               </th>
               <th scope="col" className="pb-2 font-medium">
-                Product
+                {tx('orders.product')}
               </th>
               <th scope="col" className="pb-2 font-medium text-right">
-                Qty Sold
+                {tx('analytics.qtySold')}
               </th>
               <th scope="col" className="pb-2 font-medium text-right">
-                Revenue
+                {tx('analytics.revenue')}
               </th>
             </tr>
           </thead>

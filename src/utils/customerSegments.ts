@@ -1,5 +1,6 @@
 import { customerOrderStats, normalizeEmail, NON_REVENUE } from './customerProfile';
 import type { Customer, WooCommerceOrder } from '../types';
+import { tx } from './i18n';
 
 export const SEGMENTS = [
   'Champions',
@@ -216,14 +217,54 @@ export function segmentCsvRows(
 }
 
 export const SEGMENT_CSV_COLUMNS = [
-  { key: 'name', label: 'Name' },
-  { key: 'email', label: 'Email' },
-  { key: 'segment', label: 'Segment' },
-  { key: 'orders', label: 'Lifetime orders' },
-  { key: 'revenue', label: 'Lifetime revenue' },
-  { key: 'periodOrders', label: 'Orders in period' },
-  { key: 'periodRevenue', label: 'Revenue in period' },
-  { key: 'lastOrder', label: 'Last order' },
+  {
+    key: 'name',
+    get label() {
+      return tx('products.name2');
+    },
+  },
+  {
+    key: 'email',
+    get label() {
+      return tx('orders.email');
+    },
+  },
+  {
+    key: 'segment',
+    get label() {
+      return tx('analytics.segment');
+    },
+  },
+  {
+    key: 'orders',
+    get label() {
+      return tx('analytics.lifetimeOrders');
+    },
+  },
+  {
+    key: 'revenue',
+    get label() {
+      return tx('analytics.lifetimeRevenue');
+    },
+  },
+  {
+    key: 'periodOrders',
+    get label() {
+      return tx('analytics.ordersInPeriod2');
+    },
+  },
+  {
+    key: 'periodRevenue',
+    get label() {
+      return tx('analytics.revenueInPeriod');
+    },
+  },
+  {
+    key: 'lastOrder',
+    get label() {
+      return tx('analytics.lastOrder');
+    },
+  },
   { key: 'r', label: 'R' },
   { key: 'f', label: 'F' },
   { key: 'm', label: 'M' },

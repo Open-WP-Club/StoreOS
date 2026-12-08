@@ -23,6 +23,7 @@ import TopSellingDays from '../components/TopSellingDays';
 import OrderFunnel from '../components/OrderFunnel';
 import type { Order, Product } from '../types';
 import { EMPTY_ARRAY } from '../constants';
+import { tx } from '../utils/i18n';
 
 interface DailySalesData {
   date: string;
@@ -325,7 +326,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
         : salesData.salesByMonth.map((d) => formatMonth(d.month)),
     datasets: [
       {
-        label: 'Revenue',
+        label: tx('analytics.revenue'),
         data:
           selectedTimeRange <= 30
             ? salesData.salesByDay.map((d) => d.revenue)
@@ -344,7 +345,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
         : salesData.salesByMonth.map((d) => formatMonth(d.month)),
     datasets: [
       {
-        label: 'Orders',
+        label: tx('pos.orders2'),
         data:
           selectedTimeRange <= 30
             ? salesData.salesByDay.map((d) => d.orders)
@@ -392,16 +393,20 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
     filenamePrefix: 'sales-analytics',
     timeRange: timeRangeLabel,
     summaryMetrics: [
-      { label: 'Total Sales', value: formatCurrency(salesData.totalSales) },
-      { label: 'Avg Order Value', value: formatCurrency(salesData.averageOrderValue) },
-      { label: 'Completed Orders', value: String(salesData.completedOrders) },
-      { label: 'Pending Revenue', value: formatCurrency(salesData.pendingSales) },
-      { label: 'Growth Rate', value: `${salesData.growthRate.toFixed(1)}%` },
+      { label: tx('analytics.totalSales'), value: formatCurrency(salesData.totalSales) },
+      { label: tx('analytics.avgOrderValue'), value: formatCurrency(salesData.averageOrderValue) },
+      { label: tx('analytics.completedOrders'), value: String(salesData.completedOrders) },
+      { label: tx('analytics.pendingRevenue'), value: formatCurrency(salesData.pendingSales) },
+      { label: tx('analytics.growthRate'), value: `${salesData.growthRate.toFixed(1)}%` },
     ],
     columns: [
-      { key: 'name', label: 'Product' },
-      { key: 'quantitySold', label: 'Qty Sold', format: (v) => String(v ?? 0) },
-      { key: 'revenue', label: 'Revenue', format: (v) => formatCurrency(Number(v) || 0) },
+      { key: 'name', label: tx('orders.product') },
+      { key: 'quantitySold', label: tx('analytics.qtySold'), format: (v) => String(v ?? 0) },
+      {
+        key: 'revenue',
+        label: tx('analytics.revenue'),
+        format: (v) => formatCurrency(Number(v) || 0),
+      },
     ],
     data: salesData.topProducts as ((typeof salesData.topProducts)[number] &
       Record<string, unknown>)[],
@@ -410,7 +415,9 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="text-gray-500 dark:text-gray-400">Loading sales analytics...</div>
+        <div className="text-gray-500 dark:text-gray-400">
+          {tx('analytics.loadingSalesAnalytics')}
+        </div>
       </div>
     );
   }
@@ -420,9 +427,11 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
       {/* Header */}
       <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Sales Analytics</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            {tx('analytics.salesAnalytics')}
+          </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Detailed insights into your sales performance
+            {tx('analytics.detailedInsightsIntoYourSales')}
           </p>
         </div>
 
@@ -442,7 +451,9 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="card p-6">
           <div className="flex items-center justify-between">
-            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Total Sales</div>
+            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              {tx('analytics.totalSales')}
+            </div>
             <DollarSign className="w-5 h-5 text-green-600 dark:text-green-400" />
           </div>
           <div className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
@@ -459,27 +470,31 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
             >
               {Math.abs(salesData.growthRate).toFixed(1)}%
             </span>
-            <span className="text-sm text-gray-600 dark:text-gray-400">vs previous period</span>
+            <span className="text-sm text-gray-600 dark:text-gray-400">
+              {tx('analytics.vsPreviousPeriod')}
+            </span>
           </div>
         </div>
 
         <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Average Order Value
+              {tx('analytics.averageOrderValue')}
             </div>
             <TrendingUp className="w-5 h-5 text-blue-600 dark:text-blue-400" />
           </div>
           <div className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
             {formatCurrency(salesData.averageOrderValue)}
           </div>
-          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">Per completed order</div>
+          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            {tx('analytics.perCompletedOrder')}
+          </div>
         </div>
 
         <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Completed Orders
+              {tx('analytics.completedOrders')}
             </div>
             <ShoppingCart className="w-5 h-5 text-purple-600 dark:text-purple-400" />
           </div>
@@ -487,14 +502,14 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
             {salesData.completedOrders}
           </div>
           <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            Out of {salesData.totalOrders} total orders
+            {tx('analytics.outOfTotalOrders', salesData.totalOrders)}
           </div>
         </div>
 
         <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Pending Revenue
+              {tx('analytics.pendingRevenue')}
             </div>
             <DollarSign className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
           </div>
@@ -502,7 +517,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
             {formatCurrency(salesData.pendingSales)}
           </div>
           <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            In processing/pending orders
+            {tx('analytics.inProcessingPendingOrders')}
           </div>
         </div>
       </div>
@@ -510,7 +525,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
       {/* Sales Trend Chart */}
       <div className="card p-6">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-          Sales Trend ({timeRangeLabel})
+          {tx('analytics.salesTrend', timeRangeLabel)}
         </h2>
         <Line data={salesTrendData} options={chartOptions as ChartOptions<'line'>} />
       </div>
@@ -518,7 +533,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
       {/* Order Volume Chart */}
       <div className="card p-6">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-          Order Volume ({timeRangeLabel})
+          {tx('analytics.orderVolume', timeRangeLabel)}
         </h2>
         <Bar data={orderVolumeData} options={chartOptions as ChartOptions<'bar'>} />
       </div>
@@ -528,7 +543,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
         <div className="card p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              This Week Revenue
+              {tx('analytics.thisWeekRevenue')}
             </h3>
             <TrendingUp className="w-5 h-5 text-blue-600 dark:text-blue-400" />
           </div>
@@ -546,17 +561,19 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
             >
               {Math.abs(salesData.weeklyComparison.revenueChange).toFixed(1)}%
             </span>
-            <span className="text-xs text-gray-500 dark:text-gray-400">vs last week</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400">
+              {tx('analytics.vsLastWeek')}
+            </span>
           </div>
           <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            {salesData.weeklyComparison.thisWeekOrders} orders
+            {tx('pos.orders', salesData.weeklyComparison.thisWeekOrders)}
           </div>
         </div>
 
         <div className="card p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Last Week Revenue
+              {tx('analytics.lastWeekRevenue')}
             </h3>
             <TrendingUp className="w-5 h-5 text-gray-500 dark:text-gray-400" />
           </div>
@@ -564,21 +581,23 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
             {formatCurrency(salesData.weeklyComparison.lastWeekRevenue)}
           </div>
           <div className="mt-3 text-sm text-gray-600 dark:text-gray-400">
-            {salesData.weeklyComparison.lastWeekOrders} orders
+            {tx('pos.orders', salesData.weeklyComparison.lastWeekOrders)}
           </div>
         </div>
 
         <div className="card p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Inventory Value
+              {tx('analytics.inventoryValue')}
             </h3>
             <Package className="w-5 h-5 text-purple-600 dark:text-purple-400" />
           </div>
           <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
             {formatCurrency(salesData.inventoryValue)}
           </div>
-          <div className="mt-3 text-sm text-gray-600 dark:text-gray-400">Total stock value</div>
+          <div className="mt-3 text-sm text-gray-600 dark:text-gray-400">
+            {tx('analytics.totalStockValue')}
+          </div>
         </div>
       </div>
 
@@ -586,7 +605,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
       <div className="card p-6">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
           <Award className="w-5 h-5 text-yellow-500" />
-          Top Selling Products
+          {tx('analytics.topSellingProducts')}
         </h2>
         {salesData.topProducts.length > 0 ? (
           <div className="overflow-x-auto">
@@ -597,19 +616,19 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                   >
-                    Product
+                    {tx('orders.product')}
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                   >
-                    Quantity Sold
+                    {tx('analytics.quantitySold')}
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                   >
-                    Revenue
+                    {tx('analytics.revenue')}
                   </th>
                 </tr>
               </thead>
@@ -649,7 +668,7 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
           </div>
         ) : (
           <div className="text-center text-gray-500 dark:text-gray-400 py-8">
-            No product sales data available for the selected period
+            {tx('analytics.noProductSalesDataAvailable2')}
           </div>
         )}
       </div>
@@ -658,13 +677,15 @@ const SalesAnalyticsPage: React.FC = (): React.ReactElement => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="card p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            Top Selling Days
+            {tx('analytics.topSellingDays')}
           </h2>
           <TopSellingDays topDays={salesData.topSellingDays} formatCurrency={formatCurrency} />
         </div>
 
         <div className="card p-6">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Order Funnel</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            {tx('analytics.orderFunnel')}
+          </h2>
           <OrderFunnel orders={rawOrders} />
         </div>
       </div>

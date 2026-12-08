@@ -20,6 +20,7 @@ import {
 import ExportMenu from '../components/ExportMenu';
 import { useReportExport } from '../hooks/useReportExport';
 import type { Order, Product, OrderLineItem } from '../types';
+import { tx } from '../utils/i18n';
 
 interface ProductPerformance {
   id: number;
@@ -243,7 +244,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
     labels: Object.keys(productData.categoryPerformance).slice(0, 10),
     datasets: [
       {
-        label: 'Revenue',
+        label: tx('analytics.revenue'),
         data: Object.values(productData.categoryPerformance)
           .slice(0, 10)
           .map((c) => c.revenue),
@@ -291,18 +292,22 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
     filenamePrefix: 'product-analytics',
     timeRange: timeRangeLabel,
     summaryMetrics: [
-      { label: 'Total Products', value: String(productData.totalProducts) },
-      { label: 'In Stock', value: String(productData.inStock) },
-      { label: 'Low Stock', value: String(productData.lowStock) },
-      { label: 'Out of Stock', value: String(productData.outOfStock) },
-      { label: 'Inventory Value', value: formatCurrency(productData.inventoryValue) },
-      { label: 'Avg Price', value: formatCurrency(productData.avgPrice) },
+      { label: tx('products.totalProducts'), value: String(productData.totalProducts) },
+      { label: tx('products.inStock'), value: String(productData.inStock) },
+      { label: tx('products.lowStock'), value: String(productData.lowStock) },
+      { label: tx('products.outOfStock'), value: String(productData.outOfStock) },
+      { label: tx('analytics.inventoryValue'), value: formatCurrency(productData.inventoryValue) },
+      { label: tx('analytics.avgPrice'), value: formatCurrency(productData.avgPrice) },
     ],
     columns: [
-      { key: 'name', label: 'Product' },
-      { key: 'quantity', label: 'Units Sold', format: (v) => String(v ?? 0) },
-      { key: 'orders', label: 'Orders', format: (v) => String(v ?? 0) },
-      { key: 'revenue', label: 'Revenue', format: (v) => formatCurrency(Number(v) || 0) },
+      { key: 'name', label: tx('orders.product') },
+      { key: 'quantity', label: tx('analytics.unitsSold'), format: (v) => String(v ?? 0) },
+      { key: 'orders', label: tx('pos.orders2'), format: (v) => String(v ?? 0) },
+      {
+        key: 'revenue',
+        label: tx('analytics.revenue'),
+        format: (v) => formatCurrency(Number(v) || 0),
+      },
     ],
     data: productData.topProducts as ((typeof productData.topProducts)[number] &
       Record<string, unknown>)[],
@@ -311,7 +316,9 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="text-gray-500 dark:text-gray-400">Loading product analytics...</div>
+        <div className="text-gray-500 dark:text-gray-400">
+          {tx('analytics.loadingProductAnalytics')}
+        </div>
       </div>
     );
   }
@@ -321,9 +328,11 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
       {/* Header */}
       <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Product Analytics</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            {tx('analytics.productAnalytics')}
+          </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Performance insights for your product catalog
+            {tx('analytics.performanceInsightsForYourProduct')}
           </p>
         </div>
 
@@ -344,7 +353,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
         <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Total Products
+              {tx('products.totalProducts')}
             </div>
             <Box className="w-5 h-5 text-blue-600 dark:text-blue-400" />
           </div>
@@ -355,7 +364,9 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
 
         <div className="card p-6">
           <div className="flex items-center justify-between">
-            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">In Stock</div>
+            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              {tx('products.inStock')}
+            </div>
             <Package className="w-5 h-5 text-green-600 dark:text-green-400" />
           </div>
           <div className="mt-2 text-3xl font-bold text-green-600 dark:text-green-400">
@@ -365,7 +376,9 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
 
         <div className="card p-6">
           <div className="flex items-center justify-between">
-            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Low Stock</div>
+            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              {tx('products.lowStock')}
+            </div>
             <AlertTriangle className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
           </div>
           <div className="mt-2 text-3xl font-bold text-yellow-600 dark:text-yellow-400">
@@ -375,7 +388,9 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
 
         <div className="card p-6">
           <div className="flex items-center justify-between">
-            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Out of Stock</div>
+            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              {tx('products.outOfStock')}
+            </div>
             <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
           </div>
           <div className="mt-2 text-3xl font-bold text-red-600 dark:text-red-400">
@@ -386,7 +401,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
         <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Inventory Value
+              {tx('analytics.inventoryValue')}
             </div>
             <DollarSign className="w-5 h-5 text-green-600 dark:text-green-400" />
           </div>
@@ -400,7 +415,9 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         <div className="card p-4">
           <div className="flex items-center justify-between">
-            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Avg. Price</div>
+            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              {tx('analytics.avgPrice2')}
+            </div>
             <DollarSign className="w-4 h-4 text-blue-600 dark:text-blue-400" />
           </div>
           <div className="mt-2 text-xl font-bold text-gray-900 dark:text-white">
@@ -410,7 +427,9 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
 
         <div className="card p-4">
           <div className="flex items-center justify-between">
-            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">On Sale</div>
+            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              {tx('analytics.onSale')}
+            </div>
             <Tag className="w-4 h-4 text-purple-600 dark:text-purple-400" />
           </div>
           <div className="mt-2 text-xl font-bold text-purple-600 dark:text-purple-400">
@@ -420,7 +439,9 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
 
         <div className="card p-4">
           <div className="flex items-center justify-between">
-            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">No Images</div>
+            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              {tx('analytics.noImages')}
+            </div>
             <ImageOff className="w-4 h-4 text-orange-600 dark:text-orange-400" />
           </div>
           <div className="mt-2 text-xl font-bold text-orange-600 dark:text-orange-400">
@@ -431,7 +452,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
         <div className="card p-4">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Draft/Pending
+              {tx('analytics.draftPending')}
             </div>
             <FileText className="w-4 h-4 text-gray-600 dark:text-gray-400" />
           </div>
@@ -442,7 +463,9 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
 
         <div className="card p-4">
           <div className="flex items-center justify-between">
-            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Missing SKU</div>
+            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              {tx('analytics.missingSku')}
+            </div>
             <Hash className="w-4 h-4 text-red-600 dark:text-red-400" />
           </div>
           <div className="mt-2 text-xl font-bold text-red-600 dark:text-red-400">
@@ -456,7 +479,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
         {/* Stock Distribution */}
         <div className="card p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            Stock Status Distribution
+            {tx('analytics.stockStatusDistribution')}
           </h2>
           <div className="flex justify-center">
             <div className="w-80 h-80">
@@ -468,13 +491,13 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
         {/* Category Performance */}
         <div className="card p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            Top 10 Categories by Revenue
+            {tx('analytics.top10CategoriesByRevenue')}
           </h2>
           {Object.keys(productData.categoryPerformance).length > 0 ? (
             <Bar data={categoryRevenueData} options={chartOptions} />
           ) : (
             <div className="text-center text-gray-500 dark:text-gray-400 py-8">
-              No category data available
+              {tx('analytics.noCategoryDataAvailable')}
             </div>
           )}
         </div>
@@ -483,7 +506,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
       {/* Top Performing Products */}
       <div className="card p-6">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-          Top 10 Products by Revenue
+          {tx('analytics.top10ProductsByRevenue')}
         </h2>
         {productData.topProducts.length > 0 ? (
           <div className="overflow-x-auto">
@@ -494,31 +517,31 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                   >
-                    Rank
+                    {tx('analytics.rank')}
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                   >
-                    Product
+                    {tx('orders.product')}
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                   >
-                    Units Sold
+                    {tx('analytics.unitsSold')}
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                   >
-                    Orders
+                    {tx('pos.orders2')}
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                   >
-                    Revenue
+                    {tx('analytics.revenue')}
                   </th>
                 </tr>
               </thead>
@@ -547,7 +570,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
           </div>
         ) : (
           <div className="text-center text-gray-500 dark:text-gray-400 py-8">
-            No product sales data available for selected period
+            {tx('analytics.noProductSalesDataAvailable')}
           </div>
         )}
       </div>
@@ -555,7 +578,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
       {/* Worst Performing Products */}
       <div className="card p-6">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-          Products Needing Attention (Lowest Revenue)
+          {tx('analytics.productsNeedingAttentionLowestRevenue')}
         </h2>
         {productData.worstPerformers.length > 0 ? (
           <div className="overflow-x-auto">
@@ -566,25 +589,25 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                   >
-                    Product
+                    {tx('orders.product')}
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                   >
-                    Units Sold
+                    {tx('analytics.unitsSold')}
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                   >
-                    Orders
+                    {tx('pos.orders2')}
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                   >
-                    Revenue
+                    {tx('analytics.revenue')}
                   </th>
                 </tr>
               </thead>
@@ -610,7 +633,7 @@ const ProductAnalyticsPage: React.FC = (): React.ReactElement => {
           </div>
         ) : (
           <div className="text-center text-gray-500 dark:text-gray-400 py-8">
-            No product sales data available for selected period
+            {tx('analytics.noProductSalesDataAvailable')}
           </div>
         )}
       </div>

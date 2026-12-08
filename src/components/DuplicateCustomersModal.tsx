@@ -2,6 +2,7 @@ import Modal from './Modal';
 import { formatPrice } from '../utils/currency';
 import useCustomerNotes from '../stores/customerNotesStore';
 import { DUPLICATE_TAG, type DuplicateGroup } from '../utils/customerProfile';
+import { tx } from '../utils/i18n';
 
 interface Props {
   groups: DuplicateGroup[];
@@ -18,11 +19,13 @@ function DuplicateCustomersModal({ groups, storeId, onClose }: Props): React.Rea
   return (
     <Modal
       onClose={onClose}
-      title="Possible duplicate customers"
+      title={tx('analytics.possibleDuplicateCustomers')}
       className="modal-panel mx-4 max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6"
     >
       {groups.length === 0 && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">No duplicates found.</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">
+          {tx('analytics.noDuplicatesFound')}
+        </p>
       )}
       {groups.map((g) => {
         // Primary = highest spender; the rest get the local "duplicate" tag.
@@ -36,26 +39,33 @@ function DuplicateCustomersModal({ groups, storeId, onClose }: Props): React.Rea
             className="mb-4 p-3 border border-gray-200 dark:border-gray-700 rounded-lg"
           >
             <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
-              Matched by {g.reasons.join(', ')}
+              {tx('analytics.matchedBy', g.reasons.join(', '))}
             </p>
             <ul className="text-sm text-gray-900 dark:text-white space-y-1">
               {sorted.map((c, i) => (
                 <li key={c.id}>
-                  #{c.id} {c.first_name} {c.last_name} · {c.email} · {c.orders_count || 0} orders ·{' '}
-                  {formatPrice(c.total_spent || '0')}
-                  {i === 0 && ' (primary)'}
+                  {tx(
+                    'analytics.orders',
+                    c.id,
+                    c.first_name,
+                    c.last_name,
+                    c.email,
+                    c.orders_count || 0,
+                    formatPrice(c.total_spent || '0')
+                  )}
+                  {i === 0 && tx('analytics.primary')}
                 </li>
               ))}
             </ul>
             <p className="text-sm font-medium text-gray-900 dark:text-white mt-2">
-              Combined: {orders} orders · {formatPrice(total.toFixed(2))}
+              {tx('analytics.combinedOrders', orders, formatPrice(total.toFixed(2)))}
             </p>
             <button
               type="button"
               onClick={() => sorted.slice(1).forEach((c) => addTag(storeId, c.id, DUPLICATE_TAG))}
               className="btn btn-sm btn-primary mt-2"
             >
-              Mark as duplicate
+              {tx('analytics.markAsDuplicate')}
             </button>
           </div>
         );

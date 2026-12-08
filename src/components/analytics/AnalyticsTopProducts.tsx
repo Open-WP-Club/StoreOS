@@ -1,5 +1,6 @@
 import React from 'react';
 import type { TopProduct } from '../../hooks/useAnalyticsData';
+import { tx } from '../../utils/i18n';
 
 interface AnalyticsTopProductsProps {
   products: TopProduct[];
@@ -16,13 +17,13 @@ function AnalyticsTopProducts({
         id="top-products-heading"
         className="text-lg font-semibold text-gray-900 dark:text-white mb-4"
       >
-        Top 5 Products by Revenue
+        {tx('analytics.top5ProductsByRevenue')}
       </h2>
       {products.length > 0 ? (
         <div className="overflow-x-auto">
           <table
             className="min-w-full divide-y divide-gray-200 dark:divide-gray-700"
-            aria-label="Top products by revenue"
+            aria-label={tx('analytics.topProductsByRevenue2')}
           >
             <thead className="bg-gray-50 dark:bg-gray-700/50">
               <tr>
@@ -59,7 +60,7 @@ function AnalyticsTopProducts({
         </div>
       ) : (
         <div className="text-center text-gray-500 dark:text-gray-400 py-8">
-          No product data available
+          {tx('analytics.noProductDataAvailable')}
         </div>
       )}
     </section>

@@ -21,12 +21,33 @@ import ExportMenu from '../components/ExportMenu';
 import { useReportExport } from '../hooks/useReportExport';
 import type { KPIPeriod } from '../hooks/useKPIs';
 import { useTheme } from '../stores';
+import { tx } from '../utils/i18n';
 
 const PERIODS: { value: KPIPeriod; label: string }[] = [
-  { value: 7, label: '7 Days' },
-  { value: 30, label: '30 Days' },
-  { value: 90, label: '90 Days' },
-  { value: 365, label: '1 Year' },
+  {
+    value: 7,
+    get label() {
+      return tx('common.7Days');
+    },
+  },
+  {
+    value: 30,
+    get label() {
+      return tx('analytics.30Days');
+    },
+  },
+  {
+    value: 90,
+    get label() {
+      return tx('analytics.90Days');
+    },
+  },
+  {
+    value: 365,
+    get label() {
+      return tx('analytics.1Year');
+    },
+  },
 ];
 
 function KPIDashboardPage(): React.ReactElement {
@@ -108,24 +129,27 @@ function KPIDashboardPage(): React.ReactElement {
     summaryMetrics: kpis
       ? [
           {
-            label: 'Total Revenue',
+            label: tx('analytics.totalRevenue'),
             value: formatCurrency(kpis.revenue.totalRevenue.current, currencyCode),
           },
           {
-            label: 'Avg Order Value',
+            label: tx('analytics.avgOrderValue'),
             value: formatCurrency(kpis.revenue.averageOrderValue.current, currencyCode),
           },
           {
-            label: 'Repeat Purchase Rate',
+            label: tx('analytics.repeatPurchaseRate2'),
             value: `${kpis.customer.repeatPurchaseRate.current.toFixed(1)}%`,
           },
-          { label: 'Refund Rate', value: `${kpis.operations.refundRate.current.toFixed(1)}%` },
+          {
+            label: tx('analytics.refundRate'),
+            value: `${kpis.operations.refundRate.current.toFixed(1)}%`,
+          },
         ]
       : [],
     columns: [
-      { key: 'category', label: 'Category' },
-      { key: 'metric', label: 'Metric' },
-      { key: 'value', label: 'Value' },
+      { key: 'category', label: tx('analytics.category') },
+      { key: 'metric', label: tx('analytics.metric') },
+      { key: 'value', label: tx('products.value') },
     ],
     data: kpiTableData,
   });
@@ -135,11 +159,10 @@ function KPIDashboardPage(): React.ReactElement {
       <div className="flex flex-col items-center justify-center min-h-[400px] text-center">
         <BarChart3 className="w-12 h-12 text-gray-300 dark:text-gray-600 mb-4" />
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-          No Data Available
+          {tx('analytics.noDataAvailable')}
         </h2>
         <p className="text-gray-500 dark:text-gray-400 max-w-md">
-          KPIs will appear here once orders and products are cached. Navigate to Orders or Products
-          to load data.
+          {tx('analytics.kpisWillAppearHereOnce')}
         </p>
       </div>
     );
@@ -157,7 +180,7 @@ function KPIDashboardPage(): React.ReactElement {
     labels: kpis.concentration.paretoProducts.map((p) => p.name),
     datasets: [
       {
-        label: 'Revenue',
+        label: tx('analytics.revenue'),
         data: kpis.concentration.paretoProducts.map((p) => p.revenue),
         backgroundColor: isDark ? 'rgba(96, 165, 250, 0.7)' : 'rgba(59, 130, 246, 0.7)',
         borderColor: isDark ? 'rgb(96, 165, 250)' : 'rgb(59, 130, 246)',
@@ -205,9 +228,11 @@ function KPIDashboardPage(): React.ReactElement {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">KPI Dashboard</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            {tx('analytics.kpiDashboard')}
+          </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Key performance indicators from cached data
+            {tx('analytics.keyPerformanceIndicatorsFromCached')}
           </p>
         </div>
 
@@ -236,25 +261,25 @@ function KPIDashboardPage(): React.ReactElement {
       {/* Revenue KPIs */}
       <section>
         <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
-          Revenue
+          {tx('analytics.revenue')}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <KPICard
-            label="Total Revenue"
+            label={tx('analytics.totalRevenue')}
             value={fmt(kpis.revenue.totalRevenue.current)}
             changePercent={kpis.revenue.totalRevenue.changePercent}
             direction={kpis.revenue.totalRevenue.direction}
             icon={DollarSign}
           />
           <KPICard
-            label="Average Order Value"
+            label={tx('analytics.averageOrderValue')}
             value={fmt(kpis.revenue.averageOrderValue.current)}
             changePercent={kpis.revenue.averageOrderValue.changePercent}
             direction={kpis.revenue.averageOrderValue.direction}
             icon={ShoppingCart}
           />
           <KPICard
-            label="Revenue Growth"
+            label={tx('analytics.revenueGrowth')}
             value={pct(kpis.revenue.revenueGrowthRate)}
             changePercent={kpis.revenue.totalRevenue.changePercent}
             direction={kpis.revenue.totalRevenue.direction}
@@ -266,25 +291,25 @@ function KPIDashboardPage(): React.ReactElement {
       {/* Customer KPIs */}
       <section>
         <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
-          Customers
+          {tx('common.customers')}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <KPICard
-            label="Repeat Purchase Rate"
+            label={tx('analytics.repeatPurchaseRate2')}
             value={pct(kpis.customer.repeatPurchaseRate.current)}
             changePercent={kpis.customer.repeatPurchaseRate.changePercent}
             direction={kpis.customer.repeatPurchaseRate.direction}
             icon={Repeat}
           />
           <KPICard
-            label="Avg Basket Size"
+            label={tx('analytics.avgBasketSize')}
             value={`${num(kpis.customer.avgItemsPerOrder.current)} items`}
             changePercent={kpis.customer.avgItemsPerOrder.changePercent}
             direction={kpis.customer.avgItemsPerOrder.direction}
             icon={ShoppingCart}
           />
           <KPICard
-            label="Customer Lifetime Value"
+            label={tx('analytics.customerLifetimeValue')}
             value={fmt(kpis.customer.customerLifetimeValue.current)}
             changePercent={kpis.customer.customerLifetimeValue.changePercent}
             direction={kpis.customer.customerLifetimeValue.direction}
@@ -296,11 +321,11 @@ function KPIDashboardPage(): React.ReactElement {
       {/* Operations KPIs */}
       <section>
         <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
-          Operations
+          {tx('analytics.operations')}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <KPICard
-            label="Refund Rate"
+            label={tx('analytics.refundRate')}
             value={pct(kpis.operations.refundRate.current)}
             changePercent={kpis.operations.refundRate.changePercent}
             direction={kpis.operations.refundRate.direction}
@@ -308,14 +333,14 @@ function KPIDashboardPage(): React.ReactElement {
             invertColors
           />
           <KPICard
-            label="Completion Rate"
+            label={tx('analytics.completionRate')}
             value={pct(kpis.operations.orderCompletionRate.current)}
             changePercent={kpis.operations.orderCompletionRate.changePercent}
             direction={kpis.operations.orderCompletionRate.direction}
             icon={TrendingUp}
           />
           <KPICard
-            label="Avg Processing Time"
+            label={tx('analytics.avgProcessingTime2')}
             value={`${num(kpis.operations.avgProcessingTimeDays.current)} days`}
             changePercent={kpis.operations.avgProcessingTimeDays.changePercent}
             direction={kpis.operations.avgProcessingTimeDays.direction}
@@ -328,25 +353,25 @@ function KPIDashboardPage(): React.ReactElement {
       {/* Inventory KPIs */}
       <section>
         <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
-          Inventory
+          {tx('common.inventory')}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <KPICard
-            label="Stock Turnover Rate"
+            label={tx('analytics.stockTurnoverRate')}
             value={num(kpis.inventory.stockTurnoverRate.current)}
             changePercent={kpis.inventory.stockTurnoverRate.changePercent}
             direction={kpis.inventory.stockTurnoverRate.direction}
             icon={Package}
           />
           <KPICard
-            label="Inventory Value"
+            label={tx('analytics.inventoryValue')}
             value={fmt(kpis.inventory.inventoryValue.current)}
             changePercent={kpis.inventory.inventoryValue.changePercent}
             direction={kpis.inventory.inventoryValue.direction}
             icon={DollarSign}
           />
           <KPICard
-            label="Low Stock Items"
+            label={tx('analytics.lowStockItems')}
             value={String(Math.round(kpis.inventory.lowStockCount.current))}
             changePercent={kpis.inventory.lowStockCount.changePercent}
             direction={kpis.inventory.lowStockCount.direction}
@@ -360,20 +385,20 @@ function KPIDashboardPage(): React.ReactElement {
       {kpis.concentration.paretoProducts.length > 0 && (
         <section>
           <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
-            Revenue Concentration
+            {tx('analytics.revenueConcentration')}
           </h2>
           <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-base font-semibold text-gray-900 dark:text-white">
-                  Top Products by Revenue
+                  {tx('analytics.topProductsByRevenue')}
                 </h3>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                  Top 20% of products account for{' '}
+                  {tx('analytics.top20OfProductsAccount')}
                   <span className="font-medium text-blue-600 dark:text-blue-400">
                     {kpis.concentration.top20RevenueShare}%
-                  </span>{' '}
-                  of total revenue
+                  </span>
+                  {tx('analytics.ofTotalRevenue')}
                 </p>
               </div>
               <BarChart3 className="w-5 h-5 text-gray-400 dark:text-gray-500" />

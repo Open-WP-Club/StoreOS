@@ -20,6 +20,7 @@ import {
 import ExportMenu from '../components/ExportMenu';
 import { useReportExport } from '../hooks/useReportExport';
 import type { Order } from '../types';
+import { tx } from '../utils/i18n';
 
 interface DailyOrderData {
   date: string;
@@ -254,7 +255,7 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
     labels: orderData.ordersByDay.map((d) => formatDate(d.date)),
     datasets: [
       {
-        label: 'Orders',
+        label: tx('pos.orders2'),
         data: orderData.ordersByDay.map((d) => d.count),
         borderColor: 'rgb(59, 130, 246)',
         backgroundColor: 'rgba(59, 130, 246, 0.1)',
@@ -293,7 +294,7 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
     labels: Object.keys(orderData.ordersByPaymentMethod),
     datasets: [
       {
-        label: 'Orders',
+        label: tx('pos.orders2'),
         data: Object.values(orderData.ordersByPaymentMethod),
         backgroundColor: 'rgba(34, 197, 94, 0.7)',
         borderColor: 'rgb(34, 197, 94)',
@@ -344,16 +345,16 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
     filenamePrefix: 'order-analytics',
     timeRange: timeRangeLabel,
     summaryMetrics: [
-      { label: 'Total Orders', value: String(orderData.totalOrders) },
-      { label: 'Completed', value: String(orderData.completedOrders) },
-      { label: 'Processing', value: String(orderData.processingOrders) },
-      { label: 'Pending', value: String(orderData.pendingOrders) },
-      { label: 'Cancelled', value: String(orderData.cancelledOrders) },
-      { label: 'Completion Rate', value: `${orderData.completionRate.toFixed(1)}%` },
+      { label: tx('orders.totalOrders'), value: String(orderData.totalOrders) },
+      { label: tx('status.completed'), value: String(orderData.completedOrders) },
+      { label: tx('status.processing'), value: String(orderData.processingOrders) },
+      { label: tx('status.pending'), value: String(orderData.pendingOrders) },
+      { label: tx('status.cancelled'), value: String(orderData.cancelledOrders) },
+      { label: tx('analytics.completionRate'), value: `${orderData.completionRate.toFixed(1)}%` },
     ],
     columns: [
-      { key: 'status', label: 'Status' },
-      { key: 'count', label: 'Count' },
+      { key: 'status', label: tx('orders.status') },
+      { key: 'count', label: tx('products.count') },
     ],
     data: orderStatusData,
   });
@@ -361,7 +362,9 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="text-gray-500 dark:text-gray-400">Loading order analytics...</div>
+        <div className="text-gray-500 dark:text-gray-400">
+          {tx('analytics.loadingOrderAnalytics')}
+        </div>
       </div>
     );
   }
@@ -371,9 +374,11 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
       {/* Header */}
       <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Order Analytics</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            {tx('analytics.orderAnalytics')}
+          </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Comprehensive analysis of your order patterns and status
+            {tx('analytics.comprehensiveAnalysisOfYourOrder')}
           </p>
         </div>
 
@@ -393,48 +398,62 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="card p-6">
           <div className="flex items-center justify-between">
-            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Total Orders</div>
+            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              {tx('orders.totalOrders')}
+            </div>
             <ShoppingCart className="w-5 h-5 text-blue-600 dark:text-blue-400" />
           </div>
           <div className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
             {orderData.totalOrders}
           </div>
-          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">In selected period</div>
+          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            {tx('analytics.inSelectedPeriod')}
+          </div>
         </div>
 
         <div className="card p-6">
           <div className="flex items-center justify-between">
-            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Completed</div>
+            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              {tx('status.completed')}
+            </div>
             <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
           </div>
           <div className="mt-2 text-3xl font-bold text-green-600 dark:text-green-400">
             {orderData.completedOrders}
           </div>
           <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            {orderData.completionRate.toFixed(1)}% completion rate
+            {tx('analytics.completionRate2', orderData.completionRate.toFixed(1))}
           </div>
         </div>
 
         <div className="card p-6">
           <div className="flex items-center justify-between">
-            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Processing</div>
+            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              {tx('status.processing')}
+            </div>
             <RefreshCw className="w-5 h-5 text-blue-600 dark:text-blue-400" />
           </div>
           <div className="mt-2 text-3xl font-bold text-blue-600 dark:text-blue-400">
             {orderData.processingOrders}
           </div>
-          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">Active orders</div>
+          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            {tx('analytics.activeOrders')}
+          </div>
         </div>
 
         <div className="card p-6">
           <div className="flex items-center justify-between">
-            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Pending</div>
+            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              {tx('status.pending')}
+            </div>
             <Clock className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
           </div>
           <div className="mt-2 text-3xl font-bold text-yellow-600 dark:text-yellow-400">
             {orderData.pendingOrders}
           </div>
-          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">Awaiting action</div>
+          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            {tx('analytics.awaitingAction')}
+          </div>
         </div>
       </div>
 
@@ -443,7 +462,7 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
         <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Avg. Order Value
+              {tx('analytics.avgOrderValue2')}
             </div>
             <ShoppingCart className="w-5 h-5 text-green-600 dark:text-green-400" />
           </div>
@@ -455,7 +474,7 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
         <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Avg. Processing Time
+              {tx('analytics.avgProcessingTime')}
             </div>
             <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
           </div>
@@ -466,15 +485,21 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
 
         <div className="card p-6">
           <div className="flex items-center justify-between">
-            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Issues</div>
+            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              {tx('analytics.issues')}
+            </div>
             <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
           </div>
           <div className="mt-2 text-2xl font-bold text-red-600 dark:text-red-400">
             {orderData.cancelledOrders + orderData.refundedOrders + orderData.failedOrders}
           </div>
           <div className="mt-1 text-xs text-gray-600 dark:text-gray-400">
-            Cancelled: {orderData.cancelledOrders} | Refunded: {orderData.refundedOrders} | Failed:{' '}
-            {orderData.failedOrders}
+            {tx(
+              'analytics.text',
+              orderData.cancelledOrders,
+              orderData.refundedOrders,
+              orderData.failedOrders
+            )}
           </div>
         </div>
       </div>
@@ -484,20 +509,22 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
         <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Total Revenue
+              {tx('analytics.totalRevenue')}
             </div>
             <DollarSign className="w-5 h-5 text-green-600 dark:text-green-400" />
           </div>
           <div className="mt-2 text-2xl font-bold text-green-600 dark:text-green-400">
             {formatCurrency(orderData.totalRevenue)}
           </div>
-          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">From completed orders</div>
+          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            {tx('analytics.fromCompletedOrders')}
+          </div>
         </div>
 
         <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Pending Value
+              {tx('analytics.pendingValue')}
             </div>
             <Clock className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
           </div>
@@ -505,14 +532,14 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
             {formatCurrency(orderData.pendingValue)}
           </div>
           <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            Pending & processing orders
+            {tx('analytics.pendingProcessingOrders')}
           </div>
         </div>
 
         <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              This Week Revenue
+              {tx('analytics.thisWeekRevenue')}
             </div>
             <TrendingUp className="w-5 h-5 text-blue-600 dark:text-blue-400" />
           </div>
@@ -520,7 +547,7 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
             {formatCurrency(orderData.thisWeekRevenue)}
           </div>
           <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            {orderData.thisWeekOrders} orders this week
+            {tx('analytics.ordersThisWeek', orderData.thisWeekOrders)}
           </div>
         </div>
       </div>
@@ -529,19 +556,23 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="card p-6">
           <div className="flex items-center justify-between">
-            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Orders Today</div>
+            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              {tx('analytics.ordersToday')}
+            </div>
             <ShoppingCart className="w-5 h-5 text-purple-600 dark:text-purple-400" />
           </div>
           <div className="mt-2 text-3xl font-bold text-purple-600 dark:text-purple-400">
             {orderData.todayOrders}
           </div>
-          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">Orders placed today</div>
+          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            {tx('analytics.ordersPlacedToday')}
+          </div>
         </div>
 
         <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Revenue Today
+              {tx('analytics.revenueToday')}
             </div>
             <DollarSign className="w-5 h-5 text-purple-600 dark:text-purple-400" />
           </div>
@@ -549,7 +580,7 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
             {formatCurrency(orderData.todayRevenue)}
           </div>
           <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            From completed orders today
+            {tx('analytics.fromCompletedOrdersToday')}
           </div>
         </div>
       </div>
@@ -559,7 +590,7 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
         {/* Orders Trend */}
         <div className="card p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            Order Trend ({timeRangeLabel})
+            {tx('analytics.orderTrend', timeRangeLabel)}
           </h2>
           <Line data={ordersTrendData} options={chartOptions} />
         </div>
@@ -569,7 +600,7 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
         {/* Status Distribution */}
         <div className="card p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            Order Status Distribution
+            {tx('analytics.orderStatusDistribution')}
           </h2>
           <div className="flex justify-center">
             <div className="w-80 h-80">
@@ -581,13 +612,13 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
         {/* Payment Methods */}
         <div className="card p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            Orders by Payment Method
+            {tx('analytics.ordersByPaymentMethod')}
           </h2>
           {Object.keys(orderData.ordersByPaymentMethod).length > 0 ? (
             <Bar data={paymentMethodData} options={chartOptions} />
           ) : (
             <div className="text-center text-gray-500 dark:text-gray-400 py-8">
-              No payment method data available
+              {tx('analytics.noPaymentMethodDataAvailable')}
             </div>
           )}
         </div>
@@ -596,7 +627,7 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
       {/* Status Breakdown Table */}
       <div className="card p-6">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-          Detailed Status Breakdown
+          {tx('analytics.detailedStatusBreakdown')}
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           <div className="text-center p-4 bg-green-50 dark:bg-green-900/30 rounded">
@@ -604,42 +635,44 @@ const OrderAnalyticsPage: React.FC = (): React.ReactElement => {
             <div className="text-2xl font-bold text-green-600 dark:text-green-400">
               {orderData.completedOrders}
             </div>
-            <div className="text-sm text-gray-600 dark:text-gray-400">Completed</div>
+            <div className="text-sm text-gray-600 dark:text-gray-400">{tx('status.completed')}</div>
           </div>
           <div className="text-center p-4 bg-blue-50 dark:bg-blue-900/30 rounded">
             <RefreshCw className="w-8 h-8 mx-auto mb-2 text-blue-600 dark:text-blue-400" />
             <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
               {orderData.processingOrders}
             </div>
-            <div className="text-sm text-gray-600 dark:text-gray-400">Processing</div>
+            <div className="text-sm text-gray-600 dark:text-gray-400">
+              {tx('status.processing')}
+            </div>
           </div>
           <div className="text-center p-4 bg-yellow-50 dark:bg-yellow-900/30 rounded">
             <Clock className="w-8 h-8 mx-auto mb-2 text-yellow-600 dark:text-yellow-400" />
             <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
               {orderData.pendingOrders}
             </div>
-            <div className="text-sm text-gray-600 dark:text-gray-400">Pending</div>
+            <div className="text-sm text-gray-600 dark:text-gray-400">{tx('status.pending')}</div>
           </div>
           <div className="text-center p-4 bg-red-50 dark:bg-red-900/30 rounded">
             <XCircle className="w-8 h-8 mx-auto mb-2 text-red-600 dark:text-red-400" />
             <div className="text-2xl font-bold text-red-600 dark:text-red-400">
               {orderData.cancelledOrders}
             </div>
-            <div className="text-sm text-gray-600 dark:text-gray-400">Cancelled</div>
+            <div className="text-sm text-gray-600 dark:text-gray-400">{tx('status.cancelled')}</div>
           </div>
           <div className="text-center p-4 bg-purple-50 dark:bg-purple-900/30 rounded">
             <RefreshCw className="w-8 h-8 mx-auto mb-2 text-purple-600 dark:text-purple-400" />
             <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
               {orderData.refundedOrders}
             </div>
-            <div className="text-sm text-gray-600 dark:text-gray-400">Refunded</div>
+            <div className="text-sm text-gray-600 dark:text-gray-400">{tx('status.refunded')}</div>
           </div>
           <div className="text-center p-4 bg-gray-50 dark:bg-gray-700/50 rounded">
             <AlertCircle className="w-8 h-8 mx-auto mb-2 text-gray-600 dark:text-gray-400" />
             <div className="text-2xl font-bold text-gray-600 dark:text-gray-400">
               {orderData.failedOrders}
             </div>
-            <div className="text-sm text-gray-600 dark:text-gray-400">Failed</div>
+            <div className="text-sm text-gray-600 dark:text-gray-400">{tx('status.failed')}</div>
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Calendar } from 'lucide-react';
 import type { WooCommerceOrder } from '../types';
+import { tx } from '../utils/i18n';
 
 interface DayData {
   date: string;
@@ -42,7 +43,7 @@ export default function TopSellingDays({
   if (derivedTopDays.length === 0) {
     return (
       <p className="text-sm text-gray-500 dark:text-gray-400 py-4 text-center">
-        No completed orders yet
+        {tx('analytics.noCompletedOrdersYet')}
       </p>
     );
   }

@@ -1,6 +1,7 @@
 import React from 'react';
 import { TrendingUp, TrendingDown, Minus, ShoppingCart } from 'lucide-react';
 import type { DailyStatsState } from '../../hooks/useDashboardStats';
+import { tx } from '../../utils/i18n';
 
 interface Props {
   dailyStats: DailyStatsState;
@@ -31,7 +32,7 @@ const DashboardTodayPerformance = React.memo(function DashboardTodayPerformance(
         id="todays-performance-heading"
         className="text-lg font-semibold text-gray-900 dark:text-white mb-4"
       >
-        Today&apos;s Performance
+        {tx('analytics.todaySPerformance')}
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Orders Today Card */}
@@ -43,7 +44,7 @@ const DashboardTodayPerformance = React.memo(function DashboardTodayPerformance(
                 aria-hidden="true"
               />
               <span className="text-sm text-gray-600 dark:text-gray-400 font-medium">
-                Orders Today
+                {tx('analytics.ordersToday')}
               </span>
             </div>
             <div className="flex items-center gap-1.5">
@@ -66,14 +67,16 @@ const DashboardTodayPerformance = React.memo(function DashboardTodayPerformance(
             <span className="text-3xl font-bold text-gray-900 dark:text-white">
               {dailyStats.today.orders}
             </span>
-            <span className="text-gray-600 dark:text-gray-400 text-sm ml-2">orders</span>
+            <span className="text-gray-600 dark:text-gray-400 text-sm ml-2">
+              {tx('orders.orders2')}
+            </span>
           </div>
           <div className="text-sm text-gray-500 dark:text-gray-400">
-            vs{' '}
+            {tx('analytics.vs')}
             <span className="font-semibold text-gray-900 dark:text-white">
               {dailyStats.yesterday.orders}
-            </span>{' '}
-            yesterday
+            </span>
+            {tx('analytics.yesterday')}
           </div>
         </div>
 
@@ -86,7 +89,7 @@ const DashboardTodayPerformance = React.memo(function DashboardTodayPerformance(
                 aria-hidden="true"
               />
               <span className="text-sm text-gray-600 dark:text-gray-400 font-medium">
-                Revenue Today
+                {tx('analytics.revenueToday')}
               </span>
             </div>
             <div className="flex items-center gap-1.5">
@@ -111,11 +114,11 @@ const DashboardTodayPerformance = React.memo(function DashboardTodayPerformance(
             </span>
           </div>
           <div className="text-sm text-gray-500 dark:text-gray-400">
-            vs{' '}
+            {tx('analytics.vs')}
             <span className="font-semibold text-gray-900 dark:text-white">
               {formatCurrency(dailyStats.yesterday.revenue)}
-            </span>{' '}
-            yesterday
+            </span>
+            {tx('analytics.yesterday')}
           </div>
         </div>
       </div>

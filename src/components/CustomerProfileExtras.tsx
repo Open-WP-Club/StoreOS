@@ -12,6 +12,7 @@ import {
   remoteProfile,
 } from '../utils/customerProfile';
 import type { Customer, WooCommerceOrder } from '../types';
+import { tx } from '../utils/i18n';
 
 interface Props {
   customer: Customer;
@@ -61,29 +62,30 @@ function CustomerProfileExtras({ customer, storeId, orders }: Props): React.Reac
           <p className="font-bold" data-testid="profile-orders">
             {stats.count}
           </p>
-          <p className={LABEL}>Cached orders</p>
+          <p className={LABEL}>{tx('analytics.cachedOrders')}</p>
         </div>
         <div className={BOX}>
           <p className="font-bold" data-testid="profile-ltv">
             {formatPrice(stats.lifetimeValue.toFixed(2))}
           </p>
-          <p className={LABEL}>Lifetime value</p>
+          <p className={LABEL}>{tx('analytics.lifetimeValue')}</p>
         </div>
         <div className={BOX}>
           <p className="font-bold">{formatPrice(stats.average.toFixed(2))}</p>
-          <p className={LABEL}>Avg order</p>
+          <p className={LABEL}>{tx('analytics.avgOrder')}</p>
         </div>
         <div className={BOX}>
           <p className="font-bold" data-testid="profile-last">
             {stats.lastOrderDate ? new Date(stats.lastOrderDate).toLocaleDateString() : 'N/A'}
           </p>
-          <p className={LABEL}>Last order</p>
+          <p className={LABEL}>{tx('analytics.lastOrder')}</p>
         </div>
       </div>
 
       <div>
         <h4 className="font-semibold text-gray-900 dark:text-white mb-2">
-          Tags{sync ? '' : ' (local)'}
+          {tx('analytics.tags')}
+          {sync ? '' : tx('analytics.local')}
         </h4>
         <div className="flex flex-wrap gap-2 mb-2">
           {note.tags.map((t) => (
@@ -94,7 +96,7 @@ function CustomerProfileExtras({ customer, storeId, orders }: Props): React.Reac
               {t}
               <button
                 type="button"
-                aria-label={`Remove tag ${t}`}
+                aria-label={tx('analytics.removeTag', t)}
                 onClick={() => {
                   removeTag(storeId, customer.id, t);
                   push();
@@ -115,24 +117,25 @@ function CustomerProfileExtras({ customer, storeId, orders }: Props): React.Reac
           }}
         >
           <input
-            aria-label="New tag"
+            aria-label={tx('analytics.newTag')}
             value={tag}
             onChange={(e) => setTag(e.target.value)}
-            placeholder="Add tag"
+            placeholder={tx('analytics.addTag')}
             className="input flex-1 py-1"
           />
           <button type="submit" className="btn btn-sm btn-primary">
-            Add
+            {tx('orders.add')}
           </button>
         </form>
       </div>
 
       <div>
         <h4 className="font-semibold text-gray-900 dark:text-white mb-2">
-          Notes{sync ? '' : ' (local)'}
+          {tx('orders.notes')}
+          {sync ? '' : tx('analytics.local')}
         </h4>
         <textarea
-          aria-label="Customer notes"
+          aria-label={tx('analytics.customerNotes')}
           value={note.notes}
           onChange={(e) => setNotes(storeId, customer.id, e.target.value)}
           onBlur={push}

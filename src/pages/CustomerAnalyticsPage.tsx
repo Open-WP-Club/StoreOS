@@ -14,6 +14,7 @@ import { exportToCSV } from '../utils/csvExport';
 import { segmentCustomers, segmentCsvRows, SEGMENT_CSV_COLUMNS } from '../utils/customerSegments';
 import { EMPTY_CUSTOMERS } from '../constants';
 import type { Order, WooCommerceOrder } from '../types';
+import { tx } from '../utils/i18n';
 
 const EMPTY_ORDERS: WooCommerceOrder[] = [];
 const COHORT_COLS = [0, 1, 2, 3, 4, 5, 6];
@@ -88,7 +89,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
             email,
             name:
               `${order.billing?.first_name || ''} ${order.billing?.last_name || ''}`.trim() ||
-              'Guest',
+              tx('analytics.guest'),
             orders: [],
             totalSpent: 0,
             country: order.billing?.country || 'Unknown',
@@ -169,7 +170,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
     labels: Object.keys(customerData.customersByLocation).slice(0, 10),
     datasets: [
       {
-        label: 'Customers',
+        label: tx('common.customers'),
         data: Object.values(customerData.customersByLocation).slice(0, 10),
         backgroundColor: 'rgba(59, 130, 246, 0.7)',
         borderColor: 'rgb(59, 130, 246)',
@@ -237,21 +238,28 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
     filenamePrefix: 'customer-analytics',
     timeRange: timeRangeLabel,
     summaryMetrics: [
-      { label: 'Total Customers', value: String(customerData.totalCustomers) },
-      { label: 'New Customers', value: String(customerData.newCustomers) },
-      { label: 'Returning', value: String(customerData.returningCustomers) },
-      { label: 'Avg Customer Value', value: formatCurrency(customerData.averageCustomerValue) },
+      { label: tx('analytics.totalCustomers'), value: String(customerData.totalCustomers) },
+      { label: tx('analytics.newCustomers'), value: String(customerData.newCustomers) },
+      { label: tx('analytics.returning'), value: String(customerData.returningCustomers) },
+      {
+        label: tx('analytics.avgCustomerValue'),
+        value: formatCurrency(customerData.averageCustomerValue),
+      },
     ],
     columns: [
-      { key: 'name', label: 'Customer' },
-      { key: 'email', label: 'Email' },
-      { key: 'country', label: 'Country' },
+      { key: 'name', label: tx('orders.customer') },
+      { key: 'email', label: tx('orders.email') },
+      { key: 'country', label: tx('analytics.country') },
       {
         key: 'orderCount',
-        label: 'Orders',
+        label: tx('pos.orders2'),
         format: (_v, item) => String((item as Record<string, unknown>).orderCount ?? 0),
       },
-      { key: 'totalSpent', label: 'Total Spent', format: (v) => formatCurrency(Number(v) || 0) },
+      {
+        key: 'totalSpent',
+        label: tx('products.totalSpent'),
+        format: (v) => formatCurrency(Number(v) || 0),
+      },
     ],
     data: customerData.topCustomers.map((c) => ({
       ...c,
@@ -262,7 +270,9 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="text-gray-500 dark:text-gray-400">Loading customer analytics...</div>
+        <div className="text-gray-500 dark:text-gray-400">
+          {tx('analytics.loadingCustomerAnalytics')}
+        </div>
       </div>
     );
   }
@@ -272,9 +282,11 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
       {/* Header */}
       <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Customer Analytics</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            {tx('analytics.customerAnalytics')}
+          </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Insights into your customer base and behavior
+            {tx('analytics.insightsIntoYourCustomerBase')}
           </p>
         </div>
 
@@ -295,7 +307,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
         <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Total Customers
+              {tx('analytics.totalCustomers')}
             </div>
             <Users className="w-5 h-5 text-blue-600 dark:text-blue-400" />
           </div>
@@ -303,40 +315,44 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
             {customerData.totalCustomers}
           </div>
           <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            Unique customers in period
+            {tx('analytics.uniqueCustomersInPeriod')}
           </div>
         </div>
 
         <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              New Customers
+              {tx('analytics.newCustomers')}
             </div>
             <Users className="w-5 h-5 text-green-600 dark:text-green-400" />
           </div>
           <div className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
             {customerData.newCustomers}
           </div>
-          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">First-time buyers</div>
+          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            {tx('analytics.firstTimeBuyers')}
+          </div>
         </div>
 
         <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Returning Customers
+              {tx('analytics.returningCustomers')}
             </div>
             <ShoppingCart className="w-5 h-5 text-purple-600 dark:text-purple-400" />
           </div>
           <div className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
             {customerData.returningCustomers}
           </div>
-          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">Repeat buyers</div>
+          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            {tx('analytics.repeatBuyers')}
+          </div>
         </div>
 
         <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Avg. Customer Value
+              {tx('analytics.avgCustomerValue2')}
             </div>
             <DollarSign className="w-5 h-5 text-green-600 dark:text-green-400" />
           </div>
@@ -344,7 +360,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
             {formatCurrency(customerData.averageCustomerValue)}
           </div>
           <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            Lifetime value per customer
+            {tx('analytics.lifetimeValuePerCustomer')}
           </div>
         </div>
       </div>
@@ -354,13 +370,13 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
         {/* Customers by Location */}
         <div className="card p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            Top 10 Countries
+            {tx('analytics.top10Countries')}
           </h2>
           {Object.keys(customerData.customersByLocation).length > 0 ? (
             <Bar data={locationChartData} options={chartOptions} />
           ) : (
             <div className="text-center text-gray-500 dark:text-gray-400 py-8">
-              No location data available
+              {tx('analytics.noLocationDataAvailable')}
             </div>
           )}
         </div>
@@ -368,7 +384,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
         {/* Order Distribution */}
         <div className="card p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            Customer Order Distribution
+            {tx('analytics.customerOrderDistribution')}
           </h2>
           <div className="flex justify-center">
             <div className="w-80 h-80">
@@ -381,9 +397,11 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
       {/* Customer Segments (RFM) */}
       <div className="card p-6">
         <div className="flex justify-between items-baseline mb-4">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Customer Segments</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+            {tx('analytics.customerSegments')}
+          </h2>
           <span className="text-sm text-gray-500 dark:text-gray-400">
-            Repeat-purchase rate:{' '}
+            {tx('analytics.repeatPurchaseRate')}
             <span className="font-semibold text-gray-900 dark:text-white">
               {(segmentation.repeatRate * 100).toFixed(1)}%
             </span>
@@ -441,7 +459,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
                       }
                       className="btn-link"
                     >
-                      Export CSV
+                      {tx('pos.exportCsv')}
                     </button>
                   </td>
                 </tr>
@@ -454,7 +472,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
       {/* Acquisition cohorts */}
       <div className="card p-6">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
-          Cohort Retention (by first-order month)
+          {tx('analytics.cohortRetentionByFirstOrder')}
         </h2>
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
           {t('cohortsRangeNote', language)}
@@ -468,11 +486,11 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
             <table className="min-w-full text-sm">
               <thead>
                 <tr className="text-left text-xs uppercase text-gray-500 dark:text-gray-400">
-                  <th className="px-3 py-2">Cohort</th>
-                  <th className="px-3 py-2">Size</th>
+                  <th className="px-3 py-2">{tx('analytics.cohort')}</th>
+                  <th className="px-3 py-2">{tx('analytics.size')}</th>
                   {COHORT_COLS.map((k) => (
                     <th key={k} className="px-3 py-2">
-                      M{k}
+                      {tx('analytics.m', k)}
                     </th>
                   ))}
                 </tr>
@@ -502,7 +520,7 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
       {/* Top Customers */}
       <div className="card p-6">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-          Top 10 Customers by Revenue
+          {tx('analytics.top10CustomersByRevenue')}
         </h2>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
@@ -512,37 +530,37 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                 >
-                  Rank
+                  {tx('analytics.rank')}
                 </th>
                 <th
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                 >
-                  Customer
+                  {tx('orders.customer')}
                 </th>
                 <th
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                 >
-                  Email
+                  {tx('orders.email')}
                 </th>
                 <th
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                 >
-                  Location
+                  {tx('analytics.location')}
                 </th>
                 <th
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                 >
-                  Orders
+                  {tx('pos.orders2')}
                 </th>
                 <th
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                 >
-                  Total Spent
+                  {tx('products.totalSpent')}
                 </th>
               </tr>
             </thead>

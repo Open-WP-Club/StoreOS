@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Package, ShoppingCart, AlertCircle, Clock, LucideIcon } from 'lucide-react';
 import type { StatsState, WeeklyStatsState } from '../../hooks/useDashboardStats';
+import { tx } from '../../utils/i18n';
 
 type ColorKey = 'blue' | 'yellow' | 'green' | 'red';
 
@@ -56,7 +57,7 @@ const DashboardWeeklyStats = React.memo(function DashboardWeeklyStats({
 }: Props) {
   const statCards: StatCard[] = [
     {
-      title: 'Total Orders',
+      title: tx('orders.totalOrders'),
       value: stats.totalOrders,
       link: '/orders',
       color: 'blue',
@@ -64,7 +65,7 @@ const DashboardWeeklyStats = React.memo(function DashboardWeeklyStats({
       ariaLabel: `View all ${stats.totalOrders} orders`,
     },
     {
-      title: 'Pending Orders',
+      title: tx('common.pendingOrders'),
       value: stats.pendingOrders,
       link: '/orders',
       color: 'yellow',
@@ -72,7 +73,7 @@ const DashboardWeeklyStats = React.memo(function DashboardWeeklyStats({
       ariaLabel: `View ${stats.pendingOrders} pending orders`,
     },
     {
-      title: 'Total Products',
+      title: tx('products.totalProducts'),
       value: stats.totalProducts,
       link: '/products',
       color: 'green',
@@ -80,7 +81,7 @@ const DashboardWeeklyStats = React.memo(function DashboardWeeklyStats({
       ariaLabel: `View all ${stats.totalProducts} products`,
     },
     {
-      title: 'Low Stock Items',
+      title: tx('analytics.lowStockItems'),
       value: stats.lowStock,
       link: '/inventory',
       color: 'red',
@@ -97,43 +98,51 @@ const DashboardWeeklyStats = React.memo(function DashboardWeeklyStats({
           id="weekly-performance-heading"
           className="text-lg font-semibold text-gray-900 dark:text-white mb-4"
         >
-          This Week vs Last Week
+          {tx('analytics.thisWeekVsLastWeek')}
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="card p-4 transition-colors">
-            <p className="text-sm text-gray-600 dark:text-gray-400">This Week Orders</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              {tx('analytics.thisWeekOrders')}
+            </p>
             <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
               {weeklyStats.thisWeek.orders}
             </p>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              vs {weeklyStats.lastWeek.orders} last week
+              {tx('analytics.vsLastWeek2', weeklyStats.lastWeek.orders)}
             </p>
           </div>
           <div className="card p-4 transition-colors">
-            <p className="text-sm text-gray-600 dark:text-gray-400">This Week Revenue</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              {tx('analytics.thisWeekRevenue')}
+            </p>
             <p className="text-2xl font-bold text-green-600 dark:text-green-400">
               {formatCurrency(weeklyStats.thisWeek.revenue)}
             </p>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              vs {formatCurrency(weeklyStats.lastWeek.revenue)} last week
+              {tx('analytics.vsLastWeek2', formatCurrency(weeklyStats.lastWeek.revenue))}
             </p>
           </div>
           <div className="card p-4 transition-colors">
-            <p className="text-sm text-gray-600 dark:text-gray-400">Pending Value</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              {tx('analytics.pendingValue')}
+            </p>
             <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
               {formatCurrency(pendingOrdersValue)}
             </p>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              {stats.pendingOrders} orders awaiting
+              {tx('analytics.ordersAwaiting', stats.pendingOrders)}
             </p>
           </div>
           <div className="card p-4 transition-colors">
-            <p className="text-sm text-gray-600 dark:text-gray-400">Inventory Value</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              {tx('analytics.inventoryValue')}
+            </p>
             <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">
               {formatCurrency(inventoryValue)}
             </p>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              {stats.totalProducts} products
+              {tx('products.products', stats.totalProducts)}
             </p>
           </div>
         </div>
@@ -142,7 +151,7 @@ const DashboardWeeklyStats = React.memo(function DashboardWeeklyStats({
       {/* Quick Stats Grid */}
       <section aria-labelledby="quick-stats-heading">
         <h2 id="quick-stats-heading" className="sr-only">
-          Quick Statistics
+          {tx('analytics.quickStatistics')}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           {statCards.map((card) => {

@@ -11,6 +11,7 @@ import AnalyticsRevenueCards from '../components/analytics/AnalyticsRevenueCards
 import AnalyticsTopProducts from '../components/analytics/AnalyticsTopProducts';
 import { useAnalyticsData } from '../hooks/useAnalyticsData';
 import { Calendar } from 'lucide-react';
+import { tx } from '../utils/i18n';
 
 const AnalyticsPage: React.FC = () => {
   const getCachedData = useCache((state) => state.getCachedData);
@@ -84,7 +85,7 @@ const AnalyticsPage: React.FC = () => {
     labels: stats.revenueByDay.map((d) => formatDate(d.date)),
     datasets: [
       {
-        label: 'Revenue',
+        label: tx('analytics.revenue'),
         data: stats.revenueByDay.map((d) => d.revenue),
         borderColor: 'rgb(59, 130, 246)',
         backgroundColor: 'rgba(59, 130, 246, 0.1)',
@@ -97,7 +98,7 @@ const AnalyticsPage: React.FC = () => {
     labels: stats.ordersByDay.map((d) => formatDate(d.date)),
     datasets: [
       {
-        label: 'Orders',
+        label: tx('pos.orders2'),
         data: stats.ordersByDay.map((d) => d.orders || 0),
         backgroundColor: 'rgba(34, 197, 94, 0.7)',
         borderColor: 'rgb(34, 197, 94)',
@@ -154,7 +155,7 @@ const AnalyticsPage: React.FC = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64" role="status" aria-live="polite">
-        <div className="text-gray-500 dark:text-gray-400">Loading analytics...</div>
+        <div className="text-gray-500 dark:text-gray-400">{tx('analytics.loadingAnalytics')}</div>
       </div>
     );
   }
@@ -168,9 +169,11 @@ const AnalyticsPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Analytics</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            {tx('common.analytics')}
+          </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Last updated: {formatLastUpdated(dataQuality.lastUpdated)}
+            {tx('analytics.lastUpdated', formatLastUpdated(dataQuality.lastUpdated))}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -179,7 +182,7 @@ const AnalyticsPage: React.FC = () => {
             className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300"
           >
             <Calendar className="w-4 h-4" aria-hidden="true" />
-            <span>Time Range:</span>
+            <span>{tx('common.timeRange')}</span>
           </label>
           <select
             id="time-range-select"
@@ -188,7 +191,7 @@ const AnalyticsPage: React.FC = () => {
               setSelectedTimeRange(parseInt(e.target.value))
             }
             className="input"
-            aria-label="Select time range for analytics"
+            aria-label={tx('analytics.selectTimeRangeForAnalytics')}
           >
             {TIME_RANGES.map((r) => (
               <option key={r.value} value={r.value}>
@@ -199,10 +202,10 @@ const AnalyticsPage: React.FC = () => {
           <button
             onClick={loadAnalytics}
             disabled={dataQuality.isCalculating}
-            aria-label="Refresh analytics data"
+            aria-label={tx('analytics.refreshAnalyticsData')}
             className="btn btn-primary"
           >
-            {dataQuality.isCalculating ? 'Calculating...' : 'Refresh'}
+            {dataQuality.isCalculating ? tx('analytics.calculating') : tx('pos.refresh')}
           </button>
         </div>
       </div>
@@ -220,10 +223,10 @@ const AnalyticsPage: React.FC = () => {
           />
           <div>
             <div className="font-medium text-blue-900 dark:text-blue-300">
-              Calculating Analytics...
+              {tx('analytics.calculatingAnalytics')}
             </div>
             <div className="text-sm text-blue-700 dark:text-blue-400">
-              Processing your data to generate accurate insights.
+              {tx('analytics.processingYourDataToGenerate')}
             </div>
           </div>
         </div>
@@ -250,10 +253,10 @@ const AnalyticsPage: React.FC = () => {
             </svg>
             <div>
               <div className="font-medium text-yellow-900 dark:text-yellow-300">
-                Limited Order Data
+                {tx('analytics.limitedOrderData')}
               </div>
               <div className="text-sm text-yellow-700 dark:text-yellow-400">
-                Fewer than 5 orders in the selected range. Analytics improve with more data.
+                {tx('analytics.fewerThan5OrdersIn')}
               </div>
             </div>
           </div>
@@ -275,9 +278,9 @@ const AnalyticsPage: React.FC = () => {
             id="revenue-trend-heading"
             className="text-lg font-semibold text-gray-900 dark:text-white mb-4"
           >
-            Revenue Trend ({selectedLabel})
+            {tx('analytics.revenueTrend', selectedLabel)}
           </h2>
-          <div role="img" aria-label="Revenue trend line chart">
+          <div role="img" aria-label={tx('analytics.revenueTrendLineChart')}>
             <Line data={revenueChartData} options={chartOptions} />
           </div>
         </section>
@@ -287,9 +290,9 @@ const AnalyticsPage: React.FC = () => {
             id="orders-trend-heading"
             className="text-lg font-semibold text-gray-900 dark:text-white mb-4"
           >
-            Orders by Day ({selectedLabel})
+            {tx('analytics.ordersByDay', selectedLabel)}
           </h2>
-          <div role="img" aria-label="Orders by day bar chart">
+          <div role="img" aria-label={tx('analytics.ordersByDayBarChart')}>
             <Bar data={ordersChartData} options={chartOptions} />
           </div>
         </section>
@@ -302,12 +305,12 @@ const AnalyticsPage: React.FC = () => {
             id="order-status-heading"
             className="text-lg font-semibold text-gray-900 dark:text-white mb-4"
           >
-            Orders by Status
+            {tx('analytics.ordersByStatus')}
           </h2>
           <div
             className="flex justify-center"
             role="img"
-            aria-label="Orders by status doughnut chart"
+            aria-label={tx('analytics.ordersByStatusDoughnutChart')}
           >
             <div className="w-80 h-80">
               <Doughnut data={orderStatusChartData} options={chartOptions} />
@@ -315,11 +318,11 @@ const AnalyticsPage: React.FC = () => {
           </div>
           <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
             <div className="flex justify-between">
-              <dt className="text-gray-600 dark:text-gray-400">Total:</dt>
+              <dt className="text-gray-600 dark:text-gray-400">{tx('analytics.total')}</dt>
               <dd className="font-semibold text-gray-900 dark:text-white">{stats.orders.total}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-gray-600 dark:text-gray-400">Completed:</dt>
+              <dt className="text-gray-600 dark:text-gray-400">{tx('analytics.completed')}</dt>
               <dd className="font-semibold text-green-600 dark:text-green-400">
                 {stats.orders.completed}
               </dd>
@@ -332,12 +335,12 @@ const AnalyticsPage: React.FC = () => {
             id="stock-distribution-heading"
             className="text-lg font-semibold text-gray-900 dark:text-white mb-4"
           >
-            Stock Distribution
+            {tx('analytics.stockDistribution')}
           </h2>
           <div
             className="flex justify-center"
             role="img"
-            aria-label="Stock distribution doughnut chart"
+            aria-label={tx('analytics.stockDistributionDoughnutChart')}
           >
             <div className="w-80 h-80">
               <Doughnut data={stockChartData} options={chartOptions} />
@@ -345,13 +348,13 @@ const AnalyticsPage: React.FC = () => {
           </div>
           <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
             <div className="flex justify-between">
-              <dt className="text-gray-600 dark:text-gray-400">Total Products:</dt>
+              <dt className="text-gray-600 dark:text-gray-400">{tx('analytics.totalProducts')}</dt>
               <dd className="font-semibold text-gray-900 dark:text-white">
                 {stats.products.total}
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-gray-600 dark:text-gray-400">In Stock:</dt>
+              <dt className="text-gray-600 dark:text-gray-400">{tx('analytics.inStock')}</dt>
               <dd className="font-semibold text-green-600 dark:text-green-400">
                 {stats.products.inStock}
               </dd>

@@ -3,6 +3,7 @@ import type { Globe as CobeGlobe } from 'cobe';
 import { useCache } from '../stores';
 import { MapPin, Building2, Calendar, TrendingUp } from 'lucide-react';
 import type { Order } from '../types';
+import { tx } from '../utils/i18n';
 
 // ISO 3166-1 alpha-2 → lat/lng for globe markers
 const COUNTRY_COORDS: Record<string, [number, number]> = {
@@ -98,11 +99,36 @@ interface GeoData {
 }
 
 const TIME_RANGES = [
-  { value: 30, label: '30 Days' },
-  { value: 90, label: '3 Months' },
-  { value: 180, label: '6 Months' },
-  { value: 365, label: '12 Months' },
-  { value: 0, label: 'All Time' },
+  {
+    value: 30,
+    get label() {
+      return tx('analytics.30Days');
+    },
+  },
+  {
+    value: 90,
+    get label() {
+      return tx('common.3Months');
+    },
+  },
+  {
+    value: 180,
+    get label() {
+      return tx('common.6Months');
+    },
+  },
+  {
+    value: 365,
+    get label() {
+      return tx('common.12Months');
+    },
+  },
+  {
+    value: 0,
+    get label() {
+      return tx('analytics.allTime');
+    },
+  },
 ];
 
 // Intl.DisplayNames for country names
@@ -314,9 +340,11 @@ const GeographicAnalyticsPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Geographic Analytics</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            {tx('analytics.geographicAnalytics')}
+          </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Sales distribution by country and city
+            {tx('analytics.salesDistributionByCountryAnd')}
           </p>
         </div>
 
@@ -344,7 +372,9 @@ const GeographicAnalyticsPage: React.FC = () => {
               <TrendingUp className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400">Orders in Period</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                {tx('analytics.ordersInPeriod')}
+              </p>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">
                 {geoData.totalOrders}
               </p>
@@ -357,7 +387,9 @@ const GeographicAnalyticsPage: React.FC = () => {
               <MapPin className="w-5 h-5 text-green-600 dark:text-green-400" />
             </div>
             <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400">Countries</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                {tx('analytics.countries')}
+              </p>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">
                 {geoData.countries.length}
               </p>
@@ -370,7 +402,7 @@ const GeographicAnalyticsPage: React.FC = () => {
               <Building2 className="w-5 h-5 text-purple-600 dark:text-purple-400" />
             </div>
             <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400">Cities</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{tx('analytics.cities')}</p>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">
                 {geoData.cities.length}
               </p>
@@ -384,7 +416,7 @@ const GeographicAnalyticsPage: React.FC = () => {
         {/* Globe */}
         <div className="card p-6 flex flex-col items-center">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 self-start">
-            Order Locations
+            {tx('analytics.orderLocations')}
           </h2>
           {loading ? (
             <div className="flex items-center justify-center h-64 w-full">
@@ -392,14 +424,16 @@ const GeographicAnalyticsPage: React.FC = () => {
             </div>
           ) : globeMarkers.length === 0 ? (
             <div className="flex items-center justify-center h-64 w-full text-gray-500 dark:text-gray-500 text-sm">
-              No geographic data available
+              {tx('analytics.noGeographicDataAvailable')}
             </div>
           ) : (
             <div className="w-full max-w-sm mx-auto">
               <GlobeCanvas markers={globeMarkers} dark={isDark} />
             </div>
           )}
-          <p className="text-xs text-gray-500 dark:text-gray-500 mt-2">Drag to rotate</p>
+          <p className="text-xs text-gray-500 dark:text-gray-500 mt-2">
+            {tx('analytics.dragToRotate')}
+          </p>
         </div>
 
         {/* Tables */}
@@ -413,7 +447,7 @@ const GeographicAnalyticsPage: React.FC = () => {
               >
                 <span className="flex items-center gap-2">
                   <MapPin className="w-4 h-4" />
-                  Top Countries
+                  {tx('analytics.topCountries')}
                 </span>
               </button>
               <button
@@ -422,7 +456,7 @@ const GeographicAnalyticsPage: React.FC = () => {
               >
                 <span className="flex items-center gap-2">
                   <Building2 className="w-4 h-4" />
-                  Top Cities
+                  {tx('analytics.topCities')}
                 </span>
               </button>
             </div>
@@ -437,7 +471,7 @@ const GeographicAnalyticsPage: React.FC = () => {
                 </div>
               ) : geoData.countries.length === 0 ? (
                 <div className="flex items-center justify-center h-48 text-gray-500 dark:text-gray-500 text-sm">
-                  No data for selected period
+                  {tx('analytics.noDataForSelectedPeriod')}
                 </div>
               ) : (
                 <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
@@ -453,19 +487,19 @@ const GeographicAnalyticsPage: React.FC = () => {
                         scope="col"
                         className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                       >
-                        Country
+                        {tx('analytics.country')}
                       </th>
                       <th
                         scope="col"
                         className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                       >
-                        Orders
+                        {tx('pos.orders2')}
                       </th>
                       <th
                         scope="col"
                         className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                       >
-                        Share
+                        {tx('analytics.share')}
                       </th>
                     </tr>
                   </thead>
@@ -527,7 +561,7 @@ const GeographicAnalyticsPage: React.FC = () => {
                 </div>
               ) : geoData.cities.length === 0 ? (
                 <div className="flex items-center justify-center h-48 text-gray-500 dark:text-gray-500 text-sm">
-                  No data for selected period
+                  {tx('analytics.noDataForSelectedPeriod')}
                 </div>
               ) : (
                 <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
@@ -543,13 +577,13 @@ const GeographicAnalyticsPage: React.FC = () => {
                         scope="col"
                         className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                       >
-                        City
+                        {tx('products.city')}
                       </th>
                       <th
                         scope="col"
                         className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                       >
-                        Orders
+                        {tx('pos.orders2')}
                       </th>
                     </tr>
                   </thead>

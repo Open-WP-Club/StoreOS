@@ -20,6 +20,7 @@ import {
   type ProfitReport,
 } from '../utils/profitReport';
 import { loadRefundDetails } from '../utils/refundDetails';
+import { tx } from '../utils/i18n';
 
 interface DailyRevenueData {
   date: string;
@@ -259,7 +260,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
         : financialData.revenueByMonth.map((d) => formatMonth(d.month)),
     datasets: [
       {
-        label: 'Revenue',
+        label: tx('analytics.revenue'),
         data:
           selectedTimeRange <= 30
             ? financialData.revenueByDay.map((d) => d.revenue)
@@ -275,7 +276,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
     labels: Object.keys(financialData.revenueByPaymentMethod),
     datasets: [
       {
-        label: 'Revenue',
+        label: tx('analytics.revenue'),
         data: Object.values(financialData.revenueByPaymentMethod),
         backgroundColor: 'rgba(59, 130, 246, 0.7)',
         borderColor: 'rgb(59, 130, 246)',
@@ -346,24 +347,24 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
     filenamePrefix: 'financial-analytics',
     timeRange: timeRangeLabel,
     summaryMetrics: [
-      { label: 'Total Revenue', value: formatCurrency(financialData.totalRevenue) },
-      { label: 'Net Revenue', value: formatCurrency(financialData.netRevenue) },
-      { label: 'Shipping', value: formatCurrency(financialData.shipping) },
-      { label: 'Taxes', value: formatCurrency(financialData.taxes) },
-      { label: 'Refunds', value: formatCurrency(financialData.refunds) },
+      { label: tx('analytics.totalRevenue'), value: formatCurrency(financialData.totalRevenue) },
+      { label: tx('analytics.netRevenue'), value: formatCurrency(financialData.netRevenue) },
+      { label: tx('orders.shipping'), value: formatCurrency(financialData.shipping) },
+      { label: tx('analytics.taxes'), value: formatCurrency(financialData.taxes) },
+      { label: tx('analytics.refunds'), value: formatCurrency(financialData.refunds) },
       ...(profit
         ? [
-            { label: 'Gross Profit', value: formatCurrency(profit.grossProfit) },
+            { label: tx('analytics.grossProfit'), value: formatCurrency(profit.grossProfit) },
             {
-              label: 'Gross Margin',
+              label: tx('analytics.grossMargin'),
               value: profit.margin === null ? '-' : `${profit.margin.toFixed(1)}%`,
             },
           ]
         : []),
     ],
     columns: [
-      { key: 'metric', label: 'Metric' },
-      { key: 'amount', label: 'Amount' },
+      { key: 'metric', label: tx('analytics.metric') },
+      { key: 'amount', label: tx('pos.amount') },
     ],
     data: financialSummaryData,
   });
@@ -371,7 +372,9 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="text-gray-500 dark:text-gray-400">Loading financial analytics...</div>
+        <div className="text-gray-500 dark:text-gray-400">
+          {tx('analytics.loadingFinancialAnalytics')}
+        </div>
       </div>
     );
   }
@@ -381,9 +384,11 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
       {/* Header */}
       <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Financial Analytics</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            {tx('analytics.financialAnalytics')}
+          </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Comprehensive financial performance and revenue insights
+            {tx('analytics.comprehensiveFinancialPerformanceAndRevenue')}
           </p>
         </div>
 
@@ -404,7 +409,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
         <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Total Revenue
+              {tx('analytics.totalRevenue')}
             </div>
             <DollarSign className="w-5 h-5 text-green-600 dark:text-green-400" />
           </div>
@@ -422,32 +427,40 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
             >
               {Math.abs(financialData.growthRate).toFixed(1)}%
             </span>
-            <span className="text-sm text-gray-600 dark:text-gray-400">vs previous period</span>
+            <span className="text-sm text-gray-600 dark:text-gray-400">
+              {tx('analytics.vsPreviousPeriod')}
+            </span>
           </div>
-        </div>
-
-        <div className="card p-6">
-          <div className="flex items-center justify-between">
-            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Net Revenue</div>
-            <TrendingUp className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-          </div>
-          <div className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
-            {formatCurrency(financialData.netRevenue)}
-          </div>
-          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">After refunds</div>
         </div>
 
         <div className="card p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-              Avg. Transaction
+              {tx('analytics.netRevenue')}
+            </div>
+            <TrendingUp className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+          </div>
+          <div className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
+            {formatCurrency(financialData.netRevenue)}
+          </div>
+          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            {tx('analytics.afterRefunds')}
+          </div>
+        </div>
+
+        <div className="card p-6">
+          <div className="flex items-center justify-between">
+            <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              {tx('analytics.avgTransaction')}
             </div>
             <CreditCard className="w-5 h-5 text-purple-600 dark:text-purple-400" />
           </div>
           <div className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
             {formatCurrency(financialData.averageTransactionValue)}
           </div>
-          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">Per completed order</div>
+          <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            {tx('analytics.perCompletedOrder')}
+          </div>
         </div>
       </div>
 
@@ -455,7 +468,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="card p-6">
           <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-            Shipping Revenue
+            {tx('analytics.shippingRevenue')}
           </div>
           <div className="mt-2 text-2xl font-bold text-blue-600 dark:text-blue-400">
             {formatCurrency(financialData.shipping)}
@@ -463,7 +476,9 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
         </div>
 
         <div className="card p-6">
-          <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Tax Collected</div>
+          <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
+            {tx('analytics.taxCollected')}
+          </div>
           <div className="mt-2 text-2xl font-bold text-yellow-600 dark:text-yellow-400">
             {formatCurrency(financialData.taxes)}
           </div>
@@ -471,7 +486,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
 
         <div className="card p-6">
           <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-            Discounts Given
+            {tx('analytics.discountsGiven')}
           </div>
           <div className="mt-2 text-2xl font-bold text-orange-600 dark:text-orange-400">
             {formatCurrency(financialData.discounts)}
@@ -479,7 +494,9 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
         </div>
 
         <div className="card p-6">
-          <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Refunds</div>
+          <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
+            {tx('analytics.refunds')}
+          </div>
           <div className="mt-2 text-2xl font-bold text-red-600 dark:text-red-400">
             {formatCurrency(financialData.refunds)}
           </div>
@@ -490,12 +507,10 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
       {profit && (
         <div className="card p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
-            Gross Profit ({timeRangeLabel})
+            {tx('analytics.grossProfit2', timeRangeLabel)}
           </h2>
           <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
-            Completed orders only (cancelled, refunded and failed excluded). Revenue is line totals
-            excl. tax; COGS uses the cost price set on each product.{' '}
-            {t('profitRefundNote', language)}
+            {tx('analytics.completedOrdersOnlyCancelledRefunded', t('profitRefundNote', language))}
           </p>
           {profit.estimatedRefunds > 0 && (
             <p role="status" className="text-sm text-amber-700 dark:text-amber-400 mb-4">
@@ -526,8 +541,11 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
           {profit.products.length > 0 && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {[
-                { title: 'Top products by profit', rows: profit.products.slice(0, 5) },
-                { title: 'Bottom products by profit', rows: profit.products.slice(-5).reverse() },
+                { title: tx('analytics.topProductsByProfit'), rows: profit.products.slice(0, 5) },
+                {
+                  title: tx('analytics.bottomProductsByProfit'),
+                  rows: profit.products.slice(-5).reverse(),
+                },
               ].map(({ title, rows }) => (
                 <div key={title} className="overflow-x-auto">
                   <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
@@ -537,13 +555,13 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
                     <thead className="text-xs text-gray-500 dark:text-gray-400 uppercase">
                       <tr>
                         <th scope="col" className="py-2 text-left">
-                          Product
+                          {tx('orders.product')}
                         </th>
                         <th scope="col" className="py-2 text-right">
-                          Profit
+                          {tx('analytics.profit')}
                         </th>
                         <th scope="col" className="py-2 text-right">
-                          Margin
+                          {tx('products.margin')}
                         </th>
                       </tr>
                     </thead>
@@ -571,7 +589,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
       {/* Revenue Trend Chart */}
       <div className="card p-6">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-          Revenue Trend ({timeRangeLabel})
+          {tx('analytics.revenueTrend', timeRangeLabel)}
         </h2>
         <Line data={revenueTrendData} options={chartOptions} />
       </div>
@@ -581,13 +599,13 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
         {/* Revenue by Payment Method */}
         <div className="card p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            Revenue by Payment Method
+            {tx('analytics.revenueByPaymentMethod')}
           </h2>
           {Object.keys(financialData.revenueByPaymentMethod).length > 0 ? (
             <Bar data={paymentMethodData} options={chartOptions} />
           ) : (
             <div className="text-center text-gray-500 dark:text-gray-400 py-8">
-              No payment method data available
+              {tx('analytics.noPaymentMethodDataAvailable')}
             </div>
           )}
         </div>
@@ -595,7 +613,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
         {/* Revenue Breakdown */}
         <div className="card p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            Revenue Composition
+            {tx('analytics.revenueComposition')}
           </h2>
           <div className="flex justify-center">
             <div className="w-80 h-80">
@@ -608,7 +626,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
       {/* Financial Summary Table */}
       <div className="card p-6">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-          Financial Summary
+          {tx('analytics.financialSummary')}
         </h2>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
@@ -618,20 +636,20 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                 >
-                  Metric
+                  {tx('analytics.metric')}
                 </th>
                 <th
                   scope="col"
                   className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
                 >
-                  Amount
+                  {tx('pos.amount')}
                 </th>
               </tr>
             </thead>
             <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
               <tr className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
-                  Gross Revenue
+                  {tx('analytics.grossRevenue')}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-right font-semibold text-green-600 dark:text-green-400">
                   {formatCurrency(financialData.totalRevenue)}
@@ -639,7 +657,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
               </tr>
               <tr className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                  Refunds
+                  {tx('analytics.refunds')}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-red-600 dark:text-red-400">
                   - {formatCurrency(financialData.refunds)}
@@ -647,7 +665,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
               </tr>
               <tr className="hover:bg-gray-50 dark:hover:bg-gray-700/50 border-t-2 border-gray-300 dark:border-gray-600">
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900 dark:text-white">
-                  Net Revenue
+                  {tx('analytics.netRevenue')}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-right font-bold text-blue-600 dark:text-blue-400">
                   {formatCurrency(financialData.netRevenue)}
@@ -655,7 +673,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
               </tr>
               <tr className="hover:bg-gray-50 dark:hover:bg-gray-700/50 border-t border-gray-200 dark:border-gray-700">
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                  Shipping Revenue
+                  {tx('analytics.shippingRevenue')}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-600 dark:text-gray-400">
                   {formatCurrency(financialData.shipping)}
@@ -663,7 +681,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
               </tr>
               <tr className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                  Tax Collected
+                  {tx('analytics.taxCollected')}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-600 dark:text-gray-400">
                   {formatCurrency(financialData.taxes)}
@@ -671,7 +689,7 @@ const FinancialAnalyticsPage: React.FC = (): React.ReactElement => {
               </tr>
               <tr className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                  Discounts Applied
+                  {tx('analytics.discountsApplied')}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-orange-600 dark:text-orange-400">
                   {formatCurrency(financialData.discounts)}

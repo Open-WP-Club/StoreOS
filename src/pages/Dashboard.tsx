@@ -19,6 +19,7 @@ import { filterOrdersByPeriod, buildKPIValue } from '../utils/kpiCalculator';
 import type { WooCommerceOrder, WooCommerceProduct } from '../types';
 import { DollarSign, Users } from 'lucide-react';
 import { EMPTY_ARRAY } from '../constants';
+import { tx } from '../utils/i18n';
 
 function Dashboard(): React.ReactElement {
   const clearCacheForType = useCache((state) => state.clearCacheForType);
@@ -124,7 +125,7 @@ function Dashboard(): React.ReactElement {
   if (!currentStore) {
     return (
       <div className="text-center py-12" role="status">
-        <p className="text-gray-600 dark:text-gray-400">No store selected</p>
+        <p className="text-gray-600 dark:text-gray-400">{tx('orders.noStoreSelected')}</p>
       </div>
     );
   }
@@ -133,13 +134,14 @@ function Dashboard(): React.ReactElement {
     return (
       <div className="text-center py-12" role="status">
         <AlertCircle className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
-        <p className="text-gray-900 dark:text-white font-medium text-lg">Unable to load data</p>
+        <p className="text-gray-900 dark:text-white font-medium text-lg">
+          {tx('analytics.unableToLoadData')}
+        </p>
         <p className="mt-2 text-gray-500 dark:text-gray-400 text-sm max-w-md mx-auto">
-          Could not connect to your WooCommerce store. Please check your API credentials in
-          Settings.
+          {tx('analytics.couldNotConnectToYour')}
         </p>
         <Link to="/setup" className="btn btn-primary mt-4">
-          Go to Settings
+          {tx('common.goToSettings')}
         </Link>
       </div>
     );
@@ -152,9 +154,11 @@ function Dashboard(): React.ReactElement {
           className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"
           aria-hidden="true"
         ></div>
-        <p className="mt-4 text-gray-600 dark:text-gray-400 font-medium">Loading dashboard...</p>
+        <p className="mt-4 text-gray-600 dark:text-gray-400 font-medium">
+          {tx('analytics.loadingDashboard')}
+        </p>
         <p className="mt-2 text-gray-500 dark:text-gray-500 text-sm max-w-md mx-auto">
-          Getting your store data ready. Data will appear as it loads.
+          {tx('analytics.gettingYourStoreDataReady')}
         </p>
       </div>
     );
@@ -165,8 +169,8 @@ function Dashboard(): React.ReactElement {
       <LoadingIndicator loadingState={loadingState} />
 
       <PageHeader
-        title="Dashboard"
-        subtitle={`Overview of your WooCommerce store: ${currentStore.name}`}
+        title={tx('common.dashboard')}
+        subtitle={tx('analytics.overviewOfYourWoocommerceStore', currentStore.name)}
         actions={
           <button
             onClick={() => {
@@ -174,10 +178,10 @@ function Dashboard(): React.ReactElement {
               clearCacheForType('products');
             }}
             className="btn btn-secondary"
-            title="Refresh all data"
+            title={tx('analytics.refreshAllData')}
           >
             <RefreshCw className={`w-4 h-4 ${loadingState.isLoading ? 'animate-spin' : ''}`} />
-            Refresh
+            {tx('pos.refresh')}
           </button>
         }
       />
@@ -189,7 +193,7 @@ function Dashboard(): React.ReactElement {
         <section aria-labelledby="kpi-heading" className="mb-6">
           <div className="flex items-center justify-between mb-4">
             <h2 id="kpi-heading" className="text-lg font-semibold text-gray-900 dark:text-white">
-              Key Metrics
+              {tx('analytics.keyMetrics')}
             </h2>
             <div className="segmented">
               {([1, 7, 30] as const).map((p) => (
@@ -198,38 +202,42 @@ function Dashboard(): React.ReactElement {
                   onClick={() => setKpiPeriod(p)}
                   className={`segment ${kpiPeriod === p ? 'segment-active' : ''}`}
                 >
-                  {p === 1 ? 'Today' : p === 7 ? '7 Days' : '30 Days'}
+                  {p === 1
+                    ? tx('pos.today')
+                    : p === 7
+                      ? tx('common.7Days')
+                      : tx('analytics.30Days')}
                 </button>
               ))}
             </div>
           </div>
           <p className="text-xs text-gray-500 dark:text-gray-500 mb-3 -mt-2">
-            Comparing {KPI_PERIOD_LABELS[kpiPeriod]}
+            {tx('analytics.comparing', KPI_PERIOD_LABELS[kpiPeriod])}
           </p>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <KPICard
-              label="Total Revenue"
+              label={tx('analytics.totalRevenue')}
               value={formatCurrency(kpiMetrics.totalRevenue.current)}
               changePercent={kpiMetrics.totalRevenue.changePercent}
               direction={kpiMetrics.totalRevenue.direction}
               icon={DollarSign}
             />
             <KPICard
-              label="Orders"
+              label={tx('pos.orders2')}
               value={String(kpiMetrics.totalOrders.current)}
               changePercent={kpiMetrics.totalOrders.changePercent}
               direction={kpiMetrics.totalOrders.direction}
               icon={ShoppingCart}
             />
             <KPICard
-              label="Avg Order Value"
+              label={tx('analytics.avgOrderValue')}
               value={formatCurrency(kpiMetrics.avgOrderValue.current)}
               changePercent={kpiMetrics.avgOrderValue.changePercent}
               direction={kpiMetrics.avgOrderValue.direction}
               icon={TrendingUp}
             />
             <KPICard
-              label="New Customers"
+              label={tx('analytics.newCustomers')}
               value={String(kpiMetrics.newCustomers.current)}
               changePercent={kpiMetrics.newCustomers.changePercent}
               direction={kpiMetrics.newCustomers.direction}
@@ -256,7 +264,7 @@ function Dashboard(): React.ReactElement {
             id="order-status-heading"
             className="text-lg font-semibold text-gray-900 dark:text-white mb-4"
           >
-            Order Status Distribution
+            {tx('analytics.orderStatusDistribution')}
           </h2>
           <div className="flex justify-center">
             <div className="w-72 h-72">
@@ -276,7 +284,7 @@ function Dashboard(): React.ReactElement {
               id="top-days-heading"
               className="text-lg font-semibold text-gray-900 dark:text-white mb-4"
             >
-              Top Selling Days
+              {tx('analytics.topSellingDays')}
             </h2>
             <TopSellingDays orders={orders} formatCurrency={formatCurrency} />
           </section>
@@ -286,7 +294,7 @@ function Dashboard(): React.ReactElement {
               id="order-funnel-heading"
               className="text-lg font-semibold text-gray-900 dark:text-white mb-4"
             >
-              Order Funnel
+              {tx('analytics.orderFunnel')}
             </h2>
             <OrderFunnel orders={orders} />
           </section>
@@ -300,18 +308,18 @@ function Dashboard(): React.ReactElement {
             id="quick-actions-heading"
             className="text-lg font-semibold text-gray-900 dark:text-white mb-4"
           >
-            Quick Actions
+            {tx('analytics.quickActions')}
           </h2>
-          <nav aria-label="Quick navigation links">
+          <nav aria-label={tx('analytics.quickNavigationLinks')}>
             <ul className="space-y-3">
               <li>
                 <Link
                   to="/orders"
                   className="block w-full text-left px-4 py-3 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  aria-label="Navigate to orders page"
+                  aria-label={tx('analytics.navigateToOrdersPage')}
                 >
                   <span className="font-medium text-blue-900 dark:text-blue-300">
-                    View All Orders
+                    {tx('analytics.viewAllOrders')}
                   </span>
                 </Link>
               </li>
@@ -319,10 +327,10 @@ function Dashboard(): React.ReactElement {
                 <Link
                   to="/products"
                   className="block w-full text-left px-4 py-3 bg-green-50 dark:bg-green-900/30 hover:bg-green-100 dark:hover:bg-green-900/50 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-green-500"
-                  aria-label="Navigate to products page"
+                  aria-label={tx('analytics.navigateToProductsPage')}
                 >
                   <span className="font-medium text-green-900 dark:text-green-300">
-                    Manage Products
+                    {tx('analytics.manageProducts')}
                   </span>
                 </Link>
               </li>
@@ -330,10 +338,10 @@ function Dashboard(): React.ReactElement {
                 <Link
                   to="/inventory"
                   className="block w-full text-left px-4 py-3 bg-purple-50 dark:bg-purple-900/30 hover:bg-purple-100 dark:hover:bg-purple-900/50 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500"
-                  aria-label="Navigate to inventory page"
+                  aria-label={tx('analytics.navigateToInventoryPage')}
                 >
                   <span className="font-medium text-purple-900 dark:text-purple-300">
-                    Check Inventory
+                    {tx('analytics.checkInventory')}
                   </span>
                 </Link>
               </li>
@@ -347,21 +355,27 @@ function Dashboard(): React.ReactElement {
             id="store-info-heading"
             className="text-lg font-semibold text-gray-900 dark:text-white mb-4"
           >
-            Store Information
+            {tx('analytics.storeInformation')}
           </h2>
           <dl className="space-y-3">
             <div>
-              <dt className="text-sm text-gray-600 dark:text-gray-400">Store Name</dt>
+              <dt className="text-sm text-gray-600 dark:text-gray-400">
+                {tx('analytics.storeName')}
+              </dt>
               <dd className="font-medium text-gray-900 dark:text-white">{currentStore.name}</dd>
             </div>
             <div>
-              <dt className="text-sm text-gray-600 dark:text-gray-400">Store URL</dt>
+              <dt className="text-sm text-gray-600 dark:text-gray-400">
+                {tx('analytics.storeUrl')}
+              </dt>
               <dd className="font-medium text-gray-900 dark:text-white break-all">
                 {currentStore.url}
               </dd>
             </div>
             <div>
-              <dt className="text-sm text-gray-600 dark:text-gray-400">Connected Since</dt>
+              <dt className="text-sm text-gray-600 dark:text-gray-400">
+                {tx('analytics.connectedSince')}
+              </dt>
               <dd className="font-medium text-gray-900 dark:text-white">
                 {formatDate(currentStore.createdAt)}
               </dd>
