@@ -33,6 +33,7 @@ import StatCard from '../components/StatCard';
 import PageHeader from '../components/PageHeader';
 import EmptyState from '../components/EmptyState';
 import ConfirmDialog from '../components/ConfirmDialog';
+import { tx } from '../utils/i18n';
 
 interface ReviewStats {
   total: number;
@@ -88,10 +89,13 @@ function ReviewsPage(): React.ReactElement {
         if (result.success) {
           setReviews(result.data);
         } else {
-          showToast(result.error || 'Failed to load reviews', 'error');
+          showToast(result.error || tx('manage.failedToLoadReviews'), 'error');
         }
       } catch (err) {
-        showToast(`Error: ${err instanceof Error ? err.message : 'Unknown error'}`, 'error');
+        showToast(
+          tx('orders.error', err instanceof Error ? err.message : 'Unknown error'),
+          'error'
+        );
       } finally {
         setLoading(false);
       }
@@ -187,12 +191,12 @@ function ReviewsPage(): React.ReactElement {
 
       if (result.success) {
         setReviews(result.data);
-        showToast('Reviews refreshed', 'success');
+        showToast(tx('manage.reviewsRefreshed'), 'success');
       } else {
-        showToast(result.error || 'Failed to refresh reviews', 'error');
+        showToast(result.error || tx('manage.failedToRefreshReviews'), 'error');
       }
     } catch (err) {
-      showToast(`Error: ${err instanceof Error ? err.message : 'Unknown error'}`, 'error');
+      showToast(tx('orders.error', err instanceof Error ? err.message : 'Unknown error'), 'error');
     } finally {
       setLoading(false);
     }
@@ -217,9 +221,11 @@ function ReviewsPage(): React.ReactElement {
           const result = await service
             .updateReview(reviewId, { status: newStatus })
             .catch((err: unknown) => {
-              throw new Error(`Error: ${err instanceof Error ? err.message : 'Unknown error'}`);
+              throw new Error(
+                tx('orders.error', err instanceof Error ? err.message : 'Unknown error')
+              );
             });
-          if (!result.success) throw new Error(result.error || 'Failed to update review');
+          if (!result.success) throw new Error(result.error || tx('manage.failedToUpdateReview'));
           updated = result.data;
         },
         onError: (msg) => showToast(msg, 'error'),
@@ -239,10 +245,10 @@ function ReviewsPage(): React.ReactElement {
           spam: 'marked as spam',
           trash: 'trashed',
         };
-        showToast(`Review ${statusLabels[newStatus]}`, 'success');
+        showToast(tx('manage.review', statusLabels[newStatus]), 'success');
       }
     } catch (err) {
-      showToast(`Error: ${err instanceof Error ? err.message : 'Unknown error'}`, 'error');
+      showToast(tx('orders.error', err instanceof Error ? err.message : 'Unknown error'), 'error');
     } finally {
       setActionLoading(null);
     }
@@ -253,7 +259,7 @@ function ReviewsPage(): React.ReactElement {
 
     const pendingReviews = reviews.filter((r) => r.status === 'hold');
     if (pendingReviews.length === 0) {
-      showToast('No pending reviews to approve', 'info');
+      showToast(tx('manage.noPendingReviewsToApprove'), 'info');
       return;
     }
 
@@ -272,7 +278,7 @@ function ReviewsPage(): React.ReactElement {
         storeId: currentStore.id,
         execute: async () => {
           const result = await service.batchUpdateReviews(updates);
-          if (!result.success) throw new Error(result.error || 'Failed to approve reviews');
+          if (!result.success) throw new Error(result.error || tx('manage.failedToApproveReviews'));
           failedIds = batchErrorIds(result.data, 'update');
         },
         onError: (msg) => showToast(msg, 'error'),
@@ -286,14 +292,14 @@ function ReviewsPage(): React.ReactElement {
         if (res.success) {
           showToast(
             failedIds.length
-              ? `${failedIds.length} от ${updates.length} неуспешни`
-              : `${updates.length} reviews approved`,
+              ? tx('manage.ofFailed', failedIds.length, updates.length)
+              : tx('manage.reviewsApproved', updates.length),
             failedIds.length ? 'error' : 'success'
           );
         }
       }
     } catch (err) {
-      showToast(`Error: ${err instanceof Error ? err.message : 'Unknown error'}`, 'error');
+      showToast(tx('orders.error', err instanceof Error ? err.message : 'Unknown error'), 'error');
     } finally {
       setLoading(false);
     }
@@ -316,10 +322,10 @@ function ReviewsPage(): React.ReactElement {
 
       if (res.queued || res.success) {
         setReviews((prev) => prev.filter((r) => r.id !== reviewId));
-        if (res.success) showToast('Review deleted permanently', 'success');
+        if (res.success) showToast(tx('manage.reviewDeletedPermanently'), 'success');
       }
     } catch (err) {
-      showToast(`Error: ${err instanceof Error ? err.message : 'Unknown error'}`, 'error');
+      showToast(tx('orders.error', err instanceof Error ? err.message : 'Unknown error'), 'error');
     } finally {
       setActionLoading(null);
       setDeleteConfirm({ isOpen: false, reviewId: null });
@@ -330,15 +336,15 @@ function ReviewsPage(): React.ReactElement {
     if (!currentStore) return;
 
     const columns = [
-      { key: 'id', label: 'Review ID' },
-      { key: 'product_name', label: 'Product' },
-      { key: 'reviewer', label: 'Reviewer' },
-      { key: 'reviewer_email', label: 'Email' },
-      { key: 'rating', label: 'Rating' },
-      { key: 'status', label: 'Status' },
-      { key: 'verified', label: 'Verified' },
-      { key: 'date_created', label: 'Date' },
-      { key: 'review', label: 'Review Text' },
+      { key: 'id', label: tx('manage.reviewId') },
+      { key: 'product_name', label: tx('orders.product') },
+      { key: 'reviewer', label: tx('manage.reviewer') },
+      { key: 'reviewer_email', label: tx('orders.email') },
+      { key: 'rating', label: tx('manage.rating') },
+      { key: 'status', label: tx('orders.status') },
+      { key: 'verified', label: tx('manage.verified') },
+      { key: 'date_created', label: tx('orders.date') },
+      { key: 'review', label: tx('manage.reviewText') },
     ];
 
     const filename = `reviews-${currentStore.name}-${new Date().toISOString().split('T')[0]}.csv`;
@@ -356,16 +362,16 @@ function ReviewsPage(): React.ReactElement {
     if (!currentStore) return;
 
     const columns = [
-      { key: 'product_name', label: 'Product' },
-      { key: 'reviewer', label: 'Reviewer' },
-      { key: 'rating', label: 'Rating' },
-      { key: 'status', label: 'Status' },
-      { key: 'date_created', label: 'Date' },
+      { key: 'product_name', label: tx('orders.product') },
+      { key: 'reviewer', label: tx('manage.reviewer') },
+      { key: 'rating', label: tx('manage.rating') },
+      { key: 'status', label: tx('orders.status') },
+      { key: 'date_created', label: tx('orders.date') },
     ];
 
     exportTableToPDF(filteredReviews, columns, {
-      title: `Reviews - ${currentStore.name}`,
-    }).catch(() => showToast('PDF export failed', 'error'));
+      title: tx('manage.reviews', currentStore.name),
+    }).catch(() => showToast(tx('orders.pdfExportFailed'), 'error'));
   };
 
   const handlePageChange = (page: number): void => {
@@ -425,7 +431,12 @@ function ReviewsPage(): React.ReactElement {
   };
 
   if (!currentStore) {
-    return <EmptyState title="No store selected" message="Please select a store to view reviews" />;
+    return (
+      <EmptyState
+        title={tx('orders.noStoreSelected')}
+        message={tx('manage.pleaseSelectAStoreTo3')}
+      />
+    );
   }
 
   return (
@@ -433,15 +444,23 @@ function ReviewsPage(): React.ReactElement {
       <LoadingIndicator loadingState={loadingState} />
       <ToastContainer toasts={toasts} removeToast={removeToast} />
 
-      <PageHeader title="Reviews" subtitle="Manage product reviews and ratings" />
+      <PageHeader
+        title={tx('common.reviews')}
+        subtitle={tx('manage.manageProductReviewsAndRatings')}
+      />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-        <StatCard label="Total Reviews" value={stats.total} icon={MessageSquare} />
-        <StatCard label="Approved" value={stats.approved} color="green" icon={CheckCircle} />
-        <StatCard label="Pending" value={stats.pending} color="yellow" icon={Clock} />
+        <StatCard label={tx('manage.totalReviews')} value={stats.total} icon={MessageSquare} />
         <StatCard
-          label="Avg Rating"
+          label={tx('status.approved')}
+          value={stats.approved}
+          color="green"
+          icon={CheckCircle}
+        />
+        <StatCard label={tx('status.pending')} value={stats.pending} color="yellow" icon={Clock} />
+        <StatCard
+          label={tx('manage.avgRating')}
           value={stats.averageRating > 0 ? `${stats.averageRating} / 5` : '-'}
           color="blue"
           icon={Star}
@@ -449,10 +468,20 @@ function ReviewsPage(): React.ReactElement {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <StatCard label="Verified" value={stats.verified} color="purple" icon={Shield} />
-        <StatCard label="5 Stars" value={stats.fiveStar} color="green" icon={ThumbsUp} />
-        <StatCard label="1 Star" value={stats.oneStar} color="red" icon={ThumbsDown} />
-        <StatCard label="Spam" value={stats.spam} color="red" icon={AlertTriangle} />
+        <StatCard
+          label={tx('manage.verified')}
+          value={stats.verified}
+          color="purple"
+          icon={Shield}
+        />
+        <StatCard
+          label={tx('manage.5Stars')}
+          value={stats.fiveStar}
+          color="green"
+          icon={ThumbsUp}
+        />
+        <StatCard label={tx('manage.1Star')} value={stats.oneStar} color="red" icon={ThumbsDown} />
+        <StatCard label={tx('status.spam')} value={stats.spam} color="red" icon={AlertTriangle} />
       </div>
 
       {/* Search and Actions */}
@@ -462,7 +491,7 @@ function ReviewsPage(): React.ReactElement {
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
               type="text"
-              placeholder="Search by reviewer, email, product, or content..."
+              placeholder={tx('manage.searchByReviewerEmailProduct')}
               value={searchTerm}
               onChange={(e: ChangeEvent<HTMLInputElement>) => {
                 const value = e.target.value;
@@ -481,42 +510,42 @@ function ReviewsPage(): React.ReactElement {
             onChange={(e) => setFilterStatus(e.target.value as FilterStatus)}
             className="input"
           >
-            <option value="all">All Statuses</option>
-            <option value="approved">Approved</option>
-            <option value="hold">Pending</option>
-            <option value="spam">Spam</option>
-            <option value="trash">Trashed</option>
+            <option value="all">{tx('manage.allStatuses')}</option>
+            <option value="approved">{tx('status.approved')}</option>
+            <option value="hold">{tx('status.pending')}</option>
+            <option value="spam">{tx('status.spam')}</option>
+            <option value="trash">{tx('manage.trashed')}</option>
           </select>
           <select
             value={filterRating}
             onChange={(e) => setFilterRating(e.target.value as FilterRating)}
             className="input"
           >
-            <option value="all">All Ratings</option>
-            <option value="5">5 Stars</option>
-            <option value="4">4 Stars</option>
-            <option value="3">3 Stars</option>
-            <option value="2">2 Stars</option>
-            <option value="1">1 Star</option>
+            <option value="all">{tx('manage.allRatings')}</option>
+            <option value="5">{tx('manage.5Stars')}</option>
+            <option value="4">{tx('manage.4Stars')}</option>
+            <option value="3">{tx('manage.3Stars')}</option>
+            <option value="2">{tx('manage.2Stars')}</option>
+            <option value="1">{tx('manage.1Star')}</option>
           </select>
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortBy)}
             className="input"
           >
-            <option value="date">Newest First</option>
-            <option value="rating_high">Highest Rating</option>
-            <option value="rating_low">Lowest Rating</option>
+            <option value="date">{tx('manage.newestFirst')}</option>
+            <option value="rating_high">{tx('manage.highestRating')}</option>
+            <option value="rating_low">{tx('manage.lowestRating')}</option>
           </select>
           {stats.pending > 0 && (
             <button
               onClick={handleBulkApprove}
               disabled={loading}
               className="btn btn-primary"
-              title={`Approve all ${stats.pending} pending reviews`}
+              title={tx('manage.approveAllPendingReviews', stats.pending)}
             >
               <CheckCircle className="w-4 h-4" />
-              Approve All ({stats.pending})
+              {tx('manage.approveAll', stats.pending)}
             </button>
           )}
           <ExportMenu onExportCSV={handleExportCSV} onExportPDF={handleExportPDF} />
@@ -524,34 +553,35 @@ function ReviewsPage(): React.ReactElement {
             onClick={handleRefresh}
             disabled={loading}
             className="btn btn-secondary"
-            title="Refresh reviews"
+            title={tx('manage.refreshReviews')}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+            {tx('pos.refresh')}
           </button>
         </div>
 
         {/* Results Summary */}
         <div className="mt-3 text-sm text-gray-600 dark:text-gray-400">
-          Showing{' '}
+          {tx('orders.showing')}
           <span className="font-semibold text-gray-900 dark:text-white">
             {filteredReviews.length}
-          </span>{' '}
-          of <span className="font-semibold text-gray-900 dark:text-white">{reviews.length}</span>{' '}
-          reviews
+          </span>
+          {tx('orders.of')}
+          <span className="font-semibold text-gray-900 dark:text-white">{reviews.length}</span>
+          {tx('manage.reviews2')}
         </div>
       </div>
 
       {loading ? (
         <div className="text-center py-12">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          <p className="mt-4 text-gray-600 dark:text-gray-400">Loading reviews...</p>
+          <p className="mt-4 text-gray-600 dark:text-gray-400">{tx('manage.loadingReviews')}</p>
         </div>
       ) : (
         <div className="space-y-4">
           {paginatedReviews.length === 0 ? (
             <div className="card p-8 text-center text-gray-500 dark:text-gray-400">
-              No reviews found
+              {tx('manage.noReviewsFound')}
             </div>
           ) : (
             paginatedReviews.map((review) => {
@@ -575,7 +605,7 @@ function ReviewsPage(): React.ReactElement {
                           {review.verified && (
                             <span className="flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 rounded-full">
                               <Shield className="w-3 h-3" />
-                              Verified
+                              {tx('manage.verified')}
                             </span>
                           )}
                           {getStatusBadge(review.status)}
@@ -632,7 +662,7 @@ function ReviewsPage(): React.ReactElement {
                               className="btn btn-sm btn-primary"
                             >
                               <CheckCircle className="w-4 h-4" />
-                              Approve
+                              {tx('manage.approve')}
                             </button>
                           )}
                           {review.status !== 'hold' && review.status !== 'approved' && (
@@ -642,7 +672,7 @@ function ReviewsPage(): React.ReactElement {
                               className="btn btn-sm btn-secondary"
                             >
                               <Clock className="w-4 h-4" />
-                              Set Pending
+                              {tx('manage.setPending')}
                             </button>
                           )}
                           {review.status === 'approved' && (
@@ -652,7 +682,7 @@ function ReviewsPage(): React.ReactElement {
                               className="btn btn-sm btn-secondary"
                             >
                               <Clock className="w-4 h-4" />
-                              Unapprove
+                              {tx('manage.unapprove')}
                             </button>
                           )}
                           {review.status !== 'spam' && (
@@ -662,7 +692,7 @@ function ReviewsPage(): React.ReactElement {
                               className="btn btn-sm btn-secondary"
                             >
                               <AlertTriangle className="w-4 h-4" />
-                              Mark Spam
+                              {tx('manage.markSpam')}
                             </button>
                           )}
                           <button
@@ -676,7 +706,7 @@ function ReviewsPage(): React.ReactElement {
                             className="btn btn-sm btn-danger"
                           >
                             <Trash2 className="w-4 h-4" />
-                            Delete
+                            {tx('orders.delete')}
                           </button>
                           {review.product_permalink && (
                             <a
@@ -686,7 +716,7 @@ function ReviewsPage(): React.ReactElement {
                               className="btn btn-sm btn-secondary"
                             >
                               <Eye className="w-4 h-4" />
-                              View Product
+                              {tx('manage.viewProduct')}
                             </a>
                           )}
                         </div>
@@ -694,27 +724,35 @@ function ReviewsPage(): React.ReactElement {
                         {/* Review Details */}
                         <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                           <div>
-                            <span className="text-gray-500 dark:text-gray-400">Review ID:</span>
+                            <span className="text-gray-500 dark:text-gray-400">
+                              {tx('manage.reviewId2')}
+                            </span>
                             <span className="ml-2 font-medium text-gray-900 dark:text-white">
                               #{review.id}
                             </span>
                           </div>
                           <div>
-                            <span className="text-gray-500 dark:text-gray-400">Product ID:</span>
+                            <span className="text-gray-500 dark:text-gray-400">
+                              {tx('manage.productId')}
+                            </span>
                             <span className="ml-2 font-medium text-gray-900 dark:text-white">
                               #{review.product_id}
                             </span>
                           </div>
                           <div>
-                            <span className="text-gray-500 dark:text-gray-400">Rating:</span>
+                            <span className="text-gray-500 dark:text-gray-400">
+                              {tx('manage.rating2')}
+                            </span>
                             <span className="ml-2 font-medium text-gray-900 dark:text-white">
                               {review.rating}/5
                             </span>
                           </div>
                           <div>
-                            <span className="text-gray-500 dark:text-gray-400">Verified:</span>
+                            <span className="text-gray-500 dark:text-gray-400">
+                              {tx('manage.verified2')}
+                            </span>
                             <span className="ml-2 font-medium text-gray-900 dark:text-white">
-                              {review.verified ? 'Yes' : 'No'}
+                              {review.verified ? tx('products.yes2') : tx('products.no2')}
                             </span>
                           </div>
                         </div>
@@ -743,10 +781,10 @@ function ReviewsPage(): React.ReactElement {
       {/* Delete Confirmation Dialog */}
       <ConfirmDialog
         isOpen={deleteConfirm.isOpen}
-        title="Delete Review"
-        message="Are you sure you want to permanently delete this review? This action cannot be undone."
+        title={tx('manage.deleteReview')}
+        message={tx('manage.areYouSureYouWant3')}
         variant="danger"
-        confirmLabel="Delete"
+        confirmLabel={tx('orders.delete')}
         onConfirm={() => {
           if (deleteConfirm.reviewId) {
             handleDeleteReview(deleteConfirm.reviewId);

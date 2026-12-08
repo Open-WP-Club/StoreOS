@@ -13,6 +13,7 @@ import TaxRatesTab from '../components/TaxRatesTab';
 import TaxClassesTab from '../components/TaxClassesTab';
 import { Globe, Percent, Tag } from 'lucide-react';
 import type { WooCommerceTaxRate, WooCommerceTaxClass, TaxRateUpdateData } from '../types';
+import { tx } from '../utils/i18n';
 
 export interface TaxRateFormData {
   country: string;
@@ -99,13 +100,13 @@ function TaxPage(): React.ReactElement {
     if (ratesResult.success) {
       setTaxRates(ratesResult.data);
     } else {
-      showToast(ratesResult.error || 'Failed to load tax rates', 'error');
+      showToast(ratesResult.error || tx('manage.failedToLoadTaxRates'), 'error');
     }
 
     if (classesResult.success) {
       setTaxClasses(classesResult.data);
     } else {
-      showToast(classesResult.error || 'Failed to load tax classes', 'error');
+      showToast(classesResult.error || tx('manage.failedToLoadTaxClasses'), 'error');
     }
 
     setLoading(false);
@@ -146,7 +147,7 @@ function TaxPage(): React.ReactElement {
 
   const handleSaveRate = async () => {
     if (!service || !rateForm.rate.trim()) {
-      showToast('Tax rate is required', 'error');
+      showToast(tx('manage.taxRateIsRequired'), 'error');
       return;
     }
     setSaving(true);
@@ -175,7 +176,10 @@ function TaxPage(): React.ReactElement {
     );
     if (res.queued || res.success) {
       if (res.success)
-        showToast(editingRateId ? 'Tax rate updated' : 'Tax rate created', 'success');
+        showToast(
+          editingRateId ? tx('manage.taxRateUpdated') : tx('manage.taxRateCreated'),
+          'success'
+        );
       else if (editingRateId) {
         setTaxRates((prev) => prev.map((r) => (r.id === editingRateId ? { ...r, ...data } : r)));
       }
@@ -190,7 +194,7 @@ function TaxPage(): React.ReactElement {
   // Class CRUD
   const handleCreateClass = async () => {
     if (!service || !newClassName.trim()) {
-      showToast('Class name is required', 'error');
+      showToast(tx('manage.classNameIsRequired'), 'error');
       return;
     }
     setSaving(true);
@@ -204,7 +208,7 @@ function TaxPage(): React.ReactElement {
     );
     if (res.queued || res.success) {
       if (res.success) {
-        showToast('Tax class created', 'success');
+        showToast(tx('manage.taxClassCreated'), 'success');
         await loadData();
       }
       setShowClassForm(false);
@@ -231,7 +235,7 @@ function TaxPage(): React.ReactElement {
       );
       queued = res.queued;
       if (res.queued) setTaxRates((prev) => prev.filter((r) => r.id !== id));
-      if (res.success) showToast('Tax rate deleted', 'success');
+      if (res.success) showToast(tx('manage.taxRateDeleted'), 'success');
     } else if (deleteConfirm.type === 'class' && slug) {
       const pendingId = taxClasses.find((c) => c.slug === slug && c._pending)?.id;
       const res = await mutateApi(
@@ -245,7 +249,7 @@ function TaxPage(): React.ReactElement {
       );
       queued = res.queued;
       if (res.queued) setTaxClasses((prev) => prev.filter((c) => c.slug !== slug));
-      if (res.success) showToast('Tax class deleted', 'success');
+      if (res.success) showToast(tx('manage.taxClassDeleted'), 'success');
     }
 
     setDeleteConfirm({ isOpen: false, type: 'rate', id: null, slug: null });
@@ -269,7 +273,7 @@ function TaxPage(): React.ReactElement {
   }, [taxRates, taxClasses]);
 
   if (!currentStore) {
-    return <div className="p-6 text-gray-500">Please configure a store first.</div>;
+    return <div className="p-6 text-gray-500">{tx('products.pleaseConfigureAStoreFirst')}</div>;
   }
 
   return (
@@ -277,16 +281,16 @@ function TaxPage(): React.ReactElement {
       <ToastContainer toasts={toasts} removeToast={removeToast} />
 
       <PageHeader
-        title="Tax Settings"
-        description="Manage tax rates and tax classes for your store"
+        title={tx('manage.taxSettings')}
+        description={tx('manage.manageTaxRatesAndTax')}
       />
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard label="Tax Rates" value={stats.totalRates} icon={Percent} />
-        <StatCard label="Tax Classes" value={stats.totalClasses} icon={Tag} />
-        <StatCard label="Countries" value={stats.uniqueCountries} icon={Globe} />
-        <StatCard label="Avg Rate" value={`${stats.avgRate}%`} icon={Percent} />
+        <StatCard label={tx('manage.taxRates')} value={stats.totalRates} icon={Percent} />
+        <StatCard label={tx('manage.taxClasses')} value={stats.totalClasses} icon={Tag} />
+        <StatCard label={tx('analytics.countries')} value={stats.uniqueCountries} icon={Globe} />
+        <StatCard label={tx('manage.avgRate')} value={`${stats.avgRate}%`} icon={Percent} />
       </div>
 
       {/* Tabs */}
@@ -295,18 +299,18 @@ function TaxPage(): React.ReactElement {
           onClick={() => setActiveTab('rates')}
           className={`tab ${activeTab === 'rates' ? 'tab-active' : ''}`}
         >
-          Tax Rates ({taxRates.length})
+          {tx('manage.taxRates2', taxRates.length)}
         </button>
         <button
           onClick={() => setActiveTab('classes')}
           className={`tab ${activeTab === 'classes' ? 'tab-active' : ''}`}
         >
-          Tax Classes ({taxClasses.length})
+          {tx('manage.taxClasses2', taxClasses.length)}
         </button>
       </div>
 
       {loading ? (
-        <LoadingIndicator message="Loading tax data..." />
+        <LoadingIndicator message={tx('manage.loadingTaxData')} />
       ) : activeTab === 'rates' ? (
         <TaxRatesTab
           taxRates={taxRates}
@@ -355,13 +359,15 @@ function TaxPage(): React.ReactElement {
       {/* Delete Confirmation */}
       <ConfirmDialog
         isOpen={deleteConfirm.isOpen}
-        title={deleteConfirm.type === 'rate' ? 'Delete Tax Rate' : 'Delete Tax Class'}
+        title={
+          deleteConfirm.type === 'rate' ? tx('manage.deleteTaxRate') : tx('manage.deleteTaxClass')
+        }
         message={
           deleteConfirm.type === 'rate'
-            ? 'Are you sure you want to delete this tax rate?'
-            : 'Are you sure you want to delete this tax class? Associated rates will need reassignment.'
+            ? tx('manage.areYouSureYouWant4')
+            : tx('manage.areYouSureYouWant5')
         }
-        confirmLabel="Delete"
+        confirmLabel={tx('orders.delete')}
         variant="danger"
         isLoading={deleting}
         onConfirm={handleDelete}

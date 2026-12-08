@@ -8,6 +8,7 @@ import { WEBHOOK_TOPICS, validateWebhookInput } from '../utils/webhookValidation
 import type WooCommerceService from '../services/woocommerce';
 import type { WooCommercePaymentGateway, WooCommerceWebhook } from '../services/woocommerce/admin';
 import type { ApiResponse } from '../types';
+import { tx } from '../utils/i18n';
 
 interface Props {
   service: WooCommerceService;
@@ -82,7 +83,7 @@ function IntegrationsManager({
       onChanged();
       return true;
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Request failed');
+      toast.error(e instanceof Error ? e.message : tx('manage.requestFailed'));
       return false;
     } finally {
       setBusy(false);
@@ -145,7 +146,9 @@ function IntegrationsManager({
   return (
     <div className="divide-y divide-gray-100 dark:divide-gray-700">
       <div className="px-5 py-3">
-        <p className="text-sm font-medium text-gray-900 dark:text-white mb-2">Payment gateways</p>
+        <p className="text-sm font-medium text-gray-900 dark:text-white mb-2">
+          {tx('manage.paymentGateways')}
+        </p>
         {gateways.map((g) => (
           <div key={g.id} className="flex items-center justify-between py-1">
             <span className="text-sm text-gray-600 dark:text-gray-400">{g.title}</span>
@@ -157,7 +160,7 @@ function IntegrationsManager({
               }
               className={`${btn} ${g.enabled ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300'}`}
             >
-              {g.enabled ? 'Enabled' : 'Disabled'}
+              {g.enabled ? tx('manage.enabled') : tx('status.disabled')}
             </button>
           </div>
         ))}
@@ -165,18 +168,23 @@ function IntegrationsManager({
 
       <div className="px-5 py-3">
         <div className="flex items-center justify-between mb-2">
-          <p className="text-sm font-medium text-gray-900 dark:text-white">Webhooks</p>
+          <p className="text-sm font-medium text-gray-900 dark:text-white">
+            {tx('manage.webhooks')}
+          </p>
           <button type="button" onClick={() => setShowForm(true)} className={`${btn} btn-primary`}>
-            <Plus className="w-3 h-3" /> New webhook
+            <Plus className="w-3 h-3" />
+            {tx('manage.newWebhook')}
           </button>
         </div>
-        {webhooks.length === 0 && <p className="text-sm text-gray-500 dark:text-gray-400">None</p>}
+        {webhooks.length === 0 && (
+          <p className="text-sm text-gray-500 dark:text-gray-400">{tx('products.none')}</p>
+        )}
         {webhooks.map((h) => (
           <div key={h.id} className="flex items-center justify-between gap-3 py-1">
             <div className="min-w-0">
               <p className="text-sm text-gray-900 dark:text-white truncate">{h.name}</p>
               <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                {h.topic} &rarr; {h.delivery_url}
+                {tx('manage.text3', h.topic, h.delivery_url)}
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -186,12 +194,12 @@ function IntegrationsManager({
                 onClick={() => void toggleHook(h)}
                 className={`${btn} ${h.status === 'active' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300'}`}
               >
-                {h.status === 'active' ? 'Active' : h.status}
+                {h.status === 'active' ? tx('status.active') : h.status}
               </button>
               <button
                 type="button"
                 disabled={busy}
-                aria-label={`Delete webhook ${h.name}`}
+                aria-label={tx('manage.deleteWebhook', h.name)}
                 onClick={() => setPending({ kind: 'webhook', hook: h })}
                 className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1"
               >
@@ -205,10 +213,12 @@ function IntegrationsManager({
       {showForm && (
         <Modal
           onClose={() => setShowForm(false)}
-          aria-label="New webhook"
+          aria-label={tx('manage.newWebhook2')}
           className="modal-panel p-6 w-full max-w-md space-y-3"
         >
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">New webhook</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+            {tx('manage.newWebhook2')}
+          </h3>
           {(
             [
               ['name', 'Name', 'text'],
@@ -239,7 +249,7 @@ function IntegrationsManager({
               htmlFor="wh-topic"
               className="block text-sm text-gray-700 dark:text-gray-300 mb-1"
             >
-              Topic
+              {tx('manage.topic')}
             </label>
             <select
               id="wh-topic"
@@ -256,7 +266,7 @@ function IntegrationsManager({
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setShowForm(false)} className="btn btn-secondary">
-              Cancel
+              {tx('pos.cancel')}
             </button>
             <button
               type="button"
@@ -264,7 +274,7 @@ function IntegrationsManager({
               onClick={() => void submit()}
               className="btn btn-primary"
             >
-              Create
+              {tx('products.create')}
             </button>
           </div>
         </Modal>
@@ -272,15 +282,19 @@ function IntegrationsManager({
 
       <ConfirmDialog
         isOpen={pending !== null}
-        title={pending?.kind === 'webhook' ? 'Delete webhook?' : 'Disable payment gateway?'}
+        title={
+          pending?.kind === 'webhook'
+            ? tx('manage.deleteWebhook2')
+            : tx('manage.disablePaymentGateway')
+        }
         message={
           pending?.kind === 'webhook'
-            ? `"${pending.hook.name}" will be permanently deleted from the store.`
+            ? tx('manage.willBePermanentlyDeletedFrom', pending.hook.name)
             : pending
-              ? `Customers will no longer be able to pay with ${pending.gw.title}.`
+              ? tx('manage.customersWillNoLongerBe', pending.gw.title)
               : ''
         }
-        confirmLabel={pending?.kind === 'webhook' ? 'Delete' : 'Disable'}
+        confirmLabel={pending?.kind === 'webhook' ? tx('orders.delete') : tx('manage.disable')}
         onConfirm={() => void confirm()}
         onCancel={() => setPending(null)}
         isLoading={busy}

@@ -5,6 +5,7 @@ import { X, Zap } from 'lucide-react';
 import type { CouponDiscountType, CouponUpdateData, Coupon } from '../types';
 import WooCommerceService from '../services/woocommerce';
 import { batchErrorIds } from '../utils/batchResult';
+import { tx } from '../utils/i18n';
 
 interface BulkGenerateCouponsModalProps {
   service: WooCommerceService;
@@ -295,12 +296,12 @@ function BulkGenerateCouponsModal({
         <div className="flex justify-between items-start mb-6">
           <div className="flex items-center gap-2">
             <Zap className="w-5 h-5 text-yellow-500" />
-            <h3 className="modal-title">Bulk Generate Coupons</h3>
+            <h3 className="modal-title">{tx('manage.bulkGenerateCoupons')}</h3>
           </div>
           <button
             onClick={onClose}
             disabled={generating}
-            aria-label="Close"
+            aria-label={tx('pos.close')}
             className="btn-icon disabled:opacity-50"
           >
             <X className="w-6 h-6" />
@@ -311,19 +312,23 @@ function BulkGenerateCouponsModal({
           <div className="space-y-4">
             <div className="p-4 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800">
               <p className="text-lg font-semibold text-green-800 dark:text-green-300">
-                Generation Complete
+                {tx('manage.generationComplete')}
               </p>
               <p className="text-sm text-green-700 dark:text-green-400 mt-1">
-                Successfully created: <strong>{result.success}</strong> coupons
+                {tx('manage.successfullyCreated')}
+                <strong>{result.success}</strong>
+                {tx('manage.coupons3')}
               </p>
               {result.failed > 0 && (
                 <p className="text-sm text-red-600 dark:text-red-400 mt-1">
-                  Failed: <strong>{result.failed}</strong> coupons
+                  {tx('manage.failed')}
+                  <strong>{result.failed}</strong>
+                  {tx('manage.coupons3')}
                 </p>
               )}
             </div>
             <button onClick={onClose} className="btn btn-primary w-full">
-              Close
+              {tx('pos.close')}
             </button>
           </div>
         ) : (
@@ -335,7 +340,7 @@ function BulkGenerateCouponsModal({
                   htmlFor="bulk-count"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Number of Coupons *
+                  {tx('manage.numberOfCoupons')}
                 </label>
                 <NumberInput
                   id="bulk-count"
@@ -352,7 +357,7 @@ function BulkGenerateCouponsModal({
                   htmlFor="bulk-prefix"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Code Prefix
+                  {tx('manage.codePrefix')}
                 </label>
                 <input
                   id="bulk-prefix"
@@ -360,14 +365,15 @@ function BulkGenerateCouponsModal({
                   value={formData.prefix}
                   onChange={(e) => updateFormData({ prefix: e.target.value.toUpperCase() })}
                   onBlur={() => handleFieldBlur('prefix')}
-                  placeholder="e.g., SUMMER"
+                  placeholder={tx('manage.eGSummer')}
                   className={`input w-full ${formErrors.prefix ? 'input-error' : ''}`}
                 />
                 {formErrors.prefix ? (
                   <p className="text-red-500 dark:text-red-400 text-sm mt-1">{formErrors.prefix}</p>
                 ) : (
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                    Codes will be: {formData.prefix ? `${formData.prefix}-` : ''}XXXXXX
+                    {tx('manage.codesWillBe')}
+                    {formData.prefix ? `${formData.prefix}-` : ''}XXXXXX
                   </p>
                 )}
               </div>
@@ -380,7 +386,7 @@ function BulkGenerateCouponsModal({
                   htmlFor="bulk-discount-type"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Discount Type
+                  {tx('manage.discountType')}
                 </label>
                 <select
                   id="bulk-discount-type"
@@ -392,9 +398,9 @@ function BulkGenerateCouponsModal({
                   }
                   className="input w-full"
                 >
-                  <option value="percent">Percentage discount</option>
-                  <option value="fixed_cart">Fixed cart discount</option>
-                  <option value="fixed_product">Fixed product discount</option>
+                  <option value="percent">{tx('manage.percentageDiscount')}</option>
+                  <option value="fixed_cart">{tx('manage.fixedCartDiscount')}</option>
+                  <option value="fixed_product">{tx('manage.fixedProductDiscount')}</option>
                 </select>
               </div>
               <div>
@@ -402,7 +408,7 @@ function BulkGenerateCouponsModal({
                   htmlFor="bulk-amount"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Amount *
+                  {tx('manage.amount')}
                 </label>
                 <input
                   id="bulk-amount"
@@ -426,14 +432,14 @@ function BulkGenerateCouponsModal({
                 htmlFor="bulk-description"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Description
+                {tx('products.description')}
               </label>
               <input
                 id="bulk-description"
                 type="text"
                 value={formData.description}
                 onChange={(e) => updateFormData({ description: e.target.value })}
-                placeholder="Internal description for these coupons"
+                placeholder={tx('manage.internalDescriptionForTheseCoupons')}
                 className="input w-full"
               />
             </div>
@@ -444,7 +450,7 @@ function BulkGenerateCouponsModal({
                 htmlFor="bulk-date-expires"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Expiry Date
+                {tx('manage.expiryDate')}
               </label>
               <input
                 id="bulk-date-expires"
@@ -468,7 +474,7 @@ function BulkGenerateCouponsModal({
                   htmlFor="bulk-usage-limit"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Usage Limit (Total)
+                  {tx('manage.usageLimitTotal')}
                 </label>
                 <input
                   id="bulk-usage-limit"
@@ -476,7 +482,7 @@ function BulkGenerateCouponsModal({
                   value={formData.usage_limit}
                   onChange={(e) => updateFormData({ usage_limit: e.target.value })}
                   onBlur={() => handleFieldBlur('usage_limit')}
-                  placeholder="Unlimited"
+                  placeholder={tx('manage.unlimited')}
                   className={`input w-full ${formErrors.usage_limit ? 'input-error' : ''}`}
                 />
                 {formErrors.usage_limit && (
@@ -490,7 +496,7 @@ function BulkGenerateCouponsModal({
                   htmlFor="bulk-usage-limit-per-user"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Usage Limit (Per User)
+                  {tx('manage.usageLimitPerUser')}
                 </label>
                 <input
                   id="bulk-usage-limit-per-user"
@@ -498,7 +504,7 @@ function BulkGenerateCouponsModal({
                   value={formData.usage_limit_per_user}
                   onChange={(e) => updateFormData({ usage_limit_per_user: e.target.value })}
                   onBlur={() => handleFieldBlur('usage_limit_per_user')}
-                  placeholder="Unlimited"
+                  placeholder={tx('manage.unlimited')}
                   className={`input w-full ${formErrors.usage_limit_per_user ? 'input-error' : ''}`}
                 />
                 {formErrors.usage_limit_per_user && (
@@ -516,7 +522,7 @@ function BulkGenerateCouponsModal({
                   htmlFor="bulk-minimum-amount"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Minimum Spend
+                  {tx('manage.minimumSpend')}
                 </label>
                 <input
                   id="bulk-minimum-amount"
@@ -525,7 +531,7 @@ function BulkGenerateCouponsModal({
                   value={formData.minimum_amount}
                   onChange={(e) => updateFormData({ minimum_amount: e.target.value })}
                   onBlur={() => handleFieldBlur('minimum_amount')}
-                  placeholder="No minimum"
+                  placeholder={tx('manage.noMinimum')}
                   className={`input w-full ${formErrors.minimum_amount ? 'input-error' : ''}`}
                 />
                 {formErrors.minimum_amount && (
@@ -539,7 +545,7 @@ function BulkGenerateCouponsModal({
                   htmlFor="bulk-maximum-amount"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Maximum Spend
+                  {tx('manage.maximumSpend')}
                 </label>
                 <input
                   id="bulk-maximum-amount"
@@ -548,7 +554,7 @@ function BulkGenerateCouponsModal({
                   value={formData.maximum_amount}
                   onChange={(e) => updateFormData({ maximum_amount: e.target.value })}
                   onBlur={() => handleFieldBlur('maximum_amount')}
-                  placeholder="No maximum"
+                  placeholder={tx('manage.noMaximum')}
                   className={`input w-full ${formErrors.maximum_amount ? 'input-error' : ''}`}
                 />
                 {formErrors.maximum_amount && (
@@ -569,7 +575,7 @@ function BulkGenerateCouponsModal({
                   className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                 />
                 <span className="text-sm text-gray-700 dark:text-gray-300">
-                  Individual use only
+                  {tx('manage.individualUseOnly')}
                 </span>
               </label>
               <label className="flex items-center gap-2">
@@ -580,7 +586,7 @@ function BulkGenerateCouponsModal({
                   className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                 />
                 <span className="text-sm text-gray-700 dark:text-gray-300">
-                  Allow free shipping
+                  {tx('manage.allowFreeShipping')}
                 </span>
               </label>
               <label className="flex items-center gap-2">
@@ -590,7 +596,9 @@ function BulkGenerateCouponsModal({
                   onChange={(e) => updateFormData({ exclude_sale_items: e.target.checked })}
                   className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                 />
-                <span className="text-sm text-gray-700 dark:text-gray-300">Exclude sale items</span>
+                <span className="text-sm text-gray-700 dark:text-gray-300">
+                  {tx('manage.excludeSaleItems')}
+                </span>
               </label>
             </div>
 
@@ -598,7 +606,7 @@ function BulkGenerateCouponsModal({
             {generating && (
               <div className="space-y-2">
                 <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400">
-                  <span>Generating coupons...</span>
+                  <span>{tx('manage.generatingCoupons')}</span>
                   <span>{progress}%</span>
                 </div>
                 <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
@@ -613,7 +621,7 @@ function BulkGenerateCouponsModal({
             {/* Actions */}
             <div className="modal-footer">
               <button onClick={onClose} disabled={generating} className="btn btn-secondary">
-                Cancel
+                {tx('pos.cancel')}
               </button>
               <button
                 onClick={handleGenerate}
@@ -621,7 +629,9 @@ function BulkGenerateCouponsModal({
                 className="btn btn-primary"
               >
                 <Zap className="w-4 h-4" />
-                {generating ? 'Generating...' : `Generate ${formData.count} Coupons`}
+                {generating
+                  ? tx('manage.generating')
+                  : tx('manage.generateCoupons', formData.count)}
               </button>
             </div>
           </div>

@@ -4,6 +4,7 @@ import PendingBadge from './PendingBadge';
 import { RefreshCw, Plus, Edit, Trash2, Save, X, Receipt } from 'lucide-react';
 import type { WooCommerceTaxRate, WooCommerceTaxClass } from '../types';
 import type { TaxRateFormData } from '../pages/TaxPage';
+import { tx } from '../utils/i18n';
 
 interface TaxRatesTabProps {
   taxRates: WooCommerceTaxRate[];
@@ -52,7 +53,7 @@ function TaxRatesTab({
           onChange={(e) => onFilterClassChange(e.target.value)}
           className="input"
         >
-          <option value="all">All Classes</option>
+          <option value="all">{tx('manage.allClasses')}</option>
           {taxClasses.map((tc) => (
             <option key={tc.slug} value={tc.slug}>
               {tc.name}
@@ -61,11 +62,11 @@ function TaxRatesTab({
         </select>
         <button onClick={loadData} disabled={loading} className="btn btn-secondary">
           <RefreshCw className="w-4 h-4" />
-          Refresh
+          {tx('pos.refresh')}
         </button>
         <button onClick={onCreateRate} className="btn btn-primary">
           <Plus className="w-4 h-4" />
-          Add Tax Rate
+          {tx('manage.addTaxRate')}
         </button>
       </div>
 
@@ -73,7 +74,7 @@ function TaxRatesTab({
       {showRateForm && (
         <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 space-y-4">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-            {editingRateId ? 'Edit Tax Rate' : 'New Tax Rate'}
+            {editingRateId ? tx('manage.editTaxRate') : tx('manage.newTaxRate')}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
@@ -81,7 +82,7 @@ function TaxRatesTab({
                 htmlFor="tax-country"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Country Code
+                {tx('manage.countryCode')}
               </label>
               <input
                 id="tax-country"
@@ -91,7 +92,7 @@ function TaxRatesTab({
                   onRateFormChange({ ...rateForm, country: e.target.value.toUpperCase() })
                 }
                 className="input w-full"
-                placeholder="e.g., BG, US, DE"
+                placeholder={tx('manage.eGBgUsDe')}
                 maxLength={2}
               />
             </div>
@@ -100,7 +101,7 @@ function TaxRatesTab({
                 htmlFor="tax-state"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                State Code
+                {tx('manage.stateCode')}
               </label>
               <input
                 id="tax-state"
@@ -108,7 +109,7 @@ function TaxRatesTab({
                 value={rateForm.state}
                 onChange={(e) => onRateFormChange({ ...rateForm, state: e.target.value })}
                 className="input w-full"
-                placeholder="* for all"
+                placeholder={tx('manage.forAll')}
               />
             </div>
             <div>
@@ -116,7 +117,7 @@ function TaxRatesTab({
                 htmlFor="tax-rate"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Rate (%) *
+                {tx('manage.rate2')}
               </label>
               <input
                 id="tax-rate"
@@ -132,7 +133,7 @@ function TaxRatesTab({
                 htmlFor="tax-name"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Tax Name
+                {tx('manage.taxName')}
               </label>
               <input
                 id="tax-name"
@@ -140,7 +141,7 @@ function TaxRatesTab({
                 value={rateForm.name}
                 onChange={(e) => onRateFormChange({ ...rateForm, name: e.target.value })}
                 className="input w-full"
-                placeholder="e.g., VAT, GST"
+                placeholder={tx('manage.eGVatGst')}
               />
             </div>
             <div>
@@ -148,7 +149,7 @@ function TaxRatesTab({
                 htmlFor="tax-postcode"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Postcode
+                {tx('manage.postcode')}
               </label>
               <input
                 id="tax-postcode"
@@ -156,7 +157,7 @@ function TaxRatesTab({
                 value={rateForm.postcode}
                 onChange={(e) => onRateFormChange({ ...rateForm, postcode: e.target.value })}
                 className="input w-full"
-                placeholder="* for all"
+                placeholder={tx('manage.forAll')}
               />
             </div>
             <div>
@@ -164,7 +165,7 @@ function TaxRatesTab({
                 htmlFor="tax-city"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                City
+                {tx('products.city')}
               </label>
               <input
                 id="tax-city"
@@ -172,7 +173,7 @@ function TaxRatesTab({
                 value={rateForm.city}
                 onChange={(e) => onRateFormChange({ ...rateForm, city: e.target.value })}
                 className="input w-full"
-                placeholder="* for all"
+                placeholder={tx('manage.forAll')}
               />
             </div>
             <div>
@@ -180,7 +181,7 @@ function TaxRatesTab({
                 htmlFor="tax-class"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Tax Class
+                {tx('products.taxClass')}
               </label>
               <select
                 id="tax-class"
@@ -200,7 +201,7 @@ function TaxRatesTab({
                 htmlFor="tax-priority"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Priority
+                {tx('manage.priority')}
               </label>
               <input
                 id="tax-priority"
@@ -227,7 +228,7 @@ function TaxRatesTab({
                   onChange={(e) => onRateFormChange({ ...rateForm, compound: e.target.checked })}
                   className="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500"
                 />
-                Compound
+                {tx('manage.compound')}
               </label>
               <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
                 <input
@@ -236,18 +237,22 @@ function TaxRatesTab({
                   onChange={(e) => onRateFormChange({ ...rateForm, shipping: e.target.checked })}
                   className="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500"
                 />
-                Apply to shipping
+                {tx('manage.applyToShipping')}
               </label>
             </div>
           </div>
           <div className="flex items-center gap-3 pt-2">
             <button onClick={onSaveRate} disabled={saving} className="btn btn-primary">
               <Save className="w-4 h-4" />
-              {saving ? 'Saving...' : editingRateId ? 'Update' : 'Create'}
+              {saving
+                ? tx('products.saving')
+                : editingRateId
+                  ? tx('products.update')
+                  : tx('products.create')}
             </button>
             <button onClick={onCancelRateForm} className="btn btn-secondary">
               <X className="w-4 h-4" />
-              Cancel
+              {tx('pos.cancel')}
             </button>
           </div>
         </div>
@@ -257,8 +262,8 @@ function TaxRatesTab({
       {filteredRates.length === 0 ? (
         <EmptyState
           icon={Receipt}
-          title="No tax rates found"
-          description="Create tax rates for your store's jurisdictions."
+          title={tx('manage.noTaxRatesFound')}
+          description={tx('manage.createTaxRatesForYour')}
           actionLabel="Add Tax Rate"
           onAction={onCreateRate}
         />
@@ -271,49 +276,49 @@ function TaxRatesTab({
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
                 >
-                  Country
+                  {tx('analytics.country')}
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
                 >
-                  State
+                  {tx('manage.state')}
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
                 >
-                  Rate
+                  {tx('manage.rate3')}
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
                 >
-                  Name
+                  {tx('products.name2')}
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
                 >
-                  Class
+                  {tx('manage.class')}
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
                 >
-                  Priority
+                  {tx('manage.priority')}
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
                 >
-                  Options
+                  {tx('manage.options')}
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
                 >
-                  Actions
+                  {tx('orders.actions')}
                 </th>
               </tr>
             </thead>
@@ -348,12 +353,12 @@ function TaxRatesTab({
                     <div className="flex items-center gap-2">
                       {rate.compound && (
                         <span className="text-xs bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 px-1.5 py-0.5 rounded">
-                          Compound
+                          {tx('manage.compound')}
                         </span>
                       )}
                       {rate.shipping && (
                         <span className="text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 px-1.5 py-0.5 rounded">
-                          Shipping
+                          {tx('orders.shipping')}
                         </span>
                       )}
                     </div>

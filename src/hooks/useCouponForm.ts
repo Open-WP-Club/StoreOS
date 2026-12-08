@@ -3,6 +3,7 @@ import WooCommerceService from '../services/woocommerce';
 import { useOfflineMutation } from './useOfflineMutation';
 import type { Coupon, CouponDiscountType, CouponUpdateData, WooCommerceStore } from '../types';
 import type { UseToastReturn } from './useToast';
+import { tx } from '../utils/i18n';
 
 // ============================================
 // Types
@@ -258,7 +259,7 @@ export function useCouponForm({
     const errors = validateCouponForm(formData);
     setFormErrors(errors);
     if (Object.keys(errors).length > 0) {
-      toast.showToast('Please fix the validation errors before saving', 'error');
+      toast.showToast(tx('manage.pleaseFixTheValidationErrors'), 'error');
       return;
     }
 
@@ -311,13 +312,15 @@ export function useCouponForm({
             storeName: currentStore.name,
           });
           toast.showToast(
-            isEdit ? 'Coupon updated successfully' : 'Coupon created successfully',
+            isEdit
+              ? tx('manage.couponUpdatedSuccessfully')
+              : tx('manage.couponCreatedSuccessfully'),
             'success'
           );
           reset();
           onClose();
         },
-        onError: (error) => toast.showToast(`Failed to save coupon: ${error}`, 'error'),
+        onError: (error) => toast.showToast(tx('manage.failedToSaveCoupon', error), 'error'),
       });
     } finally {
       setSaving(false);

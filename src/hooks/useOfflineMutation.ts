@@ -6,6 +6,7 @@ import { CLIENT_ID_META, CLIENT_ID_TYPES } from '../utils/offlineCreates';
 import { captureBase } from '../utils/offlineConflicts';
 import { interceptBatch, mutatePlaceholder } from '../utils/offlinePlaceholders';
 import type { PendingOperationType } from '../types';
+import { tx } from '../utils/i18n';
 
 interface MutationOptions<T> {
   /** Operation type for offline queue */
@@ -77,7 +78,7 @@ export function useOfflineMutation() {
         const base = captureBase(operationType, data, storeId, current);
         if (base) addPendingOperation(operationType, data, storeId, base);
         else addPendingOperation(operationType, data, storeId);
-        showToast('You are offline. This change will sync when you reconnect.', 'warning');
+        showToast(tx('manage.youAreOfflineThisChange'), 'warning');
         return { queued: true, success: false };
       }
 

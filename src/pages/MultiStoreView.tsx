@@ -10,6 +10,7 @@ import ToastContainer from '../components/ToastContainer';
 import { compareStores } from '../utils/storeComparison';
 import { formatPrice } from '../utils/currency';
 import type { Store, Order, Product, OrderStatus } from '../types';
+import { tx } from '../utils/i18n';
 
 interface StoreMetrics {
   totalOrders: number;
@@ -53,7 +54,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
 
   const loadAllStoresData = useCallback(async (): Promise<void> => {
     if (stores.length === 0) {
-      setError('No stores configured');
+      setError(tx('manage.noStoresConfigured'));
       setLoading(false);
       return;
     }
@@ -171,7 +172,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
       setAllOrders(combinedOrders);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';
-      setError(`Error loading stores data: ${errorMessage}`);
+      setError(tx('manage.errorLoadingStoresData', errorMessage));
     } finally {
       setLoading(false);
     }
@@ -244,12 +245,12 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
           return result.data;
         },
         onSuccess: applyLocal,
-        onError: (msg) => showToast(`Failed to update order status: ${msg}`, 'error'),
+        onError: (msg) => showToast(tx('manage.failedToUpdateOrderStatus', msg), 'error'),
       });
       if (res.queued) applyLocal();
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';
-      showToast(`Failed to update order status: ${errorMessage}`, 'error');
+      showToast(tx('manage.failedToUpdateOrderStatus', errorMessage), 'error');
     }
   };
 
@@ -275,10 +276,10 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
       <div className="text-center py-12">
         <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 dark:border-blue-400"></div>
         <p className="mt-4 text-gray-600 dark:text-gray-300 font-medium">
-          Loading data from all stores...
+          {tx('manage.loadingDataFromAllStores')}
         </p>
         <p className="mt-2 text-gray-500 dark:text-gray-400 text-sm max-w-md mx-auto">
-          Fetching orders, products, and inventory from {stores.length} store
+          {tx('manage.fetchingOrdersProductsAndInventory', stores.length)}
           {stores.length !== 1 ? 's' : ''}
         </p>
       </div>
@@ -296,9 +297,9 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
   if (stores.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-gray-600 dark:text-gray-400 mb-4">No stores configured</p>
+        <p className="text-gray-600 dark:text-gray-400 mb-4">{tx('manage.noStoresConfigured')}</p>
         <Link to="/setup" className="btn btn-primary">
-          Add Store
+          {tx('common.addStore')}
         </Link>
       </div>
     );
@@ -332,9 +333,12 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
     <div>
       {/* Header */}
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Multi-Store Dashboard</h2>
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+          {tx('manage.multiStoreDashboard')}
+        </h2>
         <p className="text-gray-600 dark:text-gray-400 mt-1">
-          Unified view across {stores.length} store{stores.length !== 1 ? 's' : ''}
+          {tx('manage.unifiedViewAcrossStore', stores.length)}
+          {stores.length !== 1 ? 's' : ''}
         </p>
       </div>
 
@@ -347,8 +351,12 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
               {metrics.totalOrders}
             </span>
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Total Orders</h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Across all stores</p>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+            {tx('orders.totalOrders')}
+          </h3>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            {tx('manage.acrossAllStores')}
+          </p>
         </div>
 
         <div className="card p-6">
@@ -358,8 +366,12 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
               {metrics.pendingOrders}
             </span>
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Pending Orders</h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Needs attention</p>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+            {tx('common.pendingOrders')}
+          </h3>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            {tx('manage.needsAttention')}
+          </p>
         </div>
 
         <div className="card p-6">
@@ -369,8 +381,12 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
               {metrics.totalProducts}
             </span>
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Total Products</h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Combined catalog</p>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+            {tx('products.totalProducts')}
+          </h3>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            {tx('manage.combinedCatalog')}
+          </p>
         </div>
 
         <div className="card p-6">
@@ -380,24 +396,30 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
               {metrics.lowStock}
             </span>
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Low Stock Items</h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Across all stores</p>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+            {tx('analytics.lowStockItems')}
+          </h3>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            {tx('manage.acrossAllStores')}
+          </p>
         </div>
       </div>
 
       {/* Store Comparison */}
       <div className="card mb-8 p-4">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Store Comparison</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+            {tx('manage.storeComparison')}
+          </h3>
           <select
             value={periodDays}
             onChange={(e) => setPeriodDays(Number(e.target.value))}
-            aria-label="Comparison period"
+            aria-label={tx('manage.comparisonPeriod')}
             className="input py-1"
           >
             {[7, 30, 90, 365].map((d) => (
               <option key={d} value={d}>
-                Last {d} days
+                {tx('manage.lastDays', d)}
               </option>
             ))}
           </select>
@@ -406,19 +428,19 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
           <thead className="text-gray-500 dark:text-gray-400">
             <tr>
               <th scope="col" className="py-1">
-                Store
+                {tx('common.store')}
               </th>
               <th scope="col" className="py-1 text-right">
-                Revenue
+                {tx('analytics.revenue')}
               </th>
               <th scope="col" className="py-1 text-right">
-                Orders
+                {tx('pos.orders2')}
               </th>
               <th scope="col" className="py-1 text-right">
-                AOV
+                {tx('manage.aov')}
               </th>
               <th scope="col" className="py-1 text-right">
-                Low stock
+                {tx('manage.lowStock')}
               </th>
             </tr>
           </thead>
@@ -428,7 +450,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
                 <td className="py-1">{r.name}</td>
                 {r.error ? (
                   <td colSpan={4} className="py-1 text-right text-red-600 dark:text-red-400">
-                    Failed to load: {r.error}
+                    {tx('manage.failedToLoad', r.error)}
                   </td>
                 ) : (
                   <>
@@ -445,7 +467,10 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
                 key={t.currency}
                 className="border-t-2 border-gray-300 dark:border-gray-600 font-semibold"
               >
-                <td className="py-1">Combined{t.currency ? ` (${t.currency})` : ''}</td>
+                <td className="py-1">
+                  {tx('manage.combined')}
+                  {t.currency ? ` (${t.currency})` : ''}
+                </td>
                 <td className="py-1 text-right">{formatPrice(t.revenue, t.symbol)}</td>
                 <td className="py-1 text-right">{t.orders}</td>
                 <td className="py-1 text-right">{formatPrice(t.aov, t.symbol)}</td>
@@ -455,13 +480,15 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
           </tbody>
         </table>
         <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-          Refunded, failed and cancelled orders are excluded from revenue and AOV.
+          {tx('manage.refundedFailedAndCancelledOrders')}
         </p>
       </div>
 
       {/* Store Cards */}
       <div className="mb-8">
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Store Overview</h3>
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          {tx('manage.storeOverview')}
+        </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {storeData.map((data) => (
             <div key={data.store.id} className="card p-4">
@@ -470,36 +497,38 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
                 <button
                   onClick={() => switchToStore(data.store.id)}
                   className="btn-link text-xs"
-                  title="Switch to this store"
+                  title={tx('manage.switchToThisStore')}
                 >
-                  Switch →
+                  {tx('manage.switch')}
                 </button>
               </div>
 
               {data.error ? (
-                <p className="text-sm text-red-600 dark:text-red-400">Error: {data.error}</p>
+                <p className="text-sm text-red-600 dark:text-red-400">
+                  {tx('orders.error', data.error)}
+                </p>
               ) : (
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <p className="text-gray-500 dark:text-gray-400">Orders</p>
+                    <p className="text-gray-500 dark:text-gray-400">{tx('pos.orders2')}</p>
                     <p className="font-semibold text-gray-900 dark:text-white">
                       {data.metrics.totalOrders}
                     </p>
                   </div>
                   <div>
-                    <p className="text-gray-500 dark:text-gray-400">Pending</p>
+                    <p className="text-gray-500 dark:text-gray-400">{tx('status.pending')}</p>
                     <p className="font-semibold text-yellow-600 dark:text-yellow-400">
                       {data.metrics.pendingOrders}
                     </p>
                   </div>
                   <div>
-                    <p className="text-gray-500 dark:text-gray-400">Products</p>
+                    <p className="text-gray-500 dark:text-gray-400">{tx('common.products')}</p>
                     <p className="font-semibold text-gray-900 dark:text-white">
                       {data.metrics.totalProducts}
                     </p>
                   </div>
                   <div>
-                    <p className="text-gray-500 dark:text-gray-400">Low Stock</p>
+                    <p className="text-gray-500 dark:text-gray-400">{tx('products.lowStock')}</p>
                     <p className="font-semibold text-red-600 dark:text-red-400">
                       {data.metrics.lowStock}
                     </p>
@@ -515,9 +544,11 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
       <div className="card">
         <div className="p-6 border-b border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">All Orders</h3>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+              {tx('manage.allOrders')}
+            </h3>
             <button onClick={loadAllStoresData} className="btn btn-secondary">
-              Refresh All
+              {tx('manage.refreshAll')}
             </button>
           </div>
 
@@ -527,7 +558,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
             <div className="flex-1">
               <input
                 type="text"
-                placeholder="Search by order ID, customer, email, or store..."
+                placeholder={tx('manage.searchByOrderIdCustomer')}
                 value={searchTerm}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchTerm(e.target.value)}
                 className="input w-full"
@@ -562,43 +593,43 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                 >
-                  Order ID
+                  {tx('orders.orderId')}
                 </th>
                 <th
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                 >
-                  Store
+                  {tx('common.store')}
                 </th>
                 <th
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                 >
-                  Customer
+                  {tx('orders.customer')}
                 </th>
                 <th
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                 >
-                  Date
+                  {tx('orders.date')}
                 </th>
                 <th
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                 >
-                  Total
+                  {tx('pos.total')}
                 </th>
                 <th
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                 >
-                  Status
+                  {tx('orders.status')}
                 </th>
                 <th
                   scope="col"
                   className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                 >
-                  Actions
+                  {tx('orders.actions')}
                 </th>
               </tr>
             </thead>
@@ -609,7 +640,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
                     colSpan={7}
                     className="px-6 py-12 text-center text-gray-500 dark:text-gray-400"
                   >
-                    No orders found
+                    {tx('orders.noOrdersFound')}
                   </td>
                 </tr>
               ) : (
@@ -669,7 +700,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
                         }}
                         className="btn-link"
                       >
-                        View
+                        {tx('manage.view')}
                       </button>
                     </td>
                   </tr>
@@ -681,7 +712,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
 
         {filteredOrders.length > 50 && (
           <div className="px-6 py-4 bg-gray-50 dark:bg-gray-700 text-sm text-gray-600 dark:text-gray-300 text-center">
-            Showing 50 of {filteredOrders.length} orders
+            {tx('manage.showing50OfOrders', filteredOrders.length)}
           </div>
         )}
       </div>
@@ -691,10 +722,10 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
         <div className="card mt-8">
           <div className="p-6 border-b border-gray-200 dark:border-gray-700">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-              Low Stock Alerts
+              {tx('manage.lowStockAlerts')}
             </h3>
             <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-              Products with 5 or fewer items in stock
+              {tx('manage.productsWith5OrFewer')}
             </p>
           </div>
           <div className="divide-y divide-gray-200 dark:divide-gray-700">
@@ -715,7 +746,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
                     <div>
                       <p className="font-medium text-gray-900 dark:text-white">{product.name}</p>
                       <p className="text-sm text-gray-500 dark:text-gray-400">
-                        {data.store.name} • SKU: {product.sku || 'N/A'}
+                        {tx('manage.sku', data.store.name, product.sku || 'N/A')}
                       </p>
                     </div>
                   </div>
@@ -728,8 +759,8 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
                       }`}
                     >
                       {product.stock_quantity === 0
-                        ? 'Out of Stock'
-                        : `${product.stock_quantity} left`}
+                        ? tx('products.outOfStock')
+                        : tx('manage.left', product.stock_quantity)}
                     </span>
                     <button
                       onClick={() => {
@@ -740,7 +771,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
                       }}
                       className="btn-link text-sm"
                     >
-                      Manage
+                      {tx('manage.manage')}
                     </button>
                   </div>
                 </div>
@@ -754,10 +785,10 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
       <div className="card mt-8">
         <div className="p-6 border-b border-gray-200 dark:border-gray-700">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-            Recent Order Activity
+            {tx('manage.recentOrderActivity')}
           </h3>
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-            Latest orders from all stores
+            {tx('manage.latestOrdersFromAllStores')}
           </p>
         </div>
         <div className="divide-y divide-gray-200 dark:divide-gray-700">
@@ -770,7 +801,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <span className="font-medium text-gray-900 dark:text-white">
-                      Order #{order.id}
+                      {tx('pos.order', order.id)}
                     </span>
                     <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300">
                       {order.storeName}

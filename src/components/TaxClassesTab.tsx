@@ -3,6 +3,7 @@ import EmptyState from './EmptyState';
 import PendingBadge from './PendingBadge';
 import { RefreshCw, Plus, Trash2, Save, X, Tag } from 'lucide-react';
 import type { WooCommerceTaxRate, WooCommerceTaxClass } from '../types';
+import { tx } from '../utils/i18n';
 
 interface TaxClassesTabProps {
   taxClasses: WooCommerceTaxClass[];
@@ -39,24 +40,26 @@ function TaxClassesTab({
       <div className="flex items-center gap-3">
         <button onClick={loadData} disabled={loading} className="btn btn-secondary">
           <RefreshCw className="w-4 h-4" />
-          Refresh
+          {tx('pos.refresh')}
         </button>
         <button onClick={() => onShowClassForm(true)} className="btn btn-primary">
           <Plus className="w-4 h-4" />
-          Add Tax Class
+          {tx('manage.addTaxClass')}
         </button>
       </div>
 
       {/* Class Form */}
       {showClassForm && (
         <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 space-y-4">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">New Tax Class</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+            {tx('manage.newTaxClass')}
+          </h3>
           <div>
             <label
               htmlFor="tax-class-name"
               className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
             >
-              Name *
+              {tx('products.name')}
             </label>
             <input
               id="tax-class-name"
@@ -64,17 +67,17 @@ function TaxClassesTab({
               value={newClassName}
               onChange={(e) => onNewClassNameChange(e.target.value)}
               className="input w-full max-w-md"
-              placeholder="e.g., Reduced Rate, Zero Rate"
+              placeholder={tx('manage.eGReducedRateZero')}
             />
           </div>
           <div className="flex items-center gap-3">
             <button onClick={onCreateClass} disabled={saving} className="btn btn-primary">
               <Save className="w-4 h-4" />
-              {saving ? 'Saving...' : 'Create'}
+              {saving ? tx('products.saving') : tx('products.create')}
             </button>
             <button onClick={onCancelClassForm} className="btn btn-secondary">
               <X className="w-4 h-4" />
-              Cancel
+              {tx('pos.cancel')}
             </button>
           </div>
         </div>
@@ -84,8 +87,8 @@ function TaxClassesTab({
       {taxClasses.length === 0 ? (
         <EmptyState
           icon={Tag}
-          title="No tax classes found"
-          description="Tax classes are used to group tax rates."
+          title={tx('manage.noTaxClassesFound')}
+          description={tx('manage.taxClassesAreUsedTo')}
           actionLabel="Add Tax Class"
           onAction={() => onShowClassForm(true)}
         />
@@ -98,25 +101,25 @@ function TaxClassesTab({
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
                 >
-                  Name
+                  {tx('products.name2')}
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
                 >
-                  Slug
+                  {tx('products.slug')}
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
                 >
-                  Rates
+                  {tx('manage.rates')}
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
                 >
-                  Actions
+                  {tx('orders.actions')}
                 </th>
               </tr>
             </thead>
@@ -140,20 +143,23 @@ function TaxClassesTab({
                       {tc.slug}
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">
-                      {rateCount} rate{rateCount !== 1 ? 's' : ''}
+                      {tx('manage.rate', rateCount)}
+                      {rateCount !== 1 ? 's' : ''}
                     </td>
                     <td className="px-4 py-3">
                       {!isStandard && (
                         <button
                           onClick={() => onDeleteClass(tc.slug)}
                           className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1.5"
-                          title="Delete class"
+                          title={tx('manage.deleteClass')}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       )}
                       {isStandard && (
-                        <span className="text-xs text-gray-500 dark:text-gray-400">Built-in</span>
+                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                          {tx('manage.builtIn')}
+                        </span>
                       )}
                     </td>
                   </tr>

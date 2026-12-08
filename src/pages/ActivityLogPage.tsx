@@ -15,14 +15,45 @@ import {
 } from 'lucide-react';
 import { useActivityLog, useStoreConfig, useShallow } from '../stores';
 import type { ActivityEntityType, ActivityLogEntry } from '../types';
+import { tx } from '../utils/i18n';
 
 const ENTITY_TYPE_OPTIONS: { value: ActivityEntityType | 'all'; label: string }[] = [
-  { value: 'all', label: 'All Types' },
-  { value: 'order', label: 'Orders' },
-  { value: 'product', label: 'Products' },
-  { value: 'coupon', label: 'Coupons' },
-  { value: 'store', label: 'Stores' },
-  { value: 'system', label: 'System' },
+  {
+    value: 'all',
+    get label() {
+      return tx('manage.allTypes');
+    },
+  },
+  {
+    value: 'order',
+    get label() {
+      return tx('pos.orders2');
+    },
+  },
+  {
+    value: 'product',
+    get label() {
+      return tx('common.products');
+    },
+  },
+  {
+    value: 'coupon',
+    get label() {
+      return tx('common.coupons');
+    },
+  },
+  {
+    value: 'store',
+    get label() {
+      return tx('common.stores');
+    },
+  },
+  {
+    value: 'system',
+    get label() {
+      return tx('products.system');
+    },
+  },
 ];
 
 const ICON_MAP: Record<ActivityEntityType, React.ElementType> = {
@@ -152,9 +183,11 @@ function ActivityLogPage(): React.ReactElement {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Activity Log</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            {tx('common.activityLog')}
+          </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Track all changes made across your stores
+            {tx('manage.trackAllChangesMadeAcross')}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -164,7 +197,7 @@ function ActivityLogPage(): React.ReactElement {
               className="btn text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20"
             >
               <Trash2 className="w-4 h-4" />
-              Clear Log
+              {tx('manage.clearLog')}
             </button>
           )}
         </div>
@@ -174,23 +207,29 @@ function ActivityLogPage(): React.ReactElement {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
           <div className="text-2xl font-bold text-gray-900 dark:text-white">{entries.length}</div>
-          <div className="text-xs text-gray-500 dark:text-gray-400">Total Activities</div>
+          <div className="text-xs text-gray-500 dark:text-gray-400">
+            {tx('manage.totalActivities')}
+          </div>
         </div>
         <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
           <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{todayCount}</div>
-          <div className="text-xs text-gray-500 dark:text-gray-400">Today</div>
+          <div className="text-xs text-gray-500 dark:text-gray-400">{tx('pos.today')}</div>
         </div>
         <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
           <div className="text-2xl font-bold text-green-600 dark:text-green-400">
             {entityCounts['order'] || 0}
           </div>
-          <div className="text-xs text-gray-500 dark:text-gray-400">Order Changes</div>
+          <div className="text-xs text-gray-500 dark:text-gray-400">
+            {tx('manage.orderChanges')}
+          </div>
         </div>
         <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
           <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
             {entityCounts['product'] || 0}
           </div>
-          <div className="text-xs text-gray-500 dark:text-gray-400">Product Changes</div>
+          <div className="text-xs text-gray-500 dark:text-gray-400">
+            {tx('manage.productChanges')}
+          </div>
         </div>
       </div>
 
@@ -202,7 +241,7 @@ function ActivityLogPage(): React.ReactElement {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
-              placeholder="Search activities..."
+              placeholder={tx('manage.searchActivities')}
               value={searchTerm}
               onChange={(e) => {
                 setSearchTerm(e.target.value);
@@ -244,7 +283,7 @@ function ActivityLogPage(): React.ReactElement {
                 }}
                 className="input pl-9 pr-8"
               >
-                <option value="all">All Stores</option>
+                <option value="all">{tx('manage.allStores')}</option>
                 {stores.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
@@ -261,7 +300,7 @@ function ActivityLogPage(): React.ReactElement {
             className="btn btn-secondary"
           >
             <ArrowUpDown className="w-4 h-4" />
-            {sortOrder === 'newest' ? 'Newest First' : 'Oldest First'}
+            {sortOrder === 'newest' ? tx('manage.newestFirst') : tx('manage.oldestFirst')}
           </button>
         </div>
       </div>
@@ -273,8 +312,8 @@ function ActivityLogPage(): React.ReactElement {
             <Clock className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
             <p className="text-gray-500 dark:text-gray-400 text-sm">
               {entries.length === 0
-                ? 'No activity recorded yet. Actions you take will appear here.'
-                : 'No activities match your filters.'}
+                ? tx('manage.noActivityRecordedYetActions')
+                : tx('manage.noActivitiesMatchYourFilters')}
             </p>
           </div>
         ) : (
@@ -289,9 +328,12 @@ function ActivityLogPage(): React.ReactElement {
         {totalPages > 1 && (
           <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200 dark:border-gray-700">
             <div className="text-sm text-gray-500 dark:text-gray-400">
-              Showing {(currentPage - 1) * PAGE_SIZE + 1}-
-              {Math.min(currentPage * PAGE_SIZE, filteredEntries.length)} of{' '}
-              {filteredEntries.length}
+              {tx(
+                'manage.showingOf',
+                (currentPage - 1) * PAGE_SIZE + 1,
+                Math.min(currentPage * PAGE_SIZE, filteredEntries.length),
+                filteredEntries.length
+              )}
             </div>
             <div className="flex items-center gap-1">
               <button
@@ -299,7 +341,7 @@ function ActivityLogPage(): React.ReactElement {
                 disabled={currentPage === 1}
                 className="btn btn-sm btn-secondary"
               >
-                Previous
+                {tx('common.previous')}
               </button>
               <span className="px-3 py-1 text-sm text-gray-600 dark:text-gray-400">
                 {currentPage} / {totalPages}
@@ -309,7 +351,7 @@ function ActivityLogPage(): React.ReactElement {
                 disabled={currentPage === totalPages}
                 className="btn btn-sm btn-secondary"
               >
-                Next
+                {tx('common.next')}
               </button>
             </div>
           </div>
@@ -323,18 +365,17 @@ function ActivityLogPage(): React.ReactElement {
           className="modal-panel mx-4 p-6 max-w-sm w-full"
         >
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-            Clear Activity Log?
+            {tx('manage.clearActivityLog')}
           </h3>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-            This will permanently delete all {entries.length} activity entries. This action cannot
-            be undone.
+            {tx('manage.thisWillPermanentlyDeleteAll', entries.length)}
           </p>
           <div className="flex items-center gap-3 justify-end">
             <button onClick={() => setShowClearConfirm(false)} className="btn btn-secondary">
-              Cancel
+              {tx('pos.cancel')}
             </button>
             <button onClick={handleClearLog} className="btn btn-danger">
-              Clear All
+              {tx('orders.clearAll')}
             </button>
           </div>
         </Modal>
@@ -409,7 +450,7 @@ function ActivityRow({
                   <span className="text-red-500 dark:text-red-400 line-through">
                     {String(change.from || '—')}
                   </span>
-                  <span className="text-gray-500 dark:text-gray-400">&rarr;</span>
+                  <span className="text-gray-500 dark:text-gray-400">{tx('manage.text')}</span>
                   <span className="text-green-600 dark:text-green-400">
                     {String(change.to || '—')}
                   </span>

@@ -5,6 +5,7 @@ import { Store, Trash2, Edit2, Plus, X, ExternalLink, CheckCircle } from 'lucide
 import type { WooCommerceStore } from '../types';
 import NumberInput from '../components/NumberInput';
 import appIcon from '../../assets/icon.svg';
+import { tx } from '../utils/i18n';
 
 interface FormData {
   name: string;
@@ -96,17 +97,17 @@ function SetupPage(): React.ReactElement {
           setSuccess('');
         }, 3000);
       } else {
-        setError(`Connection failed: ${result.error}`);
+        setError(tx('manage.connectionFailed2', result.error));
       }
     } catch (err) {
-      setError(`Error: ${err instanceof Error ? err.message : 'Unknown error'}`);
+      setError(tx('orders.error', err instanceof Error ? err.message : 'Unknown error'));
     } finally {
       setTesting(false);
     }
   };
 
   const handleDeleteStore = (id: string): void => {
-    if (window.confirm('Are you sure you want to remove this store?')) {
+    if (window.confirm(tx('manage.areYouSureYouWant6'))) {
       removeStore(id);
     }
   };
@@ -157,10 +158,10 @@ function SetupPage(): React.ReactElement {
           setSuccess('');
         }, 3000);
       } else {
-        setError(`Connection failed: ${result.error}`);
+        setError(tx('manage.connectionFailed2', result.error));
       }
     } catch (err) {
-      setError(`Error: ${err instanceof Error ? err.message : 'Unknown error'}`);
+      setError(tx('orders.error', err instanceof Error ? err.message : 'Unknown error'));
     } finally {
       setTesting(false);
     }
@@ -218,18 +219,18 @@ function SetupPage(): React.ReactElement {
         {isFirstRun && <img src={appIcon} alt="" aria-hidden="true" className="h-11 w-11" />}
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            {isFirstRun ? 'StoreOS' : 'Stores'}
+            {isFirstRun ? 'StoreOS' : tx('common.stores')}
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
             {isFirstRun
-              ? 'Connect your WooCommerce store to get started'
-              : `${stores.length} store${stores.length !== 1 ? 's' : ''} connected`}
+              ? tx('manage.connectYourWoocommerceStoreTo')
+              : tx('manage.storeConnected', stores.length, stores.length !== 1 ? 's' : '')}
           </p>
         </div>
         {!isFormOpen && (
           <button type="button" onClick={() => setShowAddForm(true)} className="btn btn-primary">
             <Plus className="h-4 w-4" />
-            Add Store
+            {tx('common.addStore')}
           </button>
         )}
       </header>
@@ -264,7 +265,7 @@ function SetupPage(): React.ReactElement {
               </div>
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-green-700 dark:text-green-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
-                Connected
+                {tx('manage.connected')}
               </span>
               <div className="flex items-center">
                 <a
@@ -272,7 +273,7 @@ function SetupPage(): React.ReactElement {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-icon"
-                  title="Open store"
+                  title={tx('manage.openStore')}
                 >
                   <ExternalLink className="h-4 w-4" />
                 </a>
@@ -280,7 +281,7 @@ function SetupPage(): React.ReactElement {
                   type="button"
                   onClick={() => handleEditStore(store)}
                   className="btn-icon"
-                  title="Edit store"
+                  title={tx('manage.editStore')}
                 >
                   <Edit2 className="h-4 w-4" />
                 </button>
@@ -288,7 +289,7 @@ function SetupPage(): React.ReactElement {
                   type="button"
                   onClick={() => handleDeleteStore(store.id)}
                   className="btn-icon hover:text-red-600 dark:hover:text-red-400"
-                  title="Remove store"
+                  title={tx('manage.removeStore')}
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -303,10 +304,15 @@ function SetupPage(): React.ReactElement {
           <form onSubmit={handleFormSubmit} className="space-y-4 p-6">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                {editingStoreId ? 'Edit Store' : 'Add New Store'}
+                {editingStoreId ? tx('manage.editStore2') : tx('manage.addNewStore')}
               </h2>
               {!isFirstRun && (
-                <button type="button" onClick={closeForm} className="btn-icon" aria-label="Close">
+                <button
+                  type="button"
+                  onClick={closeForm}
+                  className="btn-icon"
+                  aria-label={tx('pos.close')}
+                >
                   <X className="h-5 w-5" />
                 </button>
               )}
@@ -344,7 +350,7 @@ function SetupPage(): React.ReactElement {
             {editingStoreId && (
               <div className="space-y-4 border-t border-gray-200 pt-4 dark:border-gray-700">
                 <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  POS Настройки
+                  {tx('manage.posSettings')}
                 </h4>
 
                 {/* Infinite scroll toggle */}
@@ -366,10 +372,10 @@ function SetupPage(): React.ReactElement {
                   </div>
                   <div>
                     <span className="text-sm font-medium text-gray-900 dark:text-white">
-                      Автоматично зареждане
+                      {tx('manage.autoLoad')}
                     </span>
                     <p className="text-xs text-gray-500 dark:text-gray-400">
-                      Зарежда още продукти при скрол (infinite scroll)
+                      {tx('manage.loadsMoreProductsOnScroll')}
                     </p>
                   </div>
                 </label>
@@ -380,10 +386,10 @@ function SetupPage(): React.ReactElement {
                     htmlFor="retry-delay"
                     className="block text-sm font-medium text-gray-900 dark:text-white mb-1"
                   >
-                    Изчакване при грешка
+                    {tx('manage.retryDelay')}
                   </label>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
-                    Секунди преди повторен опит при неуспешна заявка
+                    {tx('manage.secondsBeforeRetryingAFailed')}
                   </p>
                   <div className="flex items-center gap-3">
                     <NumberInput
@@ -395,7 +401,9 @@ function SetupPage(): React.ReactElement {
                       onValueChange={setEditRetryDelaySeconds}
                       className="input w-24"
                     />
-                    <span className="text-sm text-gray-500 dark:text-gray-400">секунди</span>
+                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                      {tx('manage.seconds')}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -405,15 +413,15 @@ function SetupPage(): React.ReactElement {
               <button type="submit" disabled={testing} className="btn btn-primary">
                 {editingStoreId
                   ? testing
-                    ? 'Saving...'
-                    : 'Save Changes'
+                    ? tx('products.saving')
+                    : tx('products.saveChanges')
                   : testing
-                    ? 'Testing Connection...'
-                    : 'Add Store'}
+                    ? tx('manage.testingConnection')
+                    : tx('common.addStore')}
               </button>
               {!isFirstRun && (
                 <button type="button" onClick={closeForm} className="btn btn-secondary">
-                  Cancel
+                  {tx('pos.cancel')}
                 </button>
               )}
             </div>
@@ -421,13 +429,13 @@ function SetupPage(): React.ReactElement {
 
           <aside className="border-t border-gray-200 bg-gray-50 p-6 text-sm text-gray-600 md:border-t-0 md:border-l dark:border-gray-700 dark:bg-gray-900/40 dark:text-gray-400">
             <h3 className="mb-3 font-semibold text-gray-900 dark:text-white">
-              How to get API credentials
+              {tx('manage.howToGetApiCredentials')}
             </h3>
             <ol className="list-decimal space-y-2 pl-4">
-              <li>In your WordPress admin, open WooCommerce → Settings → Advanced → REST API</li>
-              <li>Click &quot;Add key&quot;</li>
-              <li>Add a description and choose &quot;Read/Write&quot; permissions</li>
-              <li>Copy the Consumer Key and Consumer Secret here. They are shown only once.</li>
+              <li>{tx('manage.inYourWordpressAdminOpen')}</li>
+              <li>{tx('manage.clickAddKey')}</li>
+              <li>{tx('manage.addADescriptionAndChoose')}</li>
+              <li>{tx('manage.copyTheConsumerKeyAnd')}</li>
             </ol>
             {keysUrl ? (
               <a
@@ -437,12 +445,10 @@ function SetupPage(): React.ReactElement {
                 className="btn btn-secondary mt-4"
               >
                 <ExternalLink className="h-4 w-4" />
-                Open key settings
+                {tx('manage.openKeySettings')}
               </a>
             ) : (
-              <p className="mt-4 text-gray-500">
-                Enter your store URL to get a direct link to this page.
-              </p>
+              <p className="mt-4 text-gray-500">{tx('manage.enterYourStoreUrlTo')}</p>
             )}
           </aside>
         </section>
@@ -450,7 +456,7 @@ function SetupPage(): React.ReactElement {
 
       <footer className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
         <span>
-          Made by{' '}
+          {tx('manage.madeBy')}
           <a
             href="https://openwpclub.com"
             target="_blank"
@@ -469,7 +475,7 @@ function SetupPage(): React.ReactElement {
           >
             GitHub
           </a>
-          <span>Version {__APP_VERSION__}</span>
+          <span>{tx('manage.version2', __APP_VERSION__)}</span>
         </span>
       </footer>
     </div>

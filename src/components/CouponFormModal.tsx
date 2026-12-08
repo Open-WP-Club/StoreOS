@@ -3,6 +3,7 @@ import Modal from './Modal';
 import { X, Shuffle } from 'lucide-react';
 import type { Coupon, CouponDiscountType } from '../types';
 import type { CouponFormData, CouponFormErrors } from '../hooks/useCouponForm';
+import { tx } from '../utils/i18n';
 
 interface CouponFormModalProps {
   editingCoupon: Coupon | null;
@@ -37,8 +38,10 @@ function CouponFormModal({
     >
       <div className="p-6">
         <div className="flex justify-between items-start mb-6">
-          <h3 className="modal-title">{editingCoupon ? 'Edit Coupon' : 'Create Coupon'}</h3>
-          <button onClick={onClose} aria-label="Close" className="btn-icon">
+          <h3 className="modal-title">
+            {editingCoupon ? tx('manage.editCoupon2') : tx('manage.createCoupon')}
+          </h3>
+          <button onClick={onClose} aria-label={tx('pos.close')} className="btn-icon">
             <X className="w-6 h-6" />
           </button>
         </div>
@@ -50,7 +53,7 @@ function CouponFormModal({
               htmlFor="coupon-code"
               className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
             >
-              Coupon Code *
+              {tx('manage.couponCode')}
             </label>
             <div className="flex gap-2">
               <input
@@ -59,14 +62,14 @@ function CouponFormModal({
                 value={formData.code}
                 onChange={(e) => onUpdate({ code: e.target.value.toUpperCase() })}
                 onBlur={() => onBlur('code')}
-                placeholder="e.g., SUMMER20"
+                placeholder={tx('manage.eGSummer20')}
                 className={`input flex-1 ${formErrors.code ? 'input-error' : ''}`}
               />
               <button
                 type="button"
                 onClick={onGenerate}
-                title="Generate random code"
-                aria-label="Generate random code"
+                title={tx('manage.generateRandomCode')}
+                aria-label={tx('manage.generateRandomCode')}
                 className="btn btn-secondary"
               >
                 <Shuffle className="w-4 h-4" />
@@ -84,7 +87,7 @@ function CouponFormModal({
                 htmlFor="discount-type"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Discount Type
+                {tx('manage.discountType')}
               </label>
               <select
                 id="discount-type"
@@ -92,9 +95,9 @@ function CouponFormModal({
                 onChange={(e) => onUpdate({ discount_type: e.target.value as CouponDiscountType })}
                 className="input w-full"
               >
-                <option value="percent">Percentage discount</option>
-                <option value="fixed_cart">Fixed cart discount</option>
-                <option value="fixed_product">Fixed product discount</option>
+                <option value="percent">{tx('manage.percentageDiscount')}</option>
+                <option value="fixed_cart">{tx('manage.fixedCartDiscount')}</option>
+                <option value="fixed_product">{tx('manage.fixedProductDiscount')}</option>
               </select>
             </div>
             <div>
@@ -102,7 +105,7 @@ function CouponFormModal({
                 htmlFor="amount"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Amount *
+                {tx('manage.amount')}
               </label>
               <input
                 id="amount"
@@ -126,13 +129,13 @@ function CouponFormModal({
               htmlFor="description"
               className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
             >
-              Description
+              {tx('products.description')}
             </label>
             <textarea
               id="description"
               value={formData.description}
               onChange={(e) => onUpdate({ description: e.target.value })}
-              placeholder="Internal description for this coupon"
+              placeholder={tx('manage.internalDescriptionForThisCoupon')}
               rows={2}
               className="input w-full"
             />
@@ -144,7 +147,7 @@ function CouponFormModal({
               htmlFor="date-expires"
               className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
             >
-              Expiry Date
+              {tx('manage.expiryDate')}
             </label>
             <input
               id="date-expires"
@@ -168,7 +171,7 @@ function CouponFormModal({
                 htmlFor="usage-limit"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Usage Limit (Total)
+                {tx('manage.usageLimitTotal')}
               </label>
               <input
                 id="usage-limit"
@@ -176,7 +179,7 @@ function CouponFormModal({
                 value={formData.usage_limit}
                 onChange={(e) => onUpdate({ usage_limit: e.target.value })}
                 onBlur={() => onBlur('usage_limit')}
-                placeholder="Unlimited"
+                placeholder={tx('manage.unlimited')}
                 className={inputClass('usage_limit')}
               />
               {formErrors.usage_limit && (
@@ -190,7 +193,7 @@ function CouponFormModal({
                 htmlFor="usage-limit-per-user"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Usage Limit (Per User)
+                {tx('manage.usageLimitPerUser')}
               </label>
               <input
                 id="usage-limit-per-user"
@@ -198,7 +201,7 @@ function CouponFormModal({
                 value={formData.usage_limit_per_user}
                 onChange={(e) => onUpdate({ usage_limit_per_user: e.target.value })}
                 onBlur={() => onBlur('usage_limit_per_user')}
-                placeholder="Unlimited"
+                placeholder={tx('manage.unlimited')}
                 className={inputClass('usage_limit_per_user')}
               />
               {formErrors.usage_limit_per_user && (
@@ -216,7 +219,7 @@ function CouponFormModal({
                 htmlFor="minimum-amount"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Minimum Spend
+                {tx('manage.minimumSpend')}
               </label>
               <input
                 id="minimum-amount"
@@ -225,7 +228,7 @@ function CouponFormModal({
                 value={formData.minimum_amount}
                 onChange={(e) => onUpdate({ minimum_amount: e.target.value })}
                 onBlur={() => onBlur('minimum_amount')}
-                placeholder="No minimum"
+                placeholder={tx('manage.noMinimum')}
                 className={inputClass('minimum_amount')}
               />
               {formErrors.minimum_amount && (
@@ -239,7 +242,7 @@ function CouponFormModal({
                 htmlFor="maximum-amount"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Maximum Spend
+                {tx('manage.maximumSpend')}
               </label>
               <input
                 id="maximum-amount"
@@ -248,7 +251,7 @@ function CouponFormModal({
                 value={formData.maximum_amount}
                 onChange={(e) => onUpdate({ maximum_amount: e.target.value })}
                 onBlur={() => onBlur('maximum_amount')}
-                placeholder="No maximum"
+                placeholder={tx('manage.noMaximum')}
                 className={inputClass('maximum_amount')}
               />
               {formErrors.maximum_amount && (
@@ -264,10 +267,10 @@ function CouponFormModal({
             {[
               {
                 field: 'individual_use' as const,
-                label: 'Individual use only (cannot be combined with other coupons)',
+                label: tx('manage.individualUseOnlyCannotBe'),
               },
-              { field: 'free_shipping' as const, label: 'Allow free shipping' },
-              { field: 'exclude_sale_items' as const, label: 'Exclude sale items' },
+              { field: 'free_shipping' as const, label: tx('manage.allowFreeShipping') },
+              { field: 'exclude_sale_items' as const, label: tx('manage.excludeSaleItems') },
             ].map(({ field, label }) => (
               <label key={field} className="flex items-center gap-2">
                 <input
@@ -285,14 +288,18 @@ function CouponFormModal({
         {/* Actions */}
         <div className="modal-footer mt-6">
           <button onClick={onClose} className="btn btn-secondary">
-            Cancel
+            {tx('pos.cancel')}
           </button>
           <button
             onClick={onSave}
             disabled={saving || Object.keys(formErrors).length > 0}
             className="btn btn-primary"
           >
-            {saving ? 'Saving...' : editingCoupon ? 'Update Coupon' : 'Create Coupon'}
+            {saving
+              ? tx('products.saving')
+              : editingCoupon
+                ? tx('manage.updateCoupon')
+                : tx('manage.createCoupon')}
           </button>
         </div>
       </div>

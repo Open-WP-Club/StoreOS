@@ -53,6 +53,7 @@ import DuplicateCustomersModal from '../components/DuplicateCustomersModal';
 import useCustomerNotes from '../stores/customerNotesStore';
 import { findDuplicateGroups } from '../utils/customerProfile';
 import { segmentCustomers, SEGMENTS, type Segment } from '../utils/customerSegments';
+import { tx } from '../utils/i18n';
 
 interface CustomerStats {
   total: number;
@@ -145,12 +146,15 @@ function CustomersPage(): React.ReactElement {
           setCustomers(result.data);
           await setCachedData('customers', result.data, currentStore?.id);
         } else {
-          showToast(result.error || 'Failed to load customers', 'error');
-          setLoadError(result.error || 'Failed to load customers');
+          showToast(result.error || tx('manage.failedToLoadCustomers'), 'error');
+          setLoadError(result.error || tx('manage.failedToLoadCustomers'));
         }
       } catch (err) {
-        showToast(`Error: ${err instanceof Error ? err.message : 'Unknown error'}`, 'error');
-        setLoadError(err instanceof Error ? err.message : 'Unknown error');
+        showToast(
+          tx('orders.error', err instanceof Error ? err.message : 'Unknown error'),
+          'error'
+        );
+        setLoadError(err instanceof Error ? err.message : tx('orders.unknownError'));
       } finally {
         setLoading(false);
       }
@@ -262,14 +266,14 @@ function CustomersPage(): React.ReactElement {
       if (result.success) {
         setCustomers(result.data);
         await setCachedData('customers', result.data, currentStore?.id);
-        showToast('Customers refreshed', 'success');
+        showToast(tx('manage.customersRefreshed'), 'success');
       } else {
-        showToast(result.error || 'Failed to refresh customers', 'error');
-        setLoadError(result.error || 'Failed to refresh customers');
+        showToast(result.error || tx('manage.failedToRefreshCustomers'), 'error');
+        setLoadError(result.error || tx('manage.failedToRefreshCustomers'));
       }
     } catch (err) {
-      showToast(`Error: ${err instanceof Error ? err.message : 'Unknown error'}`, 'error');
-      setLoadError(err instanceof Error ? err.message : 'Unknown error');
+      showToast(tx('orders.error', err instanceof Error ? err.message : 'Unknown error'), 'error');
+      setLoadError(err instanceof Error ? err.message : tx('orders.unknownError'));
     } finally {
       setLoading(false);
     }
@@ -279,18 +283,18 @@ function CustomersPage(): React.ReactElement {
     if (!currentStore) return;
 
     const columns = [
-      { key: 'id', label: 'Customer ID' },
-      { key: 'email', label: 'Email' },
-      { key: 'first_name', label: 'First Name' },
-      { key: 'last_name', label: 'Last Name' },
-      { key: 'billing.phone', label: 'Phone' },
-      { key: 'orders_count', label: 'Orders' },
+      { key: 'id', label: tx('manage.customerId') },
+      { key: 'email', label: tx('orders.email') },
+      { key: 'first_name', label: tx('orders.firstName') },
+      { key: 'last_name', label: tx('orders.lastName') },
+      { key: 'billing.phone', label: tx('products.phone2') },
+      { key: 'orders_count', label: tx('pos.orders2') },
       {
         key: 'total_spent',
-        label: 'Total Spent',
+        label: tx('products.totalSpent'),
         format: (val: unknown) => formatPrice(val as string),
       },
-      { key: 'date_created', label: 'Registered' },
+      { key: 'date_created', label: tx('products.registered') },
     ];
 
     const filename = `customers-${currentStore.name}-${new Date().toISOString().split('T')[0]}.csv`;
@@ -301,21 +305,21 @@ function CustomersPage(): React.ReactElement {
     if (!currentStore) return;
 
     const columns = [
-      { key: 'id', label: 'ID' },
-      { key: 'email', label: 'Email' },
-      { key: 'first_name', label: 'First Name' },
-      { key: 'last_name', label: 'Last Name' },
-      { key: 'orders_count', label: 'Orders' },
+      { key: 'id', label: tx('products.id3') },
+      { key: 'email', label: tx('orders.email') },
+      { key: 'first_name', label: tx('orders.firstName') },
+      { key: 'last_name', label: tx('orders.lastName') },
+      { key: 'orders_count', label: tx('pos.orders2') },
       {
         key: 'total_spent',
-        label: 'Total Spent',
+        label: tx('products.totalSpent'),
         format: (val: unknown) => formatPrice(val as string),
       },
     ];
 
     exportTableToPDF(searchedCustomers, columns, {
-      title: `Customers - ${currentStore.name}`,
-    }).catch(() => showToast('PDF export failed', 'error'));
+      title: tx('manage.customers', currentStore.name),
+    }).catch(() => showToast(tx('orders.pdfExportFailed'), 'error'));
   };
 
   const handleViewCustomer = useCallback(
@@ -355,7 +359,10 @@ function CustomersPage(): React.ReactElement {
 
   if (!currentStore) {
     return (
-      <EmptyState title="No store selected" message="Please select a store to view customers" />
+      <EmptyState
+        title={tx('orders.noStoreSelected')}
+        message={tx('manage.pleaseSelectAStoreTo2')}
+      />
     );
   }
 
@@ -369,15 +376,25 @@ function CustomersPage(): React.ReactElement {
       />
       <ToastContainer toasts={toasts} removeToast={removeToast} />
 
-      <PageHeader title="Customers" subtitle="Manage your store customers" />
+      <PageHeader title={tx('common.customers')} subtitle={tx('manage.manageYourStoreCustomers')} />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <StatCard label="Total Customers" value={stats.total} icon={User} />
-        <StatCard label="Paying Customers" value={stats.paying} color="green" icon={ShoppingBag} />
-        <StatCard label="New This Month" value={stats.newThisMonth} color="blue" icon={User} />
+        <StatCard label={tx('analytics.totalCustomers')} value={stats.total} icon={User} />
         <StatCard
-          label="Total Revenue"
+          label={tx('manage.payingCustomers')}
+          value={stats.paying}
+          color="green"
+          icon={ShoppingBag}
+        />
+        <StatCard
+          label={tx('manage.newThisMonth')}
+          value={stats.newThisMonth}
+          color="blue"
+          icon={User}
+        />
+        <StatCard
+          label={tx('analytics.totalRevenue')}
           value={formatPrice(stats.totalRevenue.toString())}
           color="purple"
           icon={DollarSign}
@@ -391,7 +408,7 @@ function CustomersPage(): React.ReactElement {
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
               type="text"
-              placeholder="Search by name, email, or phone..."
+              placeholder={tx('manage.searchByNameEmailOr')}
               value={searchTerm}
               onChange={(e: ChangeEvent<HTMLInputElement>) => {
                 const value = e.target.value;
@@ -416,11 +433,11 @@ function CustomersPage(): React.ReactElement {
               applyView(preset);
               setSearchParams(preset.search ? { search: preset.search } : {});
             }}
-            onSaveSuccess={(preset) => showToast(`View "${preset.name}" saved`, 'success')}
+            onSaveSuccess={(preset) => showToast(tx('manage.viewSaved', preset.name), 'success')}
           />
           {allTags.length > 0 && (
             <select
-              aria-label="Filter by tag"
+              aria-label={tx('manage.filterByTag')}
               value={tagFilter}
               onChange={(e) => {
                 setTagFilter(e.target.value);
@@ -428,7 +445,7 @@ function CustomersPage(): React.ReactElement {
               }}
               className="input"
             >
-              <option value="">All tags</option>
+              <option value="">{tx('manage.allTags')}</option>
               {allTags.map((t) => (
                 <option key={t} value={t}>
                   {t}
@@ -441,7 +458,7 @@ function CustomersPage(): React.ReactElement {
             onClick={() => setShowDuplicates(true)}
             className="btn btn-secondary"
           >
-            Find duplicates
+            {tx('manage.findDuplicates')}
           </button>
           <ColumnsMenu
             columns={CUSTOMER_COLUMNS}
@@ -453,14 +470,18 @@ function CustomersPage(): React.ReactElement {
             onClick={handleRefresh}
             disabled={loading}
             className="btn btn-secondary"
-            title="Refresh customers"
+            title={tx('manage.refreshCustomers')}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+            {tx('pos.refresh')}
           </button>
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filter by segment">
+        <div
+          className="mt-3 flex flex-wrap gap-2"
+          role="group"
+          aria-label={tx('manage.filterBySegment')}
+        >
           {(['', ...SEGMENTS] as const).map((s) => (
             <button
               key={s || 'all'}
@@ -472,26 +493,27 @@ function CustomersPage(): React.ReactElement {
               }}
               className={`chip ${segmentFilter === s ? 'chip-active' : ''}`}
             >
-              {s || 'All segments'}
+              {s || tx('manage.allSegments')}
             </button>
           ))}
         </div>
 
         {/* Results Summary */}
         <div className="mt-3 text-sm text-gray-600 dark:text-gray-400">
-          Showing{' '}
+          {tx('orders.showing')}
           <span className="font-semibold text-gray-900 dark:text-white">
             {searchedCustomers.length}
-          </span>{' '}
-          of <span className="font-semibold text-gray-900 dark:text-white">{customers.length}</span>{' '}
-          customers
+          </span>
+          {tx('orders.of')}
+          <span className="font-semibold text-gray-900 dark:text-white">{customers.length}</span>
+          {tx('manage.customers2')}
         </div>
       </div>
 
       {loadError && customers.length === 0 && !loading ? (
         <EmptyState
           icon={AlertTriangle}
-          title="Couldn't load customers"
+          title={tx('manage.couldnTLoadCustomers')}
           message={loadError}
           actionLabel="Retry"
           onAction={handleRefresh}
@@ -499,7 +521,7 @@ function CustomersPage(): React.ReactElement {
       ) : loading ? (
         <div className="text-center py-12">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          <p className="mt-4 text-gray-600 dark:text-gray-400">Loading customers...</p>
+          <p className="mt-4 text-gray-600 dark:text-gray-400">{tx('manage.loadingCustomers')}</p>
         </div>
       ) : (
         <div className="card overflow-hidden transition-colors">
@@ -512,25 +534,40 @@ function CustomersPage(): React.ReactElement {
                 className={`bg-gray-50 dark:bg-gray-700${virtualized ? ' sticky top-0 z-10' : ''}`}
               >
                 <tr>
-                  <SortableTh label="Customer" sortKey="name" sort={sort} onSort={setSort} />
-                  {show('email') && <Th>Email</Th>}
-                  {show('phone') && <Th>Phone</Th>}
+                  <SortableTh
+                    label={tx('orders.customer')}
+                    sortKey="name"
+                    sort={sort}
+                    onSort={setSort}
+                  />
+                  {show('email') && <Th>{tx('orders.email')}</Th>}
+                  {show('phone') && <Th>{tx('products.phone2')}</Th>}
                   {show('orders') && (
-                    <SortableTh label="Orders" sortKey="orders" sort={sort} onSort={setSort} />
+                    <SortableTh
+                      label={tx('pos.orders2')}
+                      sortKey="orders"
+                      sort={sort}
+                      onSort={setSort}
+                    />
                   )}
                   {show('spent') && (
-                    <SortableTh label="Total Spent" sortKey="spent" sort={sort} onSort={setSort} />
+                    <SortableTh
+                      label={tx('products.totalSpent')}
+                      sortKey="spent"
+                      sort={sort}
+                      onSort={setSort}
+                    />
                   )}
                   {show('registered') && (
                     <SortableTh
-                      label="Registered"
+                      label={tx('products.registered')}
                       sortKey="registered"
                       sort={sort}
                       onSort={setSort}
                     />
                   )}
-                  <Th>Segment</Th>
-                  <Th>Actions</Th>
+                  <Th>{tx('analytics.segment')}</Th>
+                  <Th>{tx('orders.actions')}</Th>
                 </tr>
               </thead>
               <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
@@ -545,7 +582,7 @@ function CustomersPage(): React.ReactElement {
                       colSpan={visibleCols}
                       className="px-6 py-8 text-center text-gray-500 dark:text-gray-400"
                     >
-                      No customers found
+                      {tx('pos.noCustomersFound')}
                     </td>
                   </tr>
                 ) : (
@@ -574,7 +611,7 @@ function CustomersPage(): React.ReactElement {
                             </div>
                             {customer.is_paying_customer && (
                               <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
-                                Paying
+                                {tx('manage.paying')}
                               </span>
                             )}
                           </div>
@@ -635,7 +672,7 @@ function CustomersPage(): React.ReactElement {
                           className="btn btn-sm btn-primary text-xs"
                         >
                           <ShoppingBag className="w-3 h-3" />
-                          Orders
+                          {tx('pos.orders2')}
                         </button>
                       </td>
                     </tr>
@@ -694,7 +731,7 @@ function CustomersPage(): React.ReactElement {
                     {selectedCustomer.first_name} {selectedCustomer.last_name}
                   </h3>
                   <p className="text-sm text-gray-500 dark:text-gray-400">
-                    Customer #{selectedCustomer.id}
+                    {tx('manage.customer', selectedCustomer.id)}
                   </p>
                 </div>
               </div>
@@ -715,13 +752,15 @@ function CustomersPage(): React.ReactElement {
                 <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                   {selectedCustomer.orders_count || 0}
                 </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Orders</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">{tx('pos.orders2')}</p>
               </div>
               <div className="bg-green-50 dark:bg-green-900/30 rounded-lg p-4 text-center">
                 <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                   {formatPrice(selectedCustomer.total_spent || '0')}
                 </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Total Spent</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  {tx('products.totalSpent')}
+                </p>
               </div>
               <div className="bg-purple-50 dark:bg-purple-900/30 rounded-lg p-4 text-center">
                 <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">
@@ -735,7 +774,7 @@ function CustomersPage(): React.ReactElement {
                       )
                     : formatPrice('0')}
                 </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Avg Order</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">{tx('manage.avgOrder')}</p>
               </div>
             </div>
 
@@ -748,7 +787,7 @@ function CustomersPage(): React.ReactElement {
             {/* Contact Info */}
             <div className="mb-6">
               <h4 className="font-semibold text-gray-900 dark:text-white mb-3">
-                Contact Information
+                {tx('manage.contactInformation')}
               </h4>
               <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 space-y-2">
                 <p className="text-sm flex items-center gap-2">
@@ -778,7 +817,7 @@ function CustomersPage(): React.ReactElement {
             {selectedCustomer.billing && (
               <div className="mb-6">
                 <h4 className="font-semibold text-gray-900 dark:text-white mb-3">
-                  Billing Address
+                  {tx('orders.billingAddress')}
                 </h4>
                 <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 text-sm text-gray-600 dark:text-gray-300">
                   <p>{selectedCustomer.billing.address_1}</p>
@@ -796,7 +835,9 @@ function CustomersPage(): React.ReactElement {
 
             {/* Recent Orders */}
             <div>
-              <h4 className="font-semibold text-gray-900 dark:text-white mb-3">Recent Orders</h4>
+              <h4 className="font-semibold text-gray-900 dark:text-white mb-3">
+                {tx('manage.recentOrders')}
+              </h4>
               {loadingOrders ? (
                 <div className="text-center py-4">
                   <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
@@ -819,7 +860,7 @@ function CustomersPage(): React.ReactElement {
                     >
                       <div>
                         <span className="text-sm font-medium text-gray-900 dark:text-white">
-                          Order #{order.id}
+                          {tx('pos.order', order.id)}
                         </span>
                         <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">
                           {new Date(order.date_created).toLocaleDateString()}
@@ -846,7 +887,7 @@ function CustomersPage(): React.ReactElement {
                 </div>
               ) : (
                 <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
-                  No orders found
+                  {tx('orders.noOrdersFound')}
                 </p>
               )}
             </div>
@@ -857,7 +898,7 @@ function CustomersPage(): React.ReactElement {
                 onClick={() => navigate(`/orders?customer=${selectedCustomer.id}`)}
                 className="btn btn-primary flex-1"
               >
-                View All Orders
+                {tx('analytics.viewAllOrders')}
               </button>
               <button
                 onClick={() => {
@@ -866,7 +907,7 @@ function CustomersPage(): React.ReactElement {
                 }}
                 className="btn btn-secondary"
               >
-                Close
+                {tx('pos.close')}
               </button>
             </div>
           </div>

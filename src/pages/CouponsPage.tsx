@@ -44,6 +44,7 @@ import PageHeader from '../components/PageHeader';
 import EmptyState from '../components/EmptyState';
 import BulkGenerateCouponsModal from '../components/BulkGenerateCouponsModal';
 import CopyToStoreModal from '../components/CopyToStoreModal';
+import { tx } from '../utils/i18n';
 
 interface CouponStats {
   total: number;
@@ -124,12 +125,15 @@ function CouponsPage(): React.ReactElement {
           setCoupons(result.data);
           await setCachedData('coupons', result.data, currentStore?.id);
         } else {
-          toast.showToast(result.error || 'Failed to load coupons', 'error');
-          setLoadError(result.error || 'Failed to load coupons');
+          toast.showToast(result.error || tx('manage.failedToLoadCoupons'), 'error');
+          setLoadError(result.error || tx('manage.failedToLoadCoupons'));
         }
       } catch (err) {
-        toast.showToast(`Error: ${err instanceof Error ? err.message : 'Unknown error'}`, 'error');
-        setLoadError(err instanceof Error ? err.message : 'Unknown error');
+        toast.showToast(
+          tx('orders.error', err instanceof Error ? err.message : 'Unknown error'),
+          'error'
+        );
+        setLoadError(err instanceof Error ? err.message : tx('orders.unknownError'));
       } finally {
         setLoading(false);
       }
@@ -226,14 +230,17 @@ function CouponsPage(): React.ReactElement {
       if (result.success) {
         setCoupons(result.data);
         await setCachedData('coupons', result.data, currentStore?.id);
-        toast.showToast('Coupons refreshed', 'success');
+        toast.showToast(tx('manage.couponsRefreshed'), 'success');
       } else {
-        toast.showToast(result.error || 'Failed to refresh coupons', 'error');
-        setLoadError(result.error || 'Failed to refresh coupons');
+        toast.showToast(result.error || tx('manage.failedToRefreshCoupons'), 'error');
+        setLoadError(result.error || tx('manage.failedToRefreshCoupons'));
       }
     } catch (err) {
-      toast.showToast(`Error: ${err instanceof Error ? err.message : 'Unknown error'}`, 'error');
-      setLoadError(err instanceof Error ? err.message : 'Unknown error');
+      toast.showToast(
+        tx('orders.error', err instanceof Error ? err.message : 'Unknown error'),
+        'error'
+      );
+      setLoadError(err instanceof Error ? err.message : tx('orders.unknownError'));
     } finally {
       setLoading(false);
     }
@@ -244,14 +251,14 @@ function CouponsPage(): React.ReactElement {
     exportToCSV(
       filteredCoupons,
       [
-        { key: 'id', label: 'Coupon ID' },
-        { key: 'code', label: 'Code' },
-        { key: 'discount_type', label: 'Type' },
-        { key: 'amount', label: 'Amount' },
-        { key: 'usage_count', label: 'Uses' },
-        { key: 'usage_limit', label: 'Limit' },
-        { key: 'date_expires', label: 'Expires' },
-        { key: 'description', label: 'Description' },
+        { key: 'id', label: tx('manage.couponId') },
+        { key: 'code', label: tx('products.code') },
+        { key: 'discount_type', label: tx('manage.type') },
+        { key: 'amount', label: tx('pos.amount') },
+        { key: 'usage_count', label: tx('manage.uses') },
+        { key: 'usage_limit', label: tx('manage.limit') },
+        { key: 'date_expires', label: tx('manage.expires') },
+        { key: 'description', label: tx('products.description') },
       ],
       `coupons-${currentStore.name}-${new Date().toISOString().split('T')[0]}.csv`
     );
@@ -262,15 +269,15 @@ function CouponsPage(): React.ReactElement {
     exportTableToPDF(
       filteredCoupons,
       [
-        { key: 'code', label: 'Code' },
-        { key: 'discount_type', label: 'Type' },
-        { key: 'amount', label: 'Amount' },
-        { key: 'usage_count', label: 'Uses' },
-        { key: 'usage_limit', label: 'Limit' },
-        { key: 'date_expires', label: 'Expires' },
+        { key: 'code', label: tx('products.code') },
+        { key: 'discount_type', label: tx('manage.type') },
+        { key: 'amount', label: tx('pos.amount') },
+        { key: 'usage_count', label: tx('manage.uses') },
+        { key: 'usage_limit', label: tx('manage.limit') },
+        { key: 'date_expires', label: tx('manage.expires') },
       ],
-      { title: `Coupons - ${currentStore.name}` }
-    ).catch(() => toast.showToast('PDF export failed', 'error'));
+      { title: tx('manage.coupons', currentStore.name) }
+    ).catch(() => toast.showToast(tx('orders.pdfExportFailed'), 'error'));
   }, [currentStore, filteredCoupons, toast]);
 
   const handleCreateCoupon = useCallback((): void => {
@@ -325,9 +332,9 @@ function CouponsPage(): React.ReactElement {
             storeName: currentStore.name,
             details: `Duplicated from "${coupon.code}"`,
           });
-          toast.showToast('Coupon duplicated successfully', 'success');
+          toast.showToast(tx('manage.couponDuplicatedSuccessfully'), 'success');
         },
-        onError: (error) => toast.showToast(`Failed to duplicate coupon: ${error}`, 'error'),
+        onError: (error) => toast.showToast(tx('manage.failedToDuplicateCoupon', error), 'error'),
       });
     },
     [currentStore, coupons, setCachedData, logActivity, toast, offlineMutate]
@@ -335,7 +342,7 @@ function CouponsPage(): React.ReactElement {
 
   const handleDeleteCoupon = useCallback(
     async (couponId: number): Promise<void> => {
-      if (!window.confirm('Are you sure you want to delete this coupon?') || !currentStore) return;
+      if (!window.confirm(tx('manage.areYouSureYouWant')) || !currentStore) return;
       const deleted = coupons.find((c) => c.id === couponId);
 
       await offlineMutate({
@@ -360,9 +367,9 @@ function CouponsPage(): React.ReactElement {
             storeId: currentStore.id ?? null,
             storeName: currentStore.name,
           });
-          toast.showToast('Coupon deleted successfully', 'success');
+          toast.showToast(tx('manage.couponDeletedSuccessfully'), 'success');
         },
-        onError: (error) => toast.showToast(`Failed to delete coupon: ${error}`, 'error'),
+        onError: (error) => toast.showToast(tx('manage.failedToDeleteCoupon', error), 'error'),
       });
     },
     [currentStore, coupons, setCachedData, logActivity, toast, offlineMutate]
@@ -370,7 +377,7 @@ function CouponsPage(): React.ReactElement {
 
   const handleBulkDelete = useCallback(async (): Promise<void> => {
     if (selectedIds.length === 0 || !currentStore) return;
-    if (!window.confirm(`Are you sure you want to delete ${selectedIds.length} coupons?`)) return;
+    if (!window.confirm(tx('manage.areYouSureYouWant2', selectedIds.length))) return;
     const ids = selectedIds;
 
     const res = await offlineMutate({
@@ -399,14 +406,14 @@ function CouponsPage(): React.ReactElement {
         setSelectedIds(failedIds);
         if (failedIds.length > 0) {
           toast.showToast(
-            `${failedIds.length} of ${ids.length} coupons failed to delete`,
+            tx('manage.ofCouponsFailedToDelete', failedIds.length, ids.length),
             'warning'
           );
         } else {
-          toast.showToast(`Deleted ${deletedIds.length} coupons`, 'success');
+          toast.showToast(tx('manage.deletedCoupons', deletedIds.length), 'success');
         }
       },
-      onError: (error) => toast.showToast(`Failed to delete coupons: ${error}`, 'error'),
+      onError: (error) => toast.showToast(tx('manage.failedToDeleteCoupons', error), 'error'),
     });
     if (res.queued) {
       // Optimistic: drop from the list now, the queued batch deletes them on reconnect.
@@ -446,7 +453,12 @@ function CouponsPage(): React.ReactElement {
   }, []);
 
   if (!currentStore) {
-    return <EmptyState title="No store selected" message="Please select a store to view coupons" />;
+    return (
+      <EmptyState
+        title={tx('orders.noStoreSelected')}
+        message={tx('manage.pleaseSelectAStoreTo')}
+      />
+    );
   }
 
   return (
@@ -459,37 +471,47 @@ function CouponsPage(): React.ReactElement {
       />
       <ToastContainer toasts={toast.toasts} removeToast={toast.removeToast} />
 
-      <PageHeader title="Coupons" subtitle="Manage your discount codes" />
+      <PageHeader title={tx('common.coupons')} subtitle={tx('manage.manageYourDiscountCodes')} />
 
       {/* Stats Row 1 */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-        <StatCard label="Total Coupons" value={stats.total} icon={Tag} />
-        <StatCard label="Active" value={stats.active} color="green" icon={Check} />
-        <StatCard label="Expired" value={stats.expired} color="red" icon={Calendar} />
-        <StatCard label="Total Uses" value={stats.totalUsage} color="blue" icon={Percent} />
+        <StatCard label={tx('manage.totalCoupons')} value={stats.total} icon={Tag} />
+        <StatCard label={tx('status.active')} value={stats.active} color="green" icon={Check} />
+        <StatCard label={tx('manage.expired')} value={stats.expired} color="red" icon={Calendar} />
+        <StatCard
+          label={tx('manage.totalUses')}
+          value={stats.totalUsage}
+          color="blue"
+          icon={Percent}
+        />
       </div>
 
       {/* Stats Row 2 */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <StatCard
-          label="Total Discount Given"
+          label={tx('manage.totalDiscountGiven')}
           value={`~${formatPrice(stats.totalDiscountGiven.toString())}`}
           color="purple"
           icon={TrendingUp}
         />
         <StatCard
-          label="Most Used Coupon"
+          label={tx('manage.mostUsedCoupon')}
           value={stats.mostUsedCoupon}
           color="yellow"
           icon={Award}
         />
         <StatCard
-          label="Avg Uses / Coupon"
+          label={tx('manage.avgUsesCoupon')}
           value={stats.avgUsesPerCoupon}
           color="blue"
           icon={BarChart3}
         />
-        <StatCard label="Fully Used" value={stats.fullyUsed} color="green" icon={CheckCircle} />
+        <StatCard
+          label={tx('manage.fullyUsed')}
+          value={stats.fullyUsed}
+          color="green"
+          icon={CheckCircle}
+        />
       </div>
 
       {/* Search and Actions */}
@@ -499,7 +521,7 @@ function CouponsPage(): React.ReactElement {
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
               type="text"
-              placeholder="Search by code or description..."
+              placeholder={tx('manage.searchByCodeOrDescription')}
               value={searchTerm}
               onChange={(e: ChangeEvent<HTMLInputElement>) => {
                 const value = e.target.value;
@@ -515,57 +537,58 @@ function CouponsPage(): React.ReactElement {
             onChange={(e) => setFilterStatus(e.target.value as 'all' | 'active' | 'expired')}
             className="input"
           >
-            <option value="all">All Statuses</option>
-            <option value="active">Active</option>
-            <option value="expired">Expired</option>
+            <option value="all">{tx('manage.allStatuses')}</option>
+            <option value="active">{tx('status.active')}</option>
+            <option value="expired">{tx('manage.expired')}</option>
           </select>
           <select
             value={filterDiscountType}
             onChange={(e) => setFilterDiscountType(e.target.value as 'all' | CouponDiscountType)}
             className="input"
           >
-            <option value="all">All Types</option>
-            <option value="percent">Percentage</option>
-            <option value="fixed_cart">Fixed Cart</option>
-            <option value="fixed_product">Fixed Product</option>
+            <option value="all">{tx('manage.allTypes')}</option>
+            <option value="percent">{tx('products.percentage')}</option>
+            <option value="fixed_cart">{tx('manage.fixedCart')}</option>
+            <option value="fixed_product">{tx('manage.fixedProduct')}</option>
           </select>
           <button onClick={handleCreateCoupon} className="btn btn-primary">
             <Plus className="w-4 h-4" />
-            Create Coupon
+            {tx('manage.createCoupon')}
           </button>
           <button onClick={() => setShowBulkModal(true)} className="btn btn-secondary">
             <Zap className="w-4 h-4" />
-            Bulk Generate
+            {tx('manage.bulkGenerate')}
           </button>
           {selectedIds.length > 0 && (
             <button onClick={() => setCopyOpen(true)} className="btn btn-secondary">
-              Copy to store ({selectedIds.length})
+              {tx('manage.copyToStore', selectedIds.length)}
             </button>
           )}
           {selectedIds.length > 0 && (
             <button onClick={handleBulkDelete} className="btn btn-danger">
               <Trash2 className="w-4 h-4" />
-              Delete selected ({selectedIds.length})
+              {tx('manage.deleteSelected', selectedIds.length)}
             </button>
           )}
           <ExportMenu onExportCSV={handleExportCSV} onExportPDF={handleExportPDF} />
           <button
             onClick={handleRefresh}
             disabled={loading}
-            aria-label="Refresh coupons"
+            aria-label={tx('manage.refreshCoupons')}
             className="btn btn-secondary"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+            {tx('pos.refresh')}
           </button>
         </div>
         <div className="mt-3 text-sm text-gray-600 dark:text-gray-400">
-          Showing{' '}
+          {tx('orders.showing')}
           <span className="font-semibold text-gray-900 dark:text-white">
             {filteredCoupons.length}
-          </span>{' '}
-          of <span className="font-semibold text-gray-900 dark:text-white">{coupons.length}</span>{' '}
-          coupons
+          </span>
+          {tx('orders.of')}
+          <span className="font-semibold text-gray-900 dark:text-white">{coupons.length}</span>
+          {tx('manage.coupons2')}
         </div>
       </div>
 
@@ -573,7 +596,7 @@ function CouponsPage(): React.ReactElement {
       {loadError && coupons.length === 0 && !loading ? (
         <EmptyState
           icon={AlertTriangle}
-          title="Couldn't load coupons"
+          title={tx('manage.couldnTLoadCoupons')}
           message={loadError}
           actionLabel="Retry"
           onAction={handleRefresh}
@@ -581,7 +604,7 @@ function CouponsPage(): React.ReactElement {
       ) : loading ? (
         <div className="text-center py-12">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" />
-          <p className="mt-4 text-gray-600 dark:text-gray-400">Loading coupons...</p>
+          <p className="mt-4 text-gray-600 dark:text-gray-400">{tx('manage.loadingCoupons')}</p>
         </div>
       ) : (
         <div className="card overflow-hidden transition-colors">
@@ -592,7 +615,7 @@ function CouponsPage(): React.ReactElement {
                   <th scope="col" className="px-4 py-3 w-8">
                     <input
                       type="checkbox"
-                      aria-label="Select all coupons on page"
+                      aria-label={tx('manage.selectAllCouponsOnPage')}
                       checked={allPageSelected}
                       onChange={toggleAllOnPage}
                     />
@@ -615,7 +638,7 @@ function CouponsPage(): React.ReactElement {
                       colSpan={8}
                       className="px-6 py-8 text-center text-gray-500 dark:text-gray-400"
                     >
-                      No coupons found
+                      {tx('manage.noCouponsFound')}
                     </td>
                   </tr>
                 ) : (
@@ -629,7 +652,7 @@ function CouponsPage(): React.ReactElement {
                         <td className="px-4 py-4">
                           <input
                             type="checkbox"
-                            aria-label={`Select coupon ${coupon.code}`}
+                            aria-label={tx('manage.selectCoupon', coupon.code)}
                             checked={selectedIds.includes(coupon.id)}
                             onChange={() => toggleSelected(coupon.id)}
                           />
@@ -662,7 +685,7 @@ function CouponsPage(): React.ReactElement {
                           {getDiscountDisplay(coupon)}
                           {coupon.free_shipping && (
                             <span className="ml-2 text-xs text-green-600 dark:text-green-400">
-                              + Free shipping
+                              {tx('manage.freeShipping')}
                             </span>
                           )}
                         </td>
@@ -673,7 +696,7 @@ function CouponsPage(): React.ReactElement {
                         <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                           {coupon.date_expires
                             ? new Date(coupon.date_expires).toLocaleDateString()
-                            : 'Never'}
+                            : tx('manage.never')}
                         </td>
                         <td className="px-4 py-4 whitespace-nowrap">
                           <span
@@ -683,27 +706,27 @@ function CouponsPage(): React.ReactElement {
                                 : 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
                             }`}
                           >
-                            {expired ? 'Expired' : 'Active'}
+                            {expired ? tx('manage.expired') : tx('status.active')}
                           </span>
                         </td>
                         <td className="px-4 py-4 whitespace-nowrap text-sm space-x-1">
                           <button
                             onClick={() => handleEditCoupon(coupon)}
-                            aria-label="Edit coupon"
+                            aria-label={tx('manage.editCoupon')}
                             className="btn btn-sm btn-primary text-xs"
                           >
                             <Edit className="w-3 h-3" />
                           </button>
                           <button
                             onClick={() => handleDuplicateCoupon(coupon)}
-                            aria-label="Duplicate coupon"
+                            aria-label={tx('manage.duplicateCoupon')}
                             className="btn btn-sm btn-secondary text-xs"
                           >
                             <Copy className="w-3 h-3" />
                           </button>
                           <button
                             onClick={() => handleDeleteCoupon(coupon.id)}
-                            aria-label="Delete coupon"
+                            aria-label={tx('manage.deleteCoupon')}
                             className="btn btn-sm btn-danger text-xs"
                           >
                             <Trash2 className="w-3 h-3" />
@@ -770,7 +793,10 @@ function CouponsPage(): React.ReactElement {
             const updated = [...newCoupons, ...coupons];
             setCoupons(updated);
             await setCachedData('coupons', updated, currentStore?.id);
-            toast.showToast(`${newCoupons.length} coupons generated successfully`, 'success');
+            toast.showToast(
+              tx('manage.couponsGeneratedSuccessfully', newCoupons.length),
+              'success'
+            );
           }}
         />
       )}
