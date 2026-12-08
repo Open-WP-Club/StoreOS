@@ -15,3 +15,5 @@
 - [ ] Не са проверени визуално: reorder report, състояния на връщането (успех/офлайн/грешка)
 - [ ] `pnpm audit`: 27 находки само в build/lint инструменти (`tar` през electron-builder и др.), без съвместима поправка; `fixupPluginRules` за ESLint 10 и двойният TypeScript 6/7 да се махнат, когато плъгините ги поддържат
 - [ ] Нестабилни тестове: веднъж паднаха 4 (woocommerce chunked errors, usePOSProducts offline, TaxPage delete class, DataManager error handling), после два пълни пуска минаха; e2e също е имал еднократни падания
+- [ ] POS отстъпка върху цялата продажба при цени с ДДС: Woo приема fee редовете за суми без ДДС, така че тоталът на поръчката може да се различава от платеното на касата (по сметка 31.68 срещу 32.40). Не е възпроизведено; провери с `pnpm run woo:up`
+- [ ] Docker WooCommerce (`docker/woocommerce`, `pnpm run test:woo`) още не е пускан

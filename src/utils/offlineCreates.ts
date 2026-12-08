@@ -119,7 +119,8 @@ export const createTaxRateOnce = (service: WooCommerceService, d: D) =>
     () => service.getTaxRates({ per_page: PAGE, class: d.class as string | undefined }),
     (r) =>
       norm(r.name) === norm(d.name) &&
-      norm(r.rate) === norm(d.rate) &&
+      // Woo stores "7" as "7.0000"
+      Number(r.rate) === Number(d.rate) &&
       norm(r.country) === norm(d.country) &&
       norm(r.state) === norm(d.state) &&
       norm(r.postcode) === norm(d.postcode) &&

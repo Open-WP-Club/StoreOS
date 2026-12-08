@@ -32,7 +32,9 @@ type Result = {
 };
 
 // Deleting something that is already gone is a success on replay (idempotent delete).
-const GONE = /invalid[_ ]id|not found|no .* found|404/i;
+// Categories/terms, tax rates, tax classes and reviews each word "already deleted" differently.
+const GONE =
+  /invalid[_ ]id|not found|no .* found|404|resource does not exist|invalid resource id|invalid slug|invalid review id/i;
 
 type BatchOps = {
   create?: Record<string, unknown>[];
