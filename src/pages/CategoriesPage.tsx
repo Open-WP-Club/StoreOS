@@ -24,6 +24,7 @@ import {
   Package,
 } from 'lucide-react';
 import type { WooCommerceProductCategory, ProductCategoryUpdateData } from '../types';
+import { tx } from '../utils/i18n';
 
 interface CategoryFormData {
   name: string;
@@ -78,7 +79,7 @@ function CategoriesPage(): React.ReactElement {
     if (result.success) {
       setCategories(result.data);
     } else {
-      showToast(result.error || 'Failed to load categories', 'error');
+      showToast(result.error || tx('products.failedToLoadCategories'), 'error');
     }
     setLoading(false);
   }, [service, showToast]);
@@ -177,7 +178,7 @@ function CategoriesPage(): React.ReactElement {
 
   const handleSave = async () => {
     if (!service || !formData.name.trim()) {
-      showToast('Category name is required', 'error');
+      showToast(tx('products.categoryNameIsRequired'), 'error');
       return;
     }
 
@@ -204,7 +205,11 @@ function CategoriesPage(): React.ReactElement {
     );
 
     if (res.queued || res.success) {
-      if (res.success) showToast(editingId ? 'Category updated' : 'Category created', 'success');
+      if (res.success)
+        showToast(
+          editingId ? tx('products.categoryUpdated') : tx('products.categoryCreated'),
+          'success'
+        );
       else if (editingId) {
         // optimistic: show the edit locally until the queue replays
         setCategories((prev) =>
@@ -236,7 +241,7 @@ function CategoriesPage(): React.ReactElement {
     if (res.queued) setCategories((prev) => prev.filter((c) => c.id !== id));
     if (res.queued || res.success) {
       if (res.success) {
-        showToast('Category deleted', 'success');
+        showToast(tx('products.categoryDeleted'), 'success');
         await loadCategories();
       }
       setDeleteConfirm({ isOpen: false, id: null });
@@ -282,13 +287,17 @@ function CategoriesPage(): React.ReactElement {
           </td>
           <td className="px-4 py-3">
             <div className="flex items-center gap-2">
-              <button onClick={() => handleEdit(cat)} className="btn-icon p-1.5" title="Edit">
+              <button
+                onClick={() => handleEdit(cat)}
+                className="btn-icon p-1.5"
+                title={tx('products.edit')}
+              >
                 <Edit className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setDeleteConfirm({ isOpen: true, id: cat.id })}
                 className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1.5"
-                title="Delete"
+                title={tx('orders.delete')}
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -307,7 +316,7 @@ function CategoriesPage(): React.ReactElement {
   };
 
   if (!currentStore) {
-    return <div className="p-6 text-gray-500">Please configure a store first.</div>;
+    return <div className="p-6 text-gray-500">{tx('products.pleaseConfigureAStoreFirst')}</div>;
   }
 
   return (
@@ -315,8 +324,8 @@ function CategoriesPage(): React.ReactElement {
       <ToastContainer toasts={toasts} removeToast={removeToast} />
 
       <PageHeader
-        title="Product Categories"
-        description="Manage your product categories and hierarchy"
+        title={tx('products.productCategories')}
+        description={tx('products.manageYourProductCategoriesAnd')}
       />
 
       {/* Actions Bar */}
@@ -325,7 +334,7 @@ function CategoriesPage(): React.ReactElement {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
             type="text"
-            placeholder="Search categories..."
+            placeholder={tx('products.searchCategories')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="input w-full pl-10"
@@ -333,11 +342,11 @@ function CategoriesPage(): React.ReactElement {
         </div>
         <button onClick={loadCategories} disabled={loading} className="btn btn-secondary">
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
+          {tx('orders.refresh')}
         </button>
         <button onClick={handleCreate} className="btn btn-primary">
           <Plus className="w-4 h-4" />
-          Add Category
+          {tx('products.addCategory')}
         </button>
       </div>
 
@@ -345,7 +354,7 @@ function CategoriesPage(): React.ReactElement {
       {showForm && (
         <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 space-y-4">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-            {editingId ? 'Edit Category' : 'New Category'}
+            {editingId ? tx('products.editCategory') : tx('products.newCategory')}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -353,7 +362,7 @@ function CategoriesPage(): React.ReactElement {
                 htmlFor="cat-name"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Name *
+                {tx('products.name')}
               </label>
               <input
                 id="cat-name"
@@ -361,7 +370,7 @@ function CategoriesPage(): React.ReactElement {
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 className="input w-full"
-                placeholder="Category name"
+                placeholder={tx('products.categoryName')}
               />
             </div>
             <div>
@@ -369,7 +378,7 @@ function CategoriesPage(): React.ReactElement {
                 htmlFor="cat-slug"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Slug
+                {tx('products.slug')}
               </label>
               <input
                 id="cat-slug"
@@ -377,7 +386,7 @@ function CategoriesPage(): React.ReactElement {
                 value={formData.slug}
                 onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
                 className="input w-full"
-                placeholder="Auto-generated if empty"
+                placeholder={tx('products.autoGeneratedIfEmpty')}
               />
             </div>
             <div>
@@ -385,7 +394,7 @@ function CategoriesPage(): React.ReactElement {
                 htmlFor="cat-parent"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Parent Category
+                {tx('products.parentCategory')}
               </label>
               <select
                 id="cat-parent"
@@ -393,7 +402,7 @@ function CategoriesPage(): React.ReactElement {
                 onChange={(e) => setFormData({ ...formData, parent: Number(e.target.value) })}
                 className="input w-full"
               >
-                <option value={0}>None (Top Level)</option>
+                <option value={0}>{tx('products.noneTopLevel')}</option>
                 {categories
                   .filter((c) => c.id !== editingId && !isPlaceholderId(c.id))
                   .map((c) => (
@@ -408,7 +417,7 @@ function CategoriesPage(): React.ReactElement {
                 htmlFor="cat-display"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Display Type
+                {tx('products.displayType')}
               </label>
               <select
                 id="cat-display"
@@ -421,10 +430,10 @@ function CategoriesPage(): React.ReactElement {
                 }
                 className="input w-full"
               >
-                <option value="default">Default</option>
-                <option value="products">Products</option>
-                <option value="subcategories">Subcategories</option>
-                <option value="both">Both</option>
+                <option value="default">{tx('products.default')}</option>
+                <option value="products">{tx('common.products')}</option>
+                <option value="subcategories">{tx('products.subcategories')}</option>
+                <option value="both">{tx('products.both')}</option>
               </select>
             </div>
             <div className="md:col-span-2">
@@ -432,7 +441,7 @@ function CategoriesPage(): React.ReactElement {
                 htmlFor="cat-description"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Description
+                {tx('products.description')}
               </label>
               <textarea
                 id="cat-description"
@@ -440,14 +449,18 @@ function CategoriesPage(): React.ReactElement {
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={3}
                 className="input w-full"
-                placeholder="Optional description"
+                placeholder={tx('products.optionalDescription')}
               />
             </div>
           </div>
           <div className="flex items-center gap-3 pt-2">
             <button onClick={handleSave} disabled={saving} className="btn btn-primary">
               <Save className="w-4 h-4" />
-              {saving ? 'Saving...' : editingId ? 'Update' : 'Create'}
+              {saving
+                ? tx('products.saving')
+                : editingId
+                  ? tx('products.update')
+                  : tx('products.create')}
             </button>
             <button
               onClick={() => {
@@ -458,7 +471,7 @@ function CategoriesPage(): React.ReactElement {
               className="btn btn-secondary"
             >
               <X className="w-4 h-4" />
-              Cancel
+              {tx('orders.cancel')}
             </button>
           </div>
         </div>
@@ -466,12 +479,12 @@ function CategoriesPage(): React.ReactElement {
 
       {/* Categories Table */}
       {loading ? (
-        <LoadingIndicator message="Loading categories..." />
+        <LoadingIndicator message={tx('products.loadingCategories')} />
       ) : categories.length === 0 ? (
         <EmptyState
           icon={Package}
-          title="No categories found"
-          description="Create your first product category to organize your products."
+          title={tx('products.noCategoriesFound')}
+          description={tx('products.createYourFirstProductCategory')}
           actionLabel="Add Category"
           onAction={handleCreate}
         />
@@ -484,31 +497,31 @@ function CategoriesPage(): React.ReactElement {
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
                 >
-                  Name
+                  {tx('products.name2')}
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
                 >
-                  Slug
+                  {tx('products.slug')}
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
                 >
-                  Count
+                  {tx('products.count')}
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
                 >
-                  Display
+                  {tx('products.display')}
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase"
                 >
-                  Actions
+                  {tx('orders.actions')}
                 </th>
               </tr>
             </thead>
@@ -522,9 +535,9 @@ function CategoriesPage(): React.ReactElement {
       {/* Delete Confirmation */}
       <ConfirmDialog
         isOpen={deleteConfirm.isOpen}
-        title="Delete Category"
-        message="Are you sure you want to delete this category? Products assigned to it will not be deleted."
-        confirmLabel="Delete"
+        title={tx('products.deleteCategory')}
+        message={tx('products.areYouSureYouWant2')}
+        confirmLabel={tx('orders.delete')}
         variant="danger"
         isLoading={deleting}
         onConfirm={handleDelete}

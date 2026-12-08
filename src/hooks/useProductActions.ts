@@ -5,6 +5,7 @@ import { batchErrorIds } from '../utils/batchResult';
 import { useOfflineMutation } from './useOfflineMutation';
 import type { Product, StockStatus, ProductUpdateData, BatchProductUpdate } from '../types';
 import { isStaleStore } from '../stores/cache/staleStore';
+import { tx } from '../utils/i18n';
 
 interface EditData {
   name: string;
@@ -168,9 +169,9 @@ export function useProductActions(
           storeName: currentStore?.name,
           details: 'Product details updated',
         });
-        showToast('Product updated successfully', 'success');
+        showToast(tx('products.productUpdatedSuccessfully'), 'success');
       },
-      onError: (msg) => showToast(`Failed to update product: ${msg}`, 'error'),
+      onError: (msg) => showToast(tx('products.failedToUpdateProduct2', msg), 'error'),
     });
   };
 
@@ -179,7 +180,7 @@ export function useProductActions(
     products: Product[],
     setProducts: (p: Product[]) => void
   ): Promise<void> => {
-    if (!window.confirm('Are you sure you want to delete this product?') || !currentStore) return;
+    if (!window.confirm(tx('products.areYouSureYouWant4')) || !currentStore) return;
 
     const service = new WooCommerceService(currentStore);
     const deletedProduct = products.find((p) => p.id === productId);
@@ -209,9 +210,9 @@ export function useProductActions(
       },
       onSuccess: async () => {
         await applyLocal();
-        showToast('Product deleted successfully', 'success');
+        showToast(tx('products.productDeletedSuccessfully'), 'success');
       },
-      onError: (msg) => showToast(`Failed to delete product: ${msg}`, 'error'),
+      onError: (msg) => showToast(tx('products.failedToDeleteProduct', msg), 'error'),
     });
     if (res.queued) await applyLocal();
   };
@@ -221,11 +222,11 @@ export function useProductActions(
     products: Product[],
     setProducts: (p: Product[]) => void
   ): Promise<void> => {
-    if (!window.confirm(`Duplicate "${product.name}"?`) || !currentStore) return;
+    if (!window.confirm(tx('products.duplicate', product.name)) || !currentStore) return;
 
     const service = new WooCommerceService(currentStore);
     const duplicateData = {
-      name: `${product.name} (Copy)`,
+      name: tx('products.copy3', product.name),
       type: product.type,
       status: 'draft' as const,
       description: product.description,
@@ -262,10 +263,10 @@ export function useProductActions(
           storeName: currentStore?.name,
           details: `Duplicated from "${product.name}"`,
         });
-        showToast('Product duplicated successfully! Edit the duplicate to publish.', 'success');
+        showToast(tx('products.productDuplicatedSuccessfullyEditThe'), 'success');
         refreshProducts?.();
       },
-      onError: (msg) => showToast(`Failed to duplicate product: ${msg}`, 'error'),
+      onError: (msg) => showToast(tx('products.failedToDuplicateProduct', msg), 'error'),
     });
   };
 
@@ -326,9 +327,9 @@ export function useProductActions(
               },
             },
           });
-          showToast('Price updated successfully', 'success');
+          showToast(tx('products.priceUpdatedSuccessfully'), 'success');
         },
-        onError: (msg) => showToast(`Failed to update price: ${msg}`, 'error'),
+        onError: (msg) => showToast(tx('products.failedToUpdatePrice', msg), 'error'),
       });
     } finally {
       setUpdating(false);
@@ -340,7 +341,7 @@ export function useProductActions(
     setProducts: (p: Product[]) => void
   ): Promise<void> => {
     if (
-      !window.confirm(`Are you sure you want to delete ${selectedProductIds.length} products?`) ||
+      !window.confirm(tx('products.areYouSureYouWant', selectedProductIds.length)) ||
       !currentStore
     ) {
       return;
@@ -375,7 +376,7 @@ export function useProductActions(
         const deletedIds = ids.filter((id) => !failedIds.includes(id));
         if (deletedIds.length === 0) {
           showToast(
-            `Error deleting products: ${failedIds.length} of ${ids.length} failed`,
+            tx('products.errorDeletingProductsOfFailed', failedIds.length, ids.length),
             'error'
           );
           return;
@@ -383,12 +384,15 @@ export function useProductActions(
         await applyDeleted(deletedIds);
         setSelectedProductIds(ids.filter((id) => !deletedIds.includes(id)));
         if (failedIds.length > 0) {
-          showToast(`${failedIds.length} of ${ids.length} products failed to delete`, 'warning');
+          showToast(
+            tx('products.ofProductsFailedToDelete', failedIds.length, ids.length),
+            'warning'
+          );
         } else {
-          showToast(`Successfully deleted ${deletedIds.length} products`, 'success');
+          showToast(tx('products.successfullyDeletedProducts', deletedIds.length), 'success');
         }
       },
-      onError: (msg) => showToast(`Error deleting products: ${msg}`, 'error'),
+      onError: (msg) => showToast(tx('products.errorDeletingProducts', msg), 'error'),
     });
     if (res.queued) {
       await applyDeleted(ids);
@@ -438,14 +442,14 @@ export function useProductActions(
         setSelectedProductIds([]);
         if (failedIds.length > 0) {
           showToast(
-            `${failedIds.length} of ${updates.length} products failed to update`,
+            tx('products.ofProductsFailedToUpdate', failedIds.length, updates.length),
             'warning'
           );
         } else {
-          showToast(`Successfully updated ${updates.length} products`, 'success');
+          showToast(tx('products.successfullyUpdatedProducts', updates.length), 'success');
         }
       },
-      onError: (msg) => showToast(`Error updating products: ${msg}`, 'error'),
+      onError: (msg) => showToast(tx('products.errorUpdatingProducts', msg), 'error'),
     });
     if (res.queued) setSelectedProductIds([]);
   };

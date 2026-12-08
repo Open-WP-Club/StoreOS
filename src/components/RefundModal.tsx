@@ -92,7 +92,9 @@ export function RefundModal({
         </h3>
 
         {refunds === null ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">{tx('orders.loadingPreviousRefunds')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            {tx('orders.loadingPreviousRefunds')}
+          </p>
         ) : (
           <table className="min-w-full text-sm mb-4">
             <thead>

@@ -1,6 +1,7 @@
 import React from 'react';
 import Modal from './Modal';
 import { X, ChevronLeft, AlertTriangle } from 'lucide-react';
+import { tx } from '../utils/i18n';
 
 interface PreviewRow {
   id: number;
@@ -44,8 +45,10 @@ const BulkEditPreview: React.FC<BulkEditPreviewProps> = ({
       className="modal-panel mx-4 w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col"
     >
       <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
-        <h2 className="modal-title">Preview Changes — {effectiveProductsCount} products</h2>
-        <button onClick={onClose} className="btn-icon" aria-label="Close modal">
+        <h2 className="modal-title">
+          {tx('products.previewChangesProducts', effectiveProductsCount)}
+        </h2>
+        <button onClick={onClose} className="btn-icon" aria-label={tx('products.closeModal')}>
           <X className="w-6 h-6" />
         </button>
       </div>
@@ -56,8 +59,7 @@ const BulkEditPreview: React.FC<BulkEditPreviewProps> = ({
           <div className="flex items-start gap-2 bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-700 rounded-lg p-4 mb-4">
             <AlertTriangle className="w-4 h-4 text-yellow-600 mt-0.5 shrink-0" />
             <p className="text-sm text-yellow-800 dark:text-yellow-300">
-              No price changes selected. Other fields (stock, visibility, etc.) will still be
-              updated.
+              {tx('products.noPriceChangesSelectedOther')}
             </p>
           </div>
         )}
@@ -65,7 +67,8 @@ const BulkEditPreview: React.FC<BulkEditPreviewProps> = ({
         {/* Sale date range summary */}
         {changeSalePrice && (saleDateFrom || saleDateTo) && (
           <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg p-3 mb-4 text-sm text-blue-900 dark:text-blue-300">
-            Sale period: <strong>{saleDateFrom || '—'}</strong>
+            {tx('products.salePeriod')}
+            <strong>{saleDateFrom || '—'}</strong>
             {' → '}
             <strong>{saleDateTo || '—'}</strong>
           </div>
@@ -76,25 +79,25 @@ const BulkEditPreview: React.FC<BulkEditPreviewProps> = ({
             <thead>
               <tr className="border-b border-gray-200 dark:border-gray-700 text-left text-gray-500 dark:text-gray-400">
                 <th scope="col" className="pb-2 font-medium">
-                  Product
+                  {tx('orders.product')}
                 </th>
                 {changePrice && (
                   <>
                     <th scope="col" className="pb-2 font-medium px-3">
-                      Regular Price
+                      {tx('products.regularPrice')}
                     </th>
                     <th scope="col" className="pb-2 font-medium px-3">
-                      → New
+                      {tx('products.new')}
                     </th>
                   </>
                 )}
                 {changeSalePrice && (
                   <>
                     <th scope="col" className="pb-2 font-medium px-3">
-                      Sale Price
+                      {tx('products.salePrice')}
                     </th>
                     <th scope="col" className="pb-2 font-medium px-3">
-                      → New
+                      {tx('products.new')}
                     </th>
                   </>
                 )}
@@ -139,14 +142,16 @@ const BulkEditPreview: React.FC<BulkEditPreviewProps> = ({
       <div className="flex items-center justify-between gap-3 p-6 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50">
         <button onClick={onBack} className="btn btn-secondary">
           <ChevronLeft className="w-4 h-4" />
-          Back
+          {tx('products.back')}
         </button>
         <button
           onClick={onSave}
           disabled={isSaving || effectiveProductsCount === 0}
           className="btn btn-primary"
         >
-          {isSaving ? 'Saving...' : `Confirm — Update ${effectiveProductsCount} Products`}
+          {isSaving
+            ? tx('products.saving')
+            : tx('products.confirmUpdateProducts', effectiveProductsCount)}
         </button>
       </div>
     </Modal>

@@ -1,26 +1,97 @@
 import { productMargin } from './costPrice';
 import type { Customer, Order, Product, SortState } from '../types';
+import { tx } from './i18n';
 
 /** Optional (hideable) columns per list. Identity columns (id/name/actions) are always shown. */
 export const ORDER_COLUMNS = [
-  { key: 'customer', label: 'Customer' },
-  { key: 'date', label: 'Date' },
-  { key: 'status', label: 'Status' },
-  { key: 'total', label: 'Total' },
+  {
+    key: 'customer',
+    get label() {
+      return tx('orders.customer');
+    },
+  },
+  {
+    key: 'date',
+    get label() {
+      return tx('orders.date');
+    },
+  },
+  {
+    key: 'status',
+    get label() {
+      return tx('orders.status');
+    },
+  },
+  {
+    key: 'total',
+    get label() {
+      return tx('orders.total');
+    },
+  },
 ] as const;
 export const PRODUCT_COLUMNS = [
-  { key: 'sku', label: 'SKU' },
-  { key: 'price', label: 'Price' },
-  { key: 'margin', label: 'Margin' },
-  { key: 'stockStatus', label: 'Stock Status' },
-  { key: 'stockQty', label: 'Stock Qty' },
+  {
+    key: 'sku',
+    get label() {
+      return tx('products.sku');
+    },
+  },
+  {
+    key: 'price',
+    get label() {
+      return tx('products.price');
+    },
+  },
+  {
+    key: 'margin',
+    get label() {
+      return tx('products.margin');
+    },
+  },
+  {
+    key: 'stockStatus',
+    get label() {
+      return tx('products.stockStatus');
+    },
+  },
+  {
+    key: 'stockQty',
+    get label() {
+      return tx('products.stockQty');
+    },
+  },
 ] as const;
 export const CUSTOMER_COLUMNS = [
-  { key: 'email', label: 'Email' },
-  { key: 'phone', label: 'Phone' },
-  { key: 'orders', label: 'Orders' },
-  { key: 'spent', label: 'Total Spent' },
-  { key: 'registered', label: 'Registered' },
+  {
+    key: 'email',
+    get label() {
+      return tx('orders.email');
+    },
+  },
+  {
+    key: 'phone',
+    get label() {
+      return tx('products.phone2');
+    },
+  },
+  {
+    key: 'orders',
+    get label() {
+      return tx('common.orders');
+    },
+  },
+  {
+    key: 'spent',
+    get label() {
+      return tx('products.totalSpent');
+    },
+  },
+  {
+    key: 'registered',
+    get label() {
+      return tx('products.registered');
+    },
+  },
 ] as const;
 
 type Getter<T> = (item: T) => string | number;

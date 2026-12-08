@@ -73,7 +73,9 @@ function ConflictPanel({
       {c.items ? (
         c.items.map((it) => (
           <div key={it.id} className="space-y-1" data-testid="conflict-item">
-            <p className="text-xs font-medium text-gray-800 dark:text-gray-100">{tx('common.item', it.id)}</p>
+            <p className="text-xs font-medium text-gray-800 dark:text-gray-100">
+              {tx('common.item', it.id)}
+            </p>
             {diff(
               it.fields,
               heldDeletes.includes(it.id)
@@ -103,7 +105,8 @@ function ConflictPanel({
             </button>
             {stockDeltaData(op) && (
               <button className={btn} disabled={disabled} onClick={onApplyDelta}>
-                {tx('common.applyAsDelta')}{c.stockDelta! > 0 ? '+' : ''}
+                {tx('common.applyAsDelta')}
+                {c.stockDelta! > 0 ? '+' : ''}
                 {c.stockDelta})
               </button>
             )}
@@ -322,7 +325,8 @@ function OfflineIndicator(): React.ReactElement | null {
           <>
             <WifiOff className="w-5 h-5" />
             <span className="font-medium">
-              {tx('common.offline')}{hasPendingOps && tx('common.pending', pendingOperations.length)}
+              {tx('common.offline')}
+              {hasPendingOps && tx('common.pending', pendingOperations.length)}
             </span>
           </>
         ) : isSyncing ? (
@@ -350,7 +354,9 @@ function OfflineIndicator(): React.ReactElement | null {
         >
           <div className="p-4 border-b border-gray-200 dark:border-gray-700">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900 dark:text-white">{tx('common.syncStatus')}</h3>
+              <h3 className="font-semibold text-gray-900 dark:text-white">
+                {tx('common.syncStatus')}
+              </h3>
               <div
                 className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium ${
                   isOnline

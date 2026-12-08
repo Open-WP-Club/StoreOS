@@ -13,6 +13,7 @@ import type {
   StockStatus,
 } from '../types';
 import useCache from '../stores/cacheStore';
+import { tx } from '../utils/i18n';
 
 export type EditorMode = 'visual' | 'code';
 
@@ -219,7 +220,8 @@ export function useProductEditForm(): UseProductEditFormResult {
         storeId: currentStore.id,
         execute: async () => {
           const response = await service.updateProduct(productId, updateData);
-          if (!response.success) throw new Error(response.error || 'Failed to update product');
+          if (!response.success)
+            throw new Error(response.error || tx('products.failedToUpdateProduct'));
           return response.data;
         },
         onSuccess: async (data) => {
@@ -232,13 +234,13 @@ export function useProductEditForm(): UseProductEditFormResult {
               currentStore.id
             );
           }
-          setSuccessMessage('Product updated successfully!');
+          setSuccessMessage(tx('products.productUpdatedSuccessfully2'));
           setTimeout(() => setSuccessMessage(''), 3000);
         },
       });
       if (outcome.error) throw new Error(outcome.error);
       if (outcome.queued && isPlaceholderId(productId)) {
-        setSuccessMessage('Saved to the pending product. It will sync when you reconnect.');
+        setSuccessMessage(tx('products.savedToThePendingProduct'));
         setTimeout(() => setSuccessMessage(''), 3000);
       }
       return updated;

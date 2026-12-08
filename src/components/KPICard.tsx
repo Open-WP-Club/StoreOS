@@ -57,7 +57,9 @@ function KPICard({
           >
             {Math.abs(changePercent).toFixed(1)}%
           </span>
-          <span className="text-xs text-gray-500 dark:text-gray-500">{tx('common.vsPrevPeriod')}</span>
+          <span className="text-xs text-gray-500 dark:text-gray-500">
+            {tx('common.vsPrevPeriod')}
+          </span>
         </div>
       ) : (
         <div className="flex items-center gap-1">

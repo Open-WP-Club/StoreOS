@@ -36,7 +36,10 @@ export default function OrderTrackingSection({ order, showToast, onSaved }: Prop
         meta_data: buildTrackingMeta(order.meta_data ?? [], n, c) as never,
       });
       if (!res.success) {
-        showToast(tx('orders.failedToSaveTracking') + (res.error || tx('orders.unknownError')), 'error');
+        showToast(
+          tx('orders.failedToSaveTracking') + (res.error || tx('orders.unknownError')),
+          'error'
+        );
         return;
       }
       const note = await wc.addOrderNote(order.id, trackingNote(n, c), true);

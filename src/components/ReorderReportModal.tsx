@@ -9,6 +9,7 @@ import { getCost } from '../utils/costPrice';
 import ExportMenu from './ExportMenu';
 import Modal from './Modal';
 import type { Order, Product } from '../types';
+import { tx } from '../utils/i18n';
 
 interface ReorderReportModalProps {
   isOpen: boolean;
@@ -53,13 +54,17 @@ const ReorderReportModal: React.FC<ReorderReportModalProps> = ({
   const stamp = new Date().toISOString().split('T')[0] ?? '';
 
   const columns = [
-    { key: 'supplier', label: 'Supplier' },
-    { key: 'name', label: 'Product' },
-    { key: 'sku', label: 'SKU' },
-    { key: 'stock', label: 'Stock' },
-    { key: 'sold30d', label: 'Sold (30d)' },
-    { key: 'daysLeft', label: 'Days left', format: (v: unknown) => daysLabel(v as number | null) },
-    { key: 'orderQty', label: 'Reorder qty' },
+    { key: 'supplier', label: tx('products.supplier2') },
+    { key: 'name', label: tx('orders.product') },
+    { key: 'sku', label: tx('products.sku') },
+    { key: 'stock', label: tx('products.stock2') },
+    { key: 'sold30d', label: tx('products.sold30d') },
+    {
+      key: 'daysLeft',
+      label: tx('products.daysLeft'),
+      format: (v: unknown) => daysLabel(v as number | null),
+    },
+    { key: 'orderQty', label: tx('products.reorderQty') },
   ];
 
   const handleCreatePO = (): void => {
@@ -97,7 +102,7 @@ const ReorderReportModal: React.FC<ReorderReportModalProps> = ({
   };
   const handlePDF = (): void => {
     exportTableToPDF(finalRows, columns, {
-      title: `Reorder report - ${storeName}`,
+      title: tx('products.reorderReport2', storeName),
       orientation: 'landscape',
     }).catch(() => undefined);
   };
@@ -105,18 +110,20 @@ const ReorderReportModal: React.FC<ReorderReportModalProps> = ({
   return (
     <Modal
       onClose={onClose}
-      aria-label="Reorder report"
+      aria-label={tx('products.reorderReport')}
       className="modal-panel w-full max-w-5xl max-h-[90vh] mx-4 flex flex-col"
     >
       <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Reorder report</h2>
-        <button onClick={onClose} aria-label="Close" className="btn-icon">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+          {tx('products.reorderReport')}
+        </h2>
+        <button onClick={onClose} aria-label={tx('common.close2')} className="btn-icon">
           <X className="w-5 h-5" />
         </button>
       </div>
 
       <div className="flex items-center gap-3 p-4 text-sm text-gray-700 dark:text-gray-300">
-        <label htmlFor="reorder-target-days">Target cover (days)</label>
+        <label htmlFor="reorder-target-days">{tx('products.targetCoverDays')}</label>
         <input
           id="reorder-target-days"
           type="number"
@@ -126,7 +133,7 @@ const ReorderReportModal: React.FC<ReorderReportModalProps> = ({
           className={`w-20 ${inputCls}`}
         />
         <span className="text-gray-500 dark:text-gray-400">
-          Based on the last 30 days of sales; low-stock threshold {lowStockThreshold}.
+          {tx('products.basedOnTheLast30', lowStockThreshold)}
         </span>
         <div className="ml-auto flex items-center gap-2">
           {storeId && (
@@ -135,7 +142,7 @@ const ReorderReportModal: React.FC<ReorderReportModalProps> = ({
               disabled={finalRows.length === 0}
               className="btn btn-sm btn-primary"
             >
-              Create purchase order
+              {tx('products.createPurchaseOrder')}
             </button>
           )}
           <ExportMenu
@@ -154,7 +161,7 @@ const ReorderReportModal: React.FC<ReorderReportModalProps> = ({
       <div className="overflow-auto px-4 pb-4">
         {finalRows.length === 0 ? (
           <p className="py-8 text-center text-gray-500 dark:text-gray-400">
-            Nothing needs reordering.
+            {tx('products.nothingNeedsReordering')}
           </p>
         ) : (
           <table className="w-full text-sm">
@@ -180,7 +187,7 @@ const ReorderReportModal: React.FC<ReorderReportModalProps> = ({
                     <input
                       type="number"
                       min={0}
-                      aria-label={`Reorder quantity for ${r.name}`}
+                      aria-label={tx('products.reorderQuantityFor', r.name)}
                       value={r.orderQty}
                       onChange={(e) =>
                         setOverrides({

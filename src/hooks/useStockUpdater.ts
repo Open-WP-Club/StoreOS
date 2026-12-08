@@ -4,6 +4,7 @@ import WooCommerceService from '../services/woocommerce';
 import { costMeta } from '../utils/costPrice';
 import { useOfflineMutation } from './useOfflineMutation';
 import type { Product, ProductUpdateData, StockStatus } from '../types';
+import { tx } from '../utils/i18n';
 
 interface Options {
   /** Latest products (must reflect earlier sequential updates). */
@@ -66,7 +67,7 @@ export function useStockUpdater({ getProducts, setProducts, showToast }: Options
             changes: { stock_quantity: { from: oldProduct?.stock_quantity, to: newQuantity } },
           });
         },
-        onError: (error) => showToast(`Failed to update stock: ${error}`, 'error'),
+        onError: (error) => showToast(tx('products.failedToUpdateStock', error), 'error'),
       });
       return res.success || res.queued;
     } finally {
@@ -105,7 +106,7 @@ export function useStockUpdater({ getProducts, setProducts, showToast }: Options
         setProducts(updated);
         await setCachedData('products', updated, currentStore?.id);
       },
-      onError: (error) => showToast(`Failed to update cost: ${error}`, 'error'),
+      onError: (error) => showToast(tx('products.failedToUpdateCost', error), 'error'),
     });
     return res.success || res.queued;
   };

@@ -13,6 +13,7 @@ import {
   sortItems,
 } from '../utils/listView';
 import type { FilterPreset, Product, SortState } from '../types';
+import { tx } from '../utils/i18n';
 
 export interface ProductFilters {
   stockStatus: string;
@@ -176,7 +177,7 @@ export function useProductFilters(products: Product[]): UseProductFiltersResult 
     if (preset?.pageSize) handlePageSizeChange(preset.pageSize);
     if (preset) applyViewExtras(preset);
     if (preset?.search !== undefined) setSearchTerm(preset.search);
-    showToast('Filter preset applied', 'success');
+    showToast(tx('orders.filterPresetApplied'), 'success');
   };
 
   return {

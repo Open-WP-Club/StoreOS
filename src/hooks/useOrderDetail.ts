@@ -129,7 +129,8 @@ export function useOrderDetail(id: string | undefined): UseOrderDetailResult {
         showToast(tx('orders.orderStatusUpdatedSuccessfully'), 'success');
       } else {
         showToast(
-          tx('orders.failedToUpdateOrderStatus') + (updatedOrder.error || tx('orders.unknownError')),
+          tx('orders.failedToUpdateOrderStatus') +
+            (updatedOrder.error || tx('orders.unknownError')),
           'error'
         );
       }

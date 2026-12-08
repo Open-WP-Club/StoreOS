@@ -1,4 +1,5 @@
 import type { POLine, PurchaseOrder } from '../stores/suppliersStore';
+import { tx } from './i18n';
 
 export const poTotal = (lines: POLine[]): number =>
   Math.round(lines.reduce((s, l) => s + l.qty * l.unitCost, 0) * 100) / 100;
@@ -45,10 +46,40 @@ export const poExportRows = (
   }));
 
 export const poExportColumns = [
-  { key: 'name', label: 'Product' },
-  { key: 'sku', label: 'SKU' },
-  { key: 'qty', label: 'Ordered' },
-  { key: 'received', label: 'Received' },
-  { key: 'unitCost', label: 'Unit cost' },
-  { key: 'total', label: 'Total' },
+  {
+    key: 'name',
+    get label() {
+      return tx('orders.product');
+    },
+  },
+  {
+    key: 'sku',
+    get label() {
+      return tx('products.sku');
+    },
+  },
+  {
+    key: 'qty',
+    get label() {
+      return tx('status.ordered');
+    },
+  },
+  {
+    key: 'received',
+    get label() {
+      return tx('status.received');
+    },
+  },
+  {
+    key: 'unitCost',
+    get label() {
+      return tx('products.unitCost');
+    },
+  },
+  {
+    key: 'total',
+    get label() {
+      return tx('orders.total');
+    },
+  },
 ];

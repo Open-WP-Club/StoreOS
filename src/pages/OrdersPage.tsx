@@ -598,7 +598,12 @@ function OrdersPage(): React.ReactElement {
   };
 
   if (!currentStore) {
-    return <EmptyState title={tx('orders.noStoreSelected')} message={tx('orders.pleaseSelectAStoreTo')} />;
+    return (
+      <EmptyState
+        title={tx('orders.noStoreSelected')}
+        message={tx('orders.pleaseSelectAStoreTo')}
+      />
+    );
   }
 
   return (

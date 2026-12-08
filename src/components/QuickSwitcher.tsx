@@ -56,7 +56,12 @@ function QuickSwitcher(): React.ReactElement | null {
 
   // Quick actions (shown when query is empty)
   const quickActions: QuickAction[] = [
-    { icon: Package, label: tx('common.products'), action: () => navigate('/products'), category: 'Navigate' },
+    {
+      icon: Package,
+      label: tx('common.products'),
+      action: () => navigate('/products'),
+      category: 'Navigate',
+    },
     {
       icon: ShoppingCart,
       label: tx('common.orders'),
@@ -75,7 +80,12 @@ function QuickSwitcher(): React.ReactElement | null {
       action: () => navigate('/multi-store'),
       category: 'Navigate',
     },
-    { icon: Settings, label: tx('common.settings'), action: () => navigate('/setup'), category: 'Navigate' },
+    {
+      icon: Settings,
+      label: tx('common.settings'),
+      action: () => navigate('/setup'),
+      category: 'Navigate',
+    },
   ];
 
   // Search results

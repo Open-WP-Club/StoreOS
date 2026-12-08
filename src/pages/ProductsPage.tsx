@@ -31,6 +31,7 @@ import { useVirtualRows } from '../hooks/useVirtualRows';
 import PendingBadge from '../components/PendingBadge';
 import { usePlaceholders } from '../utils/offlinePlaceholders';
 import { EMPTY_PRODUCTS } from '../constants';
+import { tx } from '../utils/i18n';
 
 function ProductsPage(): React.ReactElement {
   const refreshProducts = useSettings((state) => state.refreshProducts);
@@ -75,7 +76,10 @@ function ProductsPage(): React.ReactElement {
 
   if (!currentStore) {
     return (
-      <EmptyState title="No store selected" message="Please select a store to view products" />
+      <EmptyState
+        title={tx('orders.noStoreSelected')}
+        message={tx('products.pleaseSelectAStoreTo')}
+      />
     );
   }
 
@@ -89,7 +93,7 @@ function ProductsPage(): React.ReactElement {
       />
       <ToastContainer toasts={toasts} removeToast={removeToast} />
 
-      <PageHeader title="Products" subtitle="Manage your store products" />
+      <PageHeader title={tx('common.products')} subtitle={tx('products.manageYourStoreProducts')} />
       {importOpen && (
         <ImportModal
           products={products}
@@ -101,10 +105,18 @@ function ProductsPage(): React.ReactElement {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <StatCard label="Total Products" value={filtersHook.stats.total} />
-        <StatCard label="In Stock" value={filtersHook.stats.inStock} color="green" />
-        <StatCard label="Low Stock" value={filtersHook.stats.lowStock} color="yellow" />
-        <StatCard label="Out of Stock" value={filtersHook.stats.outOfStock} color="red" />
+        <StatCard label={tx('products.totalProducts')} value={filtersHook.stats.total} />
+        <StatCard label={tx('products.inStock')} value={filtersHook.stats.inStock} color="green" />
+        <StatCard
+          label={tx('products.lowStock')}
+          value={filtersHook.stats.lowStock}
+          color="yellow"
+        />
+        <StatCard
+          label={tx('products.outOfStock')}
+          value={filtersHook.stats.outOfStock}
+          color="red"
+        />
       </div>
 
       <ProductsFilterBar
@@ -154,7 +166,7 @@ function ProductsPage(): React.ReactElement {
       {productsFromCache === EMPTY_PRODUCTS && loadError?.storeId === currentStore.id ? (
         <EmptyState
           icon={AlertTriangle}
-          title="Couldn't load products"
+          title={tx('products.couldnTLoadProducts')}
           message={loadError.message}
           actionLabel="Retry"
           onAction={() => refreshProducts?.()}
@@ -162,7 +174,7 @@ function ProductsPage(): React.ReactElement {
       ) : loading ? (
         <div className="text-center py-12">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          <p className="mt-4 text-gray-600">Loading products...</p>
+          <p className="mt-4 text-gray-600">{tx('products.loadingProducts')}</p>
         </div>
       ) : (
         <div className="card overflow-hidden transition-colors">
@@ -190,7 +202,7 @@ function ProductsPage(): React.ReactElement {
                     />
                   </th>
                   <SortableTh
-                    label="Product"
+                    label={tx('orders.product')}
                     sortKey="name"
                     sort={filtersHook.sort}
                     onSort={filtersHook.setSort}
@@ -200,12 +212,12 @@ function ProductsPage(): React.ReactElement {
                       scope="col"
                       className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                     >
-                      SKU
+                      {tx('products.sku')}
                     </th>
                   )}
                   {show('price') && (
                     <SortableTh
-                      label="Price"
+                      label={tx('products.price')}
                       sortKey="price"
                       sort={filtersHook.sort}
                       onSort={filtersHook.setSort}
@@ -224,12 +236,12 @@ function ProductsPage(): React.ReactElement {
                       scope="col"
                       className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                     >
-                      Stock Status
+                      {tx('products.stockStatus')}
                     </th>
                   )}
                   {show('stockQty') && (
                     <SortableTh
-                      label="Stock Qty"
+                      label={tx('products.stockQty')}
                       sortKey="stock"
                       sort={filtersHook.sort}
                       onSort={filtersHook.setSort}
@@ -240,7 +252,7 @@ function ProductsPage(): React.ReactElement {
                     scope="col"
                     className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                   >
-                    Actions
+                    {tx('orders.actions')}
                   </th>
                 </tr>
               </thead>
@@ -256,7 +268,7 @@ function ProductsPage(): React.ReactElement {
                       colSpan={99}
                       className="px-6 py-8 text-center text-gray-500 dark:text-gray-400"
                     >
-                      No products found
+                      {tx('products.noProductsFound')}
                     </td>
                   </tr>
                 ) : (
@@ -354,7 +366,7 @@ function ProductsPage(): React.ReactElement {
                                   className="btn-link text-xs"
                                   disabled={actions.updating}
                                 >
-                                  Save
+                                  {tx('products.save')}
                                 </button>
                                 <button
                                   onClick={() => {
@@ -363,7 +375,7 @@ function ProductsPage(): React.ReactElement {
                                   }}
                                   className="btn-link text-xs text-gray-600 dark:text-gray-400"
                                 >
-                                  Cancel
+                                  {tx('orders.cancel')}
                                 </button>
                               </div>
                             ) : (
@@ -412,7 +424,7 @@ function ProductsPage(): React.ReactElement {
                                 {product.stock_quantity}
                               </span>
                             ) : (
-                              'Not managed'
+                              tx('products.notManaged')
                             )}
                           </td>
                         )}
@@ -422,21 +434,21 @@ function ProductsPage(): React.ReactElement {
                             className="btn btn-sm btn-secondary text-xs"
                           >
                             <Edit className="w-3 h-3" />
-                            Edit
+                            {tx('products.edit')}
                           </Link>
                           <button
                             onClick={() => actions.handleDuplicate(product, products, setProducts)}
                             className="btn btn-sm btn-secondary text-xs"
                           >
                             <Copy className="w-3 h-3" />
-                            Clone
+                            {tx('products.clone')}
                           </button>
                           <button
                             onClick={() => actions.handleDelete(product.id, products, setProducts)}
                             className="btn btn-sm btn-secondary text-red-600 dark:text-red-400 text-xs"
                           >
                             <Trash2 className="w-3 h-3" />
-                            Delete
+                            {tx('orders.delete')}
                           </button>
                         </td>
                       </tr>
@@ -470,13 +482,13 @@ function ProductsPage(): React.ReactElement {
             actions.setSelectedProduct(null);
             actions.setEditMode(false);
           }}
-          aria-label={actions.editMode ? 'Edit Product' : 'Product Details'}
+          aria-label={actions.editMode ? tx('products.editProduct') : tx('products.productDetails')}
           className="modal-panel max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto"
         >
           <div className="p-6">
             <div className="flex justify-between items-start mb-6">
               <h3 className="modal-title">
-                {actions.editMode ? 'Edit Product' : 'Product Details'}
+                {actions.editMode ? tx('products.editProduct') : tx('products.productDetails')}
               </h3>
               <button
                 onClick={() => {
@@ -503,7 +515,7 @@ function ProductsPage(): React.ReactElement {
                     htmlFor="modal-product-name"
                     className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300"
                   >
-                    Product Name
+                    {tx('products.productName')}
                   </label>
                   <input
                     id="modal-product-name"
@@ -522,7 +534,7 @@ function ProductsPage(): React.ReactElement {
                       htmlFor="modal-regular-price"
                       className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300"
                     >
-                      Regular Price
+                      {tx('products.regularPrice')}
                     </label>
                     <input
                       id="modal-regular-price"
@@ -543,7 +555,7 @@ function ProductsPage(): React.ReactElement {
                       htmlFor="modal-sale-price"
                       className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300"
                     >
-                      Sale Price
+                      {tx('products.salePrice')}
                     </label>
                     <input
                       id="modal-sale-price"
@@ -564,7 +576,7 @@ function ProductsPage(): React.ReactElement {
                       htmlFor="modal-stock-qty"
                       className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300"
                     >
-                      Stock Quantity
+                      {tx('products.stockQuantity')}
                     </label>
                     <input
                       id="modal-stock-qty"
@@ -584,7 +596,7 @@ function ProductsPage(): React.ReactElement {
                       htmlFor="modal-stock-status"
                       className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300"
                     >
-                      Stock Status
+                      {tx('products.stockStatus')}
                     </label>
                     <select
                       id="modal-stock-status"
@@ -597,22 +609,22 @@ function ProductsPage(): React.ReactElement {
                       }
                       className="input w-full"
                     >
-                      <option value="instock">In Stock</option>
-                      <option value="outofstock">Out of Stock</option>
-                      <option value="onbackorder">On Backorder</option>
+                      <option value="instock">{tx('products.inStock')}</option>
+                      <option value="outofstock">{tx('products.outOfStock')}</option>
+                      <option value="onbackorder">{tx('products.onBackorder')}</option>
                     </select>
                   </div>
                 </div>
 
                 <div className="modal-footer">
                   <button onClick={() => actions.setEditMode(false)} className="btn btn-secondary">
-                    Cancel
+                    {tx('orders.cancel')}
                   </button>
                   <button
                     onClick={() => actions.handleSave(products, setProducts)}
                     className="btn btn-primary"
                   >
-                    Save Changes
+                    {tx('products.saveChanges')}
                   </button>
                 </div>
               </div>
@@ -628,22 +640,23 @@ function ProductsPage(): React.ReactElement {
 
                 <div>
                   <h4 className="font-semibold text-gray-900 mb-2 dark:text-white">
-                    Product Information
+                    {tx('products.productInformation')}
                   </h4>
                   <div className="bg-gray-50 p-4 rounded-md space-y-2">
                     <p className="text-sm">
-                      <span className="font-medium">ID:</span> {actions.selectedProduct.id}
+                      <span className="font-medium">{tx('products.id')}</span>{' '}
+                      {actions.selectedProduct.id}
                     </p>
                     <p className="text-sm">
-                      <span className="font-medium">SKU:</span>{' '}
+                      <span className="font-medium">{tx('products.sku2')}</span>{' '}
                       {actions.selectedProduct.sku || 'N/A'}
                     </p>
                     <p className="text-sm">
-                      <span className="font-medium">Price:</span>{' '}
+                      <span className="font-medium">{tx('products.price2')}</span>{' '}
                       {formatPrice(actions.selectedProduct.price)}
                     </p>
                     <p className="text-sm">
-                      <span className="font-medium">Stock:</span>{' '}
+                      <span className="font-medium">{tx('products.stock')}</span>{' '}
                       {actions.selectedProduct.stock_quantity ?? 'N/A'} (
                       {actions.selectedProduct.stock_status})
                     </p>
@@ -653,7 +666,7 @@ function ProductsPage(): React.ReactElement {
                 {actions.selectedProduct.description && (
                   <div>
                     <h4 className="font-semibold text-gray-900 mb-2 dark:text-white">
-                      Description
+                      {tx('products.description')}
                     </h4>
                     <div
                       className="bg-gray-50 p-4 rounded-md text-sm prose prose-sm max-w-none"
@@ -669,7 +682,7 @@ function ProductsPage(): React.ReactElement {
                     onClick={() => actions.handleEdit(actions.selectedProduct!)}
                     className="btn btn-primary flex-1"
                   >
-                    Edit Product
+                    {tx('products.editProduct')}
                   </button>
                   <button
                     onClick={() =>
@@ -677,7 +690,7 @@ function ProductsPage(): React.ReactElement {
                     }
                     className="btn btn-danger"
                   >
-                    Delete
+                    {tx('orders.delete')}
                   </button>
                 </div>
               </div>

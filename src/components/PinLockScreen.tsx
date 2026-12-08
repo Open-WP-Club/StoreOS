@@ -38,7 +38,9 @@ export default function PinLockScreen(): ReactElement | null {
           } else {
             const { pinLockedUntil } = useAppSettings.getState();
             const secs = pinLockedUntil ? Math.ceil((pinLockedUntil - Date.now()) / 1000) : 0;
-            setError(secs > 0 ? tx('common.tooManyAttemptsTryAgain', secs) : tx('common.incorrectPinCode'));
+            setError(
+              secs > 0 ? tx('common.tooManyAttemptsTryAgain', secs) : tx('common.incorrectPinCode')
+            );
             setShake(true);
             setTimeout(() => {
               setShake(false);
@@ -86,7 +88,9 @@ export default function PinLockScreen(): ReactElement | null {
         {/* Lock Icon */}
         <div className="flex items-center justify-center gap-2 mb-2">
           <Lock className="w-5 h-5 text-gray-400" />
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">{tx('common.locked')}</h2>
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+            {tx('common.locked')}
+          </h2>
         </div>
 
         <p className="text-gray-500 dark:text-gray-400 mb-8">{tx('common.enterYourPinCodeTo')}</p>

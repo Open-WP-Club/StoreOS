@@ -6,6 +6,7 @@ import { ColumnsMenu } from './ListViewControls';
 import { PRODUCT_COLUMNS } from '../utils/listView';
 import type { FilterPreset, SortState } from '../types';
 import type { ProductFilters } from '../hooks/useProductFilters';
+import { tx } from '../utils/i18n';
 
 interface ProductsFilterBarProps {
   searchTerm: string;
@@ -79,7 +80,7 @@ export function ProductsFilterBar({
           <div className="toolbar-search">
             <input
               type="text"
-              placeholder="Search by product name, SKU, or ID..."
+              placeholder={tx('products.searchByProductNameSku')}
               value={searchTerm}
               onChange={(e: ChangeEvent<HTMLInputElement>) => {
                 const value = e.target.value;
@@ -92,13 +93,13 @@ export function ProductsFilterBar({
           <button
             onClick={onToggleAdvancedFilters}
             className={`btn ${hasActiveFilters ? 'btn-primary' : 'btn-secondary'}`}
-            title="Toggle advanced filters"
+            title={tx('orders.toggleAdvancedFilters')}
           >
             <Filter className="w-4 h-4" />
-            Filters
+            {tx('orders.filters')}
             {hasActiveFilters && (
               <span className="bg-blue-500 text-white px-1.5 py-0.5 rounded-full text-xs">
-                Active
+                {tx('status.active')}
               </span>
             )}
           </button>
@@ -111,7 +112,7 @@ export function ProductsFilterBar({
             currentHiddenColumns={hiddenColumns}
             onApplyPreset={onApplyPreset}
             onSaveSuccess={(preset: FilterPreset) =>
-              showToast(`Preset "${preset.name}" saved`, 'success')
+              showToast(tx('orders.presetSaved', preset.name), 'success')
             }
           />
           {onHiddenColumnsChange && (
@@ -122,9 +123,13 @@ export function ProductsFilterBar({
             />
           )}
           <ExportMenu onExportCSV={onExportCSV} onExportPDF={onExportPDF} onImport={onImport} />
-          <button onClick={onRefresh} className="btn btn-secondary" title="Refresh products">
+          <button
+            onClick={onRefresh}
+            className="btn btn-secondary"
+            title={tx('products.refreshProducts')}
+          >
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-            Refresh
+            {tx('orders.refresh')}
           </button>
         </div>
 
@@ -133,7 +138,7 @@ export function ProductsFilterBar({
           <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 space-y-4">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-                Advanced Filters
+                {tx('orders.advancedFilters')}
               </h3>
               {(hasActiveFilters || searchTerm) && (
                 <button
@@ -141,7 +146,7 @@ export function ProductsFilterBar({
                   className="btn-link text-sm text-red-600 dark:text-red-400"
                 >
                   <X className="w-4 h-4" />
-                  Clear All
+                  {tx('orders.clearAll')}
                 </button>
               )}
             </div>
@@ -152,7 +157,7 @@ export function ProductsFilterBar({
                   htmlFor="stock-status-filter"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Stock Status
+                  {tx('products.stockStatus')}
                 </label>
                 <select
                   id="stock-status-filter"
@@ -162,10 +167,10 @@ export function ProductsFilterBar({
                   }
                   className="input w-full"
                 >
-                  <option value="all">All Stock Status</option>
-                  <option value="instock">In Stock</option>
-                  <option value="outofstock">Out of Stock</option>
-                  <option value="onbackorder">On Backorder</option>
+                  <option value="all">{tx('products.allStockStatus')}</option>
+                  <option value="instock">{tx('products.inStock')}</option>
+                  <option value="outofstock">{tx('products.outOfStock')}</option>
+                  <option value="onbackorder">{tx('products.onBackorder')}</option>
                 </select>
               </div>
 
@@ -174,7 +179,7 @@ export function ProductsFilterBar({
                   htmlFor="product-status-filter"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Product Status
+                  {tx('products.productStatus')}
                 </label>
                 <select
                   id="product-status-filter"
@@ -184,24 +189,24 @@ export function ProductsFilterBar({
                   }
                   className="input w-full"
                 >
-                  <option value="all">All Status</option>
-                  <option value="publish">Published</option>
-                  <option value="draft">Draft</option>
-                  <option value="pending">Pending</option>
-                  <option value="private">Private</option>
+                  <option value="all">{tx('orders.allStatus')}</option>
+                  <option value="publish">{tx('status.publish')}</option>
+                  <option value="draft">{tx('status.draft')}</option>
+                  <option value="pending">{tx('status.pending')}</option>
+                  <option value="private">{tx('status.private')}</option>
                 </select>
               </div>
 
               <div>
                 <span className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Price Range
+                  {tx('products.priceRange')}
                 </span>
                 <div className="flex gap-2">
                   <input
                     id="price-min"
                     type="number"
-                    placeholder="Min"
-                    aria-label="Minimum price"
+                    placeholder={tx('orders.min')}
+                    aria-label={tx('products.minimumPrice')}
                     value={filters.priceMin}
                     onChange={(e: ChangeEvent<HTMLInputElement>) =>
                       onFiltersChange({ ...filters, priceMin: e.target.value })
@@ -211,8 +216,8 @@ export function ProductsFilterBar({
                   <input
                     id="price-max"
                     type="number"
-                    placeholder="Max"
-                    aria-label="Maximum price"
+                    placeholder={tx('orders.max')}
+                    aria-label={tx('products.maximumPrice')}
                     value={filters.priceMax}
                     onChange={(e: ChangeEvent<HTMLInputElement>) =>
                       onFiltersChange({ ...filters, priceMax: e.target.value })
@@ -224,14 +229,14 @@ export function ProductsFilterBar({
 
               <div>
                 <span className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Stock Quantity
+                  {tx('products.stockQuantity')}
                 </span>
                 <div className="flex gap-2">
                   <input
                     id="stock-min"
                     type="number"
-                    placeholder="Min"
-                    aria-label="Minimum stock quantity"
+                    placeholder={tx('orders.min')}
+                    aria-label={tx('products.minimumStockQuantity')}
                     value={filters.stockMin}
                     onChange={(e: ChangeEvent<HTMLInputElement>) =>
                       onFiltersChange({ ...filters, stockMin: e.target.value })
@@ -241,8 +246,8 @@ export function ProductsFilterBar({
                   <input
                     id="stock-max"
                     type="number"
-                    placeholder="Max"
-                    aria-label="Maximum stock quantity"
+                    placeholder={tx('orders.max')}
+                    aria-label={tx('products.maximumStockQuantity')}
                     value={filters.stockMax}
                     onChange={(e: ChangeEvent<HTMLInputElement>) =>
                       onFiltersChange({ ...filters, stockMax: e.target.value })
@@ -254,15 +259,15 @@ export function ProductsFilterBar({
             </div>
 
             <div className="text-sm text-gray-600 dark:text-gray-400">
-              Showing{' '}
+              {tx('orders.showing')}
               <span className="font-semibold text-gray-900 dark:text-white">
                 {filteredProductsCount}
-              </span>{' '}
-              of{' '}
+              </span>
+              {tx('products.of')}
               <span className="font-semibold text-gray-900 dark:text-white">
                 {totalProductsCount}
-              </span>{' '}
-              products
+              </span>
+              {tx('products.products2')}
             </div>
           </div>
         )}
@@ -272,31 +277,32 @@ export function ProductsFilterBar({
       {selectedProductIds.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-md">
           <span className="text-sm font-medium text-blue-900 dark:text-blue-200">
-            {selectedProductIds.length} product{selectedProductIds.length !== 1 ? 's' : ''} selected
+            {tx('products.product', selectedProductIds.length)}
+            {selectedProductIds.length !== 1 ? 's' : ''} selected
           </span>
           <div className="flex flex-wrap gap-2">
             <button onClick={onBulkEdit} className="btn btn-sm btn-primary">
               <Edit className="w-4 h-4" />
-              Bulk Edit
+              {tx('products.bulkEdit')}
             </button>
             {onCopyToStore && (
               <button onClick={onCopyToStore} className="btn btn-secondary btn-sm">
                 <Copy className="w-4 h-4" />
-                Copy to store
+                {tx('products.copyToStore')}
               </button>
             )}
             {onPrintLabels && (
               <button onClick={onPrintLabels} className="btn btn-secondary btn-sm">
                 <Tag className="w-4 h-4" />
-                Print labels
+                {tx('orders.printLabels')}
               </button>
             )}
             <button onClick={onBulkDelete} className="btn btn-sm btn-danger">
               <Trash2 className="w-4 h-4" />
-              Delete Selected
+              {tx('products.deleteSelected')}
             </button>
             <button onClick={onClearSelection} className="btn btn-sm btn-secondary">
-              Clear Selection
+              {tx('products.clearSelection')}
             </button>
           </div>
         </div>

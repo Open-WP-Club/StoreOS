@@ -291,7 +291,11 @@ function FilterPresetManager({
                     if (value && value !== 'all') {
                       return (
                         <li key={key}>
-                          {tx('common.text', key, typeof value === 'object' ? JSON.stringify(value) : String(value))}
+                          {tx(
+                            'common.text',
+                            key,
+                            typeof value === 'object' ? JSON.stringify(value) : String(value)
+                          )}
                         </li>
                       );
                     }

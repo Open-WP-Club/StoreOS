@@ -4,6 +4,7 @@
  */
 import type { Product } from '../types';
 import { getCost, costMeta } from './costPrice';
+import { tx } from './i18n';
 
 type ImportField =
   | 'sku'
@@ -16,18 +17,62 @@ type ImportField =
   | 'status';
 
 export const IMPORT_FIELDS: { field: ImportField; label: string; aliases: string[] }[] = [
-  { field: 'sku', label: 'SKU', aliases: ['sku'] },
-  { field: 'name', label: 'Name', aliases: ['product name', 'name'] },
-  { field: 'regular_price', label: 'Regular price', aliases: ['regular price', 'regular_price'] },
-  { field: 'sale_price', label: 'Sale price', aliases: ['sale price', 'sale_price'] },
-  { field: 'cost', label: 'Cost price', aliases: ['cost', 'cost price', 'cost_price'] },
+  {
+    field: 'sku',
+    get label() {
+      return tx('products.sku');
+    },
+    aliases: ['sku'],
+  },
+  {
+    field: 'name',
+    get label() {
+      return tx('products.name2');
+    },
+    aliases: ['product name', 'name', 'име', 'име на продукта'],
+  },
+  {
+    field: 'regular_price',
+    get label() {
+      return tx('products.regularPrice3');
+    },
+    aliases: ['regular price', 'regular_price', 'редовна цена'],
+  },
+  {
+    field: 'sale_price',
+    get label() {
+      return tx('products.salePrice3');
+    },
+    aliases: ['sale price', 'sale_price', 'намалена цена'],
+  },
+  {
+    field: 'cost',
+    get label() {
+      return tx('products.costPrice2');
+    },
+    aliases: ['cost', 'cost price', 'cost_price', 'себестойност'],
+  },
   {
     field: 'stock_quantity',
-    label: 'Stock quantity',
-    aliases: ['stock', 'stock quantity', 'stock_quantity'],
+    get label() {
+      return tx('products.stockQuantity2');
+    },
+    aliases: ['stock', 'stock quantity', 'stock_quantity', 'наличност', 'налично количество'],
   },
-  { field: 'stock_status', label: 'Stock status', aliases: ['stock status', 'stock_status'] },
-  { field: 'status', label: 'Status', aliases: ['status'] },
+  {
+    field: 'stock_status',
+    get label() {
+      return tx('products.stockStatus2');
+    },
+    aliases: ['stock status', 'stock_status', 'статус на наличност'],
+  },
+  {
+    field: 'status',
+    get label() {
+      return tx('orders.status');
+    },
+    aliases: ['status', 'статус'],
+  },
 ];
 
 /** field -> column index, -1 = not mapped */

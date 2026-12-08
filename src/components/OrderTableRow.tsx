@@ -9,27 +9,48 @@ import type { WooCommerceOrder, OrderStatus } from '../types';
 import { tx, statusLabel } from '../utils/i18n';
 
 const ORDER_STATUSES: Array<{ value: OrderStatus; label: string }> = [
-  { value: 'pending', get label() {
- return tx('orders.pendingPayment');
- } },
-  { value: 'processing', get label() {
- return tx('orders.processing');
- } },
-  { value: 'on-hold', get label() {
- return tx('orders.onHold');
- } },
-  { value: 'completed', get label() {
- return tx('orders.completed');
- } },
-  { value: 'cancelled', get label() {
- return tx('orders.cancelled');
- } },
-  { value: 'refunded', get label() {
- return tx('orders.refunded');
- } },
-  { value: 'failed', get label() {
- return tx('orders.failed');
- } },
+  {
+    value: 'pending',
+    get label() {
+      return tx('orders.pendingPayment');
+    },
+  },
+  {
+    value: 'processing',
+    get label() {
+      return tx('orders.processing');
+    },
+  },
+  {
+    value: 'on-hold',
+    get label() {
+      return tx('orders.onHold');
+    },
+  },
+  {
+    value: 'completed',
+    get label() {
+      return tx('orders.completed');
+    },
+  },
+  {
+    value: 'cancelled',
+    get label() {
+      return tx('orders.cancelled');
+    },
+  },
+  {
+    value: 'refunded',
+    get label() {
+      return tx('orders.refunded');
+    },
+  },
+  {
+    value: 'failed',
+    get label() {
+      return tx('orders.failed');
+    },
+  },
 ];
 
 const NO_HIDDEN: string[] = [];

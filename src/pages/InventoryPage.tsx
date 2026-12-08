@@ -45,6 +45,7 @@ import { EMPTY_PRODUCTS } from '../constants';
 import StatCard from '../components/StatCard';
 import PageHeader from '../components/PageHeader';
 import EmptyState from '../components/EmptyState';
+import { tx } from '../utils/i18n';
 
 interface InventoryStats {
   total: number;
@@ -178,19 +179,19 @@ const InventoryPage: React.FC = (): React.ReactElement => {
       label: string;
       format?: (value: unknown, item: unknown) => string;
     }> = [
-      { key: 'id', label: 'Product ID' },
-      { key: 'name', label: 'Product Name' },
-      { key: 'sku', label: 'SKU' },
-      { key: 'stock_quantity', label: 'Stock Quantity' },
-      { key: 'stock_status', label: 'Stock Status' },
+      { key: 'id', label: tx('products.productId') },
+      { key: 'name', label: tx('products.productName') },
+      { key: 'sku', label: tx('products.sku') },
+      { key: 'stock_quantity', label: tx('products.stockQuantity') },
+      { key: 'stock_status', label: tx('products.stockStatus') },
       {
         key: 'price',
-        label: 'Price',
+        label: tx('products.price'),
         format: (val: unknown) => formatPrice(val as string | number),
       },
       {
         key: 'regular_price',
-        label: 'Regular Price',
+        label: tx('products.regularPrice'),
         format: (val: unknown) => formatPrice(val as string | number),
       },
       marginColumn,
@@ -203,22 +204,22 @@ const InventoryPage: React.FC = (): React.ReactElement => {
   const handleExportPDF = (): void => {
     if (!currentStore) return;
     const columns = [
-      { key: 'id', label: 'ID' },
-      { key: 'name', label: 'Product Name' },
-      { key: 'sku', label: 'SKU' },
-      { key: 'stock_quantity', label: 'Stock' },
-      { key: 'stock_status', label: 'Status' },
+      { key: 'id', label: tx('products.id3') },
+      { key: 'name', label: tx('products.productName') },
+      { key: 'sku', label: tx('products.sku') },
+      { key: 'stock_quantity', label: tx('products.stock2') },
+      { key: 'stock_status', label: tx('orders.status') },
       {
         key: 'price',
-        label: 'Price',
+        label: tx('products.price'),
         format: (val: unknown) => formatPrice(val as string | number),
       },
       marginColumn,
     ];
 
     exportTableToPDF(filteredProducts as unknown as Record<string, unknown>[], columns, {
-      title: `Inventory - ${currentStore.name}`,
-    }).catch(() => showToast('PDF export failed', 'error'));
+      title: tx('products.inventory', currentStore.name),
+    }).catch(() => showToast(tx('orders.pdfExportFailed'), 'error'));
   };
 
   // Calculate paginated products
@@ -267,7 +268,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
 
   const handleBulkDelete = async (): Promise<void> => {
     if (!currentStore) return;
-    if (!window.confirm(`Are you sure you want to delete ${selectedProductIds.length} products?`)) {
+    if (!window.confirm(tx('products.areYouSureYouWant', selectedProductIds.length))) {
       return;
     }
 
@@ -299,7 +300,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
         const deletedIds = ids.filter((id) => !failedIds.includes(id));
         if (deletedIds.length === 0) {
           showToast(
-            `Error deleting products: ${failedIds.length} of ${ids.length} failed`,
+            tx('products.errorDeletingProductsOfFailed', failedIds.length, ids.length),
             'error'
           );
           return;
@@ -307,12 +308,15 @@ const InventoryPage: React.FC = (): React.ReactElement => {
         await applyDeleted(deletedIds);
         setSelectedProductIds(failedIds);
         if (failedIds.length > 0) {
-          showToast(`${failedIds.length} of ${ids.length} products failed to delete`, 'warning');
+          showToast(
+            tx('products.ofProductsFailedToDelete', failedIds.length, ids.length),
+            'warning'
+          );
         } else {
-          showToast(`Successfully deleted ${deletedIds.length} products`, 'success');
+          showToast(tx('products.successfullyDeletedProducts', deletedIds.length), 'success');
         }
       },
-      onError: (msg) => showToast(`Error deleting products: ${msg}`, 'error'),
+      onError: (msg) => showToast(tx('products.errorDeletingProducts', msg), 'error'),
     });
     if (res.queued) {
       await applyDeleted(ids);
@@ -341,7 +345,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
       },
       onSuccess: async (result) => {
         if (!result.data.update) {
-          showToast('No products were updated', 'warning');
+          showToast(tx('products.noProductsWereUpdated'), 'warning');
           return;
         }
         const failedIds = batchErrorIds(result.data, 'update');
@@ -366,7 +370,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
             ? `${failedIds.length} of ${updates.length} products failed to update`
             : `Successfully updated ${updates.length} products`;
         showToast(saveMsg, failedIds.length > 0 ? 'warning' : 'success', 5000, {
-          label: 'Undo',
+          label: tx('orders.undo'),
           onClick: async () => {
             try {
               const service = new WooCommerceService(currentStore);
@@ -390,22 +394,22 @@ const InventoryPage: React.FC = (): React.ReactElement => {
                 await setCachedData('products', restoredProducts, currentStore?.id);
                 if (undoFailed.length > 0) {
                   showToast(
-                    `${undoFailed.length} of ${undoUpdates.length} products failed to revert`,
+                    tx('products.ofProductsFailedToRevert', undoFailed.length, undoUpdates.length),
                     'warning'
                   );
                 } else {
-                  showToast('Changes reverted', 'info');
+                  showToast(tx('products.changesReverted'), 'info');
                 }
               } else {
-                showToast('Failed to revert changes', 'error');
+                showToast(tx('products.failedToRevertChanges'), 'error');
               }
             } catch {
-              showToast('Failed to revert changes', 'error');
+              showToast(tx('products.failedToRevertChanges'), 'error');
             }
           },
         });
       },
-      onError: (error) => showToast(`Failed to update products: ${error}`, 'error'),
+      onError: (error) => showToast(tx('products.failedToUpdateProducts', error), 'error'),
     });
   };
 
@@ -422,7 +426,10 @@ const InventoryPage: React.FC = (): React.ReactElement => {
 
   if (!currentStore) {
     return (
-      <EmptyState title="No store selected" message="Please select a store to manage inventory" />
+      <EmptyState
+        title={tx('orders.noStoreSelected')}
+        message={tx('products.pleaseSelectAStoreTo2')}
+      />
     );
   }
 
@@ -431,14 +438,17 @@ const InventoryPage: React.FC = (): React.ReactElement => {
       <LoadingIndicator loadingState={loadingState} />
       <ToastContainer toasts={toasts} removeToast={removeToast} />
 
-      <PageHeader title="Inventory Management" subtitle="Monitor and update product stock levels" />
+      <PageHeader
+        title={tx('products.inventoryManagement')}
+        subtitle={tx('products.monitorAndUpdateProductStock')}
+      />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <StatCard label="Total Products" value={stats.total} />
-        <StatCard label="In Stock" value={stats.inStock} color="green" />
-        <StatCard label="Low Stock" value={stats.lowStock} color="yellow" />
-        <StatCard label="Out of Stock" value={stats.outOfStock} color="red" />
+        <StatCard label={tx('products.totalProducts')} value={stats.total} />
+        <StatCard label={tx('products.inStock')} value={stats.inStock} color="green" />
+        <StatCard label={tx('products.lowStock')} value={stats.lowStock} color="yellow" />
+        <StatCard label={tx('products.outOfStock')} value={stats.outOfStock} color="red" />
       </div>
 
       {/* Filters and Bulk Actions */}
@@ -447,7 +457,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
           <div className="toolbar-search xl:w-full xl:flex-none">
             <input
               type="text"
-              placeholder="Search by product name or SKU..."
+              placeholder={tx('products.searchByProductNameOr')}
               value={searchTerm}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchTerm(e.target.value)}
               className="input w-full"
@@ -459,32 +469,32 @@ const InventoryPage: React.FC = (): React.ReactElement => {
               onChange={(e: ChangeEvent<HTMLSelectElement>) => setFilter(e.target.value)}
               className="input w-48"
             >
-              <option value="all">All Products</option>
-              <option value="in">In Stock</option>
-              <option value="low">Low Stock (≤5)</option>
-              <option value="out">Out of Stock</option>
+              <option value="all">{tx('products.allProducts')}</option>
+              <option value="in">{tx('products.inStock')}</option>
+              <option value="low">{tx('products.lowStock5')}</option>
+              <option value="out">{tx('products.outOfStock')}</option>
             </select>
           </div>
           <button onClick={() => setReceiveOpen(true)} className="btn btn-primary">
             <PackagePlus className="w-4 h-4" />
-            Receive stock
+            {tx('products.receiveStock')}
           </button>
           <ExportMenu onExportCSV={handleExportCSV} onExportPDF={handleExportPDF} />
           <button onClick={() => setReorderOpen(true)} className="btn btn-secondary">
             <ClipboardList className="w-4 h-4" />
-            Reorder report
+            {tx('products.reorderReport')}
           </button>
           <button onClick={() => setCountOpen(true)} className="btn btn-secondary">
             <ScanBarcode className="w-4 h-4" />
-            Stock count
+            {tx('products.stockCount')}
           </button>
           <button
             onClick={() => clearCacheForType('products')}
             className="btn btn-secondary"
-            title="Refresh inventory"
+            title={tx('products.refreshInventory')}
           >
             <RefreshCw className={`w-4 h-4 ${loadingState.isLoading ? 'animate-spin' : ''}`} />
-            Refresh
+            {tx('orders.refresh')}
           </button>
         </div>
 
@@ -492,26 +502,26 @@ const InventoryPage: React.FC = (): React.ReactElement => {
         {selectedProductIds.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 p-3 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-md">
             <span className="text-sm font-medium text-blue-900 dark:text-blue-200">
-              {selectedProductIds.length} product
+              {tx('products.product', selectedProductIds.length)}
               {selectedProductIds.length !== 1 ? 's' : ''} selected
             </span>
             <div className="flex flex-wrap gap-2">
               <button onClick={handleBulkEdit} className="btn btn-sm btn-primary">
                 <Edit className="w-4 h-4" />
-                Bulk Edit
+                {tx('products.bulkEdit')}
               </button>
               <button onClick={() => setLabelsOpen(true)} className="btn btn-secondary btn-sm">
-                Print labels
+                {tx('orders.printLabels')}
               </button>
               <button onClick={handleBulkDelete} className="btn btn-sm btn-danger">
                 <Trash2 className="w-4 h-4" />
-                Delete Selected
+                {tx('products.deleteSelected')}
               </button>
               <button
                 onClick={() => setSelectedProductIds([])}
                 className="btn btn-sm btn-secondary"
               >
-                Clear Selection
+                {tx('products.clearSelection')}
               </button>
             </div>
           </div>
@@ -521,7 +531,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
       {productsFromCache === EMPTY_PRODUCTS && loadError?.storeId === currentStore.id ? (
         <EmptyState
           icon={AlertTriangle}
-          title="Couldn't load inventory"
+          title={tx('products.couldnTLoadInventory')}
           message={loadError.message}
           actionLabel="Retry"
           onAction={() => refreshProducts?.()}
@@ -529,7 +539,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
       ) : loading ? (
         <div className="text-center py-12">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          <p className="mt-4 text-gray-600">Loading inventory...</p>
+          <p className="mt-4 text-gray-600">{tx('products.loadingInventory')}</p>
         </div>
       ) : (
         <div className="card overflow-hidden transition-colors">
@@ -560,19 +570,19 @@ const InventoryPage: React.FC = (): React.ReactElement => {
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                   >
-                    Product
+                    {tx('orders.product')}
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                   >
-                    SKU
+                    {tx('products.sku')}
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                   >
-                    Price
+                    {tx('products.price')}
                   </th>
                   <SortableTh
                     label={marginLabel}
@@ -588,19 +598,19 @@ const InventoryPage: React.FC = (): React.ReactElement => {
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                   >
-                    Stock Status
+                    {tx('products.stockStatus')}
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                   >
-                    Stock Quantity
+                    {tx('products.stockQuantity')}
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
                   >
-                    Actions
+                    {tx('orders.actions')}
                   </th>
                 </tr>
               </thead>
@@ -616,7 +626,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
                       colSpan={8}
                       className="px-6 py-8 text-center text-gray-500 dark:text-gray-400"
                     >
-                      No products found
+                      {tx('products.noProductsFound')}
                     </td>
                   </tr>
                 ) : (
@@ -709,7 +719,7 @@ const InventoryPage: React.FC = (): React.ReactElement => {
                               {product.stock_quantity}
                             </span>
                           ) : (
-                            'Not managed'
+                            tx('products.notManaged')
                           )}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm">

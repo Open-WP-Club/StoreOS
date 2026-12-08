@@ -15,27 +15,55 @@ interface StatusConfig {
 
 // Fixed per-status color mapping
 const STATUS_CONFIG: Record<string, StatusConfig> = {
-  completed: { get label() {
- return tx('orders.completed');
- }, bg: 'rgba(34,197,94,0.75)', border: 'rgb(34,197,94)' },
-  processing: { get label() {
- return tx('orders.processing');
- }, bg: 'rgba(59,130,246,0.75)', border: 'rgb(59,130,246)' },
-  'on-hold': { get label() {
- return tx('orders.onHold');
- }, bg: 'rgba(251,191,36,0.75)', border: 'rgb(251,191,36)' },
-  pending: { get label() {
- return tx('orders.pending');
- }, bg: 'rgba(156,163,175,0.75)', border: 'rgb(156,163,175)' },
-  cancelled: { get label() {
- return tx('orders.cancelled');
- }, bg: 'rgba(239,68,68,0.75)', border: 'rgb(239,68,68)' },
-  refunded: { get label() {
- return tx('orders.refunded');
- }, bg: 'rgba(168,85,247,0.75)', border: 'rgb(168,85,247)' },
-  failed: { get label() {
- return tx('orders.failed');
- }, bg: 'rgba(220,38,38,0.75)', border: 'rgb(220,38,38)' },
+  completed: {
+    get label() {
+      return tx('orders.completed');
+    },
+    bg: 'rgba(34,197,94,0.75)',
+    border: 'rgb(34,197,94)',
+  },
+  processing: {
+    get label() {
+      return tx('orders.processing');
+    },
+    bg: 'rgba(59,130,246,0.75)',
+    border: 'rgb(59,130,246)',
+  },
+  'on-hold': {
+    get label() {
+      return tx('orders.onHold');
+    },
+    bg: 'rgba(251,191,36,0.75)',
+    border: 'rgb(251,191,36)',
+  },
+  pending: {
+    get label() {
+      return tx('orders.pending');
+    },
+    bg: 'rgba(156,163,175,0.75)',
+    border: 'rgb(156,163,175)',
+  },
+  cancelled: {
+    get label() {
+      return tx('orders.cancelled');
+    },
+    bg: 'rgba(239,68,68,0.75)',
+    border: 'rgb(239,68,68)',
+  },
+  refunded: {
+    get label() {
+      return tx('orders.refunded');
+    },
+    bg: 'rgba(168,85,247,0.75)',
+    border: 'rgb(168,85,247)',
+  },
+  failed: {
+    get label() {
+      return tx('orders.failed');
+    },
+    bg: 'rgba(220,38,38,0.75)',
+    border: 'rgb(220,38,38)',
+  },
 };
 
 // Preferred display order

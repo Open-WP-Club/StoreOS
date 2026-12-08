@@ -77,9 +77,13 @@ const Pagination: React.FC<PaginationProps> = ({
     return (
       <div className="mt-6 flex items-center justify-center border-t border-gray-200 dark:border-gray-700 pt-4 px-4">
         <div className="text-sm text-gray-700 dark:text-gray-300">
-          {tx('common.showing')}<span className="font-medium">{startItem}</span>{tx('common.to')}
-          <span className="font-medium">{endItem}</span>{tx('common.of')}
-          <span className="font-medium">{totalItems}</span>{tx('common.results')}
+          {tx('common.showing')}
+          <span className="font-medium">{startItem}</span>
+          {tx('common.to')}
+          <span className="font-medium">{endItem}</span>
+          {tx('common.of')}
+          <span className="font-medium">{totalItems}</span>
+          {tx('common.results')}
         </div>
       </div>
     );
@@ -93,9 +97,13 @@ const Pagination: React.FC<PaginationProps> = ({
           aria-live="polite"
           aria-atomic="true"
         >
-          {tx('common.showing')}<span className="font-medium">{startItem}</span>{tx('common.to')}
-          <span className="font-medium">{endItem}</span>{tx('common.of')}
-          <span className="font-medium">{totalItems}</span>{tx('common.results')}
+          {tx('common.showing')}
+          <span className="font-medium">{startItem}</span>
+          {tx('common.to')}
+          <span className="font-medium">{endItem}</span>
+          {tx('common.of')}
+          <span className="font-medium">{totalItems}</span>
+          {tx('common.results')}
         </div>
 
         <div className="flex items-center gap-2">
@@ -120,7 +128,11 @@ const Pagination: React.FC<PaginationProps> = ({
         </div>
       </div>
 
-      <nav className="flex items-center gap-1" aria-label={tx('common.paginationNavigation')} role="navigation">
+      <nav
+        className="flex items-center gap-1"
+        aria-label={tx('common.paginationNavigation')}
+        role="navigation"
+      >
         <button
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}

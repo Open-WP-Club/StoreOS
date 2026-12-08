@@ -28,6 +28,7 @@ import type {
   ProductAttributeUpdateData,
   AttributeTermUpdateData,
 } from '../types';
+import { tx } from '../utils/i18n';
 
 interface AttributeFormData {
   name: string;
@@ -108,7 +109,7 @@ function AttributesPage(): React.ReactElement {
     if (result.success) {
       setAttributes(result.data);
     } else {
-      showToast(result.error || 'Failed to load attributes', 'error');
+      showToast(result.error || tx('products.failedToLoadAttributes'), 'error');
     }
     setLoading(false);
   }, [service, showToast]);
@@ -127,7 +128,7 @@ function AttributesPage(): React.ReactElement {
       if (result.success) {
         setTermsMap((prev) => ({ ...prev, [attrId]: result.data }));
       } else {
-        showToast(result.error || 'Failed to load terms', 'error');
+        showToast(result.error || tx('products.failedToLoadTerms'), 'error');
       }
       setLoadingTerms(null);
     },
@@ -166,7 +167,7 @@ function AttributesPage(): React.ReactElement {
 
   const handleSaveAttr = async () => {
     if (!service || !attrForm.name.trim()) {
-      showToast('Attribute name is required', 'error');
+      showToast(tx('products.attributeNameIsRequired'), 'error');
       return;
     }
     setSaving(true);
@@ -191,7 +192,10 @@ function AttributesPage(): React.ReactElement {
     );
     if (res.queued || res.success) {
       if (res.success)
-        showToast(editingAttrId ? 'Attribute updated' : 'Attribute created', 'success');
+        showToast(
+          editingAttrId ? tx('products.attributeUpdated') : tx('products.attributeCreated'),
+          'success'
+        );
       else if (editingAttrId) {
         setAttributes((prev) =>
           prev.map((a) => (a.id === editingAttrId ? { ...a, ...attrForm, slug: a.slug } : a))
@@ -226,7 +230,7 @@ function AttributesPage(): React.ReactElement {
 
   const handleSaveTerm = async () => {
     if (!service || !termAttrId || !termForm.name.trim()) {
-      showToast('Term name is required', 'error');
+      showToast(tx('products.termNameIsRequired'), 'error');
       return;
     }
     setSaving(true);
@@ -251,7 +255,11 @@ function AttributesPage(): React.ReactElement {
       (termsMap[termAttrId] ?? []) as unknown as Record<string, unknown>[]
     );
     if (res.queued || res.success) {
-      if (res.success) showToast(editingTermId ? 'Term updated' : 'Term created', 'success');
+      if (res.success)
+        showToast(
+          editingTermId ? tx('products.termUpdated') : tx('products.termCreated'),
+          'success'
+        );
       else if (editingTermId) {
         setTermsMap((prev) => ({
           ...prev,
@@ -285,7 +293,7 @@ function AttributesPage(): React.ReactElement {
       );
       if (res.queued) setAttributes((prev) => prev.filter((a) => a.id !== attrId));
       if (res.success) {
-        showToast('Attribute deleted', 'success');
+        showToast(tx('products.attributeDeleted'), 'success');
         await loadAttributes();
       }
     } else if (deleteConfirm.type === 'term' && attrId && termId) {
@@ -304,7 +312,7 @@ function AttributesPage(): React.ReactElement {
         }));
       }
       if (res.success) {
-        showToast('Term deleted', 'success');
+        showToast(tx('products.termDeleted'), 'success');
         await loadTerms(attrId);
       }
     }
@@ -314,7 +322,7 @@ function AttributesPage(): React.ReactElement {
   };
 
   if (!currentStore) {
-    return <div className="p-6 text-gray-500">Please configure a store first.</div>;
+    return <div className="p-6 text-gray-500">{tx('products.pleaseConfigureAStoreFirst')}</div>;
   }
 
   return (
@@ -322,19 +330,19 @@ function AttributesPage(): React.ReactElement {
       <ToastContainer toasts={toasts} removeToast={removeToast} />
 
       <PageHeader
-        title="Product Attributes"
-        description="Manage global product attributes and their terms (e.g., Color, Size)"
+        title={tx('products.productAttributes')}
+        description={tx('products.manageGlobalProductAttributesAnd')}
       />
 
       {/* Actions */}
       <div className="flex items-center gap-3">
         <button onClick={loadAttributes} disabled={loading} className="btn btn-secondary">
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
+          {tx('orders.refresh')}
         </button>
         <button onClick={handleCreateAttr} className="btn btn-primary">
           <Plus className="w-4 h-4" />
-          Add Attribute
+          {tx('products.addAttribute')}
         </button>
       </div>
 
@@ -342,7 +350,7 @@ function AttributesPage(): React.ReactElement {
       {showAttrForm && (
         <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 space-y-4">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-            {editingAttrId ? 'Edit Attribute' : 'New Attribute'}
+            {editingAttrId ? tx('products.editAttribute') : tx('products.newAttribute')}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -350,7 +358,7 @@ function AttributesPage(): React.ReactElement {
                 htmlFor="attr-name"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Name *
+                {tx('products.name')}
               </label>
               <input
                 id="attr-name"
@@ -358,7 +366,7 @@ function AttributesPage(): React.ReactElement {
                 value={attrForm.name}
                 onChange={(e) => setAttrForm({ ...attrForm, name: e.target.value })}
                 className="input w-full"
-                placeholder="e.g., Color, Size"
+                placeholder={tx('products.eGColorSize')}
               />
             </div>
             <div>
@@ -366,7 +374,7 @@ function AttributesPage(): React.ReactElement {
                 htmlFor="attr-slug"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Slug
+                {tx('products.slug')}
               </label>
               <input
                 id="attr-slug"
@@ -374,7 +382,7 @@ function AttributesPage(): React.ReactElement {
                 value={attrForm.slug}
                 onChange={(e) => setAttrForm({ ...attrForm, slug: e.target.value })}
                 className="input w-full"
-                placeholder="Auto-generated if empty"
+                placeholder={tx('products.autoGeneratedIfEmpty')}
               />
             </div>
             <div>
@@ -382,7 +390,7 @@ function AttributesPage(): React.ReactElement {
                 htmlFor="attr-order-by"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Sort By
+                {tx('products.sortBy')}
               </label>
               <select
                 id="attr-order-by"
@@ -395,10 +403,10 @@ function AttributesPage(): React.ReactElement {
                 }
                 className="input w-full"
               >
-                <option value="menu_order">Custom ordering</option>
-                <option value="name">Name</option>
-                <option value="name_num">Name (numeric)</option>
-                <option value="id">Term ID</option>
+                <option value="menu_order">{tx('products.customOrdering')}</option>
+                <option value="name">{tx('products.name2')}</option>
+                <option value="name_num">{tx('products.nameNumeric')}</option>
+                <option value="id">{tx('products.termId')}</option>
               </select>
             </div>
             <div className="flex items-center gap-2 pt-6">
@@ -410,14 +418,18 @@ function AttributesPage(): React.ReactElement {
                 className="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500"
               />
               <label htmlFor="has_archives" className="text-sm text-gray-700 dark:text-gray-300">
-                Enable archives
+                {tx('products.enableArchives')}
               </label>
             </div>
           </div>
           <div className="flex items-center gap-3 pt-2">
             <button onClick={handleSaveAttr} disabled={saving} className="btn btn-primary">
               <Save className="w-4 h-4" />
-              {saving ? 'Saving...' : editingAttrId ? 'Update' : 'Create'}
+              {saving
+                ? tx('products.saving')
+                : editingAttrId
+                  ? tx('products.update')
+                  : tx('products.create')}
             </button>
             <button
               onClick={() => {
@@ -427,7 +439,7 @@ function AttributesPage(): React.ReactElement {
               className="btn btn-secondary"
             >
               <X className="w-4 h-4" />
-              Cancel
+              {tx('orders.cancel')}
             </button>
           </div>
         </div>
@@ -437,8 +449,8 @@ function AttributesPage(): React.ReactElement {
       {showTermForm && termAttrId && (
         <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800 p-6 space-y-4">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-            {editingTermId ? 'Edit Term' : 'New Term'} for &quot;
-            {attributes.find((a) => a.id === termAttrId)?.name}&quot;
+            {editingTermId ? tx('products.editTerm') : tx('products.newTerm')}
+            {tx('products.for', attributes.find((a) => a.id === termAttrId)?.name)}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
@@ -446,7 +458,7 @@ function AttributesPage(): React.ReactElement {
                 htmlFor="term-name"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Name *
+                {tx('products.name')}
               </label>
               <input
                 id="term-name"
@@ -454,7 +466,7 @@ function AttributesPage(): React.ReactElement {
                 value={termForm.name}
                 onChange={(e) => setTermForm({ ...termForm, name: e.target.value })}
                 className="input w-full"
-                placeholder="e.g., Red, Large"
+                placeholder={tx('products.eGRedLarge')}
               />
             </div>
             <div>
@@ -462,7 +474,7 @@ function AttributesPage(): React.ReactElement {
                 htmlFor="term-slug"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Slug
+                {tx('products.slug')}
               </label>
               <input
                 id="term-slug"
@@ -470,7 +482,7 @@ function AttributesPage(): React.ReactElement {
                 value={termForm.slug}
                 onChange={(e) => setTermForm({ ...termForm, slug: e.target.value })}
                 className="input w-full"
-                placeholder="Auto-generated"
+                placeholder={tx('products.autoGenerated')}
               />
             </div>
             <div>
@@ -478,7 +490,7 @@ function AttributesPage(): React.ReactElement {
                 htmlFor="term-description"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Description
+                {tx('products.description')}
               </label>
               <input
                 id="term-description"
@@ -486,14 +498,18 @@ function AttributesPage(): React.ReactElement {
                 value={termForm.description}
                 onChange={(e) => setTermForm({ ...termForm, description: e.target.value })}
                 className="input w-full"
-                placeholder="Optional"
+                placeholder={tx('products.optional')}
               />
             </div>
           </div>
           <div className="flex items-center gap-3">
             <button onClick={handleSaveTerm} disabled={saving} className="btn btn-primary">
               <Save className="w-4 h-4" />
-              {saving ? 'Saving...' : editingTermId ? 'Update' : 'Add Term'}
+              {saving
+                ? tx('products.saving')
+                : editingTermId
+                  ? tx('products.update')
+                  : tx('products.addTerm')}
             </button>
             <button
               onClick={() => {
@@ -504,7 +520,7 @@ function AttributesPage(): React.ReactElement {
               className="btn btn-secondary"
             >
               <X className="w-4 h-4" />
-              Cancel
+              {tx('orders.cancel')}
             </button>
           </div>
         </div>
@@ -512,12 +528,12 @@ function AttributesPage(): React.ReactElement {
 
       {/* Attributes List */}
       {loading ? (
-        <LoadingIndicator message="Loading attributes..." />
+        <LoadingIndicator message={tx('products.loadingAttributes')} />
       ) : attributes.length === 0 ? (
         <EmptyState
           icon={Layers}
-          title="No attributes found"
-          description="Create global product attributes like Color, Size, Material."
+          title={tx('products.noAttributesFound')}
+          description={tx('products.createGlobalProductAttributesLike')}
           actionLabel="Add Attribute"
           onAction={handleCreateAttr}
         />
@@ -555,7 +571,7 @@ function AttributesPage(): React.ReactElement {
                       <span className="font-medium text-gray-900 dark:text-white">{attr.name}</span>
                       {attr._pending && <PendingBadge />}
                       <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">
-                        ({attr.slug}) &middot; Sort: {attr.order_by}
+                        {tx('products.sort', attr.slug, attr.order_by)}
                       </span>
                     </div>
                   </button>
@@ -566,12 +582,12 @@ function AttributesPage(): React.ReactElement {
                         className="btn btn-secondary btn-sm text-xs"
                       >
                         <Plus className="w-3 h-3" />
-                        Term
+                        {tx('products.term')}
                       </button>
                     )}
                     <button
                       onClick={() => handleEditAttr(attr)}
-                      aria-label={`Edit attribute ${attr.name}`}
+                      aria-label={tx('products.editAttribute2', attr.name)}
                       className="btn-icon p-1.5"
                     >
                       <Edit className="w-4 h-4" />
@@ -585,7 +601,7 @@ function AttributesPage(): React.ReactElement {
                           termId: null,
                         })
                       }
-                      aria-label={`Delete attribute ${attr.name}`}
+                      aria-label={tx('products.deleteAttribute', attr.name)}
                       className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1.5"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -597,12 +613,14 @@ function AttributesPage(): React.ReactElement {
                 {isExpanded && (
                   <div className="border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50">
                     {isLoadingTerms ? (
-                      <div className="px-4 py-3 text-sm text-gray-500">Loading terms...</div>
+                      <div className="px-4 py-3 text-sm text-gray-500">
+                        {tx('products.loadingTerms')}
+                      </div>
                     ) : terms.length === 0 ? (
                       <div className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">
                         {attrPending
-                          ? 'Terms can be added once this attribute has synced.'
-                          : 'No terms yet. Click "+ Term" to add one.'}
+                          ? tx('products.termsCanBeAddedOnce')
+                          : tx('products.noTermsYetClickTerm')}
                       </div>
                     ) : (
                       <div className="divide-y divide-gray-200 dark:divide-gray-700">
@@ -620,14 +638,14 @@ function AttributesPage(): React.ReactElement {
                               <span className="text-xs text-gray-500">({term.slug})</span>
                               {term.count > 0 && (
                                 <span className="text-xs bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400 px-1.5 py-0.5 rounded">
-                                  {term.count} products
+                                  {tx('products.products', term.count)}
                                 </span>
                               )}
                             </div>
                             <div className="flex items-center gap-1">
                               <button
                                 onClick={() => handleEditTerm(attr.id, term)}
-                                aria-label={`Edit term ${term.name}`}
+                                aria-label={tx('products.editTerm2', term.name)}
                                 className="btn-icon p-1"
                               >
                                 <Edit className="w-3.5 h-3.5" />
@@ -641,7 +659,7 @@ function AttributesPage(): React.ReactElement {
                                     termId: term.id,
                                   })
                                 }
-                                aria-label={`Delete term ${term.name}`}
+                                aria-label={tx('products.deleteTerm', term.name)}
                                 className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -662,13 +680,17 @@ function AttributesPage(): React.ReactElement {
       {/* Delete Confirmation */}
       <ConfirmDialog
         isOpen={deleteConfirm.isOpen}
-        title={deleteConfirm.type === 'attribute' ? 'Delete Attribute' : 'Delete Term'}
+        title={
+          deleteConfirm.type === 'attribute'
+            ? tx('products.deleteAttribute2')
+            : tx('products.deleteTerm2')
+        }
         message={
           deleteConfirm.type === 'attribute'
-            ? 'Are you sure? This will also delete all terms for this attribute.'
-            : 'Are you sure you want to delete this term?'
+            ? tx('products.areYouSureThisWill')
+            : tx('products.areYouSureYouWant3')
         }
-        confirmLabel="Delete"
+        confirmLabel={tx('orders.delete')}
         variant="danger"
         isLoading={deleting}
         onConfirm={handleDelete}

@@ -8,6 +8,7 @@ import type {
 } from '../types';
 import BulkEditPreview from './BulkEditPreview';
 import BulkEditForm from './BulkEditForm';
+import { tx } from '../utils/i18n';
 
 type PriceAction = 'set' | 'increase' | 'decrease';
 type PriceType = 'fixed' | 'percent';
@@ -305,7 +306,7 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
     } catch (error) {
       // eslint-disable-next-line no-console
       console.error('Error saving bulk edits:', error);
-      if (onError) onError('Failed to save bulk edits. Please try again.');
+      if (onError) onError(tx('products.failedToSaveBulkEdits'));
     } finally {
       setIsSaving(false);
     }

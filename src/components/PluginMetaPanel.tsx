@@ -12,6 +12,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { WooCommerceMetaData, OrderShippingLine } from '../types';
+import { tx } from '../utils/i18n';
 
 // ============================================
 // Plugin Recognition Patterns
@@ -26,7 +27,9 @@ interface PluginInfo {
 
 const KNOWN_PLUGINS: Record<string, PluginInfo> = {
   econt: {
-    name: 'Еконт',
+    get name() {
+      return tx('products.econt');
+    },
     icon: <Truck className="w-4 h-4" />,
     color: 'bg-orange-100 dark:bg-orange-900/30 border-orange-200 dark:border-orange-800',
     keyPatterns: [/econt/i, /woo_bg_econt/i],
@@ -44,7 +47,9 @@ const KNOWN_PLUGINS: Record<string, PluginInfo> = {
     keyPatterns: [/cvc/i],
   },
   priority: {
-    name: 'Priority Processing',
+    get name() {
+      return tx('products.priorityProcessing');
+    },
     icon: <Clock className="w-4 h-4" />,
     color: 'bg-purple-100 dark:bg-purple-900/30 border-purple-200 dark:border-purple-800',
     keyPatterns: [/wpp_priority/i, /priority_processing/i, /express/i],
@@ -53,16 +58,76 @@ const KNOWN_PLUGINS: Record<string, PluginInfo> = {
 
 // Fields to display prominently from shipping data
 const IMPORTANT_SHIPPING_FIELDS = [
-  { key: 'receiver', label: 'Получател', icon: User },
-  { key: 'receiverClient.name', label: 'Получател', icon: User },
-  { key: 'phone', label: 'Телефон', icon: Phone },
-  { key: 'receiverClient.phones', label: 'Телефон', icon: Phone },
-  { key: 'city', label: 'Град', icon: MapPin },
-  { key: 'type', label: 'Тип доставка', icon: Package },
-  { key: 'selectedOffice', label: 'Офис код', icon: MapPin },
-  { key: 'receiverOfficeCode', label: 'Офис код', icon: MapPin },
-  { key: 'payment', label: 'Плащане', icon: CreditCard },
-  { key: 'services.cdAmount', label: 'Наложен платеж', icon: CreditCard },
+  {
+    key: 'receiver',
+    get label() {
+      return tx('products.recipient');
+    },
+    icon: User,
+  },
+  {
+    key: 'receiverClient.name',
+    get label() {
+      return tx('products.recipient');
+    },
+    icon: User,
+  },
+  {
+    key: 'phone',
+    get label() {
+      return tx('products.phone');
+    },
+    icon: Phone,
+  },
+  {
+    key: 'receiverClient.phones',
+    get label() {
+      return tx('products.phone');
+    },
+    icon: Phone,
+  },
+  {
+    key: 'city',
+    get label() {
+      return tx('products.city');
+    },
+    icon: MapPin,
+  },
+  {
+    key: 'type',
+    get label() {
+      return tx('products.deliveryType');
+    },
+    icon: Package,
+  },
+  {
+    key: 'selectedOffice',
+    get label() {
+      return tx('products.officeCode');
+    },
+    icon: MapPin,
+  },
+  {
+    key: 'receiverOfficeCode',
+    get label() {
+      return tx('products.officeCode');
+    },
+    icon: MapPin,
+  },
+  {
+    key: 'payment',
+    get label() {
+      return tx('products.payment');
+    },
+    icon: CreditCard,
+  },
+  {
+    key: 'services.cdAmount',
+    get label() {
+      return tx('products.cashOnDelivery');
+    },
+    icon: CreditCard,
+  },
 ];
 
 // Internal/hidden keys
@@ -125,13 +190,13 @@ function formatMetaKey(key: string): string {
 
 function formatValue(value: unknown): string {
   if (value === null || value === undefined) return '-';
-  if (typeof value === 'boolean') return value ? 'Да' : 'Не';
+  if (typeof value === 'boolean') return value ? tx('products.yes2') : tx('products.no2');
   if (Array.isArray(value)) return value.join(', ');
-  if (value === 'yes') return 'Да';
-  if (value === 'no') return 'Не';
-  if (value === 'cod') return 'Наложен платеж';
-  if (value === 'office') return 'До офис';
-  if (value === 'address') return 'До адрес';
+  if (value === 'yes') return tx('products.yes2');
+  if (value === 'no') return tx('products.no2');
+  if (value === 'cod') return tx('products.cashOnDelivery');
+  if (value === 'office') return tx('products.toOffice');
+  if (value === 'address') return tx('products.toAddress');
   return String(value);
 }
 
@@ -166,7 +231,7 @@ function CollapsibleJson({ data, title, defaultOpen = false }: CollapsibleJsonPr
     <div className="w-full">
       <button onClick={() => setIsOpen(!isOpen)} className="btn-link text-sm">
         {isOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-        {title || `${entries.length} полета`}
+        {title || tx('products.fields', entries.length)}
       </button>
       {isOpen && (
         <div className="mt-2 pl-4 border-l-2 border-gray-200 dark:border-gray-600 space-y-1">
@@ -227,7 +292,7 @@ function ShippingCard({ data, plugin, title }: ShippingCardProps): ReactElement 
           onClick={() => setShowRaw(!showRaw)}
           className="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
         >
-          {showRaw ? 'Скрий детайли' : 'Покажи всички'}
+          {showRaw ? tx('products.hideDetails') : tx('products.showAll')}
         </button>
       </div>
 
@@ -249,7 +314,7 @@ function ShippingCard({ data, plugin, title }: ShippingCardProps): ReactElement 
       {/* Raw data */}
       {showRaw && (
         <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-600">
-          <CollapsibleJson data={data} title="Всички данни" defaultOpen={true} />
+          <CollapsibleJson data={data} title={tx('products.allData')} defaultOpen={true} />
         </div>
       )}
     </div>
@@ -287,7 +352,7 @@ export default function PluginMetaPanel({
   for (const meta of visibleMeta) {
     const key = String(meta.key);
     const plugin = detectPlugin(key);
-    const groupKey = plugin?.name || 'Други';
+    const groupKey = plugin?.name || tx('products.other');
 
     if (!groupedMeta[groupKey]) {
       groupedMeta[groupKey] = [];
@@ -360,16 +425,16 @@ export default function PluginMetaPanel({
           <div>
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
               <Package className="w-5 h-5" />
-              Данни от плъгини
+              {tx('products.pluginData')}
             </h2>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              Автоматично разпознати данни от WooCommerce разширения
+              {tx('products.dataDetectedAutomaticallyFromWoocommerce')}
             </p>
           </div>
           {wpAdminUrl && (
             <button onClick={handleOpenWpAdmin} className="btn btn-secondary">
               <ExternalLink className="w-4 h-4" />
-              Управление в WP
+              {tx('products.manageInWp')}
             </button>
           )}
         </div>

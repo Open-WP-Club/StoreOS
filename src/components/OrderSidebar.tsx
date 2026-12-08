@@ -53,7 +53,9 @@ export function OrderSidebar({
       {/* Order Actions */}
       <div className="card overflow-hidden transition-colors">
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{tx('orders.orderActions')}</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+            {tx('orders.orderActions')}
+          </h2>
         </div>
         <div className="px-6 py-4">
           <label
@@ -88,7 +90,9 @@ export function OrderSidebar({
       {/* Customer Details */}
       <div className="card overflow-hidden transition-colors">
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{tx('orders.customerDetails')}</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+            {tx('orders.customerDetails')}
+          </h2>
         </div>
         <div className="px-6 py-4 space-y-4">
           {order.billing && (
@@ -177,7 +181,9 @@ export function OrderSidebar({
       {/* Payment Details */}
       <div className="card overflow-hidden transition-colors">
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{tx('orders.paymentDetails')}</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+            {tx('orders.paymentDetails')}
+          </h2>
         </div>
         <div className="px-6 py-4 space-y-2">
           {order.payment_method_title && (
@@ -241,7 +247,9 @@ export function OrderSidebar({
       {/* Order Meta */}
       <div className="card overflow-hidden transition-colors">
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{tx('orders.orderInformation')}</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+            {tx('orders.orderInformation')}
+          </h2>
         </div>
         <div className="px-6 py-4 space-y-2">
           <div>
@@ -253,7 +261,9 @@ export function OrderSidebar({
             </span>
           </div>
           <div>
-            <span className="text-sm font-medium text-gray-500 dark:text-gray-400">{tx('orders.created')}</span>
+            <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
+              {tx('orders.created')}
+            </span>
             <span className="text-sm text-gray-900 dark:text-white">
               {new Date(order.date_created).toLocaleString()}
             </span>

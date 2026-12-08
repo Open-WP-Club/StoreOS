@@ -17,6 +17,7 @@ import ProductEditShippingTab from '../components/ProductEditShippingTab';
 import ProductEditAdvancedTab from '../components/ProductEditAdvancedTab';
 import ProductEditSeoTab from '../components/ProductEditSeoTab';
 import { useProductEditForm } from '../hooks/useProductEditForm';
+import { tx } from '../utils/i18n';
 
 type TabId = 'general' | 'inventory' | 'shipping' | 'advanced' | 'seo' | 'variations';
 
@@ -26,11 +27,36 @@ interface Tab {
 }
 
 const TABS: Tab[] = [
-  { id: 'general', label: 'General' },
-  { id: 'inventory', label: 'Inventory' },
-  { id: 'shipping', label: 'Shipping' },
-  { id: 'advanced', label: 'Advanced' },
-  { id: 'seo', label: 'SEO' },
+  {
+    id: 'general',
+    get label() {
+      return tx('products.general');
+    },
+  },
+  {
+    id: 'inventory',
+    get label() {
+      return tx('common.inventory');
+    },
+  },
+  {
+    id: 'shipping',
+    get label() {
+      return tx('orders.shipping');
+    },
+  },
+  {
+    id: 'advanced',
+    get label() {
+      return tx('products.advanced');
+    },
+  },
+  {
+    id: 'seo',
+    get label() {
+      return tx('products.seo');
+    },
+  },
 ];
 
 const NOT_SYNCED = Symbol('not-synced');
@@ -85,12 +111,12 @@ export default function ProductEditPage(): ReactElement {
           form.populateFormData(response.data);
         } else {
           if (!product) {
-            setError(response.error || 'Failed to load product');
+            setError(response.error || tx('products.failedToLoadProduct'));
           }
         }
       } catch (err) {
         if (!product) {
-          setError((err as Error).message || 'Failed to load product');
+          setError((err as Error).message || tx('products.failedToLoadProduct'));
         }
       } finally {
         setLoading(false);
@@ -131,7 +157,7 @@ export default function ProductEditPage(): ReactElement {
         setProduct(placeholder);
         form.populateFormData(placeholder);
       } else {
-        setError('This product has already synced or was discarded. Open it from the list.');
+        setError(tx('products.thisProductHasAlreadySynced'));
       }
       setLoading(false);
     } else if (cachedProduct) {
@@ -153,7 +179,7 @@ export default function ProductEditPage(): ReactElement {
         setProduct(updated);
       }
     } catch (err) {
-      setError((err as Error).message || 'Failed to update product');
+      setError((err as Error).message || tx('products.failedToUpdateProduct'));
     }
   };
 
@@ -165,7 +191,7 @@ export default function ProductEditPage(): ReactElement {
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 dark:border-blue-400 mx-auto"></div>
-          <p className="mt-4 text-gray-600 dark:text-gray-400">Loading product...</p>
+          <p className="mt-4 text-gray-600 dark:text-gray-400">{tx('products.loadingProduct')}</p>
         </div>
       </div>
     );
@@ -177,7 +203,7 @@ export default function ProductEditPage(): ReactElement {
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
           <p className="text-red-800 dark:text-red-300">{error}</p>
           <button onClick={() => navigate('/products')} className="btn btn-secondary mt-4">
-            Back to Products
+            {tx('products.backToProducts')}
           </button>
         </div>
       </div>
@@ -191,14 +217,16 @@ export default function ProductEditPage(): ReactElement {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center space-x-4">
             <button onClick={() => navigate('/products')} className="btn-link text-sm">
-              ← Back to Products
+              {tx('products.backToProducts2')}
             </button>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Edit Product</h1>
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                {tx('products.editProduct')}
+              </h1>
               {refreshing && (
                 <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
                   <span className="animate-spin h-3 w-3 border-2 border-blue-500 dark:border-blue-400 border-t-transparent rounded-full"></span>
-                  Syncing...
+                  {tx('common.syncing')}
                 </span>
               )}
             </div>
@@ -208,7 +236,7 @@ export default function ProductEditPage(): ReactElement {
               {form.saving && (
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
               )}
-              <span>{form.saving ? 'Saving...' : 'Save Changes'}</span>
+              <span>{form.saving ? tx('products.saving') : tx('products.saveChanges')}</span>
             </button>
           </div>
         </div>
@@ -218,8 +246,7 @@ export default function ProductEditPage(): ReactElement {
             role="status"
             className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-3 mb-4 text-sm text-amber-800 dark:text-amber-300"
           >
-            This product was created offline and is waiting to sync. Edits are saved to the queued
-            create.
+            {tx('products.thisProductWasCreatedOffline')}
           </div>
         )}
 
@@ -228,8 +255,9 @@ export default function ProductEditPage(): ReactElement {
             role="status"
             className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-3 mb-4 text-sm text-amber-800 dark:text-amber-300"
           >
-            {pendingForProduct} change{pendingForProduct === 1 ? '' : 's'} queued for this product
-            and waiting to sync.
+            {tx('products.change', pendingForProduct)}
+            {pendingForProduct === 1 ? '' : 's'}
+            {tx('products.queuedForThisProductAnd')}
           </div>
         )}
 
@@ -262,10 +290,17 @@ export default function ProductEditPage(): ReactElement {
                   {isPending && <PendingBadge />}
                 </h2>
                 <div className="flex items-center space-x-4 mt-1 text-sm text-gray-600 dark:text-gray-400">
-                  <span>ID: {isPending ? 'pending' : shown.id}</span>
-                  {shown.sku && <span>SKU: {shown.sku}</span>}
-                  <span className="capitalize">Status: {statusLabel(shown.status)}</span>
-                  <span>Price: {formatPrice(shown.price || shown.regular_price)}</span>
+                  <span>
+                    {tx('products.id2')}
+                    {isPending ? 'pending' : shown.id}
+                  </span>
+                  {shown.sku && <span>{tx('orders.sku', shown.sku)}</span>}
+                  <span className="capitalize">
+                    {tx('products.status', statusLabel(shown.status))}
+                  </span>
+                  <span>
+                    {tx('products.price3', formatPrice(shown.price || shown.regular_price))}
+                  </span>
                 </div>
               </div>
             </div>
@@ -279,7 +314,7 @@ export default function ProductEditPage(): ReactElement {
           {[
             ...TABS,
             ...(!isPending && product?.type === 'variable'
-              ? [{ id: 'variations' as TabId, label: 'Variations' }]
+              ? [{ id: 'variations' as TabId, label: tx('products.variations') }]
               : []),
           ].map((tab) => (
             <button
@@ -336,19 +371,19 @@ export default function ProductEditPage(): ReactElement {
       {product?.images && product.images.length > 0 && (
         <div className="mt-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            Product Images
+            {tx('products.productImages')}
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
             {product.images.map((image: ProductImage, index: number) => (
               <div key={index} className="relative">
                 <img
                   src={image.src}
-                  alt={image.alt || `Product image ${index + 1}`}
+                  alt={image.alt || tx('products.productImage', index + 1)}
                   className="w-full h-32 object-cover rounded-lg border border-gray-200 dark:border-gray-600"
                 />
                 {index === 0 && (
                   <span className="absolute top-2 left-2 bg-blue-600 text-white text-xs px-2 py-1 rounded">
-                    Main
+                    {tx('products.main')}
                   </span>
                 )}
               </div>

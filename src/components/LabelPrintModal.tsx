@@ -6,6 +6,7 @@ import { formatPrice } from '../utils/currency';
 import useAppSettings from '../stores/appSettingsStore';
 import Modal from './Modal';
 import type { Product } from '../types';
+import { tx } from '../utils/i18n';
 
 interface LabelPrintModalProps {
   products: Product[];
@@ -47,14 +48,14 @@ const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
       currencySymbol,
     });
     if (html.length > MAX_HTML) {
-      showToast('Too many labels at once; select fewer products or copies', 'error');
+      showToast(tx('products.tooManyLabelsAtOnce'), 'error');
       return;
     }
     setBusy(true);
     const ok = await printHtml(html, defaultPrinter);
     setBusy(false);
     if (ok) onClose();
-    else showToast('Printing failed or is unavailable', 'error');
+    else showToast(tx('products.printingFailedOrIsUnavailable'), 'error');
   };
 
   const handlePdf = async (): Promise<void> => {
@@ -72,7 +73,7 @@ const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
     try {
       await exportLabelsPDF(labels, size, 'labels.pdf');
     } catch {
-      showToast('PDF export failed', 'error');
+      showToast(tx('orders.pdfExportFailed'), 'error');
     }
     setBusy(false);
   };
@@ -80,15 +81,16 @@ const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
   return (
     <Modal
       onClose={onClose}
-      title="Print labels"
+      title={tx('orders.printLabels')}
       className="modal-panel w-full max-w-md mx-4 p-5 text-gray-900 dark:text-white"
     >
       <div className="space-y-3 text-sm">
         <p className="text-gray-600 dark:text-gray-300">
-          {products.length} product{products.length !== 1 ? 's' : ''} selected
+          {tx('products.product', products.length)}
+          {products.length !== 1 ? 's' : ''} selected
         </p>
         <label className="flex items-center justify-between gap-3">
-          Label size
+          {tx('products.labelSize')}
           <select value={sizeId} onChange={(e) => setSizeId(e.target.value)} className={inputCls}>
             {LABEL_SIZES.map((s) => (
               <option key={s.id} value={s.id}>
@@ -98,7 +100,7 @@ const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
           </select>
         </label>
         <label className="flex items-center justify-between gap-3">
-          Copies per product
+          {tx('products.copiesPerProduct')}
           <input
             type="number"
             min={1}
@@ -124,26 +126,28 @@ const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
         </div>
         {showSku && noSku > 0 && (
           <p className="text-amber-600 dark:text-amber-400">
-            {noSku} product{noSku !== 1 ? 's have' : ' has'} no SKU, so no barcode.
+            {tx('products.product', noSku)}
+            {noSku !== 1 ? 's have' : ' has'}
+            {tx('products.noSkuSoNoBarcode')}
           </p>
         )}
         <div className="flex justify-end gap-2 pt-2">
           <button onClick={onClose} className={`${btnCls} btn-secondary`}>
-            Cancel
+            {tx('orders.cancel')}
           </button>
           <button
             onClick={() => void handlePdf()}
             disabled={busy}
             className={`${btnCls} btn-secondary`}
           >
-            PDF
+            {tx('products.pdf')}
           </button>
           <button
             onClick={() => void handlePrint()}
             disabled={busy}
             className={`${btnCls} btn-primary`}
           >
-            Print
+            {tx('orders.print')}
           </button>
         </div>
       </div>

@@ -350,7 +350,9 @@ function Layout(): React.ReactElement {
                 : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
             }`}
             title={autoRefresh ? tx('common.autoRefreshIsOn') : tx('common.autoRefreshIsOff')}
-            aria-label={autoRefresh ? tx('common.disableAutoRefresh') : tx('common.enableAutoRefresh')}
+            aria-label={
+              autoRefresh ? tx('common.disableAutoRefresh') : tx('common.enableAutoRefresh')
+            }
             aria-pressed={autoRefresh}
           >
             <RefreshCw className={`w-4 h-4 ${autoRefresh ? 'animate-spin' : ''}`} />

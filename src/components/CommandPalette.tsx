@@ -533,7 +533,10 @@ function CommandPalette(): React.ReactElement | null {
         </button>
         <div className="flex-1" />
         <div className="px-4 text-xs text-gray-500 dark:text-gray-400">
-          <kbd className="px-1.5 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-xs">{tx('common.tab')}</kbd>{tx('common.toSwitch')}
+          <kbd className="px-1.5 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-xs">
+            {tx('common.tab')}
+          </kbd>
+          {tx('common.toSwitch')}
         </div>
       </div>
 

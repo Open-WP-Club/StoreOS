@@ -16,6 +16,7 @@ import {
 } from '../utils/csvImport';
 import type { Product } from '../types';
 import Modal from './Modal';
+import { tx } from '../utils/i18n';
 
 interface ImportModalProps {
   products: Product[];
@@ -52,7 +53,7 @@ export default function ImportModal({
     if (!file) return;
     const parsed = parseCSV(await file.text());
     if (parsed.length < 2) {
-      setError('The file has no data rows.');
+      setError(tx('products.theFileHasNoData'));
       return;
     }
     setError('');
@@ -73,7 +74,7 @@ export default function ImportModal({
     if (!isOnline) {
       // Creates are only replay-safe with a SKU (WC rejects duplicate SKUs); otherwise a replay could duplicate.
       if (toRun.some((r) => r.action === 'create' && !r.payload.sku)) {
-        showToast('Rows without a SKU can only be imported while online', 'warning');
+        showToast(tx('products.rowsWithoutASkuCan'), 'warning');
         return;
       }
       for (const part of chunk(toRun, 100)) {
@@ -88,7 +89,7 @@ export default function ImportModal({
           store.id
         );
       }
-      showToast(`Offline: ${total} products queued, they will import on reconnect`, 'warning');
+      showToast(tx('products.offlineProductsQueuedTheyWill', total), 'warning');
       onClose();
       return;
     }
@@ -108,8 +109,8 @@ export default function ImportModal({
       setProgress((p) => ({ done: Math.min((p?.done ?? 0) + part.length, total), total }));
     }
     setProgress(null);
-    if (failed > 0) showToast(`Import: ${failed} of ${total} failed`, 'error');
-    else showToast(`Imported ${total} products`, 'success');
+    if (failed > 0) showToast(tx('products.importOfFailed', failed, total), 'error');
+    else showToast(tx('products.importedProducts', total), 'success');
     if (failed < total) onImported();
     onClose();
   };
@@ -121,15 +122,15 @@ export default function ImportModal({
       onClose={onClose}
       closeOnBackdrop={false}
       closeOnEscape={!progress}
-      aria-label="Import products"
+      aria-label={tx('products.importProducts')}
       className="modal-panel w-full max-w-4xl max-h-[90vh] mx-4 overflow-hidden flex flex-col"
     >
       <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
-        <h2 className="modal-title">Import products from CSV</h2>
+        <h2 className="modal-title">{tx('products.importProductsFromCsv')}</h2>
         <button
           onClick={onClose}
           disabled={!!progress}
-          aria-label="Close modal"
+          aria-label={tx('products.closeModal')}
           className="btn-icon"
         >
           <X className="w-6 h-6" />
@@ -143,17 +144,14 @@ export default function ImportModal({
             type="file"
             accept=".csv,text/csv"
             onChange={(e) => void handleFile(e.target.files?.[0])}
-            aria-label="CSV file"
+            aria-label={tx('products.csvFile')}
           />
         </label>
         {error && <p className="text-red-600 dark:text-red-400">{error}</p>}
 
         {rows && mapping && step === 'map' && (
           <div className="space-y-2">
-            <p>
-              Match file columns to product fields. Rows are matched to existing products by SKU;
-              empty cells are ignored.
-            </p>
+            <p>{tx('products.matchFileColumnsToProduct')}</p>
             {IMPORT_FIELDS.map(({ field, label }) => (
               <div key={field} className="flex items-center gap-3">
                 <span className="w-36">
@@ -166,7 +164,7 @@ export default function ImportModal({
                   value={mapping[field]}
                   onChange={(e) => setMapping({ ...mapping, [field]: Number(e.target.value) })}
                 >
-                  <option value={-1}>— not imported —</option>
+                  <option value={-1}>{tx('products.notImported')}</option>
                   {(rows[0] ?? []).map((h, i) => (
                     <option key={i} value={i}>
                       {h}
@@ -181,22 +179,27 @@ export default function ImportModal({
         {step === 'preview' && (
           <>
             <p>
-              {count('create')} to create, {count('update')} to update, {count('unchanged')}{' '}
-              unchanged, {count('invalid')} invalid
+              {tx(
+                'products.toCreateToUpdateUnchanged',
+                count('create'),
+                count('update'),
+                count('unchanged'),
+                count('invalid')
+              )}
             </p>
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-200 dark:border-gray-700 text-left text-gray-500 dark:text-gray-400">
                   <th scope="col" className="py-2 pr-3">
-                    Line
+                    {tx('products.line')}
                   </th>
                   <th scope="col" className="pr-3">
-                    SKU
+                    {tx('products.sku')}
                   </th>
                   <th scope="col" className="pr-3">
-                    Action
+                    {tx('products.action')}
                   </th>
-                  <th scope="col">Changes</th>
+                  <th scope="col">{tx('products.changes')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -264,12 +267,12 @@ export default function ImportModal({
             disabled={!!progress}
             className="btn btn-secondary"
           >
-            Back
+            {tx('products.back')}
           </button>
         )}
         {rows && step === 'map' && (
           <button onClick={() => setStep('preview')} className="btn btn-primary">
-            Preview
+            {tx('products.preview')}
           </button>
         )}
         {step === 'preview' && (
@@ -278,7 +281,7 @@ export default function ImportModal({
             disabled={!!progress || toRun.length === 0}
             className="btn btn-primary"
           >
-            Import {toRun.length} products
+            {tx('products.importProducts2', toRun.length)}
           </button>
         )}
       </div>

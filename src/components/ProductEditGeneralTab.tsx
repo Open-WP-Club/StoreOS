@@ -2,6 +2,7 @@ import { ChangeEvent, ReactElement, RefObject } from 'react';
 import { Code, Eye } from 'lucide-react';
 import VisualEditor from './VisualEditor';
 import type { ProductFormData, EditorMode } from '../hooks/useProductEditForm';
+import { tx } from '../utils/i18n';
 
 interface ProductEditGeneralTabProps {
   formData: ProductFormData;
@@ -36,7 +37,7 @@ export function ProductEditGeneralTab({
           htmlFor="product-name"
           className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
         >
-          Product Name
+          {tx('products.productName')}
         </label>
         <input
           id="product-name"
@@ -45,7 +46,7 @@ export function ProductEditGeneralTab({
           value={formData.name}
           onChange={onInputChange}
           className="input w-full"
-          placeholder="Enter product name"
+          placeholder={tx('products.enterProductName')}
         />
       </div>
 
@@ -56,7 +57,7 @@ export function ProductEditGeneralTab({
             htmlFor="product-description"
             className="block text-sm font-medium text-gray-700 dark:text-gray-300"
           >
-            Description
+            {tx('products.description')}
           </label>
           <div className="segmented">
             <button
@@ -65,7 +66,7 @@ export function ProductEditGeneralTab({
               className={`segment ${descriptionMode === 'visual' ? 'segment-active' : ''}`}
             >
               <Eye className="w-3 h-3" />
-              Visual
+              {tx('products.visual')}
             </button>
             <button
               type="button"
@@ -73,7 +74,7 @@ export function ProductEditGeneralTab({
               className={`segment ${descriptionMode === 'code' ? 'segment-active' : ''}`}
             >
               <Code className="w-3 h-3" />
-              Code
+              {tx('products.code')}
             </button>
           </div>
         </div>
@@ -92,13 +93,13 @@ export function ProductEditGeneralTab({
             onChange={onInputChange}
             rows={8}
             className="input w-full font-mono"
-            placeholder="Enter product description (HTML)"
+            placeholder={tx('products.enterProductDescriptionHtml')}
           />
         )}
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
           {descriptionMode === 'visual'
-            ? 'Click to edit. Formatting is preserved.'
-            : 'Edit raw HTML code'}
+            ? tx('products.clickToEditFormattingIs')
+            : tx('products.editRawHtmlCode')}
         </p>
       </div>
 
@@ -109,7 +110,7 @@ export function ProductEditGeneralTab({
             htmlFor="product-short-desc"
             className="block text-sm font-medium text-gray-700 dark:text-gray-300"
           >
-            Short Description
+            {tx('products.shortDescription')}
           </label>
           <div className="segmented">
             <button
@@ -118,7 +119,7 @@ export function ProductEditGeneralTab({
               className={`segment ${shortDescriptionMode === 'visual' ? 'segment-active' : ''}`}
             >
               <Eye className="w-3 h-3" />
-              Visual
+              {tx('products.visual')}
             </button>
             <button
               type="button"
@@ -126,7 +127,7 @@ export function ProductEditGeneralTab({
               className={`segment ${shortDescriptionMode === 'code' ? 'segment-active' : ''}`}
             >
               <Code className="w-3 h-3" />
-              Code
+              {tx('products.code')}
             </button>
           </div>
         </div>
@@ -145,13 +146,13 @@ export function ProductEditGeneralTab({
             onChange={onInputChange}
             rows={4}
             className="input w-full font-mono"
-            placeholder="Enter short description (HTML)"
+            placeholder={tx('products.enterShortDescriptionHtml')}
           />
         )}
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
           {shortDescriptionMode === 'visual'
-            ? 'Brief excerpt shown in product listings'
-            : 'Edit raw HTML code'}
+            ? tx('products.briefExcerptShownInProduct')
+            : tx('products.editRawHtmlCode')}
         </p>
       </div>
 
@@ -161,7 +162,7 @@ export function ProductEditGeneralTab({
             htmlFor="regular-price"
             className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
           >
-            Regular Price ($)
+            {tx('products.regularPrice2')}
           </label>
           <input
             id="regular-price"
@@ -180,7 +181,7 @@ export function ProductEditGeneralTab({
             htmlFor="sale-price"
             className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
           >
-            Sale Price ($)
+            {tx('products.salePrice2')}
           </label>
           <input
             id="sale-price"
@@ -200,7 +201,7 @@ export function ProductEditGeneralTab({
           htmlFor="cost-price"
           className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
         >
-          Cost Price ($)
+          {tx('products.costPrice')}
         </label>
         <input
           id="cost-price"
@@ -215,13 +216,14 @@ export function ProductEditGeneralTab({
         />
         {Number(formData.cost) > 0 && Number(formData.regular_price) > 0 && (
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Margin at{' '}
-            {(
-              ((Number(formData.sale_price || formData.regular_price) - Number(formData.cost)) /
-                Number(formData.sale_price || formData.regular_price)) *
-              100
-            ).toFixed(1)}
-            % (private, stored in product meta)
+            {tx(
+              'products.marginAtPrivateStoredIn',
+              (
+                ((Number(formData.sale_price || formData.regular_price) - Number(formData.cost)) /
+                  Number(formData.sale_price || formData.regular_price)) *
+                100
+              ).toFixed(1)
+            )}
           </p>
         )}
       </div>
@@ -236,7 +238,9 @@ export function ProductEditGeneralTab({
             onChange={onInputChange}
             className="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500 dark:bg-gray-700"
           />
-          <span className="text-sm text-gray-700 dark:text-gray-300">Featured product</span>
+          <span className="text-sm text-gray-700 dark:text-gray-300">
+            {tx('products.featuredProduct2')}
+          </span>
         </label>
       </div>
     </div>

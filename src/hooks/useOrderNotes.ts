@@ -86,7 +86,10 @@ export function useOrderNotes(
         setNewNote('');
         showToast(tx('orders.noteAdded'), 'success');
       } else {
-        showToast(tx('orders.failedToAddNote') + (result.error || tx('orders.unknownError')), 'error');
+        showToast(
+          tx('orders.failedToAddNote') + (result.error || tx('orders.unknownError')),
+          'error'
+        );
       }
     } catch (err) {
       showToast(tx('orders.error2') + (err as Error).message, 'error');

@@ -1,5 +1,6 @@
 import { escapeHtml } from './receipt';
 import { formatPrice } from './currency';
+import { tx } from './i18n';
 
 // Code128 bar/space widths per symbol value 0..106 (106 = stop, 7 elements).
 const P =
@@ -60,7 +61,15 @@ export const LABEL_SIZES: LabelSize[] = [
   { id: '40x30', name: '40 x 30 mm', w: 40, h: 30 },
   { id: '50x30', name: '50 x 30 mm', w: 50, h: 30 },
   { id: '58roll', name: '58 mm roll', w: 58, h: 35 },
-  { id: 'a4', name: 'A4 sheet (3 x 8)', w: 70, h: 37, cols: 3 },
+  {
+    id: 'a4',
+    get name() {
+      return tx('products.a4Sheet3X8');
+    },
+    w: 70,
+    h: 37,
+    cols: 3,
+  },
 ];
 
 export interface LabelProduct {

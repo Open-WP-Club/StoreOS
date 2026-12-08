@@ -9,14 +9,14 @@ export interface Payment {
 
 export const PAY_LABEL: Record<PayMethod, string> = {
   get cash() {
- return tx('orders.cash');
- },
+    return tx('orders.cash');
+  },
   get card() {
- return tx('orders.card');
- },
+    return tx('orders.card');
+  },
   get other() {
- return tx('orders.other');
- },
+    return tx('orders.other');
+  },
 };
 export const PAYMENTS_META = '_storeos_payments';
 

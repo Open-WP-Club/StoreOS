@@ -33,7 +33,9 @@ export function OrderItemsTable({
   return (
     <div className="card overflow-hidden transition-colors">
       <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{tx('orders.orderItems')}</h2>
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+          {tx('orders.orderItems')}
+        </h2>
         <div className="flex items-center gap-3">
           {refunded > 0 && (
             <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
@@ -116,7 +118,9 @@ export function OrderItemsTable({
                     {item.name}
                   </div>
                   {item.sku && (
-                    <div className="text-sm text-gray-500 dark:text-gray-400">{tx('orders.sku', item.sku)}</div>
+                    <div className="text-sm text-gray-500 dark:text-gray-400">
+                      {tx('orders.sku', item.sku)}
+                    </div>
                   )}
                   {item.meta_data && item.meta_data.length > 0 && (
                     <div className="mt-1">
@@ -161,7 +165,8 @@ export function OrderItemsTable({
           {order.coupon_lines && order.coupon_lines.length > 0 && (
             <div className="flex justify-between text-sm">
               <span className="text-gray-600 dark:text-gray-400">
-                {tx('orders.couponS')}{order.coupon_lines.map((c: OrderCouponLine) => c.code).join(', ')}
+                {tx('orders.couponS')}
+                {order.coupon_lines.map((c: OrderCouponLine) => c.code).join(', ')}
               </span>
               <span className="text-green-600 dark:text-green-400 font-medium">
                 -

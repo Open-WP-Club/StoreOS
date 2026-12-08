@@ -1,6 +1,7 @@
 import React, { ChangeEvent, useMemo } from 'react';
 import { Globe, Search, Info } from 'lucide-react';
 import type { ProductFormData } from '../hooks/useProductEditForm';
+import { tx } from '../utils/i18n';
 
 interface ProductEditSeoTabProps {
   formData: ProductFormData;
@@ -83,10 +84,10 @@ export default function ProductEditSeoTab({
       <div>
         <h3 className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2">
           <Search className="w-4 h-4 text-gray-500" />
-          Search Engine Optimization
+          {tx('products.searchEngineOptimization')}
         </h3>
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Control how this product appears in search engine results.
+          {tx('products.controlHowThisProductAppears')}
         </p>
       </div>
 
@@ -96,7 +97,7 @@ export default function ProductEditSeoTab({
           htmlFor="seo-slug"
           className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
         >
-          URL Slug
+          {tx('products.urlSlug')}
         </label>
         <div className="flex items-center rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 overflow-hidden focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500">
           <span className="px-3 py-2 text-sm text-gray-600 dark:text-gray-500 bg-gray-50 dark:bg-gray-800 border-r border-gray-300 dark:border-gray-600 shrink-0 select-none">
@@ -122,8 +123,12 @@ export default function ProductEditSeoTab({
           </div>
           <p className="mt-1 text-xs text-gray-500 dark:text-gray-500">
             {formData.slug.length > 0
-              ? `${formData.slug.length} characters — ${formData.slug.length <= 75 ? 'good length' : 'consider shortening'}`
-              : 'Leave blank to auto-generate from product name'}
+              ? tx(
+                  'products.characters',
+                  formData.slug.length,
+                  formData.slug.length <= 75 ? 'good length' : 'consider shortening'
+                )
+              : tx('products.leaveBlankToAutoGenerate')}
           </p>
         </div>
       </div>
@@ -134,12 +139,10 @@ export default function ProductEditSeoTab({
           <Info className="w-4 h-4 text-blue-500 mt-0.5 shrink-0" />
           <div>
             <p className="text-sm font-medium text-blue-800 dark:text-blue-300">
-              Meta title &amp; description
+              {tx('products.metaTitleDescription')}
             </p>
             <p className="mt-1 text-sm text-blue-700 dark:text-blue-400">
-              Meta title and description are managed by your SEO plugin (Yoast SEO or Rank Math). If
-              installed, edit them directly in your WordPress admin under the product editor SEO
-              panel. The SERP preview below uses the product name and description as fallbacks.
+              {tx('products.metaTitleAndDescriptionAre')}
             </p>
           </div>
         </div>
@@ -149,7 +152,7 @@ export default function ProductEditSeoTab({
       <div>
         <div className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-2">
           <Globe className="w-4 h-4" />
-          Google Search Preview
+          {tx('products.googleSearchPreview')}
         </div>
 
         {/* Google SERP mock */}
@@ -179,7 +182,7 @@ export default function ProductEditSeoTab({
         <div className="mt-3 grid grid-cols-2 gap-4 max-w-[600px]">
           <div>
             <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
-              <span>Title length</span>
+              <span>{tx('products.titleLength')}</span>
               <span
                 className={
                   serpTitle.text.length > 55
@@ -199,7 +202,7 @@ export default function ProductEditSeoTab({
           </div>
           <div>
             <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
-              <span>Description length</span>
+              <span>{tx('products.descriptionLength')}</span>
               <span
                 className={
                   serpDesc.text.length > 145
@@ -219,8 +222,7 @@ export default function ProductEditSeoTab({
           </div>
         </div>
         <p className="mt-2 text-xs text-gray-500 dark:text-gray-500">
-          Preview uses product name and description as title/snippet. Install Yoast or Rank Math to
-          set custom meta tags.
+          {tx('products.previewUsesProductNameAnd')}
         </p>
       </div>
     </div>

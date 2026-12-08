@@ -33,50 +33,50 @@ const ORDER_STATUSES: Array<{ value: OrderStatus; label: string; color: string }
   {
     value: 'pending',
     get label() {
- return tx('orders.pendingPayment');
- },
+      return tx('orders.pendingPayment');
+    },
     color: 'bg-gray-100 text-gray-800 dark:bg-gray-900/40 dark:text-gray-300',
   },
   {
     value: 'processing',
     get label() {
- return tx('orders.processing');
- },
+      return tx('orders.processing');
+    },
     color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
   },
   {
     value: 'on-hold',
     get label() {
- return tx('orders.onHold');
- },
+      return tx('orders.onHold');
+    },
     color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300',
   },
   {
     value: 'completed',
     get label() {
- return tx('orders.completed');
- },
+      return tx('orders.completed');
+    },
     color: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
   },
   {
     value: 'cancelled',
     get label() {
- return tx('orders.cancelled');
- },
+      return tx('orders.cancelled');
+    },
     color: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
   },
   {
     value: 'refunded',
     get label() {
- return tx('orders.refunded');
- },
+      return tx('orders.refunded');
+    },
     color: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300',
   },
   {
     value: 'failed',
     get label() {
- return tx('orders.failed');
- },
+      return tx('orders.failed');
+    },
     color: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
   },
 ];

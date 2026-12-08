@@ -23,6 +23,7 @@ import type {
   VariationAttribute,
   ProductAttribute,
 } from '../types';
+import { tx } from '../utils/i18n';
 
 interface VariationsTabProps {
   product: WooCommerceProduct;
@@ -107,7 +108,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
     if (result.success) {
       setVariations(result.data);
     } else {
-      setError(result.error || 'Failed to load variations');
+      setError(result.error || tx('products.failedToLoadVariations'));
     }
     setLoading(false);
   }, [product.id, service]);
@@ -159,7 +160,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
             variation.id,
             updatePayload
           );
-          if (!result.success) throw new Error(result.error || 'Update failed');
+          if (!result.success) throw new Error(result.error || tx('products.updateFailed'));
           updated = result.data;
         },
         onError: (msg) => showMessage(msg, 'error'),
@@ -187,7 +188,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
   // Delete a variation
   const handleDelete = useCallback(
     async (variationId: number): Promise<void> => {
-      if (!confirm('Delete this variation? This cannot be undone.')) return;
+      if (!confirm(tx('products.deleteThisVariationThisCannot'))) return;
 
       setDeletingId(variationId);
       const res = await mutateApi(
@@ -235,7 +236,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
       storeId: storeConfig.id,
       execute: async () => {
         const result = await service.createProductVariation(product.id, payload);
-        if (!result.success) throw new Error(result.error || 'Create failed');
+        if (!result.success) throw new Error(result.error || tx('products.createFailed'));
         created = result.data;
       },
       onError: (msg) => showMessage(msg, 'error'),
@@ -344,7 +345,9 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
     return (
       <div className="flex items-center justify-center py-12">
         <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
-        <span className="ml-2 text-gray-500 dark:text-gray-400">Loading variations...</span>
+        <span className="ml-2 text-gray-500 dark:text-gray-400">
+          {tx('products.loadingVariations')}
+        </span>
       </div>
     );
   }
@@ -354,9 +357,9 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
       {/* Bulk-creates every missing combination (can be many), so confirm first. */}
       <ConfirmDialog
         isOpen={confirmGenerate}
-        title="Generate all variations?"
-        message="This creates a variation for every attribute combination that does not exist yet."
-        confirmLabel="Generate"
+        title={tx('products.generateAllVariations')}
+        message={tx('products.thisCreatesAVariationFor')}
+        confirmLabel={tx('products.generate')}
         variant="info"
         onCancel={() => setConfirmGenerate(false)}
         onConfirm={() => {
@@ -379,7 +382,8 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
       {/* Action bar */}
       <div className="flex items-center justify-between">
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          {variations.length} variation{variations.length !== 1 ? 's' : ''}
+          {tx('products.variation', variations.length)}
+          {variations.length !== 1 ? 's' : ''}
         </p>
         <div className="flex gap-2">
           {variationAttrs.length > 0 && (
@@ -393,12 +397,12 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
               ) : (
                 <Layers className="w-4 h-4" />
               )}
-              Generate All
+              {tx('products.generateAll')}
             </button>
           )}
           <button onClick={handleToggleAddForm} className="btn btn-sm btn-primary">
             <Plus className="w-4 h-4" />
-            Add Variation
+            {tx('products.addVariation')}
           </button>
         </div>
       </div>
@@ -406,7 +410,9 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
       {/* Add Variation Form */}
       {showAddForm && (
         <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 space-y-4">
-          <h4 className="font-medium text-gray-900 dark:text-white">New Variation</h4>
+          <h4 className="font-medium text-gray-900 dark:text-white">
+            {tx('products.newVariation')}
+          </h4>
 
           {/* Attribute selectors */}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -426,7 +432,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
                   }}
                   className="input w-full"
                 >
-                  <option value="">Select...</option>
+                  <option value="">{tx('products.select')}</option>
                   {attr.options.map((opt) => (
                     <option key={opt} value={opt}>
                       {opt}
@@ -444,7 +450,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
                 htmlFor="add-var-regular-price"
                 className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
               >
-                Regular Price
+                {tx('products.regularPrice')}
               </label>
               <input
                 id="add-var-regular-price"
@@ -460,7 +466,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
                 htmlFor="add-var-sale-price"
                 className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
               >
-                Sale Price
+                {tx('products.salePrice')}
               </label>
               <input
                 id="add-var-sale-price"
@@ -476,7 +482,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
                 htmlFor="add-var-sku"
                 className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
               >
-                SKU
+                {tx('products.sku')}
               </label>
               <input
                 id="add-var-sku"
@@ -491,7 +497,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
                 htmlFor="add-var-stock"
                 className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
               >
-                Stock
+                {tx('products.stock2')}
               </label>
               <input
                 id="add-var-stock"
@@ -508,11 +514,11 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
 
           <div className="flex justify-end gap-2">
             <button onClick={handleCancelAddForm} className="btn btn-secondary btn-sm">
-              Cancel
+              {tx('orders.cancel')}
             </button>
             <button onClick={handleCreate} disabled={saving} className="btn btn-sm btn-primary">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-              Create
+              {tx('products.create')}
             </button>
           </div>
         </div>
@@ -522,11 +528,8 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
       {variations.length === 0 ? (
         <div className="text-center py-12 text-gray-500 dark:text-gray-400">
           <Layers className="w-10 h-10 mx-auto mb-3 opacity-40" />
-          <p className="font-medium">No variations yet</p>
-          <p className="text-sm mt-1">
-            Add variations or click &ldquo;Generate All&rdquo; to create combinations from
-            attributes.
-          </p>
+          <p className="font-medium">{tx('products.noVariationsYet')}</p>
+          <p className="text-sm mt-1">{tx('products.addVariationsOrClickGenerate')}</p>
         </div>
       ) : (
         <div className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
@@ -541,37 +544,37 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase"
                 >
-                  Attributes
+                  {tx('common.attributes')}
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase"
                 >
-                  Price
+                  {tx('products.price')}
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase"
                 >
-                  SKU
+                  {tx('products.sku')}
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase"
                 >
-                  Stock
+                  {tx('products.stock2')}
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase"
                 >
-                  Status
+                  {tx('orders.status')}
                 </th>
                 <th
                   scope="col"
                   className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase"
                 >
-                  Actions
+                  {tx('orders.actions')}
                 </th>
               </tr>
             </thead>
@@ -650,7 +653,9 @@ const VariationRow = React.memo(function VariationRow({
         <td className="px-4 py-3">
           <button
             onClick={onToggle}
-            aria-label={expanded ? 'Collapse variation' : 'Expand variation'}
+            aria-label={
+              expanded ? tx('products.collapseVariation') : tx('products.expandVariation')
+            }
             aria-expanded={expanded}
             className="btn-icon p-1"
           >
@@ -707,7 +712,7 @@ const VariationRow = React.memo(function VariationRow({
                 onClick={onSave}
                 disabled={saving}
                 className="btn-icon p-1.5"
-                title="Save changes"
+                title={tx('products.saveChanges2')}
               >
                 {saving ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -720,7 +725,7 @@ const VariationRow = React.memo(function VariationRow({
               onClick={onDelete}
               disabled={deleting}
               className="btn-icon hover:text-red-600 dark:hover:text-red-400 p-1.5"
-              title="Delete variation"
+              title={tx('products.deleteVariation')}
             >
               {deleting ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -742,7 +747,7 @@ const VariationRow = React.memo(function VariationRow({
                   htmlFor={`var-${variation.id}-price`}
                   className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
                 >
-                  Regular Price
+                  {tx('products.regularPrice')}
                 </label>
                 <input
                   id={`var-${variation.id}-price`}
@@ -757,7 +762,7 @@ const VariationRow = React.memo(function VariationRow({
                   htmlFor={`var-${variation.id}-sale`}
                   className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
                 >
-                  Sale Price
+                  {tx('products.salePrice')}
                 </label>
                 <input
                   id={`var-${variation.id}-sale`}
@@ -772,7 +777,7 @@ const VariationRow = React.memo(function VariationRow({
                   htmlFor={`var-${variation.id}-sku`}
                   className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
                 >
-                  SKU
+                  {tx('products.sku')}
                 </label>
                 <input
                   id={`var-${variation.id}-sku`}
@@ -787,7 +792,7 @@ const VariationRow = React.memo(function VariationRow({
                   htmlFor={`var-${variation.id}-qty`}
                   className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
                 >
-                  Stock Quantity
+                  {tx('products.stockQuantity')}
                 </label>
                 <input
                   id={`var-${variation.id}-qty`}
@@ -805,7 +810,7 @@ const VariationRow = React.memo(function VariationRow({
                   htmlFor={`var-${variation.id}-stock-status`}
                   className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
                 >
-                  Stock Status
+                  {tx('products.stockStatus')}
                 </label>
                 <select
                   id={`var-${variation.id}-stock-status`}
@@ -813,9 +818,9 @@ const VariationRow = React.memo(function VariationRow({
                   onChange={(e) => onEditField('stock_status', e.target.value)}
                   className="input w-full"
                 >
-                  <option value="instock">In Stock</option>
-                  <option value="outofstock">Out of Stock</option>
-                  <option value="onbackorder">On Backorder</option>
+                  <option value="instock">{tx('products.inStock')}</option>
+                  <option value="outofstock">{tx('products.outOfStock')}</option>
+                  <option value="onbackorder">{tx('products.onBackorder')}</option>
                 </select>
               </div>
               <div>
@@ -823,7 +828,7 @@ const VariationRow = React.memo(function VariationRow({
                   htmlFor={`var-${variation.id}-status`}
                   className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
                 >
-                  Status
+                  {tx('orders.status')}
                 </label>
                 <select
                   id={`var-${variation.id}-status`}
@@ -831,9 +836,9 @@ const VariationRow = React.memo(function VariationRow({
                   onChange={(e) => onEditField('status', e.target.value)}
                   className="input w-full"
                 >
-                  <option value="publish">Published</option>
-                  <option value="private">Private</option>
-                  <option value="draft">Draft</option>
+                  <option value="publish">{tx('status.publish')}</option>
+                  <option value="private">{tx('status.private')}</option>
+                  <option value="draft">{tx('status.draft')}</option>
                 </select>
               </div>
             </div>

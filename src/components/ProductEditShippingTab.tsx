@@ -1,5 +1,6 @@
 import { ChangeEvent, ReactElement } from 'react';
 import type { ProductFormData } from '../hooks/useProductEditForm';
+import { tx } from '../utils/i18n';
 
 interface ProductEditShippingTabProps {
   formData: ProductFormData;
@@ -22,7 +23,7 @@ export function ProductEditShippingTab({
           htmlFor="product-weight"
           className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
         >
-          Weight (kg)
+          {tx('products.weightKg')}
         </label>
         <input
           id="product-weight"
@@ -37,7 +38,7 @@ export function ProductEditShippingTab({
 
       <div>
         <span className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">
-          Dimensions (cm)
+          {tx('products.dimensionsCm')}
         </span>
         <div className="grid grid-cols-3 gap-4">
           <div>
@@ -45,7 +46,7 @@ export function ProductEditShippingTab({
               htmlFor="product-length"
               className="block text-xs text-gray-600 dark:text-gray-400 mb-1"
             >
-              Length
+              {tx('products.length')}
             </label>
             <input
               id="product-length"
@@ -62,7 +63,7 @@ export function ProductEditShippingTab({
               htmlFor="product-width"
               className="block text-xs text-gray-600 dark:text-gray-400 mb-1"
             >
-              Width
+              {tx('products.width')}
             </label>
             <input
               id="product-width"
@@ -79,7 +80,7 @@ export function ProductEditShippingTab({
               htmlFor="product-height"
               className="block text-xs text-gray-600 dark:text-gray-400 mb-1"
             >
-              Height
+              {tx('products.height')}
             </label>
             <input
               id="product-height"
@@ -99,7 +100,7 @@ export function ProductEditShippingTab({
           htmlFor="shipping-class"
           className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
         >
-          Shipping Class
+          {tx('products.shippingClass')}
         </label>
         <input
           id="shipping-class"
@@ -108,7 +109,7 @@ export function ProductEditShippingTab({
           value={formData.shipping_class}
           onChange={onInputChange}
           className="input w-full"
-          placeholder="Shipping class slug"
+          placeholder={tx('products.shippingClassSlug')}
         />
       </div>
 
@@ -122,7 +123,9 @@ export function ProductEditShippingTab({
             onChange={onInputChange}
             className="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500 dark:bg-gray-700"
           />
-          <span className="text-sm text-gray-700 dark:text-gray-300">Virtual product</span>
+          <span className="text-sm text-gray-700 dark:text-gray-300">
+            {tx('products.virtualProduct')}
+          </span>
         </label>
         <label htmlFor="downloadable-product" className="flex items-center space-x-2">
           <input
@@ -133,7 +136,9 @@ export function ProductEditShippingTab({
             onChange={onInputChange}
             className="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500 dark:bg-gray-700"
           />
-          <span className="text-sm text-gray-700 dark:text-gray-300">Downloadable product</span>
+          <span className="text-sm text-gray-700 dark:text-gray-300">
+            {tx('products.downloadableProduct')}
+          </span>
         </label>
       </div>
     </div>

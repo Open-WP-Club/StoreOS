@@ -18,49 +18,82 @@ const SHORTCUT_CATEGORIES: ShortcutCategory[] = [
   {
     category: 'Navigation',
     shortcuts: [
-      { keys: ['⌘K', 'Ctrl+K'], get description() {
- return tx('common.openCommandPaletteQuickSearch');
- } },
-      { keys: ['⌘P', 'Ctrl+P'], get description() {
- return tx('common.openCommandPalette');
- } },
-      { keys: ['Alt+H'], get description() {
- return tx('common.goToDashboard');
- } },
-      { keys: ['Alt+O'], get description() {
- return tx('common.goToOrders');
- } },
-      { keys: ['Alt+P'], get description() {
- return tx('common.goToProducts');
- } },
-      { keys: ['Alt+C'], get description() {
- return tx('common.goToCustomers');
- } },
-      { keys: ['Alt+U'], get description() {
- return tx('common.goToCoupons');
- } },
+      {
+        keys: ['⌘K', 'Ctrl+K'],
+        get description() {
+          return tx('common.openCommandPaletteQuickSearch');
+        },
+      },
+      {
+        keys: ['⌘P', 'Ctrl+P'],
+        get description() {
+          return tx('common.openCommandPalette');
+        },
+      },
+      {
+        keys: ['Alt+H'],
+        get description() {
+          return tx('common.goToDashboard');
+        },
+      },
+      {
+        keys: ['Alt+O'],
+        get description() {
+          return tx('common.goToOrders');
+        },
+      },
+      {
+        keys: ['Alt+P'],
+        get description() {
+          return tx('common.goToProducts');
+        },
+      },
+      {
+        keys: ['Alt+C'],
+        get description() {
+          return tx('common.goToCustomers');
+        },
+      },
+      {
+        keys: ['Alt+U'],
+        get description() {
+          return tx('common.goToCoupons');
+        },
+      },
     ],
   },
   {
     category: 'Data',
     shortcuts: [
-      { keys: ['⌘R', 'Ctrl+R'], get description() {
- return tx('common.refreshReloadPage');
- } },
-      { keys: ['⌘N', 'Ctrl+N'], get description() {
- return tx('common.navigateToProductsCreateNew');
- } },
+      {
+        keys: ['⌘R', 'Ctrl+R'],
+        get description() {
+          return tx('common.refreshReloadPage');
+        },
+      },
+      {
+        keys: ['⌘N', 'Ctrl+N'],
+        get description() {
+          return tx('common.navigateToProductsCreateNew');
+        },
+      },
     ],
   },
   {
     category: 'General',
     shortcuts: [
-      { keys: ['?', 'Ctrl+/'], get description() {
- return tx('common.showThisKeyboardShortcutsHelp');
- } },
-      { keys: ['Esc'], get description() {
- return tx('common.closeModalDismissOverlay');
- } },
+      {
+        keys: ['?', 'Ctrl+/'],
+        get description() {
+          return tx('common.showThisKeyboardShortcutsHelp');
+        },
+      },
+      {
+        keys: ['Esc'],
+        get description() {
+          return tx('common.closeModalDismissOverlay');
+        },
+      },
     ],
   },
 ];
@@ -134,7 +167,11 @@ function KeyboardShortcutsModal({
       {/* Footer */}
       <div className="px-5 py-3 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50">
         <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-          {tx('common.press')}<Kbd>?</Kbd>{tx('common.or')}<Kbd>Ctrl+/</Kbd>{tx('common.toOpenThisPanelAt')}
+          {tx('common.press')}
+          <Kbd>?</Kbd>
+          {tx('common.or')}
+          <Kbd>Ctrl+/</Kbd>
+          {tx('common.toOpenThisPanelAt')}
         </p>
       </div>
     </Modal>

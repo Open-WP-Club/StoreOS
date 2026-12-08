@@ -15,6 +15,7 @@ import {
   type ProductCopyPreview,
 } from '../utils/crossStoreCopy';
 import type { Coupon, Product, Store } from '../types';
+import { tx } from '../utils/i18n';
 
 type Props =
   | { kind: 'products'; items: Product[]; sourceStore: Store; onClose: () => void }
@@ -48,7 +49,7 @@ export default function CopyToStoreModal(props: Props): ReactElement {
         props.items.flatMap((p) => p.categories ?? [])
       );
       setPreview(previewProductCopy(props.items, loaded.ctx, plan));
-    } else setError(`Could not read the target store: ${loaded.error}`);
+    } else setError(tx('products.couldNotReadTheTarget', loaded.error));
     setBusy(false);
   };
 
@@ -78,7 +79,7 @@ export default function CopyToStoreModal(props: Props): ReactElement {
             })
       );
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Copy failed');
+      setError(e instanceof Error ? e.message : tx('products.copyFailed'));
     } finally {
       setBusy(false);
     }
@@ -91,17 +92,18 @@ export default function CopyToStoreModal(props: Props): ReactElement {
       onClose={onClose}
       closeOnEscape={!busy}
       closeOnBackdrop={!busy}
-      aria-label={`Copy ${kind} to another store`}
+      aria-label={tx('products.copyToAnotherStore', kind)}
       className="modal-panel w-full max-w-lg max-h-[85vh] overflow-y-auto p-6"
     >
       <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-        Copy {props.items.length} {noun}
-        {props.items.length !== 1 ? 's' : ''} to another store
+        {tx('products.copy', props.items.length, noun)}
+        {props.items.length !== 1 ? 's' : ''}
+        {tx('products.toAnotherStore')}
       </h3>
 
       {stores.length === 0 ? (
         <p className="text-sm text-gray-600 dark:text-gray-400">
-          Add another store in Setup to copy to.
+          {tx('products.addAnotherStoreInSetup')}
         </p>
       ) : result ? (
         <div className="space-y-2 text-sm text-gray-800 dark:text-gray-200">
@@ -126,7 +128,7 @@ export default function CopyToStoreModal(props: Props): ReactElement {
         <div className="space-y-4">
           <div>
             <label className={label} htmlFor="copy-target">
-              Target store
+              {tx('products.targetStore')}
             </label>
             <select
               id="copy-target"
@@ -147,7 +149,9 @@ export default function CopyToStoreModal(props: Props): ReactElement {
 
           <div>
             <span className={label}>
-              If a {kind === 'products' ? 'SKU' : 'code'} already exists in the target
+              {tx('products.ifA')}
+              {kind === 'products' ? tx('products.sku') : 'code'}
+              {tx('products.alreadyExistsInTheTarget')}
             </span>
             {(['skip', 'update'] as const).map((m) => (
               <label
@@ -155,7 +159,7 @@ export default function CopyToStoreModal(props: Props): ReactElement {
                 className="flex items-center gap-2 text-sm text-gray-800 dark:text-gray-200"
               >
                 <input type="radio" checked={collision === m} onChange={() => setCollision(m)} />
-                {m === 'skip' ? 'Skip it' : 'Update the existing one'}
+                {m === 'skip' ? tx('products.skipIt') : tx('products.updateTheExistingOne')}
               </label>
             ))}
           </div>
@@ -167,7 +171,7 @@ export default function CopyToStoreModal(props: Props): ReactElement {
                 checked={createCats}
                 onChange={(e) => setCreateCats(e.target.checked)}
               />
-              Create missing categories (otherwise they are skipped)
+              {tx('products.createMissingCategoriesOtherwiseThey')}
             </label>
           }
 
@@ -178,19 +182,21 @@ export default function CopyToStoreModal(props: Props): ReactElement {
                 disabled={busy || !target}
                 className="btn btn-sm btn-secondary"
               >
-                Preview
+                {tx('products.preview')}
               </button>
               {preview && (
                 <ul className="mt-3 text-sm text-gray-700 dark:text-gray-300 space-y-1">
-                  <li>{preview.willCreate.length} will be created</li>
+                  <li>{tx('products.willBeCreated', preview.willCreate.length)}</li>
                   <li>
-                    {preview.collisions.length} SKU collision(s) -{' '}
-                    {collision === 'skip' ? 'will be skipped' : 'will be updated'}
+                    {tx('products.skuCollisionS', preview.collisions.length)}
+                    {collision === 'skip'
+                      ? tx('products.willBeSkipped')
+                      : tx('products.willBeUpdated2')}
                   </li>
                   {preview.missingCategories.length > 0 && (
                     <li>
-                      {preview.missingCategories.length} new categories (
-                      {createCats ? 'will be created' : 'will be skipped'}):
+                      {tx('products.newCategories', preview.missingCategories.length)}
+                      {createCats ? tx('products.willBeCreated2') : tx('products.willBeSkipped')}):
                       <ul className="mt-1 font-mono text-xs">
                         {preview.newCategories.map((c) => (
                           <li key={c.slug} style={{ paddingLeft: `${c.depth * 16}px` }}>
@@ -208,13 +214,15 @@ export default function CopyToStoreModal(props: Props): ReactElement {
                   ))}
                   {preview.unmatchedAttributes.length > 0 && (
                     <li className="text-yellow-700 dark:text-yellow-400">
-                      Attributes not in target (copied as custom):{' '}
-                      {preview.unmatchedAttributes.join(', ')}
+                      {tx(
+                        'products.attributesNotInTargetCopied',
+                        preview.unmatchedAttributes.join(', ')
+                      )}
                     </li>
                   )}
                   {preview.variableCount > 0 && (
                     <li className="text-yellow-700 dark:text-yellow-400">
-                      {preview.variableCount} variable product(s): variations copied best-effort
+                      {tx('products.variableProductSVariationsCopied', preview.variableCount)}
                     </li>
                   )}
                 </ul>
@@ -223,8 +231,7 @@ export default function CopyToStoreModal(props: Props): ReactElement {
           )}
           {kind === 'coupons' && (
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              Category restrictions are remapped by slug (missing ones are created with their
-              parents if enabled); product restrictions are not copied.
+              {tx('products.categoryRestrictionsAreRemappedBy')}
             </p>
           )}
           {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
@@ -236,11 +243,11 @@ export default function CopyToStoreModal(props: Props): ReactElement {
 
       <div className="flex justify-end gap-2 mt-6">
         <button onClick={onClose} disabled={busy} className="btn btn-secondary">
-          {result ? 'Close' : 'Cancel'}
+          {result ? tx('common.close2') : tx('orders.cancel')}
         </button>
         {!result && stores.length > 0 && (
           <button onClick={() => void run()} disabled={busy || !target} className="btn btn-primary">
-            {busy ? 'Copying...' : 'Copy'}
+            {busy ? tx('products.copying') : tx('products.copy2')}
           </button>
         )}
       </div>

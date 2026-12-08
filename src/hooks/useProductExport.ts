@@ -4,6 +4,7 @@ import { exportToCSV, CSVColumn } from '../utils/csvExport';
 import { exportTableToPDF } from '../utils/pdfExport';
 import { useMarginTax } from './useMarginTax';
 import type { Product } from '../types';
+import { tx } from '../utils/i18n';
 
 type ProductRecord = Product & Record<string, unknown>;
 
@@ -28,23 +29,23 @@ export function useProductExport(): UseProductExportResult {
     if (!currentStore) return;
 
     const columns: CSVColumn<ProductRecord>[] = [
-      { key: 'id', label: 'Product ID' },
-      { key: 'name', label: 'Product Name' },
-      { key: 'sku', label: 'SKU' },
+      { key: 'id', label: tx('products.productId') },
+      { key: 'name', label: tx('products.productName') },
+      { key: 'sku', label: tx('products.sku') },
       {
         key: 'price',
-        label: 'Price',
+        label: tx('products.price'),
         format: (val: unknown) => formatPrice(val as string),
       },
       {
         key: 'regular_price',
-        label: 'Regular Price',
+        label: tx('products.regularPrice'),
         format: (val: unknown) => formatPrice(val as string),
       },
       marginColumn,
-      { key: 'stock_quantity', label: 'Stock' },
-      { key: 'stock_status', label: 'Stock Status' },
-      { key: 'status', label: 'Status' },
+      { key: 'stock_quantity', label: tx('products.stock2') },
+      { key: 'stock_status', label: tx('products.stockStatus') },
+      { key: 'status', label: tx('orders.status') },
     ];
 
     const filename = `products-${currentStore.name}-${new Date().toISOString().split('T')[0]}.csv`;
@@ -55,22 +56,22 @@ export function useProductExport(): UseProductExportResult {
     if (!currentStore) return;
 
     const columns = [
-      { key: 'id', label: 'ID' },
-      { key: 'name', label: 'Product Name' },
-      { key: 'sku', label: 'SKU' },
+      { key: 'id', label: tx('products.id3') },
+      { key: 'name', label: tx('products.productName') },
+      { key: 'sku', label: tx('products.sku') },
       {
         key: 'price',
-        label: 'Price',
+        label: tx('products.price'),
         format: (val: unknown) => formatPrice(val as string),
       },
       marginColumn,
-      { key: 'stock_quantity', label: 'Stock' },
-      { key: 'stock_status', label: 'Stock Status' },
-      { key: 'status', label: 'Status' },
+      { key: 'stock_quantity', label: tx('products.stock2') },
+      { key: 'stock_status', label: tx('products.stockStatus') },
+      { key: 'status', label: tx('orders.status') },
     ];
 
     exportTableToPDF(filteredProducts as ProductRecord[], columns, {
-      title: `Products - ${currentStore.name}`,
+      title: tx('products.products3', currentStore.name),
       orientation: 'landscape',
     }).catch((error) =>
       // eslint-disable-next-line no-console

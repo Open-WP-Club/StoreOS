@@ -151,7 +151,9 @@ export function OrderNotesSection({
             ))}
           </div>
         ) : !loadingNotes ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-2">{tx('orders.noNotes')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-2">
+            {tx('orders.noNotes')}
+          </p>
         ) : null}
       </div>
     </div>

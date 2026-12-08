@@ -93,7 +93,11 @@ const ConfirmDialog = memo(function ConfirmDialog({
       aria-labelledby="modal-title"
       className="modal-panel relative overflow-hidden text-left w-full max-w-lg mx-4"
     >
-      <button onClick={onCancel} className="btn-icon absolute right-3 top-3" aria-label={tx('common.close')}>
+      <button
+        onClick={onCancel}
+        className="btn-icon absolute right-3 top-3"
+        aria-label={tx('common.close')}
+      >
         <X className="h-5 w-5" />
       </button>
 

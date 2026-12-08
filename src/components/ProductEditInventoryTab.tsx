@@ -1,5 +1,6 @@
 import { ChangeEvent, ReactElement } from 'react';
 import type { ProductFormData } from '../hooks/useProductEditForm';
+import { tx } from '../utils/i18n';
 
 interface ProductEditInventoryTabProps {
   formData: ProductFormData;
@@ -22,7 +23,7 @@ export function ProductEditInventoryTab({
           htmlFor="product-sku"
           className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
         >
-          SKU (Stock Keeping Unit)
+          {tx('products.skuStockKeepingUnit')}
         </label>
         <input
           id="product-sku"
@@ -31,7 +32,7 @@ export function ProductEditInventoryTab({
           value={formData.sku}
           onChange={onInputChange}
           className="input w-full"
-          placeholder="Enter SKU"
+          placeholder={tx('products.enterSku')}
         />
       </div>
 
@@ -46,11 +47,11 @@ export function ProductEditInventoryTab({
             className="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500 dark:bg-gray-700"
           />
           <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Manage stock?
+            {tx('products.manageStock')}
           </span>
         </label>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          Enable stock management at product level
+          {tx('products.enableStockManagementAtProduct')}
         </p>
       </div>
 
@@ -60,7 +61,7 @@ export function ProductEditInventoryTab({
             htmlFor="stock-quantity"
             className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
           >
-            Stock Quantity
+            {tx('products.stockQuantity')}
           </label>
           <input
             id="stock-quantity"
@@ -79,7 +80,7 @@ export function ProductEditInventoryTab({
           htmlFor="stock-status"
           className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
         >
-          Stock Status
+          {tx('products.stockStatus')}
         </label>
         <select
           id="stock-status"
@@ -88,9 +89,9 @@ export function ProductEditInventoryTab({
           onChange={onInputChange}
           className="input w-full"
         >
-          <option value="instock">In Stock</option>
-          <option value="outofstock">Out of Stock</option>
-          <option value="onbackorder">On Backorder</option>
+          <option value="instock">{tx('products.inStock')}</option>
+          <option value="outofstock">{tx('products.outOfStock')}</option>
+          <option value="onbackorder">{tx('products.onBackorder')}</option>
         </select>
       </div>
     </div>

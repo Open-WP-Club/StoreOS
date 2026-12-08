@@ -56,7 +56,9 @@ function LoadingIndicator({
           aria-hidden="true"
         />
         <div className="text-sm">
-          <div className="font-medium text-gray-900 dark:text-white">{tx('common.loading3', dataType)}</div>
+          <div className="font-medium text-gray-900 dark:text-white">
+            {tx('common.loading3', dataType)}
+          </div>
           <div className="text-gray-600 dark:text-gray-400">
             {total > 0 ? tx('common.items', loaded, total, progress) : tx('common.initializing')}
           </div>

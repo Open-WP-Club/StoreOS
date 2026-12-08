@@ -16,6 +16,7 @@ import PageHeader from '../components/PageHeader';
 import EmptyState from '../components/EmptyState';
 import ToastContainer from '../components/ToastContainer';
 import { EMPTY_PRODUCTS } from '../constants';
+import { tx } from '../utils/i18n';
 
 const inputCls = 'input input-sm';
 const btnCls = 'btn btn-secondary btn-sm';
@@ -43,7 +44,12 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
   const [addProduct, setAddProduct] = useState('');
 
   if (!currentStore) {
-    return <EmptyState title="No store selected" description="Select a store first." />;
+    return (
+      <EmptyState
+        title={tx('orders.noStoreSelected')}
+        description={tx('products.selectAStoreFirst')}
+      />
+    );
   }
   const storeId = currentStore.id;
   const open = data.orders.find((o) => o.id === openId);
@@ -75,7 +81,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
     if (Object.keys(qtys).length === 0) return;
     // Same offline-aware path as Inventory > Receive stock.
     if (!(await applyStockCount(changes))) {
-      showToast('Stock update failed; the purchase order was not marked as received', 'error');
+      showToast(tx('products.stockUpdateFailedThePurchase'), 'error');
       return;
     }
     // Keep the product cost current with what we actually paid
@@ -84,7 +90,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
     }
     actions.recordReceipt(storeId, o.id, qtys);
     setReceiveQty({});
-    showToast('Stock received', 'success');
+    showToast(tx('products.stockReceived'), 'success');
   };
 
   const handleCSV = (o: PurchaseOrder): void => {
@@ -92,7 +98,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
   };
   const handlePDF = (o: PurchaseOrder): void => {
     exportTableToPDF(poExportRows(o), poExportColumns, {
-      title: `Purchase order #${o.number} - ${o.supplierName}`,
+      title: tx('products.purchaseOrder', o.number, o.supplierName),
       filename: `PO-${o.number}.pdf`,
     }).catch(() => undefined);
   };
@@ -101,12 +107,12 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
     <div className="p-6 space-y-6">
       <ToastContainer toasts={toasts} removeToast={removeToast} />
       <PageHeader
-        title="Purchase Orders"
-        subtitle="Suppliers and purchase orders are stored locally on this device."
+        title={tx('common.purchaseOrders')}
+        subtitle={tx('products.suppliersAndPurchaseOrdersAre')}
       />
 
       <section className="card p-4 space-y-3">
-        <h3 className="font-semibold text-gray-900 dark:text-white">Suppliers</h3>
+        <h3 className="font-semibold text-gray-900 dark:text-white">{tx('products.suppliers')}</h3>
         <form
           className="flex flex-wrap gap-2"
           onSubmit={(e) => {
@@ -121,7 +127,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
           {(['name', 'contact', 'email', 'phone', 'notes'] as const).map((k) => (
             <input
               key={k}
-              aria-label={`Supplier ${k}`}
+              aria-label={tx('products.supplier', k)}
               placeholder={k[0]?.toUpperCase() + k.slice(1)}
               value={supplierForm[k]}
               onChange={(e) => setSupplierForm({ ...supplierForm, [k]: e.target.value })}
@@ -129,7 +135,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
             />
           ))}
           <button type="submit" className={primaryCls}>
-            {editingId ? t('save', language) : 'Add supplier'}
+            {editingId ? t('save', language) : tx('products.addSupplier')}
           </button>
           {editingId && (
             <button type="button" className={btnCls} onClick={resetSupplierForm}>
@@ -157,10 +163,10 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
               </button>
               <button
                 className="btn-link text-red-600 dark:text-red-400"
-                aria-label={`Delete supplier ${s.name}`}
+                aria-label={tx('products.deleteSupplier', s.name)}
                 onClick={() => actions.removeSupplier(storeId, s.id)}
               >
-                Delete
+                {tx('orders.delete')}
               </button>
             </li>
           ))}
@@ -169,14 +175,14 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
 
       <section className="card p-4 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-semibold text-gray-900 dark:text-white">Orders</h3>
+          <h3 className="font-semibold text-gray-900 dark:text-white">{tx('common.orders')}</h3>
           <select
-            aria-label="New order supplier"
+            aria-label={tx('products.newOrderSupplier')}
             value={newPoSupplier}
             onChange={(e) => setNewPoSupplier(e.target.value)}
             className={`ml-auto min-w-0 max-w-full ${inputCls}`}
           >
-            <option value="">Unassigned</option>
+            <option value="">{tx('products.unassigned')}</option>
             {data.suppliers.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -195,12 +201,12 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
               setOpenId(o.id);
             }}
           >
-            New purchase order
+            {tx('products.newPurchaseOrder')}
           </button>
         </div>
         {data.orders.length === 0 ? (
           <p className="text-gray-500 dark:text-gray-400">
-            No purchase orders yet. Create one here or from Inventory &gt; Reorder report.
+            {tx('products.noPurchaseOrdersYetCreate')}
           </p>
         ) : (
           <table className="w-full text-sm text-gray-900 dark:text-gray-100 [&_td+td]:pl-3 [&_th+th]:pl-3">
@@ -209,17 +215,17 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
                 <th scope="col" className="py-2">
                   #
                 </th>
-                <th scope="col">Supplier</th>
-                <th scope="col">Status</th>
-                <th scope="col">Total</th>
-                <th scope="col">Created</th>
+                <th scope="col">{tx('products.supplier2')}</th>
+                <th scope="col">{tx('orders.status')}</th>
+                <th scope="col">{tx('orders.total')}</th>
+                <th scope="col">{tx('products.created')}</th>
                 <th scope="col" />
               </tr>
             </thead>
             <tbody>
               {data.orders.map((o) => (
                 <tr key={o.id} className="border-b border-gray-100 dark:border-gray-700">
-                  <td className="py-2">PO-{o.number}</td>
+                  <td className="py-2">{tx('products.po', o.number)}</td>
                   <td>{o.supplierName}</td>
                   <td>{statusLabel(o.status)}</td>
                   <td>{poTotal(o.lines).toFixed(2)}</td>
@@ -229,7 +235,8 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
                       className={btnCls}
                       onClick={() => setOpenId(o.id === openId ? null : o.id)}
                     >
-                      {o.id === openId ? 'Close' : 'Open'} PO-{o.number}
+                      {o.id === openId ? tx('common.close2') : tx('products.open')}
+                      {tx('products.po2', o.number)}
                     </button>
                   </td>
                 </tr>
@@ -240,10 +247,13 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
       </section>
 
       {open && (
-        <section aria-label={`Purchase order ${open.number}`} className="card p-4 space-y-3">
+        <section
+          aria-label={tx('products.purchaseOrder2', open.number)}
+          className="card p-4 space-y-3"
+        >
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-semibold text-gray-900 dark:text-white">
-              PO-{open.number} - {open.supplierName} ({statusLabel(open.status)})
+              {tx('products.po3', open.number, open.supplierName, statusLabel(open.status))}
             </h3>
             <div className="ml-auto flex items-center gap-2">
               <ExportMenu
@@ -257,7 +267,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
                   disabled={open.lines.length === 0}
                   onClick={() => actions.markOrdered(storeId, open.id)}
                 >
-                  Mark as ordered
+                  {tx('products.markAsOrdered')}
                 </button>
               )}
               <button
@@ -267,7 +277,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
                   setOpenId(null);
                 }}
               >
-                Delete PO
+                {tx('products.deletePo')}
               </button>
             </div>
           </div>
@@ -275,13 +285,13 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
             <thead>
               <tr className="text-left text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700">
                 <th scope="col" className="py-2">
-                  Product
+                  {tx('orders.product')}
                 </th>
-                <th scope="col">Qty</th>
-                <th scope="col">Unit cost</th>
-                <th scope="col">Received</th>
+                <th scope="col">{tx('orders.qty')}</th>
+                <th scope="col">{tx('products.unitCost')}</th>
+                <th scope="col">{tx('status.received')}</th>
                 {open.status !== 'draft' && open.status !== 'received' && (
-                  <th scope="col">Receive now</th>
+                  <th scope="col">{tx('products.receiveNow')}</th>
                 )}
               </tr>
             </thead>
@@ -294,7 +304,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
                       <input
                         type="number"
                         min={1}
-                        aria-label={`Quantity ${l.name}`}
+                        aria-label={tx('products.quantity', l.name)}
                         className={`w-20 ${inputCls}`}
                         value={l.qty}
                         onChange={(e) =>
@@ -321,7 +331,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
                         type="number"
                         min={0}
                         step="0.01"
-                        aria-label={`Unit cost ${l.name}`}
+                        aria-label={tx('products.unitCost2', l.name)}
                         className={`w-24 ${inputCls}`}
                         value={l.unitCost}
                         onChange={(e) =>
@@ -346,7 +356,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
                         type="number"
                         min={0}
                         max={l.qty - l.received}
-                        aria-label={`Receive ${l.name}`}
+                        aria-label={tx('products.receive', l.name)}
                         className={`w-20 ${inputCls}`}
                         value={receiveQty[l.productId] ?? String(l.qty - l.received)}
                         onChange={(e) =>
@@ -362,12 +372,12 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
           {editable && (
             <div className="flex flex-wrap gap-2">
               <select
-                aria-label="Add product"
+                aria-label={tx('products.addProduct')}
                 value={addProduct}
                 onChange={(e) => setAddProduct(e.target.value)}
                 className={`min-w-0 max-w-full ${inputCls}`}
               >
-                <option value="">Add product...</option>
+                <option value="">{tx('products.addProduct2')}</option>
                 {products
                   .filter((p) => !open.lines.some((l) => l.productId === p.id))
                   .map((p) => (
@@ -396,17 +406,17 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
                   setAddProduct('');
                 }}
               >
-                Add line
+                {tx('products.addLine')}
               </button>
             </div>
           )}
           {(open.status === 'ordered' || open.status === 'partial') && (
             <button className={primaryCls} onClick={() => handleReceive(open)}>
-              Receive stock
+              {tx('products.receiveStock')}
             </button>
           )}
           <p className="text-right font-medium text-gray-900 dark:text-white">
-            Total: {poTotal(open.lines).toFixed(2)}
+            {tx('products.total', poTotal(open.lines).toFixed(2))}
           </p>
         </section>
       )}

@@ -1,5 +1,6 @@
 import { ChangeEvent, ReactElement } from 'react';
 import type { ProductFormData } from '../hooks/useProductEditForm';
+import { tx } from '../utils/i18n';
 
 interface ProductEditAdvancedTabProps {
   formData: ProductFormData;
@@ -22,7 +23,7 @@ export function ProductEditAdvancedTab({
           htmlFor="purchase-note"
           className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
         >
-          Purchase Note
+          {tx('products.purchaseNote')}
         </label>
         <textarea
           id="purchase-note"
@@ -31,7 +32,7 @@ export function ProductEditAdvancedTab({
           onChange={onInputChange}
           rows={4}
           className="input w-full"
-          placeholder="Enter notes that will be sent to customer after purchase"
+          placeholder={tx('products.enterNotesThatWillBe')}
         />
       </div>
 
@@ -40,7 +41,7 @@ export function ProductEditAdvancedTab({
           htmlFor="menu-order"
           className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
         >
-          Menu Order
+          {tx('products.menuOrder')}
         </label>
         <input
           id="menu-order"
@@ -51,7 +52,9 @@ export function ProductEditAdvancedTab({
           className="input w-full"
           placeholder="0"
         />
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Custom ordering position</p>
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          {tx('products.customOrderingPosition')}
+        </p>
       </div>
 
       <div>
@@ -59,7 +62,7 @@ export function ProductEditAdvancedTab({
           htmlFor="tax-status"
           className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
         >
-          Tax Status
+          {tx('products.taxStatus')}
         </label>
         <select
           id="tax-status"
@@ -68,9 +71,9 @@ export function ProductEditAdvancedTab({
           onChange={onInputChange}
           className="input w-full"
         >
-          <option value="taxable">Taxable</option>
-          <option value="shipping">Shipping only</option>
-          <option value="none">None</option>
+          <option value="taxable">{tx('products.taxable')}</option>
+          <option value="shipping">{tx('products.shippingOnly')}</option>
+          <option value="none">{tx('products.none')}</option>
         </select>
       </div>
 
@@ -79,7 +82,7 @@ export function ProductEditAdvancedTab({
           htmlFor="tax-class"
           className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
         >
-          Tax Class
+          {tx('products.taxClass')}
         </label>
         <input
           id="tax-class"
@@ -88,7 +91,7 @@ export function ProductEditAdvancedTab({
           value={formData.tax_class}
           onChange={onInputChange}
           className="input w-full"
-          placeholder="Standard, reduced-rate, zero-rate"
+          placeholder={tx('products.standardReducedRateZeroRate')}
         />
       </div>
 
@@ -97,7 +100,7 @@ export function ProductEditAdvancedTab({
           htmlFor="catalog-visibility"
           className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
         >
-          Catalog Visibility
+          {tx('products.catalogVisibility')}
         </label>
         <select
           id="catalog-visibility"
@@ -106,10 +109,10 @@ export function ProductEditAdvancedTab({
           onChange={onInputChange}
           className="input w-full"
         >
-          <option value="visible">Shop and search results</option>
-          <option value="catalog">Shop only</option>
-          <option value="search">Search results only</option>
-          <option value="hidden">Hidden</option>
+          <option value="visible">{tx('products.shopAndSearchResults')}</option>
+          <option value="catalog">{tx('products.shopOnly')}</option>
+          <option value="search">{tx('products.searchResultsOnly')}</option>
+          <option value="hidden">{tx('products.hidden')}</option>
         </select>
       </div>
     </div>

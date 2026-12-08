@@ -1,5 +1,4 @@
-
-import { tx } from '../utils/i18n';/** Visually hidden polite live region announcing list loading / result-count changes. */
+import { tx } from '../utils/i18n'; /** Visually hidden polite live region announcing list loading / result-count changes. */
 export default function ListStatus({
   loading,
   count,

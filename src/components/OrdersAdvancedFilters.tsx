@@ -25,7 +25,9 @@ function OrdersAdvancedFilters({
   return (
     <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 space-y-4">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{tx('orders.advancedFilters')}</h3>
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+          {tx('orders.advancedFilters')}
+        </h3>
         {(hasActiveFilters || searchTerm) && (
           <button onClick={onClearAll} className="btn-link text-sm text-red-600 dark:text-red-400">
             <X className="w-4 h-4" />
@@ -158,7 +160,10 @@ function OrdersAdvancedFilters({
       {/* Results Summary */}
       <div className="text-sm text-gray-600 dark:text-gray-400">
         {tx('orders.showing')}
-        <span className="font-semibold text-gray-900 dark:text-white">{filteredOrdersCount}</span>{tx('orders.of')}<span className="font-semibold text-gray-900 dark:text-white">{ordersCount}</span>{tx('orders.orders3')}
+        <span className="font-semibold text-gray-900 dark:text-white">{filteredOrdersCount}</span>
+        {tx('orders.of')}
+        <span className="font-semibold text-gray-900 dark:text-white">{ordersCount}</span>
+        {tx('orders.orders3')}
       </div>
     </div>
   );

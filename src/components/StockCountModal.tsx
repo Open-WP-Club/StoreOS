@@ -2,6 +2,7 @@ import { useState, type ReactElement } from 'react';
 import Modal from './Modal';
 import { countDifferences, findProductByCode } from '../utils/barcodeScanner';
 import type { Product } from '../types';
+import { tx } from '../utils/i18n';
 
 interface StockCountModalProps {
   products: Product[];
@@ -29,8 +30,8 @@ export default function StockCountModal({
   const scan = (raw: string): void => {
     const product = findProductByCode(products, raw);
     setCode('');
-    if (!product) return setMessage(`No product with code ${raw}`);
-    if (!product.manage_stock) return setMessage(`${product.name} does not manage stock`);
+    if (!product) return setMessage(tx('products.noProductWithCode', raw));
+    if (!product.manage_stock) return setMessage(tx('products.doesNotManageStock', product.name));
     setMessage('');
     setCounts((c) => ({ ...c, [product.id]: String((parseInt(c[product.id] ?? '0') || 0) + 1) }));
     setOrder((o) => (o.includes(product.id) ? o : [product.id, ...o]));
@@ -67,7 +68,7 @@ export default function StockCountModal({
   return (
     <Modal
       onClose={onClose}
-      title={receive ? 'Receive stock' : 'Stock count'}
+      title={receive ? tx('products.receiveStock') : tx('products.stockCount')}
       className="modal-panel w-full max-w-2xl mx-4 p-5"
     >
       <input
@@ -81,23 +82,25 @@ export default function StockCountModal({
             scan(code);
           }
         }}
-        placeholder="Scan a barcode / SKU and press Enter"
-        aria-label="Scan barcode"
+        placeholder={tx('products.scanABarcodeSkuAnd')}
+        aria-label={tx('products.scanBarcode')}
         className="input w-full mt-3"
       />
       {message && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{message}</p>}
 
       <div className="mt-3 max-h-80 overflow-y-auto">
         {rows.length === 0 ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">No items scanned yet.</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            {tx('products.noItemsScannedYet')}
+          </p>
         ) : (
           <table className="w-full text-sm text-gray-900 dark:text-white">
             <thead>
               <tr className="text-left text-gray-500 dark:text-gray-400">
-                <th className="py-1">Product</th>
-                <th className="py-1">System</th>
-                <th className="py-1">{receive ? 'Received' : 'Counted'}</th>
-                <th className="py-1">Diff</th>
+                <th className="py-1">{tx('orders.product')}</th>
+                <th className="py-1">{tx('products.system')}</th>
+                <th className="py-1">{receive ? tx('status.received') : tx('products.counted')}</th>
+                <th className="py-1">{tx('products.diff')}</th>
               </tr>
             </thead>
             <tbody>
@@ -140,14 +143,15 @@ export default function StockCountModal({
 
       <div className="mt-4 flex justify-end gap-2">
         <button onClick={onClose} className="btn btn-secondary">
-          Cancel
+          {tx('orders.cancel')}
         </button>
         <button
           onClick={apply}
           disabled={applying || diffs.length === 0}
           className="btn btn-primary"
         >
-          Apply {diffs.length} change{diffs.length === 1 ? '' : 's'}
+          {tx('products.applyChange', diffs.length)}
+          {diffs.length === 1 ? '' : 's'}
         </button>
       </div>
     </Modal>

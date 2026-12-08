@@ -81,7 +81,9 @@ export default function OrderCelebrationOverlay(): React.ReactElement | null {
         {!isMultiple && (
           <div className="space-y-1 mb-3">
             {orderId && (
-              <p className="text-sm text-gray-500 dark:text-gray-400">{tx('common.order', orderId)}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                {tx('common.order', orderId)}
+              </p>
             )}
             {customerName && (
               <p className="text-sm font-medium text-gray-700 dark:text-gray-300">{customerName}</p>

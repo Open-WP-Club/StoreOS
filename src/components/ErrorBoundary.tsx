@@ -68,7 +68,9 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
             </p>
 
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-6">
-              <h3 className="font-semibold text-red-900 dark:text-red-300 mb-2">{tx('common.errorDetails')}</h3>
+              <h3 className="font-semibold text-red-900 dark:text-red-300 mb-2">
+                {tx('common.errorDetails')}
+              </h3>
               <p className="text-red-800 dark:text-red-400 text-sm font-mono break-words">
                 {this.state.error && this.state.error.toString()}
               </p>

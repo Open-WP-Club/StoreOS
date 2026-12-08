@@ -166,7 +166,9 @@ function OrderDetailPage(): ReactElement {
         </Link>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{tx('common.order', order.id)}</h1>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+              {tx('common.order', order.id)}
+            </h1>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               {tx('orders.placedOn', new Date(order.date_created).toLocaleString())}
             </p>
