@@ -7,8 +7,8 @@ export function isInvalidCredentials(result: { code?: string }): boolean {
 
 export function loadFailureMessage(what: string, result: { code?: string }): string {
   return isInvalidCredentials(result)
-    ? `Invalid credentials – check the store keys in Setup (${what} not loaded).`
-    : `Failed to load ${what}. Please try again.`;
+    ? tx('misc.invalidCredentials', what)
+    : tx('misc.loadFailed', what);
 }
 
 /** Toast action that jumps to the Setup page (for invalid_credentials failures). */

@@ -1,4 +1,4 @@
-import { statusLabel } from '../utils/i18n';
+import { statusLabel, enSuffix } from '../utils/i18n';
 import { useState, useEffect, useCallback, ReactElement } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useStoreConfig, useCache } from '../stores';
@@ -256,7 +256,7 @@ export default function ProductEditPage(): ReactElement {
             className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-3 mb-4 text-sm text-amber-800 dark:text-amber-300"
           >
             {tx('products.change', pendingForProduct)}
-            {pendingForProduct === 1 ? '' : 's'}
+            {pendingForProduct === 1 ? '' : enSuffix('s')}
             {tx('products.queuedForThisProductAnd')}
           </div>
         )}

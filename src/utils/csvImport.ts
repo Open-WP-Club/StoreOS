@@ -207,8 +207,8 @@ export function computeImportDiff(
       payload: {},
     };
     if (mapping.sku < 0) out.errors.push('SKU column is not mapped');
-    else if (!sku) out.errors.push('Missing SKU');
-    else if (seen.has(sku)) out.errors.push('Duplicate SKU in file');
+    else if (!sku) out.errors.push(tx('analytics.missingSku'));
+    else if (seen.has(sku)) out.errors.push(tx('misc.duplicateSkuInFile'));
     seen.add(sku);
 
     const existing = sku ? bySku.get(sku) : undefined;
@@ -222,7 +222,7 @@ export function computeImportDiff(
       else values.push({ field, value });
     }
     if (!existing && sku && !values.some((v) => v.field === 'name')) {
-      out.errors.push('Name is required to create a product');
+      out.errors.push(tx('misc.nameIsRequiredToCreate'));
     }
     if (out.errors.length) return out;
 

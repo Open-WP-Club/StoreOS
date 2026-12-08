@@ -2,7 +2,7 @@ import { useState, type ReactElement } from 'react';
 import Modal from './Modal';
 import { countDifferences, findProductByCode } from '../utils/barcodeScanner';
 import type { Product } from '../types';
-import { tx } from '../utils/i18n';
+import { tx, enSuffix } from '../utils/i18n';
 
 interface StockCountModalProps {
   products: Product[];
@@ -151,7 +151,7 @@ export default function StockCountModal({
           className="btn btn-primary"
         >
           {tx('products.applyChange', diffs.length)}
-          {diffs.length === 1 ? '' : 's'}
+          {diffs.length === 1 ? '' : enSuffix('s')}
         </button>
       </div>
     </Modal>

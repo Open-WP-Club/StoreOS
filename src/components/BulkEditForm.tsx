@@ -8,7 +8,7 @@ import type {
   CatalogVisibility,
   ProductCategory,
 } from '../types';
-import { tx } from '../utils/i18n';
+import { tx, enSuffix } from '../utils/i18n';
 
 type PriceAction = 'set' | 'increase' | 'decrease';
 type PriceType = 'fixed' | 'percent';
@@ -544,7 +544,7 @@ const BulkEditForm: React.FC<BulkEditFormProps> = ({
       <div className="flex items-center justify-between p-6 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50">
         <span className="text-sm text-gray-500 dark:text-gray-400">
           {tx('products.product', effectiveProducts.length)}
-          {effectiveProducts.length !== 1 ? 's' : ''}
+          {effectiveProducts.length !== 1 ? enSuffix('s') : ''}
           {tx('products.willBeUpdated')}
         </span>
         <div className="flex items-center gap-3">

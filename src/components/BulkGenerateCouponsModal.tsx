@@ -60,18 +60,18 @@ function validateBulkForm(formData: BulkFormData): BulkFormErrors {
 
   // Prefix: if provided, alphanumeric + hyphens only
   if (formData.prefix && !/^[A-Z0-9-]+$/.test(formData.prefix.trim())) {
-    errors.prefix = 'Prefix can only contain letters, numbers, and hyphens';
+    errors.prefix = tx('misc.prefixCanOnlyContainLetters');
   }
 
   // Amount: required, positive; if percent must be 1-100
   if (!formData.amount) {
-    errors.amount = 'Discount amount is required';
+    errors.amount = tx('misc.discountAmountIsRequired');
   } else {
     const amt = parseFloat(formData.amount);
     if (isNaN(amt) || amt <= 0) {
-      errors.amount = 'Discount amount must be a positive number';
+      errors.amount = tx('misc.discountAmountMustBeA');
     } else if (formData.discount_type === 'percent' && (amt < 1 || amt > 100)) {
-      errors.amount = 'Percentage discount must be between 1 and 100';
+      errors.amount = tx('misc.percentageDiscountMustBeBetween');
     }
   }
 
@@ -81,7 +81,7 @@ function validateBulkForm(formData: BulkFormData): BulkFormErrors {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     if (expiry < today) {
-      errors.date_expires = 'Expiry date must be in the future';
+      errors.date_expires = tx('misc.expiryDateMustBeIn');
     }
   }
 
@@ -89,7 +89,7 @@ function validateBulkForm(formData: BulkFormData): BulkFormErrors {
   if (formData.usage_limit) {
     const limit = parseInt(formData.usage_limit);
     if (isNaN(limit) || limit < 1 || !Number.isInteger(limit)) {
-      errors.usage_limit = 'Usage limit must be a positive whole number';
+      errors.usage_limit = tx('misc.usageLimitMustBeA');
     }
   }
 
@@ -97,7 +97,7 @@ function validateBulkForm(formData: BulkFormData): BulkFormErrors {
   if (formData.usage_limit_per_user) {
     const limit = parseInt(formData.usage_limit_per_user);
     if (isNaN(limit) || limit < 1 || !Number.isInteger(limit)) {
-      errors.usage_limit_per_user = 'Usage limit per user must be a positive whole number';
+      errors.usage_limit_per_user = tx('misc.usageLimitPerUserMust');
     }
   }
 
@@ -105,7 +105,7 @@ function validateBulkForm(formData: BulkFormData): BulkFormErrors {
   if (formData.minimum_amount) {
     const min = parseFloat(formData.minimum_amount);
     if (isNaN(min) || min < 0) {
-      errors.minimum_amount = 'Minimum spend must be a positive number';
+      errors.minimum_amount = tx('misc.minimumSpendMustBeA');
     }
   }
 
@@ -113,11 +113,11 @@ function validateBulkForm(formData: BulkFormData): BulkFormErrors {
   if (formData.maximum_amount) {
     const max = parseFloat(formData.maximum_amount);
     if (isNaN(max) || max <= 0) {
-      errors.maximum_amount = 'Maximum spend must be a positive number';
+      errors.maximum_amount = tx('misc.maximumSpendMustBeA');
     } else if (formData.minimum_amount) {
       const min = parseFloat(formData.minimum_amount);
       if (!isNaN(min) && max <= min) {
-        errors.maximum_amount = 'Maximum spend must be greater than minimum spend';
+        errors.maximum_amount = tx('misc.maximumSpendMustBeGreater');
       }
     }
   }

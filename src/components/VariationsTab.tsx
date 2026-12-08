@@ -1,4 +1,4 @@
-import { statusLabel } from '../utils/i18n';
+import { statusLabel, enSuffix } from '../utils/i18n';
 import React, {
   useState,
   useEffect,
@@ -383,7 +383,7 @@ function VariationsTab({ product, storeConfig }: VariationsTabProps): ReactEleme
       <div className="flex items-center justify-between">
         <p className="text-sm text-gray-500 dark:text-gray-400">
           {tx('products.variation', variations.length)}
-          {variations.length !== 1 ? 's' : ''}
+          {variations.length !== 1 ? enSuffix('s') : ''}
         </p>
         <div className="flex gap-2">
           {variationAttrs.length > 0 && (

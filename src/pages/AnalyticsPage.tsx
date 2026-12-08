@@ -11,7 +11,7 @@ import AnalyticsRevenueCards from '../components/analytics/AnalyticsRevenueCards
 import AnalyticsTopProducts from '../components/analytics/AnalyticsTopProducts';
 import { useAnalyticsData } from '../hooks/useAnalyticsData';
 import { Calendar } from 'lucide-react';
-import { tx } from '../utils/i18n';
+import { tx, enSuffix } from '../utils/i18n';
 
 const AnalyticsPage: React.FC = () => {
   const getCachedData = useCache((state) => state.getCachedData);
@@ -44,11 +44,11 @@ const AnalyticsPage: React.FC = () => {
     const diffMs = Date.now() - date.getTime();
     const diffMins = Math.floor(diffMs / 60000);
     if (diffMins < 1) return 'Just now';
-    if (diffMins < 60) return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
+    if (diffMins < 60) return tx('misc.minuteAgo', diffMins, enSuffix(diffMins > 1 ? 's' : ''));
     const diffHours = Math.floor(diffMins / 60);
-    if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+    if (diffHours < 24) return tx('misc.hourAgo', diffHours, enSuffix(diffHours > 1 ? 's' : ''));
     const diffDays = Math.floor(diffHours / 24);
-    return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+    return tx('misc.dayAgo', diffDays, enSuffix(diffDays > 1 ? 's' : ''));
   };
 
   const chartOptions = useMemo(

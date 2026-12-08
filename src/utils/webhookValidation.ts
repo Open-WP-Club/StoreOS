@@ -1,3 +1,4 @@
+import { tx } from './i18n';
 export const WEBHOOK_TOPICS = [
   'order.created',
   'order.updated',
@@ -26,17 +27,17 @@ interface WebhookInput {
 /** Returns a map field -> message; empty when valid. */
 export function validateWebhookInput(i: WebhookInput): Partial<Record<keyof WebhookInput, string>> {
   const errors: Partial<Record<keyof WebhookInput, string>> = {};
-  if (!i.name.trim()) errors.name = 'Name is required';
+  if (!i.name.trim()) errors.name = tx('misc.nameIsRequired');
   if (!(WEBHOOK_TOPICS as readonly string[]).includes(i.topic))
-    errors.topic = 'Choose a valid topic';
+    errors.topic = tx('misc.chooseAValidTopic');
   try {
     const u = new URL(i.delivery_url.trim());
     if (u.protocol !== 'https:' || !u.hostname || u.username || u.password) {
-      errors.delivery_url = 'Delivery URL must be a plain https:// URL';
+      errors.delivery_url = tx('misc.deliveryUrlMustBeA');
     }
   } catch {
-    errors.delivery_url = 'Delivery URL must be a plain https:// URL';
+    errors.delivery_url = tx('misc.deliveryUrlMustBeA');
   }
-  if (i.secret && i.secret.length < 8) errors.secret = 'Secret must be at least 8 characters';
+  if (i.secret && i.secret.length < 8) errors.secret = tx('misc.secretMustBeAtLeast');
   return errors;
 }

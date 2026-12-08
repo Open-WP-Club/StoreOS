@@ -1,4 +1,4 @@
-import { statusLabel } from '../utils/i18n';
+import { statusLabel, enSuffix } from '../utils/i18n';
 import { isStockAtOrBelow } from '../utils/stock';
 import React, { useEffect, useState, useCallback, ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
@@ -280,7 +280,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
         </p>
         <p className="mt-2 text-gray-500 dark:text-gray-400 text-sm max-w-md mx-auto">
           {tx('manage.fetchingOrdersProductsAndInventory', stores.length)}
-          {stores.length !== 1 ? 's' : ''}
+          {stores.length !== 1 ? enSuffix('s') : ''}
         </p>
       </div>
     );
@@ -338,7 +338,7 @@ const MultiStoreView: React.FC = (): React.ReactElement => {
         </h2>
         <p className="text-gray-600 dark:text-gray-400 mt-1">
           {tx('manage.unifiedViewAcrossStore', stores.length)}
-          {stores.length !== 1 ? 's' : ''}
+          {stores.length !== 1 ? enSuffix('s') : ''}
         </p>
       </div>
 

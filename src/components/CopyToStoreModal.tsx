@@ -15,7 +15,7 @@ import {
   type ProductCopyPreview,
 } from '../utils/crossStoreCopy';
 import type { Coupon, Product, Store } from '../types';
-import { tx } from '../utils/i18n';
+import { tx, enSuffix } from '../utils/i18n';
 
 type Props =
   | { kind: 'products'; items: Product[]; sourceStore: Store; onClose: () => void }
@@ -97,7 +97,7 @@ export default function CopyToStoreModal(props: Props): ReactElement {
     >
       <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
         {tx('products.copy', props.items.length, noun)}
-        {props.items.length !== 1 ? 's' : ''}
+        {props.items.length !== 1 ? enSuffix('s') : ''}
         {tx('products.toAnotherStore')}
       </h3>
 

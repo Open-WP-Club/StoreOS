@@ -6,7 +6,7 @@ import { formatPrice } from '../utils/currency';
 import useAppSettings from '../stores/appSettingsStore';
 import Modal from './Modal';
 import type { Product } from '../types';
-import { tx } from '../utils/i18n';
+import { tx, enSuffix } from '../utils/i18n';
 
 interface LabelPrintModalProps {
   products: Product[];
@@ -87,7 +87,8 @@ const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
       <div className="space-y-3 text-sm">
         <p className="text-gray-600 dark:text-gray-300">
           {tx('products.product', products.length)}
-          {products.length !== 1 ? 's' : ''} selected
+          {products.length !== 1 ? enSuffix('s') : ''}
+          {tx('misc.selected')}
         </p>
         <label className="flex items-center justify-between gap-3">
           {tx('products.labelSize')}
@@ -127,7 +128,7 @@ const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
         {showSku && noSku > 0 && (
           <p className="text-amber-600 dark:text-amber-400">
             {tx('products.product', noSku)}
-            {noSku !== 1 ? 's have' : ' has'}
+            {noSku !== 1 ? enSuffix('s have') : enSuffix(' has')}
             {tx('products.noSkuSoNoBarcode')}
           </p>
         )}

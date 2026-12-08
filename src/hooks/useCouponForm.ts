@@ -42,21 +42,21 @@ export function validateCouponForm(data: CouponFormData): CouponFormErrors {
   const errors: CouponFormErrors = {};
 
   if (!data.code.trim()) {
-    errors.code = 'Coupon code is required';
+    errors.code = tx('misc.couponCodeIsRequired');
   } else if (data.code.trim().length < 3) {
-    errors.code = 'Coupon code must be at least 3 characters';
+    errors.code = tx('misc.couponCodeMustBeAt');
   } else if (!/^[A-Z0-9-]+$/i.test(data.code.trim())) {
-    errors.code = 'Coupon code can only contain letters, numbers, and hyphens';
+    errors.code = tx('misc.couponCodeCanOnlyContain');
   }
 
   if (!data.amount) {
-    errors.amount = 'Discount amount is required';
+    errors.amount = tx('misc.discountAmountIsRequired');
   } else {
     const amt = parseFloat(data.amount);
     if (isNaN(amt) || amt <= 0) {
-      errors.amount = 'Discount amount must be a positive number';
+      errors.amount = tx('misc.discountAmountMustBeA');
     } else if (data.discount_type === 'percent' && (amt < 1 || amt > 100)) {
-      errors.amount = 'Percentage discount must be between 1 and 100';
+      errors.amount = tx('misc.percentageDiscountMustBeBetween');
     }
   }
 
@@ -64,34 +64,33 @@ export function validateCouponForm(data: CouponFormData): CouponFormErrors {
     const expiry = new Date(data.date_expires);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    if (expiry < today) errors.date_expires = 'Expiry date must be in the future';
+    if (expiry < today) errors.date_expires = tx('misc.expiryDateMustBeIn');
   }
 
   if (data.usage_limit) {
     const limit = parseInt(data.usage_limit);
     if (isNaN(limit) || limit < 1 || !Number.isInteger(limit))
-      errors.usage_limit = 'Usage limit must be a positive whole number';
+      errors.usage_limit = tx('misc.usageLimitMustBeA');
   }
 
   if (data.usage_limit_per_user) {
     const limit = parseInt(data.usage_limit_per_user);
     if (isNaN(limit) || limit < 1 || !Number.isInteger(limit))
-      errors.usage_limit_per_user = 'Usage limit per user must be a positive whole number';
+      errors.usage_limit_per_user = tx('misc.usageLimitPerUserMust');
   }
 
   if (data.minimum_amount) {
     const min = parseFloat(data.minimum_amount);
-    if (isNaN(min) || min < 0) errors.minimum_amount = 'Minimum spend must be a positive number';
+    if (isNaN(min) || min < 0) errors.minimum_amount = tx('misc.minimumSpendMustBeA');
   }
 
   if (data.maximum_amount) {
     const max = parseFloat(data.maximum_amount);
     if (isNaN(max) || max <= 0) {
-      errors.maximum_amount = 'Maximum spend must be a positive number';
+      errors.maximum_amount = tx('misc.maximumSpendMustBeA');
     } else if (data.minimum_amount) {
       const min = parseFloat(data.minimum_amount);
-      if (!isNaN(min) && max <= min)
-        errors.maximum_amount = 'Maximum spend must be greater than minimum spend';
+      if (!isNaN(min) && max <= min) errors.maximum_amount = tx('misc.maximumSpendMustBeGreater');
     }
   }
 

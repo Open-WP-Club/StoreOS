@@ -3,7 +3,7 @@ import { Pencil, Save, Star, Trash2, X } from 'lucide-react';
 import { useStoreConfig, useSearch } from '../stores';
 import Modal from './Modal';
 import type { FilterPreset, SortState } from '../types';
-import { tx } from '../utils/i18n';
+import { tx, enSuffix } from '../utils/i18n';
 
 type FilterType = 'products' | 'orders' | 'customers';
 
@@ -170,7 +170,7 @@ function FilterPresetManager({
                         </div>
                         <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                           {tx('common.filter', Object.keys(preset.filters).length)}
-                          {Object.keys(preset.filters).length !== 1 ? 's' : ''}
+                          {Object.keys(preset.filters).length !== 1 ? enSuffix('s') : ''}
                           {preset.pageSize ? tx('common.page', preset.pageSize) : ''}
                         </div>
                       </button>

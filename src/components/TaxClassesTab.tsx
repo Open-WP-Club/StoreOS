@@ -3,7 +3,7 @@ import EmptyState from './EmptyState';
 import PendingBadge from './PendingBadge';
 import { RefreshCw, Plus, Trash2, Save, X, Tag } from 'lucide-react';
 import type { WooCommerceTaxRate, WooCommerceTaxClass } from '../types';
-import { tx } from '../utils/i18n';
+import { tx, enSuffix } from '../utils/i18n';
 
 interface TaxClassesTabProps {
   taxClasses: WooCommerceTaxClass[];
@@ -144,7 +144,7 @@ function TaxClassesTab({
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">
                       {tx('manage.rate', rateCount)}
-                      {rateCount !== 1 ? 's' : ''}
+                      {rateCount !== 1 ? enSuffix('s') : ''}
                     </td>
                     <td className="px-4 py-3">
                       {!isStandard && (

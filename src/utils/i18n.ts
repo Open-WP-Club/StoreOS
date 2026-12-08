@@ -627,3 +627,20 @@ export function statusLabel(status: string): string {
   const key = `status.${status}` as TextKey;
   return key in areaEn ? tx(key) : status;
 }
+
+/** English plural suffix; empty in languages whose strings are worded as "Label: N". */
+export const enSuffix = (suffix: string): string => (current === 'en' ? suffix : '');
+
+// PDF exports: jsPDF's built-in fonts have no Cyrillic glyphs, so UI labels go back to English.
+// ponytail: embed a Cyrillic TTF in pdfExport to print Bulgarian (and Cyrillic store data).
+export function englishText(text: string): string {
+  for (const key of Object.keys(areaBg) as TextKey[]) {
+    const pattern = areaBg[key].replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\d+\}/g, '(.*)');
+    const match = new RegExp(`^${pattern}$`).exec(text);
+    if (match && /[А-Яа-я]/.test(areaBg[key])) {
+      const order = [...areaBg[key].matchAll(/\{(\d+)\}/g)].map((m) => Number(m[1]));
+      return areaEn[key].replace(/\{(\d+)\}/g, (_, i) => match[order.indexOf(Number(i)) + 1] ?? '');
+    }
+  }
+  return text;
+}

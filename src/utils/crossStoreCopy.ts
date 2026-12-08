@@ -11,6 +11,7 @@ import type {
   WooCommerceProductCategory,
   WooCommerceProductAttribute,
 } from '../types';
+import { tx } from './i18n';
 
 export type CollisionMode = 'skip' | 'update';
 
@@ -73,15 +74,13 @@ export function buildProductPayload(
   for (const c of source.categories ?? []) {
     const id = ctx.categoryIdBySlug.get(norm(c.slug));
     if (id !== undefined) categories.push({ id });
-    else warnings.push(`Category "${c.name}" is missing in the target and was skipped`);
+    else warnings.push(tx('misc.categoryIsMissingInThe', c.name));
   }
 
   const attributes = (source.attributes ?? []).map((a) => {
     const targetId = a.id > 0 ? ctx.attributeIdByName.get(norm(a.name)) : undefined;
     if (a.id > 0 && targetId === undefined) {
-      warnings.push(
-        `Attribute "${a.name}" does not exist in the target; copied as a custom attribute`
-      );
+      warnings.push(tx('misc.attributeDoesNotExistIn', a.name));
     }
     return {
       id: targetId ?? 0,
@@ -94,9 +93,9 @@ export function buildProductPayload(
   });
 
   if (source.type === 'grouped' && source.grouped_products?.length) {
-    warnings.push('Grouped product children are not copied');
+    warnings.push(tx('misc.groupedProductChildrenAreNot'));
   }
-  if (source.downloads?.length) warnings.push('Downloadable files are not copied');
+  if (source.downloads?.length) warnings.push(tx('misc.downloadableFilesAreNotCopied'));
   // Links map via SKU to products already in the target; the rest are dropped silently.
   // related_ids is read-only in the WooCommerce REST API, so it is not sent.
   const mapLinks = (ids?: number[]): number[] =>
@@ -228,11 +227,9 @@ export function planCategories(
     if (src.parent) {
       const p = byId.get(src.parent);
       if (!p) {
-        plan.warnings.push(
-          `Category "${src.name}": parent #${src.parent} is not in the source list; created top-level`
-        );
+        plan.warnings.push(tx('misc.categoryParentIsNotIn', src.name, src.parent));
       } else if (visiting.has(p.id)) {
-        plan.warnings.push(`Category "${src.name}": parent cycle detected; created top-level`);
+        plan.warnings.push(tx('misc.categoryParentCycleDetectedCreated', src.name));
       } else {
         parent = resolve(p);
       }
@@ -307,7 +304,7 @@ async function applyCategoryPlan(
     for (const c of plan.toCreate.filter((x) => x.depth === d)) {
       if (c.parentSrcId !== undefined && !idOf.has(c.parentSrcId)) {
         failed++;
-        messages.push(`Category "${c.name}" not created: its parent failed`);
+        messages.push(tx('misc.categoryNotCreatedItsParent', c.name));
       } else level.push(c);
     }
     const res = emptyResult(level.length);
@@ -397,13 +394,13 @@ export function buildCouponPayload(
       const slug = sourceCategorySlugById.get(id);
       const t = slug ? ctx.categoryIdBySlug.get(norm(slug)) : undefined;
       if (t === undefined) {
-        warnings.push(`Category restriction #${id} has no match in the target and was dropped`);
+        warnings.push(tx('misc.categoryRestrictionHasNoMatch', id));
         return [];
       }
       return [t];
     });
   if (source.product_ids?.length || source.excluded_product_ids?.length) {
-    warnings.push('Product restrictions are not copied (product ids differ per store)');
+    warnings.push(tx('misc.productRestrictionsAreNotCopied'));
   }
   return {
     payload: {
@@ -473,7 +470,7 @@ export async function runBatches<P>(
       );
       if (!res.success) {
         result.failed += part.length;
-        result.messages.push(res.error || 'Batch request failed');
+        result.messages.push(res.error || tx('misc.batchRequestFailed'));
         if (kind === 'create') onCreated?.(part.map(() => 0));
         continue;
       }
@@ -532,14 +529,14 @@ export async function executeProductCopy(opts: ProductCopyOptions): Promise<Copy
   const loaded = await loadProductTargetContext(target);
   if (!loaded.ok) {
     result.failed = products.length;
-    result.messages.push(`Could not read the target store: ${loaded.error}`);
+    result.messages.push(tx('products.couldNotReadTheTarget', loaded.error));
     return result;
   }
   const ctx = loaded.ctx;
 
   const srcCats = await fetchAllCategories(source);
   if (!srcCats.ok) {
-    result.messages.push(`Could not read source categories (${srcCats.error}); hierarchy not kept`);
+    result.messages.push(tx('misc.couldNotReadSourceCategories', srcCats.error));
   }
   const sourceCats = srcCats.ok ? srcCats.data : [];
   const plan = planCategories(
@@ -623,7 +620,7 @@ export async function executeProductCopy(opts: ProductCopyOptions): Promise<Copy
   for (const part of chunk(linkUpdates)) {
     const res = await target.batchProducts({ update: part } as never);
     const bad = res.success ? batchErrorIds(res.data, 'update').length : part.length;
-    if (bad) result.messages.push(`Product links: ${bad} of ${part.length} updates failed`);
+    if (bad) result.messages.push(tx('misc.productLinksOfUpdatesFailed', bad, part.length));
   }
 
   // Variations are best-effort. Existing products match by SKU, else by attribute combination.
@@ -688,7 +685,7 @@ export async function executeCouponCopy(opts: CouponCopyOptions): Promise<CopyRe
   ]);
   if (!sCats.ok || !tCats.ok || !tCoupons.success) {
     result.failed = coupons.length;
-    result.messages.push('Could not read categories or coupons from the stores');
+    result.messages.push(tx('misc.couldNotReadCategoriesOr'));
     return result;
   }
   const ctx = buildTargetContext({ categories: tCats.data, coupons: tCoupons.data });

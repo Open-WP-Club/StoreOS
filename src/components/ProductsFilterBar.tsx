@@ -6,7 +6,7 @@ import { ColumnsMenu } from './ListViewControls';
 import { PRODUCT_COLUMNS } from '../utils/listView';
 import type { FilterPreset, SortState } from '../types';
 import type { ProductFilters } from '../hooks/useProductFilters';
-import { tx } from '../utils/i18n';
+import { tx, enSuffix } from '../utils/i18n';
 
 interface ProductsFilterBarProps {
   searchTerm: string;
@@ -278,7 +278,8 @@ export function ProductsFilterBar({
         <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-md">
           <span className="text-sm font-medium text-blue-900 dark:text-blue-200">
             {tx('products.product', selectedProductIds.length)}
-            {selectedProductIds.length !== 1 ? 's' : ''} selected
+            {selectedProductIds.length !== 1 ? enSuffix('s') : ''}
+            {tx('misc.selected')}
           </span>
           <div className="flex flex-wrap gap-2">
             <button onClick={onBulkEdit} className="btn btn-sm btn-primary">

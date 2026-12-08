@@ -1,6 +1,7 @@
 import * as analytics from './analytics';
 import * as common from './common';
 import * as manage from './manage';
+import * as misc from './misc';
 import * as orders from './orders';
 import * as pos from './pos';
 import * as products from './products';
@@ -11,6 +12,7 @@ export const en = {
   ...analytics.en,
   ...common.en,
   ...manage.en,
+  ...misc.en,
   ...orders.en,
   ...pos.en,
   ...products.en,
@@ -21,6 +23,7 @@ export const bg: Record<keyof typeof en, string> = {
   ...analytics.bg,
   ...common.bg,
   ...manage.bg,
+  ...misc.bg,
   ...orders.bg,
   ...pos.bg,
   ...products.bg,
