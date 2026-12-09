@@ -66,7 +66,12 @@ export async function launchApp(userData: string): Promise<RunningApp> {
     [`--user-data-dir=${userData}`, `--remote-debugging-port=${port}`, '--use-mock-keychain'],
     {
       stdio: 'ignore',
-      env: { ...process.env, STOREOS_DISABLE_UPDATER: '1' },
+      // Hidden window by default so tests don't steal focus; STOREOS_E2E_SHOW=1 to watch them.
+      env: {
+        ...process.env,
+        STOREOS_DISABLE_UPDATER: '1',
+        STOREOS_E2E_HIDDEN: process.env.STOREOS_E2E_SHOW ? '0' : '1',
+      },
     }
   );
   running.add(proc);
@@ -108,7 +113,7 @@ export async function launchApp(userData: string): Promise<RunningApp> {
 export type Lang = 'bg' | 'en';
 
 /** The UI defaults to Bulgarian; specs asserting English text seed the setting (plaintext is migrated). */
-const seedLanguage = (page: Page, language: Lang) =>
+export const seedLanguage = (page: Page, language: Lang) =>
   page.evaluate((l) => {
     localStorage.setItem(
       'woocommerce-app-settings',

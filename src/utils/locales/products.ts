@@ -291,6 +291,8 @@ export const en = {
   'products.labelSize': 'Label size',
   'products.copiesPerProduct': 'Copies per product',
   'products.noSkuSoNoBarcode': ' no SKU, so no barcode.',
+  'products.skuNotEncodable':
+    'Products with a non-ASCII SKU (e.g. Cyrillic): {0}. Code128 cannot encode it, so the label shows the SKU as text without a barcode.',
   'products.pdf': 'PDF',
   'products.econt': 'Econt',
   'products.priorityProcessing': 'Priority Processing',
@@ -742,6 +744,8 @@ export const bg: Record<keyof typeof en, string> = {
   'products.labelSize': 'Размер на етикета',
   'products.copiesPerProduct': 'Копия на продукт',
   'products.noSkuSoNoBarcode': ' без SKU, затова нямат баркод.',
+  'products.skuNotEncodable':
+    'Продукти с не-ASCII SKU (напр. кирилица): {0}. Code128 не може да го кодира, затова етикетът показва SKU само като текст, без баркод.',
   'products.pdf': 'PDF',
   'products.econt': 'Еконт',
   'products.priorityProcessing': 'Приоритетна обработка',

@@ -19,4 +19,27 @@ describe('LabelPrintModal', () => {
     expect(html).toContain('<svg');
     delete (window as unknown as { electronAPI?: unknown }).electronAPI;
   });
+
+  it('warns about a SKU Code128 cannot encode (non-ASCII) but not about a normal one', () => {
+    const mk = (sku: string) => ({ id: 1, name: 'Tee', sku, price: '1' }) as Product;
+    const { unmount } = render(
+      <LabelPrintModal
+        products={[mk('ТЕНИСКА-1')]}
+        currencySymbol="$"
+        onClose={vi.fn()}
+        showToast={vi.fn()}
+      />
+    );
+    expect(screen.getByText(/non-ASCII SKU/)).toBeInTheDocument();
+    unmount();
+    render(
+      <LabelPrintModal
+        products={[mk('TEE1')]}
+        currencySymbol="$"
+        onClose={vi.fn()}
+        showToast={vi.fn()}
+      />
+    );
+    expect(screen.queryByText(/non-ASCII SKU/)).not.toBeInTheDocument();
+  });
 });

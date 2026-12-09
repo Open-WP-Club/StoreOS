@@ -33,14 +33,21 @@ export interface PricedTotals {
   subtotalCents: number;
   lineDiscountCents: number;
   saleDiscountCents: number;
+  /** Tax added on top for stores whose prices exclude tax (0 otherwise); already inside totalCents. */
+  taxCents: number;
   totalCents: number;
 }
 
-/** Line discounts first, then the sale-level discount on the remaining net. */
+/**
+ * Line discounts first, then the sale-level discount on the remaining net.
+ * `addTaxRates` (percent per line) is for stores whose prices EXCLUDE tax: Woo adds tax on top of
+ * the label price, so the POS total must too. Tax is rounded per line, like Woo does.
+ */
 export function computeTotals(
   lines: PricedLine[],
   sale?: Discount | null,
-  maxPercent: number = MAX_DISCOUNT_PERCENT
+  maxPercent: number = MAX_DISCOUNT_PERCENT,
+  addTaxRates?: number[] | null
 ): PricedTotals {
   const priced = lines.map((l) => {
     const grossCents = toCents(l.price) * l.quantity;
@@ -50,12 +57,25 @@ export function computeTotals(
   const subtotalCents = priced.reduce((s, l) => s + l.grossCents, 0);
   const lineDiscountCents = priced.reduce((s, l) => s + l.discountCents, 0);
   const saleDiscountCents = discountCents(subtotalCents - lineDiscountCents, sale, maxPercent);
+  const netTotal = subtotalCents - lineDiscountCents - saleDiscountCents;
+  let taxCents = 0;
+  if (addTaxRates) {
+    const share = spreadSaleDiscount(
+      priced.map((l) => l.netCents),
+      saleDiscountCents
+    );
+    taxCents = priced.reduce(
+      (s, l, i) => s + Math.round(((l.netCents - (share[i] ?? 0)) * (addTaxRates[i] ?? 0)) / 100),
+      0
+    );
+  }
   return {
     lines: priced,
     subtotalCents,
     lineDiscountCents,
     saleDiscountCents,
-    totalCents: subtotalCents - lineDiscountCents - saleDiscountCents,
+    taxCents,
+    totalCents: netTotal + taxCents,
   };
 }
 

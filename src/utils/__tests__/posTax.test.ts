@@ -114,12 +114,38 @@ describe('refreshStoreTax', () => {
 
   it('caches per store', async () => {
     await refreshStoreTax(service(), 's1');
-    expect(loadStoreTax('s1')).toEqual({ inclusive: true, country: 'US', state: 'CA', rates: [] });
+    expect(loadStoreTax('s1')).toEqual({
+      calcTaxes: true,
+      inclusive: true,
+      country: 'US',
+      state: 'CA',
+      rates: [],
+    });
     expect(loadStoreTax('s2')).toBeNull();
   });
 
   it('is not inclusive when taxes are disabled', async () => {
     await refreshStoreTax(service('no'), 's1');
     expect(loadStoreTax('s1')?.inclusive).toBe(false);
+  });
+});
+
+describe('addOnTaxRates', () => {
+  const base = { inclusive: false, calcTaxes: true, country: 'BG', state: '' };
+  const rate = { class: 'standard', country: 'BG', state: '', rate: '20.0000' };
+
+  it('returns the rate for tax-exclusive stores with taxes on', async () => {
+    const { addOnTaxRates } = await import('../posTax');
+    expect(addOnTaxRates({ ...base, rates: [rate] } as never, [{}])).toEqual([20]);
+  });
+
+  it('returns null for inclusive stores, taxes off, or an unknown cache', async () => {
+    const { addOnTaxRates } = await import('../posTax');
+    expect(addOnTaxRates({ ...base, inclusive: true, rates: [rate] } as never, [{}])).toBeNull();
+    expect(addOnTaxRates({ ...base, calcTaxes: false, rates: [rate] } as never, [{}])).toBeNull();
+    expect(
+      addOnTaxRates({ ...base, calcTaxes: undefined, rates: [rate] } as never, [{}])
+    ).toBeNull();
+    expect(addOnTaxRates(null, [{}])).toBeNull();
   });
 });

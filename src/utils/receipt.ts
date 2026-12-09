@@ -19,6 +19,8 @@ interface ReceiptInput {
   date?: Date | string;
   /** Prices include VAT at this percent (BG default 20). */
   vatRate?: number;
+  /** Store prices exclude tax: this tax was added on top of the lines (overrides `vatRate`). */
+  taxAdded?: number;
   /** Optional logo image URL (https only; anything else is dropped). */
   logoUrl?: string | null;
   /** 'refund' prints a return receipt (negative amounts). */
@@ -40,6 +42,8 @@ export interface Receipt {
   discount: number;
   vatRate: number;
   vat: number;
+  /** vat was added on top of the line prices (tax-exclusive store) instead of being included. */
+  vatAdded: boolean;
   total: number;
   paymentMethod: string;
   payments: Payment[];
@@ -62,6 +66,7 @@ export function buildReceipt(input: ReceiptInput): Receipt {
     discount: round2(i.discount ?? 0),
   }));
   const vatRate = input.vatRate ?? 20;
+  const vatAdded = (input.taxAdded ?? 0) > 0;
   return {
     ...(input.kind === 'refund' && { kind: 'refund' as const }),
     storeName: input.storeName,
@@ -69,7 +74,8 @@ export function buildReceipt(input: ReceiptInput): Receipt {
     subtotal: round2(lines.reduce((s, l) => s + l.total, 0)),
     discount: round2(input.discount ?? 0),
     vatRate,
-    vat: round2((input.total * vatRate) / (100 + vatRate)),
+    vat: vatAdded ? round2(input.taxAdded ?? 0) : round2((input.total * vatRate) / (100 + vatRate)),
+    vatAdded,
     total: round2(input.total),
     paymentMethod: input.paymentMethod,
     payments: input.payments ?? [],
@@ -124,8 +130,9 @@ ${r.logoUrl ? `<img class="logo" src="${escapeHtml(r.logoUrl)}" alt="">` : ''}
 <div class="c">${order}</div>
 ${r.kind === 'refund' ? tx('pos.divClassCBRefund') : ''}
 <hr>${lines}<hr>
-${r.discount > 0 ? row(tx('pos.subtotal'), money(r.subtotal)) + row(tx('pos.discount'), '-' + money(r.discount)) : ''}
-${r.vatRate > 0 ? row(tx('rest.vatIncl', escapeHtml(r.vatRate)), money(r.vat)) : ''}
+${r.discount > 0 || r.vatAdded ? row(tx('pos.subtotal'), money(r.subtotal)) : ''}
+${r.discount > 0 ? row(tx('pos.discount'), '-' + money(r.discount)) : ''}
+${r.vatAdded ? row(tx('pos.vatAdded'), money(r.vat)) : r.vatRate > 0 ? row(tx('rest.vatIncl', escapeHtml(r.vatRate)), money(r.vat)) : ''}
 <div class="row total"><span>ОБЩО</span><span>${money(r.total)}</span></div>
 <hr>
 ${

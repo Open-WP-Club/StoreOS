@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { test, launchApp, newProfile, seedStores } from './app';
+import { test, launchApp, newProfile, seedLanguage, seedStores } from './app';
 import { open, goto } from './journey';
 import { startMockWoo, CK, CS } from './mockWoo';
 
@@ -7,6 +7,8 @@ test('setup form: bad key is rejected, then add, edit and remove a store', async
   const mock = await startMockWoo({ orders: 2, products: 2, customers: 2 });
   const app = await launchApp(newProfile());
   const { page } = app;
+  await seedLanguage(page, 'en'); // first run has no saved language (default is Bulgarian)
+  await page.reload();
   const submit = page.getByRole('button', { name: 'Add Store', exact: true });
 
   await page.getByLabel('Store Name').fill('My Shop');

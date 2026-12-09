@@ -29,12 +29,12 @@ test('suppliers: add and edit, then order and receive stock in two deliveries', 
     stock_status: 'instock',
   });
   await expect(page.getByText('Stock received').first()).toBeVisible();
-  await expect(page.getByRole('heading', { name: /\(partial\)/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Partially received/ })).toBeVisible();
   expect((await body(mock, 'PUT', 'products/2', 2)).meta_data).toBeTruthy(); // unit cost
 
   await page.getByRole('button', { name: 'Receive stock' }).click(); // defaults to the rest
   expect(await body(mock, 'PUT', 'products/2', 3)).toMatchObject({ stock_quantity: 12 });
-  await expect(page.getByRole('heading', { name: /\(received\)/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /\(Received\)/ })).toBeVisible();
   expect(mock.find('products', 2)?.stock_quantity).toBe(12);
   await done();
 });
@@ -82,13 +82,13 @@ test('settings: language and theme persist, PIN locks the next launch', async ()
 
   const second = await launchApp(profile);
   const p = second.page;
-  const hint = p.getByText('Натисни цифри на клавиатурата');
+  const hint = p.getByText(/Type digits on the keyboard/);
   await expect(hint).toBeVisible();
   const enter = async (pin: string) => {
     for (const digit of pin) await p.getByRole('button', { name: digit, exact: true }).click();
   };
   await enter('1111');
-  await expect(p.getByText('Грешен PIN код')).toBeVisible();
+  await expect(p.getByText('Incorrect PIN code')).toBeVisible();
   await enter('2468');
   await expect(hint).toHaveCount(0);
   await expect(p.getByRole('button', { name: 'Switch to light mode' })).toBeVisible();

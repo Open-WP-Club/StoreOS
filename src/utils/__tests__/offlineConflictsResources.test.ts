@@ -191,16 +191,18 @@ describe('captureBase for new types', () => {
     expect(captureBase('update_category', { id: 4, name: 'N' }, 'other', cur)).toBeUndefined();
   });
 
-  it('untimed: a second queued edit keeps the first edit server baseline', () => {
-    // The UI already shows my 1st edit ("A"); the server value is still "Old".
+  it('untimed: a second queued edit does not check fields the first edit covers', () => {
+    // The UI already shows my 1st edit ("A"); replaying it first makes the server hold "A" too.
     const cur = [{ id: 4, name: 'A', slug: 's' }];
-    const first = { modified: '', prev: { name: 'Old' } };
-    useOffline.getState().addPendingOperation('update_category', { id: 4, name: 'A' }, 's1', first);
-    expect(captureBase('update_category', { id: 4, name: 'B' }, 's1', cur)).toEqual(first);
+    useOffline.getState().addPendingOperation('update_category', { id: 4, name: 'A' }, 's1', {
+      modified: '',
+      prev: { name: 'Old' },
+    });
+    expect(captureBase('update_category', { id: 4, name: 'B' }, 's1', cur)).toBeUndefined();
     // A field the 1st edit didn't touch is taken from the item as shown.
     expect(
       captureBase('update_category', { id: 4, name: 'B', slug: 'z' }, 's1', cur)?.prev
-    ).toEqual({ name: 'Old', slug: 's' });
+    ).toEqual({ slug: 's' });
   });
 
   it('untimed: a second edit after a legacy first edit (no baseline) stays unchecked', () => {
@@ -219,7 +221,7 @@ describe('captureBase for new types', () => {
     });
   });
 
-  it('untimed: the 2nd edit still detects a server change against the original baseline', async () => {
+  it('untimed: the 2nd edit replays without a conflict with my own applied 1st edit', async () => {
     const cur = [{ id: 4, name: 'A' }];
     useOffline.getState().addPendingOperation('update_category', { id: 4, name: 'A' }, 's1', {
       modified: '',
@@ -227,10 +229,10 @@ describe('captureBase for new types', () => {
     });
     const base = captureBase('update_category', { id: 4, name: 'B' }, 's1', cur);
     const s = svc();
-    s.getProductCategory.mockResolvedValue({ success: true, data: { id: 4, name: 'Theirs' } });
+    s.getProductCategory.mockResolvedValue({ success: true, data: { id: 4, name: 'A' } });
     const r = await run(s, op('update_category', { id: 4, name: 'B' }, base));
-    expect(r.conflict?.fields).toEqual(['name']);
-    expect(s.updateProductCategory).not.toHaveBeenCalled();
+    expect(r.conflict).toBeUndefined();
+    expect(s.updateProductCategory).toHaveBeenCalled();
   });
 
   it('batch_reviews snapshots (untimed, from supplied current items)', () => {

@@ -37,6 +37,7 @@ const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
   const items = products.map((p) => ({ name: p.name, sku: p.sku || '', price: p.price || '' }));
   const n = Math.max(1, Math.min(100, Math.floor(copies) || 1));
   const noSku = items.filter((i) => !i.sku).length;
+  const noEncode = items.filter((i) => i.sku && !code128Modules(i.sku)).length;
 
   const handlePrint = async (): Promise<void> => {
     const html = renderLabelsHtml(items, {
@@ -130,6 +131,11 @@ const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
             {tx('products.product', noSku)}
             {noSku !== 1 ? enSuffix('s have') : enSuffix(' has')}
             {tx('products.noSkuSoNoBarcode')}
+          </p>
+        )}
+        {showSku && noEncode > 0 && (
+          <p className="text-amber-600 dark:text-amber-400">
+            {tx('products.skuNotEncodable', noEncode)}
           </p>
         )}
         <div className="flex justify-end gap-2 pt-2">

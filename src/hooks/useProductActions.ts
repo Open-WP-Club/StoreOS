@@ -235,7 +235,7 @@ export function useProductActions(
       !currentStore ||
       !(await confirmAction({
         title: tx('common.confirmTitle'),
-        message: `Duplicate product.name}"?`,
+        message: tx('products.duplicate', product.name),
         confirmLabel: tx('common.confirm2'),
         variant: 'info',
       }))

@@ -93,3 +93,25 @@ describe('receipt logo', () => {
     }
   });
 });
+
+describe('tax-exclusive store (tax added on top)', () => {
+  const r = buildReceipt({ ...base, discount: 0, total: 24, taxAdded: 4 });
+
+  it('uses the added tax, not an included share of the total', () => {
+    expect(r.vat).toBe(4);
+    expect(r.vatAdded).toBe(true);
+  });
+
+  it('prints subtotal, an "added" VAT line and no "incl." line', () => {
+    const html = renderReceiptHtml(r);
+    expect(html).toContain('Междинна сума');
+    expect(html).toContain('ДДС (добавен)');
+    expect(html).not.toContain('(вкл.)');
+  });
+
+  it('keeps the included-VAT line for normal stores', () => {
+    const normal = buildReceipt(base);
+    expect(normal.vatAdded).toBe(false);
+    expect(renderReceiptHtml(normal)).toContain('(вкл.)');
+  });
+});

@@ -10,18 +10,18 @@ test('order detail: status change, internal note, tracking number', async () => 
   expect(await body(mock, 'PUT', 'orders/4')).toEqual({ status: 'processing' });
   await expect(page.getByText('Order status updated successfully')).toBeVisible();
 
-  await page.getByPlaceholder('Добави бележка...').fill('Packed carefully');
-  await page.getByRole('button', { name: 'Добави', exact: true }).click();
+  await page.getByPlaceholder('Add a note...').fill('Packed carefully');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
   expect(await body(mock, 'POST', 'orders/4/notes')).toMatchObject({
     note: 'Packed carefully',
     customer_note: false,
   });
-  await expect(page.getByText('Бележката е добавена')).toBeVisible();
+  await expect(page.getByText('Note added')).toBeVisible();
   await expect(page.getByText('Packed carefully')).toBeVisible();
 
-  await page.getByLabel('Номер за проследяване').fill('TRK-123');
-  await page.getByLabel('Куриер').fill('Speedy');
-  await page.getByRole('button', { name: 'Запази и уведоми клиента' }).click();
+  await page.getByLabel('Tracking number').fill('TRK-123');
+  await page.getByLabel('Carrier').fill('Speedy');
+  await page.getByRole('button', { name: 'Save and notify customer' }).click();
   const tracking = (await body(mock, 'PUT', 'orders/4', 2)) as { meta_data: Item[] };
   expect(tracking.meta_data.find((m) => m.key === '_storeos_tracking')?.value).toMatchObject({
     number: 'TRK-123',

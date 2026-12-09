@@ -10,7 +10,7 @@ test('POS sale made offline is queued, then synced exactly once', async () => {
   const mock = await startMockWoo({ orders: 3, products: 5, customers: 3 });
   const app = await launchApp(newProfile());
   const { page } = app;
-  await seedStore(page, mock.url, CK, CS);
+  await seedStore(page, mock.url, CK, CS, 'bg'); // Bulgarian POS selectors
   await page.evaluate(() => {
     location.hash = '#/pos';
   });
@@ -56,7 +56,7 @@ test('product cloned offline shows a pending placeholder and is created on recon
 
   await setOffline(page, true);
   await page.getByRole('button', { name: 'Clone' }).first().click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Duplicate' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Confirm' }).click();
   await expect(page.getByText('Pending sync').first()).toBeVisible({ timeout: 10_000 });
   expect(mock.created.products).toHaveLength(0);
 

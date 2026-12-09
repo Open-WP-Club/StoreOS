@@ -7,6 +7,8 @@ import type { WooCommerceTaxRate } from '../types';
  */
 export interface StoreTax {
   inclusive: boolean;
+  /** False when the store has taxes switched off (nothing is added on top). Absent in old caches. */
+  calcTaxes?: boolean;
   country: string;
   state: string;
   rates: WooCommerceTaxRate[];
@@ -45,10 +47,10 @@ export async function refreshStoreTax(
     const [country = '', state = ''] = value(general.data, 'woocommerce_default_country').split(
       ':'
     );
+    const calcTaxes = value(general.data, 'woocommerce_calc_taxes') !== 'no';
     const info: StoreTax = {
-      inclusive:
-        value(general.data, 'woocommerce_calc_taxes') !== 'no' &&
-        value(tax.data, 'woocommerce_prices_include_tax') === 'yes',
+      calcTaxes,
+      inclusive: calcTaxes && value(tax.data, 'woocommerce_prices_include_tax') === 'yes',
       country,
       state,
       rates,
@@ -94,4 +96,16 @@ export function lineTaxRates(
     out.push(rate ? Number(rate.rate) : 0);
   }
   return out;
+}
+
+/**
+ * Percent per cart line that must be added ON TOP of the label price, for stores with tax switched
+ * on and prices excluding tax. Null when nothing is added or the rate can't be told for certain.
+ */
+export function addOnTaxRates(
+  tax: StoreTax | null,
+  products: Array<{ tax_class?: string; tax_status?: string }>
+): number[] | null {
+  if (!tax || tax.inclusive || tax.calcTaxes !== true) return null;
+  return lineTaxRates(tax, products);
 }

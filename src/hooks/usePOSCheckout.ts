@@ -192,6 +192,7 @@ export function usePOSCheckout(
           change: pay.change,
           orderId,
           vatRate: app.receiptVatRate,
+          taxAdded: totals.taxCents / 100,
         });
         void printReceipt(receipt, {
           printer: app.defaultPrinter,
@@ -207,6 +208,11 @@ export function usePOSCheckout(
       const fiscalSale = (): void => {
         const f = useAppSettings.getState().fiscal;
         if (!f.enabled) return;
+        // Fiscal lines carry label prices; tax added on top would not match the sale: don't guess.
+        if (totals.taxCents > 0) {
+          toast.warning(tx('pos.noFiscalReceiptWasIssued'));
+          return;
+        }
         const sale = buildFiscalSale({
           items: cart.map((i, idx) => ({
             name: i.product.name,

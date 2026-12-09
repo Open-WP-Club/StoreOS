@@ -3,6 +3,7 @@ import { immer } from 'zustand/middleware/immer';
 import type { WooCommerceProduct } from '../types';
 import useAppSettings from './appSettingsStore';
 import useStoreConfig from './storeConfigStore';
+import { addOnTaxRates, loadStoreTax } from '../utils/posTax';
 import { computeTotals, fromCents, type Discount, type PricedTotals } from '../utils/posPricing';
 import { summarizePayments, type Payment, type PaymentSummary } from '../utils/payments';
 
@@ -197,10 +198,18 @@ export const usePOSStore = create<POSState>()(
     // Computed values (integer-cent math lives in utils/posPricing)
     getTotals: () => {
       const { cart, discountType, discountValue } = get();
+      const storeId = useStoreConfig.getState().currentStoreId;
+      const addTax = storeId
+        ? addOnTaxRates(
+            loadStoreTax(storeId),
+            cart.map((i) => i.product)
+          )
+        : null;
       return computeTotals(
         cart,
         { type: discountType, value: discountValue },
-        useAppSettings.getState().maxDiscountPercent
+        useAppSettings.getState().maxDiscountPercent,
+        addTax
       );
     },
 

@@ -23,7 +23,7 @@ const pay = async (page: Page) => {
   await button(page, 'Завърши').click();
 };
 const openPos = async (prepare = prices) => {
-  const ctx = await open({}, prepare);
+  const ctx = await open({}, prepare, 'bg'); // these selectors are Bulgarian
   await goto(ctx.page, 'pos');
   return ctx;
 };

@@ -40,7 +40,7 @@ test('product clone then delete, quick price edit and inventory stock update', a
   const { page, mock, done } = await open();
   await goto(page, 'products');
   await productRow(page, 'SKU-1').getByRole('button', { name: 'Clone' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Duplicate' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Confirm' }).click();
   expect(await body(mock, 'POST', 'products')).toMatchObject({
     name: 'Product 1 (Copy)',
     status: 'draft',

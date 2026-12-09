@@ -86,3 +86,30 @@ describe('posPricing', () => {
     expect(buildDiscountOrderParts(cart, null, t).fee_lines).toBeUndefined();
   });
 });
+
+describe('computeTotals with tax added on top (prices exclude tax)', () => {
+  it('adds per-line tax to the total', () => {
+    const t = computeTotals([{ price: 10, quantity: 2 }], null, 50, [20]);
+    expect(t.taxCents).toBe(400);
+    expect(t.totalCents).toBe(2400);
+  });
+
+  it('taxes the discounted net, including the spread sale discount', () => {
+    const t = computeTotals(
+      [
+        { price: 10, quantity: 1 },
+        { price: 10, quantity: 1 },
+      ],
+      { type: 'fixed', value: 4 },
+      50,
+      [20, 0]
+    );
+    // sale discount spread 2.00 / 2.00: taxed net of line 1 = 8.00 -> 1.60
+    expect(t.taxCents).toBe(160);
+    expect(t.totalCents).toBe(1600 + 160);
+  });
+
+  it('adds nothing without rates', () => {
+    expect(computeTotals([{ price: 10, quantity: 1 }]).taxCents).toBe(0);
+  });
+});

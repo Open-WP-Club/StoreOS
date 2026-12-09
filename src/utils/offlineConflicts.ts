@@ -122,10 +122,11 @@ export function captureBase(
       pool.find((i) => i.id === id),
       edit
     );
-    if (!UNTIMED.has(r) || !snap) return snap;
-    // UI lists are patched optimistically, so the item may already show my own queued 1st edit.
-    // Keep the 1st edit's server baseline for the fields it covers (re-queue-safe: fields the 1st
-    // edit didn't touch still hold their server values in the UI).
+    if (!snap) return snap;
+    // UI lists are patched optimistically, and queued edits replay in order, so the server will
+    // already hold my own earlier edit when this one is checked. Fields an earlier queued edit of
+    // the same item covers are therefore not checked (a conflict there would be with myself; the
+    // earlier edit was itself checked against the server).
     const earlier = useOffline
       .getState()
       .pendingOperations.filter(
@@ -135,18 +136,13 @@ export function captureBase(
           (type === 'update_attribute_term' ? o.data.attributeId === data.attributeId : true) &&
           o.data.id === id
       );
-    let unknown = false;
+    let skipped = false;
     for (const f of Object.keys(snap.prev)) {
-      const first = earlier.find((o) => f in editedFields(o));
-      if (!first) continue;
-      if (first.base && f in first.base.prev) snap.prev[f] = first.base.prev[f];
-      else {
-        // No server baseline for this field (the UI shows my own queued value): don't check it.
-        delete snap.prev[f];
-        unknown = true;
-      }
+      if (!earlier.some((o) => f in editedFields(o))) continue;
+      delete snap.prev[f];
+      skipped = true;
     }
-    return unknown && !Object.keys(snap.prev).length ? undefined : snap;
+    return skipped && !Object.keys(snap.prev).length ? undefined : snap;
   }
   const items: Record<string, Snap> = {};
   for (const u of (data.update as Item[] | undefined) ?? []) {

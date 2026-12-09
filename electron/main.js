@@ -144,7 +144,10 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1400,
     height: 900,
+    // e2e runs keep the window hidden so tests don't take over the screen (see e2e/app.ts)
+    show: process.env.STOREOS_E2E_HIDDEN !== '1',
     webPreferences: {
+      backgroundThrottling: process.env.STOREOS_E2E_HIDDEN !== '1',
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true, // Enhanced security
@@ -416,6 +419,7 @@ ipcMain.handle('open-wp-admin', (event, rawUrl) => {
     height: 850,
     parent: mainWindow ?? undefined,
     title: 'WP Admin',
+    show: process.env.STOREOS_E2E_HIDDEN !== '1', // hidden in e2e runs
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -509,8 +513,13 @@ app.on('window-all-closed', () => {
   }
 });
 
+// e2e runs keep their window hidden; clicking the dock icon is the only thing that shows it.
+// Ignore the activation that comes with launching, which would show it straight away.
+const launchedAt = Date.now();
 app.on('activate', () => {
   if (mainWindow === null) {
     createWindow();
+  } else if (process.env.STOREOS_E2E_HIDDEN === '1' && Date.now() - launchedAt > 3000) {
+    mainWindow.show();
   }
 });

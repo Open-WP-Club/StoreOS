@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { createSecureStorage } from '../utils/secureStorage';
-import { setCurrentLanguage, type Language } from '../utils/i18n';
+import { getCurrentLanguage, setCurrentLanguage, type Language } from '../utils/i18n';
 import { MAX_DISCOUNT_PERCENT } from '../utils/posPricing';
 import { hashPin, verifyPinHash, isLegacyHash } from '../utils/pinHash';
 import { DEFAULT_VAT_MAP } from '../utils/fiscal';
@@ -127,7 +127,7 @@ const useAppSettings = create<AppSettingsStore>()(
   persist(
     (set, get) => ({
       // Initial state
-      language: 'bg',
+      language: getCurrentLanguage(),
       defaultPrinter: null,
       autoPrintReceipt: false,
       receiptShowLogo: false,
@@ -282,6 +282,11 @@ const useAppSettings = create<AppSettingsStore>()(
       name: 'woocommerce-app-settings',
       // Encrypted via OS keychain (fiscal password, PIN hash); plaintext fallback without Electron.
       storage: createJSONStorage(() => createSecureStorage()),
+      // Hydration happens before the language subscriber below exists, so push the saved language
+      // to tx() here; otherwise a saved English UI starts in Bulgarian.
+      onRehydrateStorage: () => (state) => {
+        if (state) setCurrentLanguage(state.language);
+      },
       partialize: (state): Omit<AppSettingsState, 'isInitialized' | 'isLocked'> => ({
         language: state.language,
         defaultPrinter: state.defaultPrinter,

@@ -3,6 +3,7 @@ import { captureBase, detectConflict, stockDeltaData } from '../offlineConflicts
 import { replayOperation } from '../offlineReplay';
 import useCache from '../../stores/cacheStore';
 import useStoreConfig from '../../stores/storeConfigStore';
+import useOffline from '../../stores/offlineStore';
 import type { PendingOperation, PendingOperationType } from '../../types';
 
 const op = (
@@ -83,6 +84,20 @@ describe('captureBase', () => {
       stock_quantity: 10,
     });
     expect(captureBase('update_product', { id: 5, meta_data: [] }, 's1')?.prev).toEqual({});
+  });
+
+  it('does not check a field an earlier queued edit of the same item already covers', () => {
+    useOffline.setState({ pendingOperations: [] });
+    useOffline.getState().addPendingOperation('update_product', { id: 5, name: 'A' }, 's1', {
+      modified: OLD,
+      prev: { name: 'Old' },
+    });
+    // Second edit of name + a field the first didn't touch: only the new field keeps a baseline,
+    // otherwise replaying edit 1 first would make edit 2 conflict with my own change.
+    expect(
+      captureBase('update_product', { id: 5, name: 'B', stock_quantity: 3 }, 's1')?.prev
+    ).toEqual({ stock_quantity: 10 });
+    useOffline.setState({ pendingOperations: [] });
   });
 
   it('returns undefined for other stores, unknown items and unsupported types', () => {

@@ -135,7 +135,7 @@ test('PIN lockout persists across restart', async () => {
       'woocommerce-app-settings',
       JSON.stringify({
         state: {
-          language: 'en',
+          language: 'bg', // the assertions below are Bulgarian
           pinEnabled: true,
           pinCode: h.toString(36),
           pinTimeout: 30,

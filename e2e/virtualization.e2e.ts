@@ -78,7 +78,7 @@ test('virtualized lists with 6000 rows', async () => {
       await page.waitForTimeout(500);
       const text = await page.evaluate(() => document.body.innerText);
 
-      expect(text).toMatch(/\b200 (\S+ )?(selected|поръчки|products)/i);
+      expect(text).toMatch(/\b200 (\S+ )?(selected|orders|products)/i);
       expect(await page.locator('tbody input[type=checkbox]:checked').count()).toBeGreaterThan(5);
       await page.screenshot({ path: `${ARTIFACTS}/4-${route}-selected.png` });
       await header.uncheck();
