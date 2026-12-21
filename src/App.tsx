@@ -21,6 +21,7 @@ import OrderCelebrationOverlay from './components/OrderCelebrationOverlay';
 import { ToastProvider, useToast } from './contexts/ToastContext';
 import { startMemoryMonitor, stopMemoryMonitor } from './utils/memoryMonitor';
 import { startupMetrics } from './utils/startupMetrics';
+import { SAVE_FAILED_EVENT } from './utils/csvExport';
 import { onSecureStorageFailure, secureStorageFailed } from './utils/secureStorage';
 
 // Mark imports complete
@@ -215,6 +216,14 @@ function AppContent(): React.ReactElement {
     startMemoryMonitor();
     return () => stopMemoryMonitor();
   }, []);
+
+  useEffect(() => {
+    const onSaveFailed = (e: Event): void => {
+      toast.error(tx('common.saveFailed', (e as CustomEvent<string>).detail));
+    };
+    window.addEventListener(SAVE_FAILED_EVENT, onSaveFailed);
+    return () => window.removeEventListener(SAVE_FAILED_EVENT, onSaveFailed);
+  }, [toast]);
 
   // Listen for clear-cache event from Electron menu
   useEffect(() => {

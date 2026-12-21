@@ -74,7 +74,7 @@ func (a *App) ReadLatestBackup() FileResult {
 }
 
 // SaveFile replaces blob downloads, which the webview cannot do: the user picks the destination in
-// a native dialog. Failures are shown here, since download callers do not wait for an answer.
+// a native dialog. The page shows the error when this rejects.
 func (a *App) SaveFile(filename string, data []byte) error {
 	app := application.Get()
 	path, err := app.Dialog.SaveFile().
@@ -85,9 +85,5 @@ func (a *App) SaveFile(filename string, data []byte) error {
 	if err != nil || path == "" {
 		return nil // cancelled
 	}
-	if err := os.WriteFile(path, data, 0o600); err != nil {
-		app.Dialog.Error().SetMessage(err.Error()).Show()
-		return err
-	}
-	return nil
+	return files.WriteAtomic(path, data)
 }

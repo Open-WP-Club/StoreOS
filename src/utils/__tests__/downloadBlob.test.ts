@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { downloadBlob } from '../csvExport';
+import { downloadBlob, SAVE_FAILED_EVENT } from '../csvExport';
 import { storeCurrencySymbol } from '../currency';
 
 describe('downloadBlob', () => {
@@ -31,6 +31,18 @@ describe('downloadBlob under Wails', () => {
     expect(saveFile).toHaveBeenCalledWith('f.csv', expect.any(Blob));
     expect(saveFile.mock.calls[0]![1].type).toBe('text/csv');
     expect(click).not.toHaveBeenCalled();
+  });
+
+  it('reports a save that is rejected', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    window.electronAPI = {
+      saveFile: () => Promise.reject(new Error('too large')),
+    } as unknown as Window['electronAPI'];
+    const failed = vi.fn();
+    window.addEventListener(SAVE_FAILED_EVENT, failed, { once: true });
+    downloadBlob('a', 'text/csv', 'f.csv');
+    await vi.waitFor(() => expect(failed).toHaveBeenCalled());
+    expect((failed.mock.calls[0]![0] as CustomEvent).detail).toBe('f.csv');
   });
 });
 

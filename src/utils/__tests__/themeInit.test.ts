@@ -12,7 +12,7 @@ describe('themeInit', () => {
   });
 
   it('adds dark class when stored theme is dark', async () => {
-    localStorage.setItem('settings-storage', JSON.stringify({ state: { theme: 'dark' } }));
+    localStorage.setItem('woocommerce-theme', JSON.stringify({ state: { theme: 'dark' } }));
     await run();
     expect(document.documentElement).toHaveClass('dark');
   });
@@ -20,13 +20,13 @@ describe('themeInit', () => {
   it('does nothing for light theme or missing storage', async () => {
     await run();
     expect(document.documentElement).not.toHaveClass('dark');
-    localStorage.setItem('settings-storage', JSON.stringify({ state: { theme: 'light' } }));
+    localStorage.setItem('woocommerce-theme', JSON.stringify({ state: { theme: 'light' } }));
     await run();
     expect(document.documentElement).not.toHaveClass('dark');
   });
 
   it('ignores malformed JSON', async () => {
-    localStorage.setItem('settings-storage', '{bad');
+    localStorage.setItem('woocommerce-theme', '{bad');
     await expect(run()).resolves.toBeUndefined();
     expect(document.documentElement).not.toHaveClass('dark');
   });

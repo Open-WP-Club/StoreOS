@@ -90,14 +90,20 @@ export function convertToCSV<T extends object>(data: T[], columns: CSVColumn<T>[
   return [headerRow, ...dataRows].join('\n');
 }
 
+/** Window event (detail: filename) for a download that could not be saved; App shows it. */
+export const SAVE_FAILED_EVENT = 'storeos:save-failed';
+
 /**
  * Trigger a download for in-memory content (a native "Save as" dialog under Wails).
  */
 export function downloadBlob(content: BlobPart, mime: string, filename: string): void {
   const blob = new Blob([content], { type: mime });
   if (window.electronAPI?.saveFile) {
-    // eslint-disable-next-line no-console
-    window.electronAPI.saveFile(filename, blob).catch((e) => console.error('Save failed', e));
+    window.electronAPI.saveFile(filename, blob).catch((e) => {
+      // eslint-disable-next-line no-console
+      console.error('Save failed', e);
+      window.dispatchEvent(new CustomEvent(SAVE_FAILED_EVENT, { detail: filename }));
+    });
     return;
   }
   const link = document.createElement('a');

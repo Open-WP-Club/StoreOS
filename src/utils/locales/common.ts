@@ -4,6 +4,7 @@ export const en = {
   'common.confirmTitle': 'Confirm action',
   'common.loading': 'Loading...',
   'common.cacheClearedSuccessfully': 'Cache cleared successfully!',
+  'common.saveFailed': 'Could not save {0}',
   'common.secureStorageLocked':
     'StoreOS could not unlock the saved data with the system keychain, so it did not open. Nothing was changed or deleted. Unlock the keychain, allow access and try again.',
   'common.secureStorageFailed':
@@ -238,6 +239,7 @@ export const bg: Record<keyof typeof en, string> = {
   'common.confirmTitle': 'Потвърждение',
   'common.loading': 'Зареждане...',
   'common.cacheClearedSuccessfully': 'Кешът е изчистен!',
+  'common.saveFailed': '{0} не можа да бъде запазен',
   'common.secureStorageLocked':
     'StoreOS не можа да отключи запазените данни чрез системния keychain и затова не се отвори. Нищо не е променено или изтрито. Отключете keychain-а, разрешете достъпа и опитайте отново.',
   'common.secureStorageFailed':

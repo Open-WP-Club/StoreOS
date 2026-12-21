@@ -97,6 +97,20 @@ func SelectPrune(names []string, keep int) []string {
 	return all[:max(0, len(all)-max(1, keep))]
 }
 
+// WriteAtomic writes a file readable by the user only. A failed write leaves what was there.
+func WriteAtomic(path string, data []byte) error {
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".storeos-*") // 0600
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name()) // no-op once renamed
+	_, err = tmp.Write(data)
+	if err = errors.Join(err, tmp.Sync(), tmp.Close()); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), path)
+}
+
 // SaveBackup writes the backup readable by the user only, then prunes older ones. The write is
 // atomic and pruning happens only after it, so a failed run never loses a good backup.
 func (f Folder) SaveBackup(name, data string, keep int) (string, error) {
@@ -105,16 +119,7 @@ func (f Folder) SaveBackup(name, data string, keep int) (string, error) {
 		return "", errTarget
 	}
 	target := filepath.Join(dir, name)
-	tmp, err := os.CreateTemp(dir, ".storeos-*") // 0600
-	if err != nil {
-		return "", err
-	}
-	defer os.Remove(tmp.Name()) // no-op once renamed
-	_, err = tmp.WriteString(data)
-	if err = errors.Join(err, tmp.Sync(), tmp.Close()); err != nil {
-		return "", err
-	}
-	if err := os.Rename(tmp.Name(), target); err != nil {
+	if err := WriteAtomic(target, []byte(data)); err != nil {
 		return "", err
 	}
 	names, err := backupNames(dir)

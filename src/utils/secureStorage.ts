@@ -6,6 +6,8 @@ const PREFIX = 'enc:v1:';
 const cache = new Map<string, string>();
 /** Keys whose stored value could not be decrypted. It is never overwritten or removed. */
 const unreadable = new Set<string>();
+/** Keys with a write that has not started encrypting; it will take the latest value. */
+const waiting = new Set<string>();
 /** Last write per key, so encryptions that finish out of order cannot store a stale value. */
 const queue = new Map<string, Promise<void>>();
 
@@ -32,6 +34,7 @@ export async function initSecureStorage(): Promise<void> {
   cache.clear();
   unreadable.clear();
   queue.clear();
+  waiting.clear();
   failed = false;
   const api = bridge()?.secureStorageAsync;
   if (!api) return;
@@ -64,9 +67,16 @@ export function createSecureStorage(): StateStorage {
     if (async) cache.set(name, value);
     if (unreadable.has(name)) return;
     if (async) {
+      // Activity tracking writes on every mouse move: at most one encryption runs and one waits.
+      if (waiting.has(name)) return;
+      waiting.add(name);
       const next = (queue.get(name) ?? Promise.resolve())
-        .then(() => async.encrypt(value))
-        .then((encrypted) => localStorage.setItem(name, PREFIX + encrypted))
+        .then(async () => {
+          waiting.delete(name);
+          const latest = cache.get(name);
+          if (latest === undefined) return; // removed meanwhile
+          localStorage.setItem(name, PREFIX + (await async.encrypt(latest)));
+        })
         .catch((e) => fail(name, e));
       queue.set(name, next);
       return;
@@ -85,9 +95,9 @@ export function createSecureStorage(): StateStorage {
       if (raw.startsWith(PREFIX)) {
         const plain = api?.secureStorage?.decrypt(raw.slice(PREFIX.length)) ?? null;
         // null => keychain unavailable/changed; treat as no data, but keep what is stored.
-        if (plain === null && api?.secureStorage) {
+        if (plain === null) {
           unreadable.add(name);
-          fail(name, 'decrypt returned nothing');
+          fail(name, 'could not decrypt');
         }
         return plain;
       }
@@ -98,6 +108,7 @@ export function createSecureStorage(): StateStorage {
     setItem: write,
     removeItem: (name) => {
       cache.delete(name);
+      waiting.delete(name); // a later setItem must queue after the removal
       if (unreadable.has(name)) return;
       // After any pending write, or it would bring the value back.
       const remove = (): void => localStorage.removeItem(name);

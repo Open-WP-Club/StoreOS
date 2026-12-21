@@ -148,3 +148,29 @@ func TestFailedBackupKeepsOldOnes(t *testing.T) {
 		t.Errorf("left %v", got)
 	}
 }
+
+func TestWriteAtomic(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "export.csv")
+	if err := os.WriteFile(path, []byte("old"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// The file is writable but no temp file can be created: writing in place would truncate it.
+	if err := os.Chmod(dir, 0o500); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(dir, 0o700) })
+	if err := WriteAtomic(path, []byte("new")); err == nil {
+		t.Fatal("write succeeded")
+	}
+	if got, _ := os.ReadFile(path); string(got) != "old" {
+		t.Errorf("content %q", got)
+	}
+	_ = os.Chmod(dir, 0o700)
+	if err := WriteAtomic(path, []byte("new")); err != nil {
+		t.Fatal(err)
+	}
+	if got := names(t, dir); !slices.Equal(got, []string{"export.csv"}) {
+		t.Errorf("left %v", got)
+	}
+}

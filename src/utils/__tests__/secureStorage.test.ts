@@ -54,6 +54,14 @@ describe('createSecureStorage', () => {
     expect(secureStorageFailed()).toBe(true);
   });
 
+  it('does not overwrite an encrypted value when there is no bridge', () => {
+    localStorage.setItem('k', 'enc:v1:abc');
+    const s = createSecureStorage();
+    expect(s.getItem('k')).toBeNull();
+    s.setItem('k', 'default state');
+    expect(localStorage.getItem('k')).toBe('enc:v1:abc');
+  });
+
   it('keeps plaintext when encryption is unavailable', () => {
     setApi(nullApi);
     createSecureStorage().setItem('k', 'v');
@@ -65,7 +73,7 @@ describe('createSecureStorage with async encryption (Wails)', () => {
   type Done = (value: string) => void;
   const pending: Done[] = [];
   const api = {
-    encrypt: vi.fn(() => new Promise<string>((resolve) => pending.push(resolve))),
+    encrypt: vi.fn((_text: string) => new Promise<string>((resolve) => pending.push(resolve))),
     decrypt: vi.fn(async (b64: string) => atob(b64)),
   };
   const settle = () => new Promise((r) => setTimeout(r));
@@ -91,6 +99,7 @@ describe('createSecureStorage with async encryption (Wails)', () => {
   it('returns a new value at once and stores writes in call order', async () => {
     const s = await boot();
     s.setItem('k', 'first');
+    await settle();
     s.setItem('k', 'second');
     expect(s.getItem('k')).toBe('second');
     await settle();
@@ -101,6 +110,30 @@ describe('createSecureStorage with async encryption (Wails)', () => {
     pending[1]!('SECOND');
     await settle();
     expect(localStorage.getItem('k')).toBe('enc:v1:SECOND');
+  });
+
+  it('coalesces writes that are waiting into one with the latest value', async () => {
+    const s = await boot();
+    api.encrypt.mockClear();
+    s.setItem('k', '1');
+    await settle();
+    for (const value of ['2', '3', '4']) s.setItem('k', value);
+    pending[0]!('A');
+    await settle();
+    expect(api.encrypt.mock.calls).toEqual([['1'], ['4']]);
+  });
+
+  it('keeps a value set right after a removal', async () => {
+    const s = await boot();
+    s.setItem('k', 'old');
+    s.removeItem('k');
+    s.setItem('k', 'new');
+    await settle();
+    pending.forEach((done) => done('NEW'));
+    await settle();
+    pending.at(-1)!('NEW');
+    await settle();
+    expect(localStorage.getItem('k')).toBe('enc:v1:NEW');
   });
 
   it('migrates legacy plaintext', async () => {
