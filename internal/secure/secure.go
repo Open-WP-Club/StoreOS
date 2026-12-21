@@ -20,6 +20,9 @@ const (
 	keySize = 32
 )
 
+// keyGet reports a missing key as keyring.ErrNotFound. keyGet and keySet are per OS; tests swap
+// them for go-keyring's in-memory mock.
+
 // Two first-time encryptions must not each create their own key.
 var mu sync.Mutex
 
@@ -66,11 +69,11 @@ func open(create bool) (cipher.AEAD, error) {
 func loadKey(create bool) ([]byte, error) {
 	mu.Lock()
 	defer mu.Unlock()
-	stored, err := keyring.Get(service, account)
+	stored, err := keyGet(service, account)
 	if create && errors.Is(err, keyring.ErrNotFound) {
 		key := make([]byte, keySize)
 		rand.Read(key) // never fails
-		return key, keyring.Set(service, account, base64.StdEncoding.EncodeToString(key))
+		return key, keySet(service, account, base64.StdEncoding.EncodeToString(key))
 	}
 	if err != nil {
 		return nil, err

@@ -33,13 +33,21 @@ export function installWailsBridge(): void {
     };
   };
   // Methods of the App service in the Go main package.
-  const call = (method: string, arg: unknown): Promise<unknown> =>
-    runtime.then(({ Call }) => Call.ByName(`main.App.${method}`, arg));
+  const call = <T = unknown>(method: string, ...args: unknown[]): Promise<T> =>
+    runtime.then(({ Call }) => Call.ByName(`main.App.${method}`, ...args) as Promise<T>);
 
   const bridge: Pick<
     Bridge,
-    'onClearCache' | 'onNotificationClicked' | 'showNotification' | 'openWpAdmin'
+    | 'onClearCache'
+    | 'onNotificationClicked'
+    | 'showNotification'
+    | 'openWpAdmin'
+    | 'secureStorageAsync'
   > = {
+    secureStorageAsync: {
+      encrypt: (text) => call<string>('SecureEncrypt', text),
+      decrypt: (b64) => call<string>('SecureDecrypt', b64),
+    },
     onClearCache: (callback) => subscribe('clear-cache', () => callback()),
     onNotificationClicked: (callback) => subscribe('notification-clicked', callback),
     showNotification: (payload) => {

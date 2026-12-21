@@ -1,4 +1,11 @@
-import React, { useEffect, lazy, Suspense, useState, useCallback } from 'react';
+import React, {
+  useEffect,
+  lazy,
+  Suspense,
+  useState,
+  useCallback,
+  useSyncExternalStore,
+} from 'react';
 import { HashRouter as Router, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { useStoreConfig, useTheme, useCache, useAppSettings } from './stores';
 import Layout from './components/Layout';
@@ -14,6 +21,7 @@ import OrderCelebrationOverlay from './components/OrderCelebrationOverlay';
 import { ToastProvider, useToast } from './contexts/ToastContext';
 import { startMemoryMonitor, stopMemoryMonitor } from './utils/memoryMonitor';
 import { startupMetrics } from './utils/startupMetrics';
+import { onSecureStorageFailure, secureStorageFailed } from './utils/secureStorage';
 
 // Mark imports complete
 startupMetrics.mark('imports-complete');
@@ -317,9 +325,21 @@ function AppContent(): React.ReactElement {
   );
 }
 
+// Stays up: whatever could not be read or saved is not coming back in this session.
+function SecureStorageWarning(): React.ReactElement | null {
+  const failed = useSyncExternalStore(onSecureStorageFailure, secureStorageFailed);
+  if (!failed) return null;
+  return (
+    <div role="alert" className="fixed inset-x-0 bottom-0 z-[100] bg-red-600 p-3 text-white">
+      {tx('common.secureStorageFailed')}
+    </div>
+  );
+}
+
 function App(): React.ReactElement {
   return (
     <ToastProvider>
+      <SecureStorageWarning />
       <AppContent />
     </ToastProvider>
   );

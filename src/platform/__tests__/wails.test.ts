@@ -89,6 +89,7 @@ describe('installWailsBridge', () => {
       'onClearCache',
       'onNotificationClicked',
       'openWpAdmin',
+      'secureStorageAsync',
       'showNotification',
     ]);
   });

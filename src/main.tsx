@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import App from './App';
 import { installWailsBridge } from './platform/wails';
+import { initSecureStorage } from './utils/secureStorage';
 import './index.css';
 
 installWailsBridge();
@@ -12,8 +12,13 @@ if (!rootElement) {
   throw new Error('Root element not found');
 }
 
-ReactDOM.createRoot(rootElement).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+// The stores read their persisted state when imported, so App is imported only after decryption.
+void initSecureStorage()
+  .then(() => import('./App'))
+  .then(({ default: App }) => {
+    ReactDOM.createRoot(rootElement).render(
+      <React.StrictMode>
+        <App />
+      </React.StrictMode>
+    );
+  });

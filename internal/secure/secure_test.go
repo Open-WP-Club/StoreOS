@@ -8,8 +8,16 @@ import (
 	"github.com/zalando/go-keyring"
 )
 
-func TestRoundTrip(t *testing.T) {
+// No test may reach the real keychain, so the swap happens before any of them runs.
+func init() { mockKeychain() }
+
+func mockKeychain() {
 	keyring.MockInit()
+	keyGet, keySet = keyring.Get, keyring.Set
+}
+
+func TestRoundTrip(t *testing.T) {
+	mockKeychain()
 	const plain = `{"consumerSecret":"cs_test","name":"Магазин Ябълка"}`
 	first, err := Encrypt(plain)
 	if err != nil {
@@ -31,7 +39,7 @@ func TestRoundTrip(t *testing.T) {
 }
 
 func TestBadCiphertext(t *testing.T) {
-	keyring.MockInit()
+	mockKeychain()
 	sealed, err := Encrypt("cs_test")
 	if err != nil {
 		t.Fatal(err)
@@ -51,12 +59,12 @@ func TestBadCiphertext(t *testing.T) {
 }
 
 func TestMissingKeyIsNotCreatedByDecrypt(t *testing.T) {
-	keyring.MockInit()
+	mockKeychain()
 	sealed, err := Encrypt("cs_test")
 	if err != nil {
 		t.Fatal(err)
 	}
-	keyring.MockInit()
+	mockKeychain()
 	if _, err := Decrypt(sealed); !errors.Is(err, keyring.ErrNotFound) {
 		t.Fatalf("got %v", err)
 	}
@@ -67,6 +75,7 @@ func TestMissingKeyIsNotCreatedByDecrypt(t *testing.T) {
 
 func TestUnavailableKeyring(t *testing.T) {
 	broken := errors.New("keyring locked")
+	mockKeychain()
 	keyring.MockInitWithError(broken)
 	if _, err := Encrypt("cs_test"); !errors.Is(err, broken) {
 		t.Errorf("encrypt: %v", err)
@@ -78,7 +87,7 @@ func TestUnavailableKeyring(t *testing.T) {
 
 func TestCorruptStoredKeyIsKept(t *testing.T) {
 	for _, stored := range []string{"%%%", base64.StdEncoding.EncodeToString([]byte("too short"))} {
-		keyring.MockInit()
+		mockKeychain()
 		if err := keyring.Set(service, account, stored); err != nil {
 			t.Fatal(err)
 		}

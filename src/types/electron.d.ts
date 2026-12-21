@@ -80,6 +80,11 @@ declare global {
         encrypt: (text: string) => string | null;
         decrypt: (b64: string) => string | null;
       };
+      /** Wails only: OS-keychain encryption over async calls that reject on failure. */
+      secureStorageAsync?: {
+        encrypt: (text: string) => Promise<string>;
+        decrypt: (b64: string) => Promise<string>;
+      };
     };
   }
 }
