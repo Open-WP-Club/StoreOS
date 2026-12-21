@@ -4,6 +4,8 @@ export const en = {
   'common.confirmTitle': 'Confirm action',
   'common.loading': 'Loading...',
   'common.cacheClearedSuccessfully': 'Cache cleared successfully!',
+  'common.secureStorageLocked':
+    'StoreOS could not unlock the saved data with the system keychain, so it did not open. Nothing was changed or deleted. Unlock the keychain, allow access and try again.',
   'common.secureStorageFailed':
     'Saved credentials could not be read or written with the system keychain. Nothing stored was overwritten, and changes to them will not be saved. Unlock the keychain, allow access and restart the app.',
   'common.dashboard': 'Dashboard',
@@ -236,6 +238,8 @@ export const bg: Record<keyof typeof en, string> = {
   'common.confirmTitle': 'Потвърждение',
   'common.loading': 'Зареждане...',
   'common.cacheClearedSuccessfully': 'Кешът е изчистен!',
+  'common.secureStorageLocked':
+    'StoreOS не можа да отключи запазените данни чрез системния keychain и затова не се отвори. Нищо не е променено или изтрито. Отключете keychain-а, разрешете достъпа и опитайте отново.',
   'common.secureStorageFailed':
     'Запазените данни за достъп не можаха да бъдат прочетени или записани чрез системния keychain. Нищо записано не е презаписано, а промените по тях няма да се запазят. Отключете keychain-а, разрешете достъпа и рестартирайте приложението.',
   'common.dashboard': 'Табло',

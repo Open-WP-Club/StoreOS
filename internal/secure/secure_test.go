@@ -14,6 +14,7 @@ func init() { mockKeychain() }
 func mockKeychain() {
 	keyring.MockInit()
 	keyGet, keySet = keyring.Get, keyring.Set
+	cachedKey = nil // as after a relaunch
 }
 
 func TestRoundTrip(t *testing.T) {
@@ -97,5 +98,34 @@ func TestCorruptStoredKeyIsKept(t *testing.T) {
 		if got, _ := keyring.Get(service, account); got != stored {
 			t.Errorf("stored key replaced: %q", got)
 		}
+	}
+}
+
+func TestKeyIsReadOncePerLaunch(t *testing.T) {
+	mockKeychain()
+	reads, denied := 0, errors.New("denied")
+	fail := true
+	keyGet = func(s, a string) (string, error) {
+		reads++
+		if fail {
+			return "", denied
+		}
+		return keyring.Get(s, a)
+	}
+	if _, err := Encrypt("cs_test"); !errors.Is(err, denied) {
+		t.Fatal(err)
+	}
+	fail = false // a retry asks again
+	for range 3 {
+		sealed, err := Encrypt("cs_test")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := Decrypt(sealed); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if reads != 2 {
+		t.Fatalf("%d reads", reads)
 	}
 }

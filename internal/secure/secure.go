@@ -23,8 +23,12 @@ const (
 // keyGet reports a missing key as keyring.ErrNotFound. keyGet and keySet are per OS; tests swap
 // them for go-keyring's in-memory mock.
 
-// Two first-time encryptions must not each create their own key.
-var mu sync.Mutex
+var (
+	// Two first-time encryptions must not each create their own key.
+	mu sync.Mutex
+	// The keychain is asked once per launch. Only success is kept, so a retry can ask again.
+	cachedKey []byte
+)
 
 // Encrypt returns base64(nonce || ciphertext), creating the key on first use.
 func Encrypt(plain string) (string, error) {
@@ -69,18 +73,29 @@ func open(create bool) (cipher.AEAD, error) {
 func loadKey(create bool) ([]byte, error) {
 	mu.Lock()
 	defer mu.Unlock()
+	if cachedKey != nil {
+		return cachedKey, nil
+	}
 	stored, err := keyGet(service, account)
 	if create && errors.Is(err, keyring.ErrNotFound) {
 		key := make([]byte, keySize)
 		rand.Read(key) // never fails
-		return key, keySet(service, account, base64.StdEncoding.EncodeToString(key))
+		if err := keySet(service, account, base64.StdEncoding.EncodeToString(key)); err != nil {
+			return nil, err
+		}
+		cachedKey = key
+		return key, nil
 	}
 	if err != nil {
 		return nil, err
 	}
 	key, err := base64.StdEncoding.DecodeString(stored)
-	if err == nil && len(key) != keySize {
-		err = errors.New("stored key has the wrong length")
+	if err != nil {
+		return nil, err
 	}
-	return key, err
+	if len(key) != keySize {
+		return nil, errors.New("stored key has the wrong length")
+	}
+	cachedKey = key
+	return key, nil
 }

@@ -44,6 +44,7 @@ export async function initSecureStorage(): Promise<void> {
     } catch (e) {
       unreadable.add(name);
       fail(name, e);
+      return; // the app will not start; don't prompt for the keychain once per value
     }
   }
 }
