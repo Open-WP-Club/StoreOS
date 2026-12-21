@@ -28,7 +28,7 @@ type upload struct {
 }
 
 // blockBrowserCalls is an asset server middleware. Chain others after it with
-// assetserver.ChainMiddleware(blockBrowserCalls, ...).
+// application.ChainMiddleware(blockBrowserCalls, ...).
 func blockBrowserCalls(next http.Handler) http.Handler {
 	var mu sync.Mutex
 	uploads := map[string]*upload{}

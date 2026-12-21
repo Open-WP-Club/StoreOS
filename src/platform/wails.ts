@@ -1,4 +1,6 @@
 // window.electronAPI on top of Wails. Parts not ported yet are left out; the UI checks for them.
+import { installStoreProxy } from './storeProxy';
+
 type Bridge = NonNullable<Window['electronAPI']>;
 
 interface WailsHost {
@@ -12,6 +14,8 @@ export function installWailsBridge(): void {
   if (window.electronAPI || !(host.webkit?.messageHandlers?.external || host.chrome?.webview)) {
     return;
   }
+
+  installStoreProxy();
 
   // Imported only under Wails (it patches window on load). Loading it is also what lets Go
   // events reach the page.

@@ -29,6 +29,7 @@ interface WooCommerceApiError {
   code?: string;
   response?: {
     status?: number;
+    headers?: Record<string, string>;
     data?: {
       message?: string;
       code?: string;
@@ -113,10 +114,15 @@ export class WooCommerceServiceBase {
         code: 'invalid_credentials',
       };
     }
-    if (e?.code === 'ECONNABORTED' || e?.code === 'ETIMEDOUT') {
+    // Under Wails the Go proxy answers 502 when the store did not answer at all.
+    const proxyError = e?.response?.headers?.['x-store-proxy-error'];
+    if (e?.code === 'ECONNABORTED' || e?.code === 'ETIMEDOUT' || proxyError === 'timeout') {
       return { success: false, error: tx('settings.requestTimedOut'), code: 'timeout' };
     }
-    if (!e?.response && (e?.code === 'ERR_NETWORK' || e?.message === 'Network Error')) {
+    if (
+      proxyError === 'network' ||
+      (!e?.response && (e?.code === 'ERR_NETWORK' || e?.message === 'Network Error'))
+    ) {
       return {
         success: false,
         error: tx('settings.networkErrorCheckYourConnection'),

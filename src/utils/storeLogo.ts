@@ -3,6 +3,7 @@
  * returns an image URL to render via <img src>. Result is cached per store in localStorage.
  */
 import { normalizeStoreUrl } from './urlPatterns';
+import { storeFetch } from '../platform/storeProxy';
 
 const CACHE_PREFIX = 'storeos-logo:';
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -23,7 +24,7 @@ function safeImageUrl(candidate: unknown, base: URL): string | null {
 }
 
 async function getJson(url: string): Promise<Record<string, unknown> | null> {
-  const res = await fetch(url, {
+  const res = await storeFetch(url, {
     credentials: 'omit',
     redirect: 'error',
     headers: { Accept: 'application/json' },

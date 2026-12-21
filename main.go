@@ -45,7 +45,7 @@ func main() {
 		Services: []application.Service{application.NewService(service)},
 		Assets: application.AssetOptions{
 			Handler:    application.AssetFileServerFS(assets),
-			Middleware: blockBrowserCalls,
+			Middleware: application.ChainMiddleware(blockBrowserCalls, storeProxy(nil)),
 		},
 	})
 
