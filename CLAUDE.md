@@ -100,14 +100,15 @@ StoreOS/
 ├── e2e/                       # Playwright e2e (packaged Electron app) + mock Woo server
 ├── docs/                      # TESTING.md, MANUAL_TEST.md (manual checklist), SECURITY_RELEASE.md
 ├── scripts/adhocSign.cjs      # electron-builder afterSign hook
-├── electron.vite.config.ts    # Main/preload/renderer build config + path aliases + manualChunks
+├── vite.config.ts             # React app build: CSP, path aliases, manualChunks (`vite build` → dist/)
+├── electron.vite.config.ts    # Electron main/preload build; renderer imported from vite.config.ts
 ├── vitest.config.ts / vitest.setup.ts
 ├── eslint.config.js           # Flat config
 ├── tsconfig.json              # Strict TS incl. noUncheckedIndexedAccess (see gotcha below)
 └── package.json
 ```
 
-**Path aliases** (defined in both `tsconfig.json` and `electron.vite.config.ts`/`vitest.config.ts` — keep them in sync if you add one):
+**Path aliases** (defined in `tsconfig.json`, `vite.config.ts` and `vitest.config.ts` — keep them in sync if you add one):
 `@/*`, `@components/*`, `@pages/*`, `@stores/*`, `@hooks/*`, `@utils/*`, `@services/*`, `@constants/*`
 
 ## Key Architectural Patterns
@@ -533,7 +534,7 @@ pnpm run restart            # Custom restart script (restart-app.js)
 - **`src/components/Layout.tsx`** — main layout, navigation, per-route ErrorBoundary
 - **`src/constants/config.js`** — all magic numbers (cache TTLs, thresholds, delays)
 - **`electron/main.js`** / **`electron/preload.js`** — Electron process code
-- **`electron.vite.config.ts`** — build config, path aliases, chunk splitting
+- **`vite.config.ts`** — React app build config, path aliases, chunk splitting (imported by `electron.vite.config.ts`)
 
 ## AI Assistant Guidelines
 
