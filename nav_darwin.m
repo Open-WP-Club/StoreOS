@@ -18,9 +18,13 @@ static void decidePolicy(id self, SEL _cmd, WKWebView *webView, WKNavigationActi
 }
 
 // Must run before the window exists: WebKit checks the delegate's methods when it is assigned.
+// RE-CHECK THIS GUARD ON EVERY WAILS VERSION BUMP: it patches a private Wails class.
 void installNavigationGuard(void) {
   Class delegate = objc_getClass("WebviewWindowDelegate");
-  if (!class_addMethod(delegate,
+  // WebKit prefers the preferences: variant, so ours would be silently ignored if Wails added it.
+  SEL preferred = @selector(webView:decidePolicyForNavigationAction:preferences:decisionHandler:);
+  if (class_respondsToSelector(delegate, preferred) ||
+      !class_addMethod(delegate,
                        @selector(webView:decidePolicyForNavigationAction:decisionHandler:),
                        (IMP)decidePolicy, "v@:@@@?")) {
     // A Wails upgrade renamed the class or added its own policy: fail loudly, never unguarded.
