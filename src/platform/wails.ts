@@ -57,6 +57,7 @@ export function installWailsBridge(): void {
     | 'reports'
     | 'backups'
     | 'saveFile'
+    | 'fiscal'
   > = {
     reports: {
       getDir: chooseDir('ReportsDir'),
@@ -68,6 +69,10 @@ export function installWailsBridge(): void {
       chooseDir: chooseDir('ChooseBackupsDir'),
       save: (filename, data, keep) => call('SaveBackup', filename, data, keep),
       readLatest: () => call('ReadLatestBackup'),
+    },
+    fiscal: {
+      sale: (payload) => call('FiscalSale', payload),
+      report: (payload) => call('FiscalReport', payload),
     },
     saveFile: async (filename, data) => call('SaveFile', filename, await base64(data)),
     secureStorageAsync: {

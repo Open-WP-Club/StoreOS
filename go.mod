@@ -8,6 +8,7 @@ ignore node_modules
 require (
 	github.com/wailsapp/wails/v3 v3.1.0
 	github.com/zalando/go-keyring v0.2.9
+	go.bug.st/serial v1.8.0
 )
 
 require (
