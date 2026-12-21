@@ -43,7 +43,10 @@ func main() {
 	app := application.New(application.Options{
 		Name:     name,
 		Services: []application.Service{application.NewService(service)},
-		Assets:   application.AssetOptions{Handler: application.AssetFileServerFS(assets)},
+		Assets: application.AssetOptions{
+			Handler:    application.AssetFileServerFS(assets),
+			Middleware: blockBrowserCalls,
+		},
 	})
 
 	startNotifications(app, service)
