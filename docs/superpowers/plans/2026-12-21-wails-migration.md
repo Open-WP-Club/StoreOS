@@ -82,14 +82,14 @@
 - [ ] **Step 4:** Още неимплементирани части от API не се добавят в обекта (UI-ят вече проверява за липса).
 - [ ] **Step 5:** `pnpm test`, `typecheck`, `go test ./...` PASS. Commit.
 
-### Task 6: Go HTTP proxy (само при `CORS: go-proxy`)
+### Task 6: Go HTTP proxy (CORS: go-proxy)
 
-**Files:** Create: `proxy.go`, `proxy_test.go`, `src/platform/goAdapter.ts` + тест; Modify: `src/services/woocommerce/base.ts`
+**Files:** Create: `proxy.go`, `proxy_test.go`, `src/platform/storeProxy.ts` + тест; Modify: `main.go`, `src/services/woocommerce/base.ts`
 
-- [ ] **Step 1:** Ако results файлът казва `CORS: direct`, задачата е DONE без код.
+- [ ] **Step 1:** Предпочитан път: `AssetOptions.Middleware` обслужва same-origin `/__store/...` и препраща с `httputil.ReverseProxy`. Първо докажи в пакетиран app, че `Authorization`, `PUT`/`POST` тела (вкл. кирилица) и response header-ите за пагинация минават непокътнати. Ако не – bind-ван Go метод + axios adapter.
 - [ ] **Step 2:** Go тестове: само `https:` и `http://localhost`/`127.0.0.1`; redirect към друг host не носи `Authorization`; non-2xx връща статус и тяло.
-- [ ] **Step 3:** TS тест: под Wails axios заявка минава през Go метода и грешка 401 изглежда за `isInvalidCredentials` както директната.
-- [ ] **Step 4:** Покрий всички axios/fetch заявки към магазина (grep, вкл. `storeLogo.ts`). Тестовете PASS. Commit.
+- [ ] **Step 3:** TS тестове: под Wails заявките минават през proxy-то, извън Wails са непроменени; 401 се разпознава от `isInvalidCredentials`. HTTP (localhost) магазини: библиотеката подписва OAuth с подадения URL, затова там Basic auth или подпис срещу истинския URL.
+- [ ] **Step 4:** Покрий всички заявки към магазина (grep, вкл. `storeLogo.ts`). Тестовете PASS. Commit.
 
 ### Task 7: Secure storage в Go
 
