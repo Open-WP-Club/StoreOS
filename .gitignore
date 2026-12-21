@@ -17,7 +17,9 @@ lerna-debug.log*
 dist/
 dist-electron/
 dist_electron/
-build/
+build/*
+!build/darwin/
+bin/
 out/
 release/
 

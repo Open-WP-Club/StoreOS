@@ -11,6 +11,8 @@
     "build:electron": "electron-vite build && electron-builder",
     "build:win": "electron-vite build && electron-builder --win nsis --x64 --publish never",
     "preview": "electron-vite preview",
+    "wails:dev": "sh scripts/wails.sh dev",
+    "wails:build": "sh scripts/wails.sh build",
     "restart": "node restart-app.js",
     "test": "vitest run",
     "test:watch": "vitest",
