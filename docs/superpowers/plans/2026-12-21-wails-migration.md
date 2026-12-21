@@ -81,6 +81,8 @@
 - [ ] **Step 3:** Нотификации (клик → `notification-clicked` с `route`), `openWpAdmin` (`https:` или `http://localhost` → системен браузър), меню Clear Cache → `clear-cache`.
 - [ ] **Step 4:** Още неимплементирани части от API не се добавят в обекта (UI-ят вече проверява за липса).
 - [ ] **Step 5:** `pnpm test`, `typecheck`, `go test ./...` PASS. Commit.
+- [ ] **Step 6:** Зареди Wails JS runtime-а в app-а – без него Go събитията (`clear-cache`, `notification-clicked`) не стигат до UI.
+- [ ] **Step 7:** `Browser.OpenURL` от JS runtime-а приема и `http`/custom схеми – външни линкове минават само през `allowedExternal`.
 
 ### Task 6: Go HTTP proxy (CORS: go-proxy)
 
@@ -120,6 +122,7 @@
 - [ ] **Step 1:** Порт на `reportFiles.test.js` и `backupFiles.test.js`, плюс: неуспешен запис не трие стар backup; backup файлът е с права `0600`.
 - [ ] **Step 2:** Поведение и форма на резултатите като `electron/main.js:242-406`; папката се избира само с native диалог. PDF байтовете минават като base64.
 - [ ] **Step 3:** `go test ./...` и `pnpm test` PASS. Commit.
+- [ ] **Step 4:** Blob свалянията вероятно не работят в WKWebView: CSV/PDF експорт и ръчен backup. Под Wails `downloadBlob` (`csvExport.ts`) и `jsPDF.save` да минават през native „Save as“ диалог. Първо възпроизведи, после тест.
 
 ### Task 10: Печат и чекмедже
 
@@ -137,6 +140,7 @@
 - Същият `receipt.print` печата и етикети (`LabelPrintModal.tsx`, `barcodeLabel.ts:116`) – `@page` размерът и дължината на бележката трябва да стигнат до native настройките; не хардкодвай 80mm.
 - На трите ОС: без JS в страницата, без навигация и нови прозорци, изчакване до ~2 s, без фон, нулеви полета, прозорецът се унищожава.
 - Windows: провери `go-webview2` v1.0.23+ (`edge.NewChromium().Embed`, `ICoreWebView2_16.Print`), преди да пишеш COM на ръка.
+- [ ] **Step 5:** Навигационният пазач (`nav_darwin.m`) е за целия клас прозорци и ще блокира скрития печатен прозорец. Изключение по `windowId`; изключеният прозорец не трябва да достига runtime-а.
 
 ### Task 11: Фискален протокол
 
@@ -199,3 +203,11 @@
 
 - [ ] **Step 1:** Изтрий Electron файлове, зависимости и `build` секцията; версията за Vite конфига остава в `package.json`.
 - [ ] **Step 2:** `pnpm test && pnpm run lint && pnpm run typecheck && go test ./...` PASS; `wails:build` стартира. `grep -ri electron src` намира само `electronAPI`. Commit.
+
+### Task 19: Навигационен пазач за Windows и Linux (изпълнява се преди Task 14)
+
+**Files:** Create: `nav_windows.go`, `nav_linux.go` (+ `.c`); Delete: `nav_other.go`
+
+- [ ] **Step 1:** WebView2 `NavigationStarting` + `NewWindowRequested`; WebKitGTK `decide-policy`. Позволен е само app origin-ът; `https:` линкове отиват в системния браузър през `allowedExternal`; всичко друго се отказва.
+- [ ] **Step 2:** Ако пазачът не може да се инсталира, app-ът спира с грешка (не тръгва незащитен).
+- [ ] **Step 3:** Каквото не може да се компилира или пусне тук, се проверява в CI и се описва в `docs/MANUAL_TEST.md`. Commit.
