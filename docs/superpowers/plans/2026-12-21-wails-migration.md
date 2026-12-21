@@ -131,6 +131,13 @@
 - [ ] **Step 2:** Тестове: непознат принтер → `unknown printer`; HTML над 200 KB → `invalid receipt`; чекмеджето праща точно `1B 70 00 19 FA`; порт на `winRawPrint.test.js`. PowerShell скриптът се копира буквално; принтер и байтове само през env.
 - [ ] **Step 3:** Провери `window.print()` от `useReportExport.ts` и печата на етикети под Wails. Commit.
 
+**От прегледа на пробата (задължително):**
+
+- Без избран принтер → системният диалог (на macOS `showsPrintPanel = YES`); чекмеджето се отваря само при избран принтер и успешен печат.
+- Същият `receipt.print` печата и етикети (`LabelPrintModal.tsx`, `barcodeLabel.ts:116`) – `@page` размерът и дължината на бележката трябва да стигнат до native настройките; не хардкодвай 80mm.
+- На трите ОС: без JS в страницата, без навигация и нови прозорци, изчакване до ~2 s, без фон, нулеви полета, прозорецът се унищожава.
+- Windows: провери `go-webview2` v1.0.23+ (`edge.NewChromium().Embed`, `ICoreWebView2_16.Print`), преди да пишеш COM на ръка.
+
 ### Task 11: Фискален протокол
 
 **Files:** Create: `internal/fiscal/protocol.go`, `protocol_test.go`
