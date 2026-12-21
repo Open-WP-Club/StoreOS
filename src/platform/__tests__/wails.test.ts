@@ -1,0 +1,95 @@
+import { installWailsBridge } from '../wails';
+
+const runtime = vi.hoisted(() => ({
+  listeners: new Map<string, Set<(event: { data: unknown }) => void>>(),
+  byName: vi.fn(),
+}));
+
+vi.mock('@wailsio/runtime', () => ({
+  Events: {
+    On: (name: string, cb: (event: { data: unknown }) => void) => {
+      const set = runtime.listeners.get(name) ?? new Set();
+      runtime.listeners.set(name, set.add(cb));
+      return () => set.delete(cb);
+    },
+  },
+  Call: { ByName: runtime.byName },
+}));
+
+const emit = (name: string, data?: unknown): void =>
+  runtime.listeners.get(name)?.forEach((cb) => cb({ data }));
+const loaded = () => vi.dynamicImportSettled();
+
+describe('installWailsBridge', () => {
+  beforeEach(() => {
+    runtime.listeners.clear();
+    runtime.byName.mockResolvedValue(true);
+    delete window.electronAPI;
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete window.electronAPI;
+  });
+
+  const underWails = () => {
+    vi.stubGlobal('webkit', { messageHandlers: { external: { postMessage: vi.fn() } } });
+    installWailsBridge();
+    return window.electronAPI!;
+  };
+
+  it('does nothing outside Wails', () => {
+    installWailsBridge();
+    expect(window.electronAPI).toBeUndefined();
+  });
+
+  it('leaves an existing (Electron) bridge alone', () => {
+    const electron = {} as NonNullable<Window['electronAPI']>;
+    window.electronAPI = electron;
+    expect(underWails()).toBe(electron);
+  });
+
+  it('delivers Go events until unsubscribed', async () => {
+    const api = underWails();
+    const cleared = vi.fn();
+    const clicked = vi.fn();
+    const off = api.onClearCache(cleared);
+    api.onNotificationClicked(clicked);
+    await loaded();
+    emit('clear-cache');
+    emit('notification-clicked', { route: '/orders/1' });
+    off();
+    emit('clear-cache');
+    expect(cleared).toHaveBeenCalledTimes(1);
+    expect(clicked).toHaveBeenCalledWith({ route: '/orders/1' });
+  });
+
+  it('never subscribes when unsubscribed before the runtime loads', async () => {
+    const cleared = vi.fn();
+    underWails().onClearCache(cleared)();
+    await loaded();
+    emit('clear-cache');
+    expect(cleared).not.toHaveBeenCalled();
+  });
+
+  it('forwards calls to the Go service and omits what is not implemented', async () => {
+    const api = underWails();
+    api.showNotification({ title: 't', body: 'b' });
+    await expect(api.openWpAdmin('https://shop.test/wp-admin')).resolves.toBe(true);
+    expect(runtime.byName).toHaveBeenCalledWith('main.App.ShowNotification', {
+      title: 't',
+      body: 'b',
+    });
+    expect(runtime.byName).toHaveBeenCalledWith(
+      'main.App.OpenWpAdmin',
+      'https://shop.test/wp-admin'
+    );
+    runtime.byName.mockRejectedValue(new Error('boom'));
+    await expect(api.openWpAdmin('https://shop.test')).resolves.toBe(false);
+    expect(Object.keys(api).sort()).toEqual([
+      'onClearCache',
+      'onNotificationClicked',
+      'openWpAdmin',
+      'showNotification',
+    ]);
+  });
+});

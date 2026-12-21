@@ -1,7 +1,10 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import { installWailsBridge } from './platform/wails';
 import './index.css';
+
+installWailsBridge();
 
 const rootElement = document.getElementById('root');
 

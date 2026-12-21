@@ -4,9 +4,11 @@ import (
 	"embed"
 	"encoding/json"
 	"log"
+	"sync/atomic"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
+	"github.com/wailsapp/wails/v3/pkg/services/notifications"
 )
 
 // Built by `vite build`; dist/ must exist before any go command that compiles this package.
@@ -18,7 +20,10 @@ var assets embed.FS
 var packageJSON []byte
 
 // App is the bound service; later tasks hang their methods and services off it.
-type App struct{}
+// Every exported method is callable from the page: validate the arguments.
+type App struct {
+	notifier atomic.Pointer[notifications.NotificationService]
+}
 
 func productName() string {
 	var pkg struct {
@@ -34,12 +39,14 @@ func productName() string {
 
 func main() {
 	name := productName()
+	service := &App{}
 	app := application.New(application.Options{
 		Name:     name,
-		Services: []application.Service{application.NewService(&App{})},
+		Services: []application.Service{application.NewService(service)},
 		Assets:   application.AssetOptions{Handler: application.AssetFileServerFS(assets)},
 	})
 
+	startNotifications(app, service)
 	installNavigationGuard()
 	app.Menu.SetApplicationMenu(buildMenu(app))
 

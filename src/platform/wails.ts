@@ -1,0 +1,51 @@
+// window.electronAPI on top of Wails. Parts not ported yet are left out; the UI checks for them.
+type Bridge = NonNullable<Window['electronAPI']>;
+
+interface WailsHost {
+  webkit?: { messageHandlers?: { external?: unknown } }; // WKWebView, WebKitGTK
+  chrome?: { webview?: unknown }; // WebView2
+}
+
+export function installWailsBridge(): void {
+  // The native message handler exists before any page script runs; Electron and browsers lack it.
+  const host = window as unknown as WailsHost;
+  if (window.electronAPI || !(host.webkit?.messageHandlers?.external || host.chrome?.webview)) {
+    return;
+  }
+
+  // Imported only under Wails (it patches window on load). Loading it is also what lets Go
+  // events reach the page.
+  const runtime = import('@wailsio/runtime');
+
+  const subscribe = <T>(name: string, callback: (data: T) => void): (() => void) => {
+    let active = true;
+    let off: (() => void) | undefined;
+    void runtime.then(({ Events }) => {
+      if (active) off = Events.On(name, (event) => callback(event.data as T));
+    });
+    return () => {
+      active = false;
+      off?.();
+    };
+  };
+  // Methods of the App service in the Go main package.
+  const call = (method: string, arg: unknown): Promise<unknown> =>
+    runtime.then(({ Call }) => Call.ByName(`main.App.${method}`, arg));
+
+  const bridge: Pick<
+    Bridge,
+    'onClearCache' | 'onNotificationClicked' | 'showNotification' | 'openWpAdmin'
+  > = {
+    onClearCache: (callback) => subscribe('clear-cache', () => callback()),
+    onNotificationClicked: (callback) => subscribe('notification-clicked', callback),
+    showNotification: (payload) => {
+      void call('ShowNotification', payload).catch(() => {});
+    },
+    openWpAdmin: (url) =>
+      call('OpenWpAdmin', url).then(
+        (opened) => opened === true,
+        () => false
+      ),
+  };
+  window.electronAPI = bridge as Bridge;
+}

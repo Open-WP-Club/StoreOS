@@ -188,6 +188,9 @@ importers:
       '@tanstack/react-virtual':
         specifier: ^3.14.32
         version: 3.14.32(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@wailsio/runtime':
+        specifier: 3.1.0
+        version: 3.1.0
       '@woocommerce/woocommerce-rest-api':
         specifier: ^1.0.2
         version: 1.0.2(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
@@ -1517,6 +1520,9 @@ packages:
 
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
+
+  '@wailsio/runtime@3.1.0':
+    resolution: {integrity: sha512-noEAedvRyO8TLCrqhGwzrp+mbMxAIDa2rYmdJQOzvJV9MxgaZeXAJGNBiMiKMTSSy4ESOtQi4VH/5heSzi6ZmA==}
 
   '@woocommerce/woocommerce-rest-api@1.0.2':
     resolution: {integrity: sha512-G+0VwM0MINF83KnT7Rg/htm9EEYADWvDPT/UWEJdZ0de1vXvsPrr4M1ksKaxgKHO8qIJViRrIHCtrui2JoVA+Q==}
@@ -5071,6 +5077,8 @@ snapshots:
       vite: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)
 
   '@vitest/spy@5.1.2': {}
+
+  '@wailsio/runtime@3.1.0': {}
 
   '@woocommerce/woocommerce-rest-api@1.0.2(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)':
     dependencies:
