@@ -58,14 +58,14 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': resolve(__dirname, './src'),
-      '@components': resolve(__dirname, './src/components'),
-      '@pages': resolve(__dirname, './src/pages'),
-      '@stores': resolve(__dirname, './src/stores'),
-      '@hooks': resolve(__dirname, './src/hooks'),
-      '@utils': resolve(__dirname, './src/utils'),
-      '@services': resolve(__dirname, './src/services'),
-      '@constants': resolve(__dirname, './src/constants'),
+      '@': resolve(import.meta.dirname, './src'),
+      '@components': resolve(import.meta.dirname, './src/components'),
+      '@pages': resolve(import.meta.dirname, './src/pages'),
+      '@stores': resolve(import.meta.dirname, './src/stores'),
+      '@hooks': resolve(import.meta.dirname, './src/hooks'),
+      '@utils': resolve(import.meta.dirname, './src/utils'),
+      '@services': resolve(import.meta.dirname, './src/services'),
+      '@constants': resolve(import.meta.dirname, './src/constants'),
     },
   },
   build: {
@@ -80,7 +80,7 @@ export default defineConfig({
     },
     rollupOptions: {
       input: {
-        index: resolve(__dirname, 'index.html'),
+        index: resolve(import.meta.dirname, 'index.html'),
       },
       output: {
         // Improved chunk naming for lazy-loaded routes
