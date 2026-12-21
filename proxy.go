@@ -8,6 +8,8 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"strconv"
+	"strings"
 	"time"
 )
 
@@ -20,6 +22,10 @@ const (
 	proxyPath    = "/__store"
 	targetHeader = "X-Store-Target"
 	errorHeader  = "X-Store-Proxy-Error" // "network" or "timeout": no answer from the store
+	// fetch's redirect mode, which the page's own fetch can only apply to the proxy.
+	redirectHeader = "X-Store-Redirect"
+	// Far above a page of 100 orders or products.
+	maxResponseBody = 64 << 20
 )
 
 // Allowlists: cookies, Origin and Referer must not cross between the app and a store.
@@ -37,24 +43,41 @@ func allowedStore(u *url.URL) bool {
 	return u.Scheme == "https" || (u.Scheme == "http" && local)
 }
 
+func loopback(u *url.URL) bool {
+	host := strings.TrimSuffix(strings.ToLower(u.Hostname()), ".")
+	ip := net.ParseIP(host)
+	return host == "localhost" || strings.HasSuffix(host, ".localhost") ||
+		(ip != nil && (ip.IsLoopback() || ip.IsUnspecified()))
+}
+
+// A refused redirect hands the 3xx to the page: the store did answer, so it must not look
+// offline (the write would be queued and retried forever).
+func checkRedirect(r *http.Request, via []*http.Request) error {
+	switch {
+	case len(via) >= 10, !allowedStore(r.URL),
+		// On 301-303 Go turns a write into a bodyless GET, whose 200 would pass for success.
+		r.Method != via[0].Method,
+		loopback(r.URL) && !loopback(via[len(via)-1].URL):
+		return http.ErrUseLastResponse
+	}
+	// Go keeps Authorization on subdomains and scheme changes, and sends the previous URL,
+	// keys included, as Referer.
+	if r.URL.Scheme != via[0].URL.Scheme || r.URL.Host != via[0].URL.Host {
+		r.Header.Del("Authorization")
+	}
+	r.Header.Del("Referer")
+	return nil
+}
+
 // storeProxy is an asset server middleware. A nil transport means http.DefaultTransport.
 func storeProxy(transport http.RoundTripper) func(http.Handler) http.Handler {
 	client := &http.Client{
-		Transport: transport, // No Jar: store cookies are never kept.
-		Timeout:   time.Minute,
-		CheckRedirect: func(r *http.Request, via []*http.Request) error {
-			if len(via) >= 10 || !allowedStore(r.URL) {
-				return errors.New("redirect refused")
-			}
-			// Go keeps Authorization on subdomains and scheme changes, and sends the previous
-			// URL, keys included, as Referer.
-			if r.URL.Scheme != via[0].URL.Scheme || r.URL.Host != via[0].URL.Host {
-				r.Header.Del("Authorization")
-			}
-			r.Header.Del("Referer")
-			return nil
-		},
+		Transport:     transport, // No Jar: store cookies are never kept.
+		Timeout:       time.Minute,
+		CheckRedirect: checkRedirect,
 	}
+	noRedirect := *client
+	noRedirect.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 			if r.URL.Path != proxyPath {
@@ -83,16 +106,24 @@ func storeProxy(transport http.RoundTripper) func(http.Handler) http.Handler {
 					out.Header.Set(name, value)
 				}
 			}
-			response, err := client.Do(out)
+			sender := client
+			if r.Header.Get(redirectHeader) == "error" {
+				sender = &noRedirect
+			}
+			response, err := sender.Do(out)
 			if err != nil {
 				unreachable(rw, err)
 				return
 			}
 			defer response.Body.Close()
 			// Read it all first, so a cut connection is an error and not a short 200.
-			data, err := io.ReadAll(response.Body)
+			data, err := io.ReadAll(io.LimitReader(response.Body, maxResponseBody+1))
 			if err != nil {
 				unreachable(rw, err)
+				return
+			}
+			if len(data) > maxResponseBody {
+				http.Error(rw, "store response too large", http.StatusBadGateway)
 				return
 			}
 			for _, name := range proxyResponseHeaders {
@@ -100,6 +131,7 @@ func storeProxy(transport http.RoundTripper) func(http.Handler) http.Handler {
 					rw.Header()[name] = values
 				}
 			}
+			rw.Header().Set("Content-Length", strconv.Itoa(len(data)))
 			rw.WriteHeader(response.StatusCode)
 			_, _ = rw.Write(data)
 		})

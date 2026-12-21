@@ -36,5 +36,7 @@ export function storeFetch(url: string, init: RequestInit = {}): Promise<Respons
   if (!installed) return fetch(url, init);
   const headers = new Headers(init.headers);
   headers.set(TARGET_HEADER, new URL(url).href);
+  // The proxy does the following, so it has to be told not to.
+  if (init.redirect === 'error') headers.set('X-Store-Redirect', 'error');
   return fetch(PROXY_PATH, { ...init, headers });
 }

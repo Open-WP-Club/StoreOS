@@ -111,8 +111,90 @@ func TestProxyRedirects(t *testing.T) {
 	if strings.Join(auth, "|") != "Basic abc|" || strings.Join(referer, "") != "" || strings.Join(body, "|") != "данни|данни" {
 		t.Errorf("auth %q referer %q body %q", auth, referer, body)
 	}
-	if w := proxyCall(nil, http.MethodGet, store.URL+"/insecure", ""); w.Code != http.StatusBadGateway {
-		t.Errorf("redirect to remote http: status %d", w.Code)
+	refused(t, "remote http", proxyCall(nil, http.MethodGet, store.URL+"/insecure", ""), http.StatusTemporaryRedirect)
+	auth = nil
+	refused(t, "redirect: error", proxyCall(nil, http.MethodGet, store.URL+"/same", "", redirectHeader, "error"),
+		http.StatusTemporaryRedirect)
+	if len(auth) != 0 {
+		t.Error("redirect followed despite redirect: error")
+	}
+}
+
+// The page must see the 3xx itself, not a network error.
+func refused(t *testing.T, name string, w *httptest.ResponseRecorder, status int) {
+	t.Helper()
+	if w.Code != status || w.Header().Get(errorHeader) != "" || w.Header().Get("Location") != "" {
+		t.Errorf("%s: %d %v, want a bare %d", name, w.Code, w.Header(), status)
+	}
+}
+
+func TestProxyKeepsWrites(t *testing.T) {
+	for _, status := range []int{http.StatusMovedPermanently, http.StatusFound, http.StatusSeeOther} {
+		for _, method := range []string{http.MethodPut, http.MethodPost, http.MethodDelete, http.MethodPatch} {
+			store := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+				if r.URL.Path == "/end" {
+					t.Errorf("%d %s: redirect followed as %s", status, method, r.Method)
+					return
+				}
+				http.Redirect(rw, r, "/end", status)
+			}))
+			refused(t, method, proxyCall(nil, method, store.URL+"/write", "{}"), status)
+			store.Close()
+		}
+	}
+}
+
+// answer fakes a store: a redirect to each Location in turn, then 200.
+func answer(hops *int, locations ...string) roundTrip {
+	return func(r *http.Request) (*http.Response, error) {
+		response := &http.Response{StatusCode: http.StatusOK, Header: http.Header{}, Body: http.NoBody, Request: r}
+		if *hops < len(locations) {
+			response.StatusCode = http.StatusPermanentRedirect
+			response.Header.Set("Location", locations[*hops])
+		}
+		*hops++
+		return response, nil
+	}
+}
+
+func TestProxyRedirectLimits(t *testing.T) {
+	for _, location := range []string{
+		"http://localhost:8080/", "http://127.0.0.1/", "https://127.0.0.2/", "https://[::1]/",
+		"https://LOCALHOST./", "https://a.localhost/", "https://0.0.0.0/",
+	} {
+		hops := 0
+		w := proxyCall(answer(&hops, location), http.MethodGet, "https://shop.test/", "")
+		refused(t, location, w, http.StatusPermanentRedirect)
+		if hops != 1 {
+			t.Errorf("%s: %d requests", location, hops)
+		}
+	}
+	loop := make([]string, 20)
+	for i := range loop {
+		loop[i] = "/again"
+	}
+	hops := 0
+	refused(t, "loop", proxyCall(answer(&hops, loop...), http.MethodGet, "https://shop.test/", ""),
+		http.StatusPermanentRedirect)
+	if hops != 10 {
+		t.Errorf("loop: %d requests", hops)
+	}
+}
+
+type zeros struct{}
+
+func (zeros) Read(p []byte) (int, error) { clear(p); return len(p), nil }
+
+func TestProxyResponseSize(t *testing.T) {
+	for size, want := range map[int64]int{2: http.StatusOK, maxResponseBody + 1: http.StatusBadGateway} {
+		store := roundTrip(func(r *http.Request) (*http.Response, error) {
+			body := io.NopCloser(io.LimitReader(zeros{}, size))
+			return &http.Response{StatusCode: http.StatusOK, Header: http.Header{}, Body: body, Request: r}, nil
+		})
+		w := proxyCall(store, http.MethodGet, "https://shop.test/", "")
+		if w.Code != want || (want == http.StatusOK && w.Header().Get("Content-Length") != "2") {
+			t.Errorf("%d bytes: %d %v", size, w.Code, w.Header())
+		}
 	}
 }
 

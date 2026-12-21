@@ -112,6 +112,17 @@ describe('store requests under Wails', () => {
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(url).toBe('/__store');
     expect((init.headers as Headers).get('X-Store-Target')).toBe('https://shop.test/wp-json/');
+    expect((init.headers as Headers).get('X-Store-Redirect')).toBe('error');
+  });
+
+  it('report a refused redirect as an error, not as offline', async () => {
+    underWails();
+    answer(301);
+
+    const result = await service('https://shop.test').testConnection();
+
+    expect(result).toMatchObject({ success: false });
+    expect((result as { code?: string }).code).toBeUndefined();
   });
 
   it('are untouched outside Wails', async () => {
