@@ -86,11 +86,27 @@ describe('installWailsBridge', () => {
     runtime.byName.mockRejectedValue(new Error('boom'));
     await expect(api.openWpAdmin('https://shop.test')).resolves.toBe(false);
     expect(Object.keys(api).sort()).toEqual([
+      'backups',
       'onClearCache',
       'onNotificationClicked',
       'openWpAdmin',
+      'reports',
+      'saveFile',
       'secureStorageAsync',
       'showNotification',
     ]);
+  });
+
+  it('sends reports and downloads as base64, and maps "no folder" to null', async () => {
+    const api = underWails();
+    await api.reports.save('a.pdf', new Uint8Array([0, 255, 16]));
+    expect(runtime.byName).toHaveBeenCalledWith('main.App.SaveReport', 'a.pdf', 'AP8Q');
+    await api.saveFile!('a.csv', new Blob(['ß']));
+    expect(runtime.byName).toHaveBeenCalledWith('main.App.SaveFile', 'a.csv', 'w58=');
+    await api.backups.save('b.json', '{}', 3);
+    expect(runtime.byName).toHaveBeenCalledWith('main.App.SaveBackup', 'b.json', '{}', 3);
+    runtime.byName.mockResolvedValue('');
+    await expect(api.reports.getDir()).resolves.toBeNull();
+    await expect(api.backups.chooseDir()).resolves.toBeNull();
   });
 });

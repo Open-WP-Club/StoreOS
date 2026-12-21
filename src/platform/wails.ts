@@ -8,6 +8,15 @@ interface WailsHost {
   chrome?: { webview?: unknown }; // WebView2
 }
 
+// Go takes []byte as base64, for text and PDF bytes alike.
+const base64 = (data: Blob | string | Uint8Array): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve((reader.result as string).split(',')[1] ?? '');
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(new Blob([data as BlobPart]));
+  });
+
 export function installWailsBridge(): void {
   // The native message handler exists before any page script runs; Electron and browsers lack it.
   const host = window as unknown as WailsHost;
@@ -36,6 +45,8 @@ export function installWailsBridge(): void {
   const call = <T = unknown>(method: string, ...args: unknown[]): Promise<T> =>
     runtime.then(({ Call }) => Call.ByName(`main.App.${method}`, ...args) as Promise<T>);
 
+  const chooseDir = (method: string) => () => call<string>(method).then((dir) => dir || null);
+
   const bridge: Pick<
     Bridge,
     | 'onClearCache'
@@ -43,7 +54,22 @@ export function installWailsBridge(): void {
     | 'showNotification'
     | 'openWpAdmin'
     | 'secureStorageAsync'
+    | 'reports'
+    | 'backups'
+    | 'saveFile'
   > = {
+    reports: {
+      getDir: chooseDir('ReportsDir'),
+      chooseDir: chooseDir('ChooseReportsDir'),
+      save: async (filename, data) => call('SaveReport', filename, await base64(data)),
+    },
+    backups: {
+      getDir: chooseDir('BackupsDir'),
+      chooseDir: chooseDir('ChooseBackupsDir'),
+      save: (filename, data, keep) => call('SaveBackup', filename, data, keep),
+      readLatest: () => call('ReadLatestBackup'),
+    },
+    saveFile: async (filename, data) => call('SaveFile', filename, await base64(data)),
     secureStorageAsync: {
       encrypt: (text) => call<string>('SecureEncrypt', text),
       decrypt: (b64) => call<string>('SecureDecrypt', b64),

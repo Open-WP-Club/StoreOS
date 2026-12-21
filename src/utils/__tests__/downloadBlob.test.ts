@@ -17,6 +17,23 @@ describe('downloadBlob', () => {
   });
 });
 
+describe('downloadBlob under Wails', () => {
+  afterEach(() => {
+    delete window.electronAPI;
+  });
+
+  it('hands the blob to the save dialog instead of clicking a link', () => {
+    const saveFile = vi.fn((_name: string, _data: Blob) => Promise.resolve());
+    window.electronAPI = { saveFile } as unknown as Window['electronAPI'];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    click.mockClear();
+    downloadBlob('a,b', 'text/csv', 'f.csv');
+    expect(saveFile).toHaveBeenCalledWith('f.csv', expect.any(Blob));
+    expect(saveFile.mock.calls[0]![1].type).toBe('text/csv');
+    expect(click).not.toHaveBeenCalled();
+  });
+});
+
 describe('storeCurrencySymbol', () => {
   it('returns symbol or empty string', () => {
     expect(storeCurrencySymbol({ currencySymbol: '€' })).toBe('€');

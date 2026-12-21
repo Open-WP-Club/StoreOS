@@ -33,6 +33,8 @@ declare global {
           data: string | Uint8Array
         ) => Promise<{ success: boolean; path?: string; error?: string }>;
       };
+      /** Wails only: blob downloads do not work there, so this asks where to save. */
+      saveFile?: (filename: string, data: Blob) => Promise<void>;
       /** System printer names (empty when unavailable). */
       getPrinters: () => Promise<string[]>;
       /** 80mm receipt print; openDrawer sends ESC/POS kick (needs a named printer; untested on hardware). */

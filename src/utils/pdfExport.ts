@@ -11,8 +11,18 @@ const loadPdf = async () => {
   ]);
   return { jsPDF, autoTable };
 };
+
+// jsPDF.save() is a blob download, which Wails replaces with its own dialog.
+const savePdf = (
+  doc: { save: (filename: string) => unknown; output: (type: 'blob') => Blob },
+  filename: string
+): void => {
+  if (window.electronAPI?.saveFile) downloadBlob(doc.output('blob'), 'application/pdf', filename);
+  else doc.save(filename);
+};
 import type { WooCommerceOrder, OrderLineItem } from '../types';
 import { formatCurrency } from './currency';
+import { downloadBlob } from './csvExport';
 
 // ============================================
 // Types
@@ -240,7 +250,7 @@ export async function exportOrderInvoice(
 
   // Save
   const filename = `invoice-${order.number || order.id}-${new Date().toISOString().split('T')[0]}.pdf`;
-  doc.save(filename);
+  savePdf(doc, filename);
 }
 
 // ============================================
@@ -386,7 +396,7 @@ export async function exportPackingSlip(
 
   // Save
   const filename = `packing-slip-${order.number || order.id}-${new Date().toISOString().split('T')[0]}.pdf`;
-  doc.save(filename);
+  savePdf(doc, filename);
 }
 
 // ============================================
@@ -529,7 +539,7 @@ export async function exportReportToPDF<T extends object>(
   const finalFilename =
     filename || `${englishText(title).toLowerCase().replace(/\s+/g, '-')}-${timestamp}.pdf`;
   if (returnBytes) return doc.output('arraybuffer');
-  doc.save(finalFilename);
+  savePdf(doc, finalFilename);
 }
 
 // ============================================
@@ -601,7 +611,7 @@ export async function exportTableToPDF<T extends object>(
   const timestamp = new Date().toISOString().split('T')[0];
   const finalFilename =
     filename || `${englishText(title).toLowerCase().replace(/\s+/g, '-')}-${timestamp}.pdf`;
-  doc.save(finalFilename);
+  savePdf(doc, finalFilename);
 }
 
 /** Product labels as PDF (one page per label, or an A4 grid for sheets); barcodes drawn as rects. */
@@ -636,5 +646,5 @@ export async function exportLabelsPDF(
       });
     }
   });
-  doc.save(filename);
+  savePdf(doc, filename);
 }

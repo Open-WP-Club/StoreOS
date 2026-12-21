@@ -91,10 +91,15 @@ export function convertToCSV<T extends object>(data: T[], columns: CSVColumn<T>[
 }
 
 /**
- * Trigger a browser download for in-memory content.
+ * Trigger a download for in-memory content (a native "Save as" dialog under Wails).
  */
 export function downloadBlob(content: BlobPart, mime: string, filename: string): void {
   const blob = new Blob([content], { type: mime });
+  if (window.electronAPI?.saveFile) {
+    // eslint-disable-next-line no-console
+    window.electronAPI.saveFile(filename, blob).catch((e) => console.error('Save failed', e));
+    return;
+  }
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
   link.download = filename;
