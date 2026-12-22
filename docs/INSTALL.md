@@ -2,11 +2,11 @@
 
 Builds are attached to each [GitHub release](https://github.com/Open-WP-Club/StoreOS/releases) together with a `SHA256SUMS` file.
 
-| OS | Installer (first install) | Notes |
-|---|---|---|
-| macOS (Apple silicon and Intel) | `...-installer.dmg` | |
-| Windows (amd64) | `...-installer.exe` (NSIS, per user, no admin rights) | `...-windows-amd64.zip` also works |
-| Linux (amd64) | `...-installer.AppImage` or `...-installer.deb` | `...-linux-amd64.tar.gz` is the bare binary |
+| OS                              | Installer (first install)                             | Notes                                       |
+| ------------------------------- | ----------------------------------------------------- | ------------------------------------------- |
+| macOS (Apple silicon and Intel) | `...-installer.dmg`                                   |                                             |
+| Windows (amd64)                 | `...-installer.exe` (NSIS, per user, no admin rights) | `...-windows-amd64.zip` also works          |
+| Linux (amd64)                   | `...-installer.AppImage` or `...-installer.deb`       | `...-linux-amd64.tar.gz` is the bare binary |
 
 Details of every asset, signing status and the build pipeline: [WAILS_RELEASE.md](WAILS_RELEASE.md).
 The Windows and Linux builds are only compiled in CI so far and are not verified on hardware ([MANUAL_TEST.md](MANUAL_TEST.md)).
@@ -23,6 +23,7 @@ The builds are not signed or notarized yet, so the OS warns the first time.
   ```
 
   Then open it again.
+
 - **Windows**: SmartScreen warns about an unknown publisher. Choose "More info" then "Run anyway".
 - **Linux**: make the AppImage executable (`chmod +x`) and run it, or install the `.deb`.
 

@@ -44,5 +44,5 @@ order-note templates; a backup made by Electron 1.2.0 does not, so those stay at
 - Saved/cached orders, customers and coupons (reload from the stores); products only if you ticked "include products".
 - Anything not synced in step 1.
 
-The default **printer choice** *is* in the backup, but printer names are per computer: check Settings > Printer on the new machine.
+The default **printer choice** _is_ in the backup, but printer names are per computer: check Settings > Printer on the new machine.
 Backups made without a passphrase restore the stores without API keys; the app then says so and you enter the keys under Stores.

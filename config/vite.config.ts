@@ -41,7 +41,7 @@ function cspPlugin(): Plugin {
 }
 
 // The React app: `vite build` writes dist/, which main.go embeds (Wails serves it).
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   root,
   // Relative asset URLs.
   base: './',
@@ -76,16 +76,14 @@ export default defineConfig({
       '@constants': resolve(root, './src/constants'),
     },
   },
+  // Production only: console.log calls and debugger statements are removed (console.warn/error stay).
+  esbuild: command === 'build' ? { pure: ['console.log'], drop: ['debugger'] } : {},
   build: {
     outDir: 'dist',
     // The system webviews support modulepreload natively.
     modulePreload: { polyfill: false },
     minify: 'esbuild',
     target: 'esnext',
-    // Remove console.log and debugger in production
-    esbuild: {
-      drop: ['console', 'debugger'],
-    },
     rollupOptions: {
       input: {
         index: resolve(root, 'index.html'),
@@ -151,4 +149,4 @@ export default defineConfig({
     sourcemap: false,
     chunkSizeWarningLimit: 500,
   },
-});
+}));

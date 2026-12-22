@@ -18,8 +18,8 @@
     "test:woo": "vitest run -c config/vitest.woo.config.ts",
     "lint": "eslint src e2e test --ext .js,.jsx,.ts,.tsx",
     "lint:fix": "eslint src e2e test --ext .js,.jsx,.ts,.tsx --fix",
-    "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx}\" \"e2e/**/*.ts\" \"test/**/*.ts\"",
-    "format:check": "prettier --check \"src/**/*.{js,jsx,ts,tsx}\" \"e2e/**/*.ts\" \"test/**/*.ts\"",
+    "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx}\" \"e2e/**/*.ts\" \"test/**/*.ts\" \"docs/**/*.md\"",
+    "format:check": "prettier --check \"src/**/*.{js,jsx,ts,tsx}\" \"e2e/**/*.ts\" \"test/**/*.ts\" \"docs/**/*.md\"",
     "typecheck": "tsc --noEmit",
     "typecheck:watch": "tsc --noEmit --watch",
     "preview": "vite preview -c config/vite.config.ts"

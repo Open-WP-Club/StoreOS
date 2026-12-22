@@ -27,14 +27,14 @@ More (POS, analytics, coupons, taxes, customers, reports, backups, AI access): [
 
 Data is cached in memory and in IndexedDB so pages open fast and cached data stays available offline. Lifetimes (source of truth: `CACHE_EXPIRY` in `src/constants/config.js`):
 
-| Data | Cache duration |
-|---|---|
-| Products modified in the last 7 days | 30 minutes |
-| Older products | 7 days |
-| Recent orders (last 7 days) | 15 minutes |
-| Older orders | 7 days (completed orders are cached longer, up to 180 days) |
-| Customers | 1 hour |
-| Coupons | 2 hours |
+| Data                                 | Cache duration                                              |
+| ------------------------------------ | ----------------------------------------------------------- |
+| Products modified in the last 7 days | 30 minutes                                                  |
+| Older products                       | 7 days                                                      |
+| Recent orders (last 7 days)          | 15 minutes                                                  |
+| Older orders                         | 7 days (completed orders are cached longer, up to 180 days) |
+| Customers                            | 1 hour                                                      |
+| Coupons                              | 2 hours                                                     |
 
 The **Quick Sync** buttons in the header refresh orders, products or inventory on demand.
 

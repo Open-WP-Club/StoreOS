@@ -125,6 +125,7 @@ For Orders, Products and Customers:
    Expect: file downloads and opens; formula-like text cells are neutralized in CSV.
 
 ## Checks that used to be Electron e2e (now manual: Playwright cannot drive WKWebView/WebView2)
+
 1. **WP Admin** (the WP Admin button): opens the store's wp-admin in the system browser, not in the app window; the app window
    stays on the app (`location.href` / `window.open` to another origin in DevTools never navigate it).
    Rejected inputs (`http://` non-local, `file://`, `javascript:`) are unit-tested in Go (`TestAllowedExternal`, `TestNavAllowed`).
@@ -133,6 +134,7 @@ For Orders, Products and Customers:
 3. **Keychain**: add a store, quit, relaunch: the store loads and the API keys work. `localStorage.getItem('woocommerce-stores')` in DevTools starts with `enc:v1:` and has no key text.
 
 ## Upgrade from the Electron app
+
 1. Old app with a store, a PIN, an offline POS sale left queued (go offline, sell, stay offline). Settings > Backup shows the amber
    "not synced yet" note; Create Backup (with a passphrase) ends in a warning toast naming the counts.
 2. Go online, let it sync: the note disappears, Create Backup ends in the plain success toast.
@@ -141,6 +143,7 @@ For Orders, Products and Customers:
 4. Restore a file made without a passphrase: a warning says the stores have no API keys; Stores lets you enter them.
 
 ## Fiscal device (Datecs FP) - HARDWARE UNVERIFIED
+
 Code: `internal/fiscal/`, `internal/app/fiscal.go`, `src/utils/fiscal/`. Only the fake-port unit tests exist.
 With a real device, check: port/baud open (Settings > Fiscal), X report, a cash sale, a card sale, a split cash+card sale,
 a sale with line + sale discount (device total must equal the paid total), VAT letters (`20=Б,9=В,0=А` must match the
@@ -148,6 +151,7 @@ device programming), error behaviour (unplug mid-sale -> sale kept, entry in the
 Confirm command numbers 48/49/53/56/60/69, tab-separated params, and payment mode codes against your model's manual.
 
 ## Wails app on Windows and Linux - UNVERIFIED (written on macOS, only cross-compiled / built in CI)
+
 Code: `internal/app/nav_windows.go`, `internal/winwv2`, `internal/app/nav_linux.go`/`.c`, `internal/printing/render_windows.go`, `render_linux.go`/`.c`.
 Nobody has run any of it. On a real machine of each OS:
 
@@ -167,6 +171,7 @@ Nobody has run any of it. On a real machine of each OS:
 4. Linux: if the printed page is blank, the hidden view must be mapped off screen (see the `ponytail:` note in `render_linux.c`).
 
 ## AI access (MCP) - native parts UNVERIFIED (Go/unit/e2e tests use fakes; see `docs/MCP.md`)
+
 Code: `internal/app/mcp.go`, `internal/mcp/`, `src/components/settings/SettingsMcp.tsx`, `McpIndicator.tsx`, `McpRelay.tsx`.
 Use a staging store and a packaged build. Nothing here has been run in the real Wails app yet.
 
