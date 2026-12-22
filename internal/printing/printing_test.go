@@ -94,6 +94,43 @@ func TestDrawerOnlyAfterSuccessfulNamedPrint(t *testing.T) {
 	}
 }
 
+func TestInjectCSP(t *testing.T) {
+	for in, want := range map[string]string{
+		"<!doctype html><html><head><title>x</title></head><body>b</body></html>": "<!doctype html><html><head>" + csp,
+		"<!DOCTYPE html><HEAD lang=a><style></style>":                             "<!DOCTYPE html><HEAD lang=a>" + csp,
+		"<html><body>b</body></html>":                                             "<html><head>" + csp + "</head><body>",
+		"<!doctype html><p>x</p>":                                                 "<!doctype html><head>" + csp + "</head><p>",
+		"<p>x</p>":                                                                "<head>" + csp + "</head><p>",
+	} {
+		if got := InjectCSP(in); !strings.HasPrefix(got, want) {
+			t.Errorf("%q -> %q", in, got)
+		}
+	}
+	// A header-like word that is not the head tag is left alone.
+	if got := InjectCSP("<p>x</p><header>h</header>"); !strings.HasPrefix(got, "<head>") {
+		t.Errorf("header tag mistaken for head: %q", got)
+	}
+}
+
+func TestRenderGetsPolicyAndRollPad(t *testing.T) {
+	var got string
+	s := NewServiceWith(Backend{
+		Printers: func(context.Context) ([]string, error) { return nil, nil },
+		Render:   func(html, _ string, _ Page) error { got = html; return nil },
+	})
+	s.Print(req("<p>x</p>", "", false))
+	if !strings.Contains(got, "Content-Security-Policy") {
+		t.Errorf("no CSP: %q", got)
+	}
+	for css, pad := range map[string]float64{
+		"@page{size:50mm 30mm}": 0.5, "@page{size:A4}": 0, "@page{size:80mm auto}": 0, "": 0,
+	} {
+		if p := ParsePage(css).pad(); p != pad {
+			t.Errorf("%q pad %v", css, p)
+		}
+	}
+}
+
 func TestPrinters(t *testing.T) {
 	c := &calls{}
 	if got := fake(c, nil, nil).Printers(); !slices.Equal(got, []string{"Thermal", "Labels"}) {

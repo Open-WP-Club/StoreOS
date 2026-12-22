@@ -9,6 +9,7 @@ import (
 	"encoding/base64"
 	"os"
 	"os/exec"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -87,7 +88,7 @@ func (s *Service) Print(payload any) Result {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if err := s.b.Render(r.HTML, r.Printer, ParsePage(r.HTML)); err != nil {
+	if err := s.b.Render(InjectCSP(r.HTML), r.Printer, ParsePage(r.HTML)); err != nil {
 		return Result{Error: err.Error()}
 	}
 	if r.OpenDrawer && r.Printer != "" {
@@ -98,6 +99,30 @@ func (s *Service) Print(payload any) Result {
 		}
 	}
 	return Result{Success: true}
+}
+
+// csp is added to whatever the page sent. Several policies all apply, so this can only tighten
+// the page's own: no scripts, no network except https images (the store logo), inline styles.
+const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https:; style-src 'unsafe-inline'">`
+
+var (
+	headTag = regexp.MustCompile(`(?i)<head(\s[^>]*)?>`)
+	htmlTag = regexp.MustCompile(`(?i)<html(\s[^>]*)?>`)
+	doctype = regexp.MustCompile(`(?i)^\s*<!doctype[^>]*>`)
+)
+
+// InjectCSP puts the policy first in <head> (adding one when missing, never before the doctype).
+func InjectCSP(html string) string {
+	if m := headTag.FindStringIndex(html); m != nil {
+		return html[:m[1]] + csp + html[m[1]:]
+	}
+	if m := htmlTag.FindStringIndex(html); m != nil {
+		return html[:m[1]] + "<head>" + csp + "</head>" + html[m[1]:]
+	}
+	if m := doctype.FindStringIndex(html); m != nil {
+		return html[:m[1]] + "<head>" + csp + "</head>" + html[m[1]:]
+	}
+	return "<head>" + csp + "</head>" + html
 }
 
 func contains(list []string, s string) bool {

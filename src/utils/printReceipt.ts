@@ -28,7 +28,8 @@ export async function printReceipt(
       printer: opts.printer,
       openDrawer: opts.openDrawer,
     });
-    return res.success;
+    // A cancelled print dialog is the user's choice, not a failure to report.
+    return res.success || res.error === 'cancelled';
   } catch {
     return false;
   }
@@ -39,7 +40,8 @@ export async function printHtml(html: string, printer: string | null): Promise<b
   const api = window.electronAPI?.receipt;
   if (!api) return false;
   try {
-    return (await api.print({ html, printer, openDrawer: false })).success;
+    const res = await api.print({ html, printer, openDrawer: false });
+    return res.success || res.error === 'cancelled';
   } catch {
     return false;
   }

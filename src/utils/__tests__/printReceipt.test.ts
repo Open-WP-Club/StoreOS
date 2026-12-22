@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { buildReceipt } from '../receipt';
-import { printReceipt } from '../printReceipt';
+import { printReceipt, printHtml } from '../printReceipt';
 import useAppSettings from '../../stores/appSettingsStore';
 
 vi.mock('../storeLogo', () => ({
@@ -34,5 +34,14 @@ describe('printReceipt logo', () => {
     useAppSettings.setState({ receiptShowLogo: true });
     await printReceipt(receipt, opts);
     expect(print.mock.calls[1]?.[0].html).toContain('src="https://x.test/logo.png"');
+  });
+
+  it('does not report a cancelled print dialog as a failure, but real errors are', async () => {
+    print.mockResolvedValue({ success: false, error: 'cancelled' });
+    await expect(printReceipt(receipt, opts)).resolves.toBe(true);
+    await expect(printHtml('<p>x</p>', null)).resolves.toBe(true);
+    print.mockResolvedValue({ success: false, error: 'print failed' });
+    await expect(printReceipt(receipt, opts)).resolves.toBe(false);
+    await expect(printHtml('<p>x</p>', null)).resolves.toBe(false);
   });
 });

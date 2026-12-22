@@ -8,7 +8,7 @@ package printing
 #include <stdlib.h>
 // printer == NULL: system print dialog. savePath != NULL: write a PDF instead of printing (tests).
 // Returns NULL on success, else a malloc'd message.
-char *storeosPrint(const char *html, const char *printer, const char *savePath, double wMM, double hMM, double loadSeconds);
+char *storeosPrint(const char *html, const char *printer, const char *savePath, double wMM, double hMM, double padMM, double loadSeconds);
 void storeosRunApp(void);
 */
 import "C"
@@ -41,7 +41,7 @@ func renderDarwin(html, printer, savePath string, page Page) error {
 		cSave = C.CString(savePath)
 		defer C.free(unsafe.Pointer(cSave))
 	}
-	msg := C.storeosPrint(cHTML, cPrinter, cSave, C.double(page.W), C.double(page.H), C.double(loadWait.Seconds()))
+	msg := C.storeosPrint(cHTML, cPrinter, cSave, C.double(page.W), C.double(page.H), C.double(page.pad()), C.double(loadWait.Seconds()))
 	if msg == nil {
 		return nil
 	}

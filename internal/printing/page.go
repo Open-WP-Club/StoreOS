@@ -8,12 +8,24 @@ import (
 
 // Page is the paper size from the document's @page rule, in mm. H == 0 means "auto": a roll that
 // is as long as the content.
-type Page struct{ W, H float64 }
+type Page struct {
+	W, H  float64
+	Named bool // A4 and friends: a sheet of labels, not a roll
+}
+
+// pad is extra paper height for roll labels: a label box exactly as tall as the page spills a blank
+// page after it in WebKit. Sheets and receipts (auto height) get none.
+func (p Page) pad() float64 {
+	if p.H > 0 && !p.Named {
+		return 0.5
+	}
+	return 0
+}
 
 var (
 	pageRule  = regexp.MustCompile(`(?is)@page\s*\{[^}]*?\bsize\s*:\s*([^;}]+)`)
 	lengthRe  = regexp.MustCompile(`^(\d+(?:\.\d+)?)(mm|cm|in|pt|px)$`)
-	namedSize = map[string]Page{"a3": {297, 420}, "a4": {210, 297}, "a5": {148, 210}, "letter": {215.9, 279.4}}
+	namedSize = map[string]Page{"a3": {297, 420, true}, "a4": {210, 297, true}, "a5": {148, 210, true}, "letter": {215.9, 279.4, true}}
 	unitMM    = map[string]float64{"mm": 1, "cm": 10, "in": 25.4, "pt": 25.4 / 72, "px": 25.4 / 96}
 	// defaultPage is the 80 mm receipt roll.
 	defaultPage = Page{W: 80}
@@ -50,9 +62,9 @@ func ParsePage(html string) Page {
 			p.W, p.H = p.H, p.W
 		}
 	case named == nil && len(lens) == 1:
-		p = Page{lens[0], lens[0]}
+		p = Page{W: lens[0], H: lens[0]}
 	case named == nil && len(lens) == 2:
-		p = Page{lens[0], lens[1]}
+		p = Page{W: lens[0], H: lens[1]}
 	default:
 		return defaultPage
 	}

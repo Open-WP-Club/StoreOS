@@ -56,8 +56,8 @@ body{width:72mm;margin:0 auto;padding:4mm 0;font:12px monospace;background:#f00}
 	if m := regexp.MustCompile(`Page size:\s+(\d+\.?\d*) x (\d+\.?\d*)`).FindStringSubmatch(info); m == nil ||
 		!strings.HasPrefix(m[1], "226.7") { // 80 mm = 226.77 pt
 		t.Errorf("width not 80mm: %s", info)
-	} else if h, _ := strconv.ParseFloat(m[2], 64); h > 150 { // a 3-line receipt is far shorter than 53 mm
-		t.Errorf("roll not cut to the content: %s", info)
+	} else if h, _ := strconv.ParseFloat(m[2], 64); h < 226.77 || h > 240 { // portrait, a little over 80 mm
+		t.Errorf("short receipt not a portrait roll: %s", info)
 	}
 	if !strings.Contains(text, "Касова бележка 42") || strings.Contains(text, "SCRIPT-RAN") {
 		t.Errorf("text: %q", text)
@@ -78,5 +78,23 @@ func TestRenderLabelsToPDF(t *testing.T) {
 func TestUnknownPrinterNeverPrints(t *testing.T) {
 	if err := renderDarwin("<p>x</p>", "No Such Printer 123", "", defaultPage); err == nil || err.Error() != "unknown printer" {
 		t.Errorf("err %v", err)
+	}
+}
+
+func TestShortReceiptStaysPortrait(t *testing.T) {
+	html := `<!doctype html><meta charset="utf-8"><style>@page{size:80mm auto;margin:0}body{margin:0}</style><body>Hi`
+	info, _ := pdf(t, html)
+	if m := regexp.MustCompile(`Page size:\s+226\.772 x (\d+\.?\d*)`).FindStringSubmatch(info); m == nil {
+		t.Errorf("not 80 mm wide portrait: %s", info)
+	} else if h, _ := strconv.ParseFloat(m[1], 64); h < 226.77 {
+		t.Errorf("landscape: %s", info)
+	}
+}
+
+func TestA4SheetHasNoPad(t *testing.T) {
+	html := `<!doctype html><meta charset="utf-8"><style>@page{size:A4;margin:0}body{margin:0}</style><body>Hi`
+	info, _ := pdf(t, html)
+	if !strings.Contains(info, "595 x 842 pts (A4)") {
+		t.Errorf("A4 padded or rotated: %s", info)
 	}
 }

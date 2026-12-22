@@ -8,6 +8,7 @@
 @property(copy) void (^done)(NSString *err);
 @property(copy) void (^loaded)(void);
 @property BOOL navigated, finished;
+@property(weak) NSWindow *host;  // the visible window a print dialog is attached to
 @end
 
 @implementation StoreosJob
@@ -18,8 +19,6 @@
   if (!self.navigated && a.targetFrame.mainFrame) {
     self.navigated = YES;
     handler(WKNavigationActionPolicyAllow);
-  } else if (a.targetFrame != nil && !a.targetFrame.mainFrame) {
-    handler(WKNavigationActionPolicyAllow);  // subresource frames: none possible, CSP anyway
   } else {
     handler(WKNavigationActionPolicyCancel);
   }
@@ -42,6 +41,8 @@
   self.web.navigationDelegate = nil;
   self.web.UIDelegate = nil;
   [self.web stopLoading];
+  NSWindow *host = self.host;
+  if (host.attachedSheet) [host endSheet:host.attachedSheet];  // a dialog that is still open
   [self.web removeFromSuperview];
   [self.window orderOut:nil];
   [self.window close];
@@ -51,16 +52,24 @@
 }
 // AppKit calls this on the thread it printed on; UI teardown belongs on the main one.
 - (void)printOperationDidRun:(NSPrintOperation *)op success:(BOOL)ok contextInfo:(void *)ctx {
-  dispatch_async(dispatch_get_main_queue(), ^{ [self finish:ok ? nil : @"print failed"]; });
+  // Not successful with the dialog shown: the user pressed Cancel.
+  BOOL dialog = op.showsPrintPanel;
+  dispatch_async(dispatch_get_main_queue(), ^{
+    [self finish:ok ? nil : (dialog ? @"cancelled" : @"print failed")];
+  });
 }
 @end
 
 static const double kPxPerMM = 96.0 / 25.4, kPtPerMM = 72.0 / 25.4;
 
 static void runJob(NSString *html, NSString *printer, NSString *savePath, double wMM, double hMM,
-                   double loadSeconds, void (^done)(NSString *)) {
+                   double padMM, double loadSeconds, double limitSeconds, void (^done)(NSString *)) {
   StoreosJob *job = [StoreosJob new];
   job.done = done;
+  // One watchdog on the main thread ends the job, tears it down and tells the caller, so the
+  // caller and the cleanup agree. After finish nothing can report success any more.
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(limitSeconds * NSEC_PER_SEC)),
+                 dispatch_get_main_queue(), ^{ [job finish:@"print timed out"]; });
   @try {
     NSPrintInfo *info = [[NSPrintInfo sharedPrintInfo] copy];
     if (printer) {
@@ -91,11 +100,14 @@ static void runJob(NSString *html, NSString *printer, NSString *savePath, double
       started = YES;
       void (^go)(double) = ^(double heightPx) {
         @try {
-          double h = hMM > 0 ? hMM : MAX(20.0, ceil(heightPx / kPxPerMM) + 2.0);  // roll: as long as the content
+          // Auto height: a portrait roll, as long as the content, however short. Only an explicit
+          // page wider than tall is landscape. padMM: see ParsePage's caller (roll labels only).
+          // NSPrintInfo swaps a paper that is wider than tall (the PDF came out rotated), so an
+          // auto roll is never shorter than it is wide: a short receipt gets a little blank paper.
+          double h = hMM > 0 ? hMM + padMM : MAX(wMM + 1.0, ceil(heightPx / kPxPerMM) + 2.0);
+          BOOL wide = hMM > 0 && wMM > h;
           // NSPrintInfo wants the paper upright and the orientation separate.
-          if (hMM > 0) h += 0.5;  // fixed pages: a content-height box that is exactly a page spills a blank one
-          BOOL wide = wMM > h;
-          info.paperSize = NSMakeSize(MIN(wMM, h) * kPtPerMM, MAX(wMM, h) * kPtPerMM);
+          info.paperSize = wide ? NSMakeSize(h * kPtPerMM, wMM * kPtPerMM) : NSMakeSize(wMM * kPtPerMM, h * kPtPerMM);
           info.orientation = wide ? NSPaperOrientationLandscape : NSPaperOrientationPortrait;
           info.topMargin = info.bottomMargin = info.leftMargin = info.rightMargin = 0;
           info.horizontalPagination = NSPrintingPaginationModeFit;
@@ -112,8 +124,25 @@ static void runJob(NSString *html, NSString *printer, NSString *savePath, double
           op.showsPrintPanel = printer == nil && savePath == nil;
           op.showsProgressPanel = NO;
           op.view.frame = job.web.bounds;
-          // runOperation does not work with WKWebView; a sheet on the key window shows the dialog.
-          NSWindow *host = (op.showsPrintPanel ? (NSApp.keyWindow ?: NSApp.mainWindow) : nil) ?: job.window;
+          // runOperation does not work with WKWebView. The dialog is a sheet on a visible window
+          // of the app (never the off-screen job window); silent prints use the job window.
+          NSWindow *host = job.window;
+          if (op.showsPrintPanel) {
+            host = nil;
+            NSMutableArray<NSWindow *> *candidates = [NSMutableArray array];
+            if (NSApp.keyWindow) [candidates addObject:NSApp.keyWindow];
+            if (NSApp.mainWindow) [candidates addObject:NSApp.mainWindow];
+            [candidates addObjectsFromArray:NSApp.windows];
+            for (NSWindow *w in candidates) {
+              if (w != job.window && w.isVisible && !w.isMiniaturized) { host = w; break; }
+            }
+            if (!host) {
+              [job finish:@"no window to show the print dialog on"];
+              return;
+            }
+            [NSApp activateIgnoringOtherApps:YES];
+            job.host = host;
+          }
           [op runOperationModalForWindow:host delegate:job
                           didRunSelector:@selector(printOperationDidRun:success:contextInfo:)
                              contextInfo:NULL];
@@ -141,22 +170,23 @@ static void runJob(NSString *html, NSString *printer, NSString *savePath, double
 }
 
 char *storeosPrint(const char *html, const char *printer, const char *savePath, double wMM, double hMM,
-                   double loadSeconds) {
+                   double padMM, double loadSeconds) {
   NSString *h = [NSString stringWithUTF8String:html];
   NSString *p = printer ? [NSString stringWithUTF8String:printer] : nil;
   NSString *s = savePath ? [NSString stringWithUTF8String:savePath] : nil;
+  // A dialog may stay open a long while; a silent print should not take a minute.
+  double limit = (!printer && !savePath) ? 600 : 60;
   dispatch_semaphore_t sem = dispatch_semaphore_create(0);
   __block NSString *result = nil;
   dispatch_async(dispatch_get_main_queue(), ^{
-    runJob(h, p, s, wMM, hMM, loadSeconds, ^(NSString *err) {
+    runJob(h, p, s, wMM, hMM, padMM, loadSeconds, limit, ^(NSString *err) {
       result = err;
       dispatch_semaphore_signal(sem);
     });
   });
-  // The dialog may stay open as long as the user likes; a silent print should not take a minute.
-  dispatch_time_t limit = (!printer && !savePath) ? DISPATCH_TIME_FOREVER
-                                                   : dispatch_time(DISPATCH_TIME_NOW, 60 * NSEC_PER_SEC);
-  if (dispatch_semaphore_wait(sem, limit) != 0) return strdup("print timed out");
+  // The main-thread watchdog answers first; this only covers a main thread that never ran.
+  if (dispatch_semaphore_wait(sem, dispatch_time(DISPATCH_TIME_NOW, (int64_t)((limit + 15) * NSEC_PER_SEC))) != 0)
+    return strdup("print timed out");
   return result ? strdup(result.UTF8String) : NULL;
 }
 
