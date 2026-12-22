@@ -14,6 +14,10 @@ export interface UpdateState {
   error?: string;
 }
 
+/**
+ * The bridge between the app and the desktop shell (Wails, see src/platform/wails.ts). It keeps the name
+ * `window.electronAPI` from the Electron app; renaming it is a separate, mechanical change.
+ */
 declare global {
   interface Window {
     electronAPI?: {
@@ -79,7 +83,7 @@ declare global {
         /** Returns an unsubscribe function. */
         onStatus: (callback: (state: UpdateState) => void) => () => void;
       };
-      /** OS-keychain encryption via Electron safeStorage; both return null when unavailable. */
+      /** Synchronous bridge variant (the Electron app's; no current shell provides it); both return null when unavailable. */
       secureStorage: {
         encrypt: (text: string) => string | null;
         decrypt: (b64: string) => string | null;

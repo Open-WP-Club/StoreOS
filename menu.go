@@ -6,7 +6,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
-// buildMenu mirrors createMenu() in electron/main.js.
+// buildMenu is the app menu (the Electron app's createMenu(), ported).
 func buildMenu(app *application.App) *application.Menu {
 	menu := app.Menu.New()
 	clearCache := func(*application.Context) { app.Event.Emit("clear-cache") }

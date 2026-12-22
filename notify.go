@@ -22,7 +22,7 @@ var routePattern = regexp.MustCompile(`^/[\w\-./?=&%#]*$`)
 
 type notice struct{ title, body, route string }
 
-// sanitizeNotification mirrors electron/ipcValidation.js.
+// sanitizeNotification validates the notification payload from the page.
 func sanitizeNotification(payload any) (notice, bool) {
 	p, _ := payload.(map[string]any)
 	title, titleOK := p["title"].(string)
@@ -43,7 +43,7 @@ func sanitizeNotification(payload any) (notice, bool) {
 	return n, true
 }
 
-// wpAdminURL accepts what Electron's open-wp-admin does: https, or http on localhost.
+// wpAdminURL accepts the rule of the old Electron open-wp-admin handler: https, or http on localhost.
 func wpAdminURL(raw string) (string, bool) {
 	u, err := url.Parse(raw)
 	if err != nil {
@@ -59,7 +59,7 @@ func (a *App) OpenWpAdmin(raw string) bool {
 	return ok && application.Get().Browser.OpenURL(link) == nil
 }
 
-// ShowNotification silently drops bad payloads, like the Electron handler.
+// ShowNotification silently drops bad payloads.
 func (a *App) ShowNotification(payload any) {
 	n, ok := sanitizeNotification(payload)
 	service := a.notifier.Load()

@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-StoreOS - Built for WooCommerce is an Electron-based desktop application for managing multiple WooCommerce stores. Built with React + TypeScript, it provides a streamlined interface for managing orders, products, inventory, coupons, taxes, customers, and an in-house POS across multiple WooCommerce installations.
+StoreOS - Built for WooCommerce is a Wails v3 (Go) desktop application for managing multiple WooCommerce stores. The UI is React + TypeScript running in the system web view (WKWebView, WebView2, WebKitGTK); Go provides the native side. It provides a streamlined interface for managing orders, products, inventory, coupons, taxes, customers, and an in-house POS across multiple WooCommerce installations.
 
 **Key Features:**
 
@@ -22,10 +22,10 @@ StoreOS - Built for WooCommerce is an Electron-based desktop application for man
 
 ### Core Technologies
 
-- **Electron 45.x** - Desktop application framework
+- **Wails v3 (Go)** - Desktop shell: window, menu, keychain, files, printing, fiscal device, updater, store proxy (`*.go`, `internal/`)
 - **React 19.x** - UI library with hooks (React Compiler enabled via `babel-plugin-react-compiler`)
 - **TypeScript 7.x** (`tsc`; TS 6 API kept for tooling) - Strict mode (see `tsconfig.json` gotchas below)
-- **electron-vite 6.x** (Vite 8) - Build tool/dev server for main, preload, and renderer processes
+- **Vite 8** - Build tool/dev server (`vite.config.ts`); `vite build` writes `dist/`, which `main.go` embeds
 - **Zustand 5.x** - Lightweight state management with persistence, split into domain stores
 - **Tailwind CSS 4.x** - Utility-first styling framework
 - **React Router 7.x** - Client-side routing
@@ -43,7 +43,7 @@ StoreOS - Built for WooCommerce is an Electron-based desktop application for man
 
 ### Development & Testing Tools
 
-- **Vitest 5.x** - Test runner (`jsdom` environment), **not Jest** — 208 test files, ~2,455 tests
+- **Vitest 5.x** - Test runner (`jsdom` environment), **not Jest** — 210 test files, ~2,460 tests
 - **@testing-library/react** + **jest-dom** matchers + **user-event**
 - **ESLint 10.x** - Flat config (`eslint.config.js`, not `.eslintrc.json`), includes `eslint-plugin-react-compiler`
 - **Prettier** - Code formatting
@@ -53,9 +53,12 @@ StoreOS - Built for WooCommerce is an Electron-based desktop application for man
 
 ```
 StoreOS/
-├── electron/
-│   ├── main.js               # Electron main process entry point
-│   └── preload.js            # Preload script (contextBridge API)
+├── main.go, menu.go, notify.go, secure.go, files.go, printing.go, fiscal.go, updater*.go
+│                             # Go app: the bound `App` service (every exported method is callable from the page)
+├── proxy.go, guard.go, links.go, nav*.go, navguard*.go, navpolicy.go
+│                             # store proxy (/__store), runtime-call guard, navigation guard (+ *_test.go)
+├── internal/                 # secure (OS keychain key), files (reports/backups), printing (receipts, labels),
+│                             # fiscal (Datecs FP), winwv2 (WebView2 glue)
 ├── src/
 │   ├── components/           # ~50 reusable React components (.tsx), incl. subfolders:
 │   │   ├── analytics/        # AnalyticsRevenueCards, AnalyticsTopProducts
@@ -91,17 +94,16 @@ StoreOS/
 │   │   ├── secureStorage.ts, pinHash.ts   # see Security Considerations
 │   │   ├── kpiCalculator.ts, memoryMonitor.ts, backup.ts, startupMetrics.ts
 │   │   └── search/            # searchService.ts re-exports from here: fuzzy, orders, products, customers, utils
-│   ├── types/                  # Domain-split TS types: orders, products, customers, coupons, tax, reviews, electron.d.ts,
+│   ├── types/                  # Domain-split TS types: orders, products, customers, coupons, tax, reviews, electron.d.ts (the `window.electronAPI` bridge types),
 │   │   │                        cache, activity, analytics, offline, store, ui, common, api, global.d.ts
 │   │   └── index.ts            # Barrel re-export
 │   ├── constants/config.js    # TIME, CACHE_EXPIRY, INVENTORY, PAGINATION, SEARCH, API, UI thresholds
 │   ├── App.tsx, main.tsx, index.css
 │   └── __test_utils__/        # Shared test fixtures/mock factories
-├── e2e/                       # Playwright e2e (packaged Electron app) + mock Woo server
+├── e2e/                       # Playwright e2e: web build in Chromium + fakeBridge.ts + mockWoo.ts
+├── build/ + scripts/          # per-OS packaging inputs; scripts/wails.sh (dev/build, macOS), scripts/package.sh (release)
 ├── docs/                      # TESTING.md, MANUAL_TEST.md (manual checklist), SECURITY_RELEASE.md
-├── scripts/adhocSign.cjs      # electron-builder afterSign hook
-├── vite.config.ts             # React app build: CSP, path aliases, manualChunks (`vite build` → dist/)
-├── electron.vite.config.ts    # Electron main/preload build; renderer imported from vite.config.ts
+├── vite.config.ts             # the only Vite config: CSP meta, path aliases, manualChunks (`vite build` → dist/)
 ├── vitest.config.ts / vitest.setup.ts
 ├── eslint.config.js           # Flat config
 ├── tsconfig.json              # Strict TS incl. noUncheckedIndexedAccess (see gotcha below)
@@ -267,24 +269,26 @@ if (lastSync) {
 ### Development Mode
 
 ```bash
-pnpm run dev   # electron-vite dev — starts Vite + Electron with hot-reload, opens DevTools
+pnpm run dev   # scripts/wails.sh dev — Vite on :5173 + the Go app loading it (Go changes need a restart; needs dist/ once)
 ```
 
 ### Building
 
 ```bash
-pnpm run build            # electron-vite build (renderer + main + preload only)
-pnpm run build:electron   # build + electron-builder → distributable in dist-electron/ + release/
+pnpm run build            # vite build → dist/ (embedded by Go; any `go` command needs dist/ to exist)
+pnpm run wails:build      # macOS .app in bin/ (scripts/wails.sh)
+pnpm run wails:package    # per-OS release packaging into release-wails/ (docs/WAILS_RELEASE.md)
 ```
 
 ### Testing
 
 ```bash
-pnpm run test             # vitest run — full suite (208 files, ~2,455 tests)
+pnpm run test             # vitest run — full suite (210 files, ~2,460 tests)
 pnpm run test:watch       # vitest (watch mode)
 pnpm run test:coverage    # vitest run --coverage (v8 provider)
-pnpm run e2e:build        # one-off packaged build (electron-builder --dir --mac --arm64) for the e2e suite
-pnpm run test:e2e         # Playwright e2e against the packaged app (macOS arm64 only; not part of `test`)
+pnpm run test:e2e         # Playwright: `vite preview` of the web build in Chromium with e2e/fakeBridge.ts (not part of `test`;
+                          # first run: pnpm exec playwright install chromium)
+go vet ./... && go test -race ./...   # the Go side (needs dist/)
 ```
 
 Coverage thresholds (see `vitest.config.ts`): branches 25%, functions 30%, lines 35%, statements 35%.
@@ -292,7 +296,7 @@ Coverage thresholds (see `vitest.config.ts`): branches 25%, functions 30%, lines
 ### Code Quality
 
 ```bash
-pnpm run lint             # eslint src electron e2e
+pnpm run lint             # eslint src e2e integration
 pnpm run lint:fix
 pnpm run format           # prettier --write
 pnpm run format:check
@@ -436,7 +440,7 @@ Verify field names match the data shape (e.g. `billing.email`, not `email`) and 
 
 ## Testing Guidelines
 
-The project has a full **Vitest** suite (208 files, ~2,455 tests) — this is not a "manual testing only" project. Key points:
+The project has a full **Vitest** suite (210 files, ~2,460 tests) — this is not a "manual testing only" project. Key points:
 
 - `clearMocks: true` in `vitest.config.ts` — mock implementations reset between tests automatically.
 - Set up mocks in `beforeEach()`, not inside `vi.mock()` factories.
@@ -453,7 +457,7 @@ The project has a full **Vitest** suite (208 files, ~2,455 tests) — this is no
 
 ## Security Considerations
 
-- Store credentials (WooCommerce consumer key/secret) are persisted via Zustand `persist` with `createSecureStorage()` (`src/utils/secureStorage.ts`: Electron `safeStorage`/OS keychain via preload, used by `storeConfigStore` and `appSettingsStore`). POS/security PINs are stored as salted PBKDF2-SHA256 (`src/utils/pinHash.ts`: `hashPin`, `verifyPinHash`, `isLegacyHash`). Release hardening checklist: `docs/SECURITY_RELEASE.md`. Never log credentials or commit real ones to fixtures/scratch files (a real key pair leaked into `temp.txt` git history once — always use fake `cs_test`/`ck_test`-style values in tests and scratch files).
+- Store credentials (WooCommerce consumer key/secret) are persisted via Zustand `persist` with `createSecureStorage()` (`src/utils/secureStorage.ts`: values are `enc:v1:`-prefixed, encrypted by Go (`internal/secure`, AES key in the OS keychain, read once per launch) through `window.electronAPI.secureStorageAsync`; `initSecureStorage()` decrypts into memory before `App` is imported; an undecryptable value stops the app on a locked screen and is never overwritten, no plaintext fallback, used by `storeConfigStore` and `appSettingsStore`). POS/security PINs are stored as salted PBKDF2-SHA256 (`src/utils/pinHash.ts`: `hashPin`, `verifyPinHash`, `isLegacyHash`). Release hardening checklist: `docs/SECURITY_RELEASE.md`. Never log credentials or commit real ones to fixtures/scratch files (a real key pair leaked into `temp.txt` git history once — always use fake `cs_test`/`ck_test`-style values in tests and scratch files).
 - All API communication uses HTTPS; the WooCommerce REST API (not admin passwords) is the auth mechanism.
 - Sanitize any HTML rendered from API/user data with DOMPurify (see `VisualEditor.tsx`) — React escapes text content by default but `dangerouslySetInnerHTML` needs it.
 
@@ -489,23 +493,26 @@ The project has a full **Vitest** suite (208 files, ~2,455 tests) — this is no
 - **Helpers**: `downloadBlob(content, mime, filename)` in `csvExport.ts` is the single download path; `storeCurrencySymbol(store)` in `currency.ts` resolves a store's symbol; `src/utils/lowStock.ts` (`isLowStock`, `detectLowStockCrossings`, `lowStockMessage`) drives low-stock notifications.
 - **Reorder report**: `src/utils/reorderReport.ts` builds the low-stock reorder list; `ReorderReportModal` (opened from `InventoryPage`) exports it.
 - **Offline POS sales**: `src/utils/posOfflineSale.ts` — when `createOrderIdempotent` fails offline the sale is queued via `useOffline` with a `_storeos_client_id` meta; `OfflineIndicator` replays it (`replayPosSale`, which de-duplicates by client id) and `resolvePendingSale` updates the recent-transactions list (`pos_recent_transactions`, `pos-transactions-changed` event); `decrementCachedStock` keeps cached stock consistent.
-- **Scheduled reports**: `useScheduledReports` store + `src/utils/reportSchedule.ts` (`lastSlot`, `nextRun`, `isDue`, `reportPeriod`); `ScheduledReportRunner` (mounted in `App.tsx` once stores exist) generates the file when due; settings UI in `settings/SettingsScheduledReports.tsx`. Files are written by the main process (`electron/reportFiles.js`) over IPC channels `reports:get-dir`, `reports:choose-dir` (native folder dialog, the only way the folder is set) and `reports:save`, exposed in `preload.js`.
+- **Scheduled reports**: `useScheduledReports` store + `src/utils/reportSchedule.ts` (`lastSlot`, `nextRun`, `isDue`, `reportPeriod`); `ScheduledReportRunner` (mounted in `App.tsx` once stores exist) generates the file when due; settings UI in `settings/SettingsScheduledReports.tsx`. Files are written by Go (`internal/files`, `files.go`); the folder is set only through the native dialog (`reports.chooseDir` on the bridge).
 - **CSV safety**: `csvExport.ts` neutralizes spreadsheet formula injection in text cells (numbers keep their sign).
 - **Offline queue coverage**: `src/utils/offlineReplay.ts` (`replayOperation`) replays queued ops (incl. `delete_product`, `batch_products`, `batch_orders`, `batch_coupons`); `OfflineIndicator` builds the service from `operation.storeId`. Refunds are intentionally never queued (double-refund risk).
 - **Order tools**: partial refunds (`utils/refunds.ts`, `RefundModal`), shipment tracking + note templates (`utils/tracking.ts`, `OrderTrackingSection`, `NoteTemplatesModal`, bulk "mark shipped"), CSV product import (`utils/csvImport.ts`, `ImportModal`), saved views (extended filter presets + `useApplySavedView`, palette entries).
 - **Multi-store**: copy products/coupons between stores (`utils/crossStoreCopy.ts`, `CopyToStoreModal`) and store comparison table (`utils/storeComparison.ts`) in `MultiStoreView`.
-- **POS receipts**: `utils/receipt.ts` (80mm HTML, escaped) + `utils/printReceipt.ts`; IPC `receipt:print` / `receipt:get-printers`; optional ESC/POS drawer kick (CUPS `lp`, untested on hardware).
-- **Integrations & backup**: webhooks/payment gateway management (`IntegrationsManager`, `utils/webhookValidation.ts`); scheduled encrypted backup (`utils/autoBackup.ts`, `ScheduledBackupRunner`, `backupScheduleStore`, IPC `backups:*` in `electron/backupFiles.js`). Passphrase is memory-only; without it credentials are omitted.
+- **POS receipts**: `utils/receipt.ts` (80mm HTML, escaped) + `utils/printReceipt.ts`; bridge `receipt.print` / `getPrinters` (Go: `internal/printing`); optional ESC/POS drawer kick (CUPS `lp`, untested on hardware).
+- **Integrations & backup**: webhooks/payment gateway management (`IntegrationsManager`, `utils/webhookValidation.ts`); scheduled encrypted backup (`utils/autoBackup.ts`, `ScheduledBackupRunner`, `backupScheduleStore`, bridge `backups.*` in `internal/files`). Passphrase is memory-only; without it credentials are omitted.
 - **Shared helpers**: `Modal` takes an optional `title`; `getAppLocale()` in `utils/dateTime.ts`; `utils/reportRows.ts` builds report rows for the scheduled runner and POS report.
 - **Offline queue (complete)**: categories, attributes/terms, tax rates/classes, reviews, variations and batch order delete also queue via `mutateApi` in `useOfflineMutation`. Creates carry a `_storeos_client_id` (`utils/offlineCreates.ts`) and replay looks for an existing item first (SKU, coupon code, slug/name, or client id) so retries never duplicate.
 - **Shared inputs/rules**: `NumberInput` (allows empty while typing, clamps on blur); `isStockAtOrBelow` in `utils/stock.ts` is the single low-stock rule (`<=` threshold); `receiptVatRate` setting; store comparison totals are per currency; copy-to-store recreates category trees (`planCategories`/`applyCategoryPlan`).
-- **Packaging**: `scripts/adhocSign.cjs` (`build.afterSign`) re-signs ad-hoc only when `codesign --verify` fails after the Electron fuse flip (otherwise arm64 builds are SIGKILLed on launch). e2e launches use `--use-mock-keychain` to avoid Keychain prompts.
+- **Bridge**: the page talks to Go through `window.electronAPI` (types in `src/types/electron.d.ts`). The name is left over from the Electron app and kept on purpose for now. `src/platform/wails.ts` builds it over `Call.ByName('main.App.<Method>')` when the Wails message handler exists; `e2e/fakeBridge.ts` fakes it; unit tests assign their own.
+- **Store proxy**: under Wails, WooCommerce requests go to the same-origin `/__store` path (`src/platform/storeProxy.ts` ↔ `proxy.go`), because WordPress rejects the `wails://localhost` origin. The store URL travels in the `X-Store-Target` header; nothing is logged. In a browser (dev, e2e) the app calls the store directly.
+- **Security (Go)**: navigation guard (`nav*.go`, `navguard*.go`, `navpolicy.go`: only https links leave, in the system browser), `guard.go` (blocks the runtime's `Browser.OpenURL` call, which would open http:/mailto:), WP Admin in an isolated window, bound methods validate their arguments. Windows/Linux parts are unverified on hardware (docs/MANUAL_TEST.md).
+- **Upgrade from the Electron app**: old values cannot be read (different storage, different key). First-run Setup shows a restore-from-backup block (`SettingsBackup restoreOnly`); export warns about unsynced operations (`unsyncedWork()` in `backup.ts`). See `docs/UPGRADE_FROM_ELECTRON.md`.
+- **Packaging**: `scripts/package.sh` + `build/<os>/` (dmg, NSIS, nfpm deb, AppImage), `.github/workflows/wails-build.yml`; signing/notarization not configured (`docs/WAILS_RELEASE.md`).
 
 ## Resources & Documentation
 
 - [WooCommerce REST API Docs](https://woocommerce.github.io/woocommerce-rest-api-docs/)
-- [Electron Documentation](https://www.electronjs.org/docs/latest)
-- [electron-vite Documentation](https://electron-vite.org/)
+- [Wails v3 Documentation](https://v3.wails.io/)
 - [React Documentation](https://react.dev/)
 - [Zustand Documentation](https://docs.pmnd.rs/zustand/getting-started/introduction)
 - [Vitest Documentation](https://vitest.dev/)
@@ -514,15 +521,16 @@ The project has a full **Vitest** suite (208 files, ~2,455 tests) — this is no
 ## Quick Reference Commands
 
 ```bash
-pnpm run dev              # Dev server + Electron (hot-reload, DevTools)
-pnpm run build             # Build renderer + main + preload
-pnpm run build:electron    # Build + package with electron-builder
+pnpm run dev              # Vite + the Go app (hot-reload of the page)
+pnpm run build             # vite build → dist/
+pnpm run wails:build       # macOS .app
+pnpm run test:e2e          # Chromium e2e with the fake bridge
+go vet ./... && go test -race ./...
 pnpm run test               # Run full Vitest suite
 pnpm run test:coverage      # Run with coverage report
 pnpm run lint / lint:fix
 pnpm run format / format:check
 pnpm run typecheck / typecheck:watch
-pnpm run restart            # Custom restart script (restart-app.js)
 ```
 
 ## Key Files to Know
@@ -533,8 +541,8 @@ pnpm run restart            # Custom restart script (restart-app.js)
 - **`src/components/DataManager.tsx`** — global headless data-fetch manager (mounted once in `App.tsx`)
 - **`src/components/Layout.tsx`** — main layout, navigation, per-route ErrorBoundary
 - **`src/constants/config.js`** — all magic numbers (cache TTLs, thresholds, delays)
-- **`electron/main.js`** / **`electron/preload.js`** — Electron process code
-- **`vite.config.ts`** — React app build config, path aliases, chunk splitting (imported by `electron.vite.config.ts`)
+- **`main.go`** / **`src/platform/wails.ts`** — Go app entry (bound `App` service) / the bridge the page sees
+- **`vite.config.ts`** — the Vite config: path aliases, CSP, chunk splitting
 
 ## AI Assistant Guidelines
 

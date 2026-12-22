@@ -4,17 +4,11 @@
   "type": "module",
   "packageManager": "pnpm@12.26.0",
   "description": "StoreOS - Built for WooCommerce",
-  "main": "dist-electron/main/index.js",
   "scripts": {
-    "dev": "electron-vite dev",
-    "build": "electron-vite build",
-    "build:electron": "electron-vite build && electron-builder",
-    "build:win": "electron-vite build && electron-builder --win nsis --x64 --publish never",
-    "preview": "electron-vite preview",
-    "wails:dev": "sh scripts/wails.sh dev",
+    "dev": "sh scripts/wails.sh dev",
+    "build": "vite build",
     "wails:build": "sh scripts/wails.sh build",
     "wails:package": "sh scripts/package.sh",
-    "restart": "node restart-app.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
@@ -22,16 +16,17 @@
     "woo:up": "docker compose -f docker/woocommerce/compose.yml up -d --wait wordpress && docker compose -f docker/woocommerce/compose.yml run --rm setup",
     "woo:down": "docker compose -f docker/woocommerce/compose.yml --profile setup down -v",
     "test:woo": "vitest run -c vitest.woo.config.ts",
-    "lint": "eslint src electron e2e integration --ext .js,.jsx,.ts,.tsx",
-    "lint:fix": "eslint src electron e2e integration --ext .js,.jsx,.ts,.tsx --fix",
-    "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx}\" \"electron/**/*.js\" \"e2e/**/*.ts\" \"integration/**/*.ts\"",
-    "format:check": "prettier --check \"src/**/*.{js,jsx,ts,tsx}\" \"electron/**/*.js\" \"e2e/**/*.ts\" \"integration/**/*.ts\"",
+    "lint": "eslint src e2e integration --ext .js,.jsx,.ts,.tsx",
+    "lint:fix": "eslint src e2e integration --ext .js,.jsx,.ts,.tsx --fix",
+    "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx}\" \"e2e/**/*.ts\" \"integration/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.{js,jsx,ts,tsx}\" \"e2e/**/*.ts\" \"integration/**/*.ts\"",
     "typecheck": "tsc --noEmit",
-    "typecheck:watch": "tsc --noEmit --watch"
+    "typecheck:watch": "tsc --noEmit --watch",
+    "preview": "vite preview"
   },
   "keywords": [
     "woocommerce",
-    "electron",
+    "wails",
     "react",
     "desktop"
   ],
@@ -48,7 +43,6 @@
     "chart.js": "^4.6.3",
     "cobe": "^2.1.0",
     "dompurify": "^3.5.1",
-    "electron-updater": "^6.8.11",
     "immer": "^11.2.14",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
@@ -78,9 +72,6 @@
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
     "babel-plugin-react-compiler": "^1.0.0",
-    "electron": "^45.6.1",
-    "electron-builder": "^26.18.0",
-    "electron-vite": "6.0.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
@@ -98,98 +89,5 @@
     "vite": "^8.4.1",
     "vite-plugin-node-polyfills": "^0.28.0",
     "vitest": "^5.1.2"
-  },
-  "build": {
-    "appId": "com.storeos.desktop",
-    "productName": "StoreOS - Built for WooCommerce",
-    "files": [
-      "dist/**/*",
-      "dist-electron/**/*"
-    ],
-    "asar": true,
-    "afterSign": "scripts/adhocSign.cjs",
-    "electronFuses": {
-      "runAsNode": false,
-      "enableNodeOptionsEnvironmentVariable": false,
-      "enableNodeCliInspectArguments": false,
-      "onlyLoadAppFromAsar": true
-    },
-    "directories": {
-      "buildResources": "assets",
-      "output": "release"
-    },
-    "publish": {
-      "provider": "github",
-      "owner": "Open-WP-Club",
-      "repo": "StoreOS"
-    },
-    "mac": {
-      "category": "public.app-category.business",
-      "target": [
-        {
-          "target": "dmg",
-          "arch": [
-            "x64",
-            "arm64"
-          ]
-        },
-        {
-          "target": "zip",
-          "arch": [
-            "x64",
-            "arm64"
-          ]
-        }
-      ],
-      "icon": "assets/icon.icns"
-    },
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64",
-            "ia32"
-          ]
-        },
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "icon": "assets/icon.ico"
-    },
-    "linux": {
-      "category": "Office",
-      "target": [
-        {
-          "target": "AppImage",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "deb",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "rpm",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "icon": "assets/icon.png"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
-    }
   }
 }

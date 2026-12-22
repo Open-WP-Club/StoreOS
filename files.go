@@ -8,7 +8,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
-// FileResult is the shape the Electron IPC handlers answer with.
+// FileResult is the shape the page expects from the file calls (see src/types/electron.d.ts).
 type FileResult struct {
 	Success bool   `json:"success"`
 	Path    string `json:"path,omitempty"`
@@ -24,7 +24,7 @@ func result(path string, err error) FileResult {
 	return FileResult{Success: true, Path: path}
 }
 
-// folder is our own settings file, not Electron's: the user picks the folders again under Wails.
+// folder is our own settings file: the user picks the folders again under Wails.
 func folder(file string) files.Folder {
 	base, err := os.UserConfigDir()
 	if err != nil {

@@ -19,14 +19,14 @@ describe('createSecureStorage', () => {
     window.electronAPI = undefined;
   });
 
-  it('falls back to plaintext without Electron', () => {
+  it('falls back to plaintext without a bridge', () => {
     const s = createSecureStorage();
     s.setItem('k', '{"a":1}');
     expect(localStorage.getItem('k')).toBe('{"a":1}');
     expect(s.getItem('k')).toBe('{"a":1}');
   });
 
-  it('encrypts at rest and round-trips in Electron', () => {
+  it('encrypts at rest and round-trips with the sync bridge', () => {
     setApi(fakeApi);
     const s = createSecureStorage();
     s.setItem('k', '{"consumerSecret":"cs_test"}');

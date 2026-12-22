@@ -280,7 +280,7 @@ const useAppSettings = create<AppSettingsStore>()(
     }),
     {
       name: 'woocommerce-app-settings',
-      // Encrypted via OS keychain (fiscal password, PIN hash); plaintext fallback without Electron.
+      // Encrypted via OS keychain (fiscal password, PIN hash); plaintext fallback without the desktop bridge.
       storage: createJSONStorage(() => createSecureStorage()),
       // Hydration happens before the language subscriber below exists, so push the saved language
       // to tx() here; otherwise a saved English UI starts in Bulgarian.

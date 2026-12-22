@@ -9,7 +9,7 @@ interface ScheduledReportsState {
   weekday: number; // 0 = Sunday
   format: 'csv' | 'pdf';
   notify: boolean;
-  /** Display copy only; the authoritative folder lives in the Electron main process. */
+  /** Display copy only; the authoritative folder lives in the Go side (set by the native dialog). */
   outputDir: string | null;
   lastRun: number | null; // epoch ms of the last completed run
 }

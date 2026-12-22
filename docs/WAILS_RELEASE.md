@@ -17,7 +17,7 @@ the arch (`arm64`/`amd64`), skipping names containing `-installer.`, `.sig`, `.a
 
 The updater swaps the running executable, so it only works where that is writable: macOS (.app), Windows installed per user
 (the NSIS installer is per-user, `%LOCALAPPDATA%\Programs`, no UAC) or the zip. An AppImage or a `.deb` install cannot update itself in place: reinstall.
-Windows is amd64 only (the Electron builds also had ia32 and a portable exe); Linux is amd64 only; no `.rpm`.
+Windows is amd64 only (the Electron 1.x builds also had ia32 and a portable exe); Linux is amd64 only; no `.rpm`.
 
 ## Not done (needs credentials / a decision)
 - **macOS**: ad-hoc signed only. Developer ID signing and notarization need `CSC`-style secrets (an Apple Developer ID certificate,

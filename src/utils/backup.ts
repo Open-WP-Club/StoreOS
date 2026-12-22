@@ -367,7 +367,7 @@ export async function verifyBackupText(
   return { createdAt: backup.createdAt, storesCount: backup.storesCount, encrypted };
 }
 
-/** `storeos-backup-YYYYMMDD-HHMM.json` in local time; must match electron/backupFiles.js. */
+/** `storeos-backup-YYYYMMDD-HHMM.json` in local time; must match internal/files (backup names are validated there). */
 export function backupFilename(d: Date): string {
   const p = (n: number): string => String(n).padStart(2, '0');
   return `storeos-backup-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;

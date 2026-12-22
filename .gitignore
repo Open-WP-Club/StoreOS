@@ -13,11 +13,9 @@ yarn-debug.log*
 yarn-error.log*
 lerna-debug.log*
 
-# Application builds and Electron packages
+# Application builds and packages
 dist/
 dist-e2e/
-dist-electron/
-dist_electron/
 build/*
 !build/darwin/
 bin/

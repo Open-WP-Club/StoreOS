@@ -1,6 +1,6 @@
 # StoreOS - Built for WooCommerce
 
-A modern desktop application for managing multiple WooCommerce stores. Built with Electron and React, this app provides a streamlined interface for managing orders, products, and inventory across multiple WooCommerce stores.
+A modern desktop application for managing multiple WooCommerce stores. Built with [Wails v3](https://v3.wails.io/) (a Go shell around the system web view) and React, this app provides a streamlined interface for managing orders, products, and inventory across multiple WooCommerce stores.
 
 ## Features
 
@@ -65,6 +65,7 @@ The application includes:
 Before you begin, ensure you have the following installed:
 - [Node.js](https://nodejs.org/) (version 24 recommended; matches CI)
 - [pnpm](https://pnpm.io/) (see `packageManager` in package.json)
+- [Go](https://go.dev/) (version in `go.mod`) and a C toolchain: Xcode command line tools on macOS, WebView2 on Windows, GTK 4 + WebKitGTK 6 (or GTK 3 with `-tags gtk3`) on Linux
 
 ## Installation
 
@@ -81,28 +82,17 @@ pnpm install
 
 ## Development
 
-To run the application in development mode:
-
 ```bash
-pnpm run dev
+pnpm run dev            # Vite dev server on :5173 + the Go app loading it (macOS: scripts/wails.sh)
+pnpm run build          # vite build -> dist/ (what Go embeds)
+pnpm run wails:build    # macOS .app in bin/
+pnpm run wails:package  # release packaging per OS, see docs/WAILS_RELEASE.md
 ```
 
-This will:
-1. Start the Vite development server (port 5173)
-2. Launch the Electron application
-3. Open developer tools automatically
+The page hot-reloads in `pnpm run dev`; Go changes need a restart. `go` commands need `dist/` to exist (`pnpm run build` once).
+Without Go, `pnpm exec vite` serves the web app in a browser (no native features: files, printing, keychain are missing).
 
-The app will hot-reload as you make changes to the code.
-
-## Building
-
-To build the application for production:
-
-```bash
-pnpm run build:electron
-```
-
-This will create distributable packages in the `release` folder.
+Upgrading from the Electron version (1.x)? Its data cannot be read by this app: see [docs/UPGRADE_FROM_ELECTRON.md](docs/UPGRADE_FROM_ELECTRON.md).
 
 ## Setting Up WooCommerce API Access
 
@@ -163,38 +153,45 @@ Before you can connect your WooCommerce store, you need to generate API credenti
 
 ## Technology Stack
 
-- **Electron** - Desktop application framework
-- **React** (with React Compiler) + **TypeScript** - UI framework
-- **electron-vite** - Build tool and development server
-- **Vitest** / **Playwright** - Unit and e2e tests
-- **Tailwind CSS** - Styling
-- **Zustand** - State management
-- **WooCommerce REST API** - Backend integration
-- **React Router** - Navigation
+- **Wails v3** (Go) - desktop shell: window, menu, native dialogs, keychain, printing, updater, store proxy
+- **React** (with React Compiler) + **TypeScript** - UI
+- **Vite** - build tool and dev server (`vite.config.ts`; the build in `dist/` is embedded in the Go binary)
+- **Vitest** / **Playwright** (Chromium, fake bridge) / **go test** - unit, e2e and Go tests
+- **Tailwind CSS**, **Zustand**, **React Router** (HashRouter), **WooCommerce REST API**
 
 ## Project Structure
 
 ```
 StoreOS/
-├── electron/           # Electron main process + preload (main.js, preload.js)
+├── main.go, menu.go, notify.go, secure.go, files.go, printing.go, fiscal.go, updater*.go
+│                       # Go app: bound `App` service (the page calls it), window, menu
+├── proxy.go, guard.go, links.go, nav*.go, navguard*.go, navpolicy.go
+│                       # store proxy (/__store), runtime-call guard, navigation guard (only https links leave the app)
+├── internal/           # secure (OS keychain), files (reports/backups), printing (80 mm receipts, labels),
+│                       # fiscal (Datecs FP over serial), winwv2 (WebView2 glue)
 ├── src/
-│   ├── components/    # Reusable components (.tsx)
-│   ├── pages/         # Route-level pages (.tsx)
-│   ├── services/woocommerce/  # WooCommerce REST service, split by resource
-│   ├── stores/        # Zustand domain stores
-│   ├── hooks/ utils/ types/ constants/ contexts/
+│   ├── platform/      # wails.ts: installs window.electronAPI over Go calls; storeProxy.ts
+│   ├── components/ pages/ services/woocommerce/ stores/ hooks/ utils/ types/ constants/ contexts/
 │   ├── App.tsx, main.tsx, index.css
-├── e2e/               # Playwright tests against the packaged Electron app
-├── docs/              # TESTING.md, MANUAL_TEST.md (manual checklist), SECURITY_RELEASE.md
-├── scripts/           # Packaging helpers (adhocSign.cjs)
-├── electron.vite.config.ts, vitest.config.ts, eslint.config.js, tsconfig.json
-└── package.json
+├── e2e/               # Playwright: web build in Chromium + fakeBridge.ts + mockWoo.ts
+├── integration/       # tests against a real WooCommerce in Docker (docker/woocommerce)
+├── build/             # per-OS packaging inputs (Info.plist, NSIS, nfpm, AppImage)
+├── scripts/           # wails.sh (dev/build, macOS), package.sh (release packaging)
+├── docs/              # TESTING, MANUAL_TEST, SECURITY_RELEASE, WAILS_RELEASE, UPGRADE_FROM_ELECTRON
+├── vite.config.ts, vitest.config.ts, eslint.config.js, tsconfig.json, go.mod, package.json
 ```
+
+The page talks to Go through `window.electronAPI`. The name is left over from the Electron app and kept for now; the
+object is built in `src/platform/wails.ts` (and faked in `e2e/fakeBridge.ts`).
 
 ## Security Notes
 
-- Store credentials are saved locally, encrypted with the OS keychain via Electron safeStorage
-- All API communications use HTTPS
+- Store credentials and the PIN hash are saved locally, encrypted with a key kept in the OS keychain (macOS Keychain,
+  Windows Credential Manager, Secret Service on Linux). Without a working keychain the app does not start on
+  encrypted data and does not fall back to plaintext.
+- Requests to your stores go through a local proxy in the app (WordPress rejects the app's own origin); API keys are not logged.
+- Navigation is locked: only `https` links open, in the system browser; WP Admin opens in an isolated window.
+- All API communications use HTTPS (plain `http` only for `localhost` development stores)
 - Consumer keys and secrets are never exposed in the UI
 - The application runs locally on your machine
 
@@ -220,7 +217,7 @@ If you encounter API errors:
 If the application won't launch:
 1. Make sure all dependencies are installed: `pnpm install`
 2. Try clearing node_modules and reinstalling: `rm -rf node_modules && pnpm install`
-3. Check that ports 5173 is available
+3. Check that port 5173 is available (`pnpm run dev`) and that `dist/` exists (`pnpm run build`)
 
 ### macOS: “App is damaged and can't be opened”
 

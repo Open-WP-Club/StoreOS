@@ -24,7 +24,7 @@ function sendNotification(
   storeId?: string,
   celebrationData?: OrderCelebrationData
 ): void {
-  // Native Electron notification
+  // Native notification
   window.electronAPI?.showNotification({ title, body, route });
 
   // Store in notification center

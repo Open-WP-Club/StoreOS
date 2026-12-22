@@ -29,7 +29,7 @@ export const onSecureStorageFailure = (listener: () => void): (() => void) => {
 
 const bridge = () => (typeof window === 'undefined' ? undefined : window.electronAPI);
 
-/** Under Wails, await this before any store is created. Does nothing in Electron or a browser. */
+/** Under Wails, await this before any store is created. Does nothing in a browser. */
 export async function initSecureStorage(): Promise<void> {
   cache.clear();
   unreadable.clear();
@@ -56,9 +56,10 @@ export async function initSecureStorage(): Promise<void> {
  * localStorage-backed Zustand storage that encrypts values with the OS keychain. getItem is always
  * synchronous, so persist hydration is too, and decrypted secrets live only in memory.
  *
- * - Electron uses safeStorage synchronously; Wails reads what initSecureStorage() decrypted.
+ * - Wails reads what initSecureStorage() decrypted. A bridge with a synchronous `secureStorage` (the old
+ *   Electron app's) is still honoured.
  * - Legacy plaintext values are read as-is and transparently re-written encrypted.
- * - In a browser/tests, or when Electron has no keychain, it falls back to plaintext. Wails has no
+ * - In a browser/tests, or when the bridge has no keychain, it falls back to plaintext. Wails has no
  *   fallback: a failed encryption leaves the stored value as it was.
  */
 export function createSecureStorage(): StateStorage {

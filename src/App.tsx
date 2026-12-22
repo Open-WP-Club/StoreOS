@@ -82,7 +82,7 @@ export function prefetchAnalyticsPages(): void {
 }
 
 /**
- * Listens for Electron notification clicks and navigates to the target route.
+ * Listens for native notification clicks (window.electronAPI, the bridge name kept from the Electron app) and navigates to the target route.
  * Must be rendered inside <Router> to access useNavigate.
  */
 function NotificationRouter(): null {
@@ -225,9 +225,9 @@ function AppContent(): React.ReactElement {
     return () => window.removeEventListener(SAVE_FAILED_EVENT, onSaveFailed);
   }, [toast]);
 
-  // Listen for clear-cache event from Electron menu
+  // Listen for the clear-cache event from the native menu
   useEffect(() => {
-    // Check if we're running in Electron (using secure API)
+    // Only under the desktop shell, through the bridge
     if (window.electronAPI) {
       const handleClearCache = (): void => {
         clearCache();

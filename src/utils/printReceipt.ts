@@ -3,7 +3,7 @@ import { getStoreLogo } from './storeLogo';
 import useAppSettings from '../stores/appSettingsStore';
 
 /**
- * Print via the main-process IPC. Returns false when not running in Electron or on failure.
+ * Print via the main-process IPC. Returns false when there is no desktop bridge or on failure.
  * The cash-drawer kick is untested with real hardware.
  */
 export async function printReceipt(

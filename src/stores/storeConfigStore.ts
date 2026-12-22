@@ -153,7 +153,7 @@ const useStoreConfig = create<StoreConfigStore>()(
     })),
     {
       name: 'woocommerce-stores',
-      // localStorage with JSON serialization; credentials encrypted via OS keychain in Electron
+      // localStorage with JSON serialization; credentials encrypted via the OS keychain in the desktop app
       storage: createJSONStorage(() => createSecureStorage()),
       partialize: (state): StoreConfigState => ({
         stores: state.stores,

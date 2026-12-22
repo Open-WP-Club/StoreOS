@@ -28,7 +28,7 @@ export interface FiscalResult {
   ambiguous?: boolean;
 }
 
-/** What a fiscal backend must offer; DatecsDriver (electron/fiscal.js) implements it. */
+/** What a fiscal backend must offer; the Go driver (internal/fiscal) implements it. */
 export interface FiscalDriver {
   openReceipt(): Promise<unknown>;
   addLine(line: FiscalLine): Promise<unknown>;

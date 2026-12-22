@@ -39,7 +39,7 @@ type updateEngine interface {
 	Restart(ctx context.Context) error
 }
 
-// updateService mirrors electron/main.js: nothing is downloaded without a download call and nothing
+// updateService: nothing is downloaded without a download call and nothing
 // is installed without an install call, both made by the page on a user click. engine == nil
 // means disabled.
 type updateService struct {
@@ -208,7 +208,7 @@ func (a *App) UpdaterInstall() {
 	}
 }
 
-// startUpdater wires the GitHub Releases provider. Like Electron it checks once at startup (a
+// startUpdater wires the GitHub Releases provider. It checks once at startup (a
 // check only reads release metadata) and never downloads on its own.
 func startUpdater(app *application.App, a *App) {
 	current := appVersion()

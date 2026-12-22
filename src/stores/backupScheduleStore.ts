@@ -8,7 +8,7 @@ interface BackupScheduleState {
   weekday: number; // 0 = Sunday
   keep: number; // newest N backups retained
   includeProducts: boolean;
-  /** Display copy only; the authoritative folder lives in the Electron main process. */
+  /** Display copy only; the authoritative folder lives in the Go side (set by the native dialog). */
   outputDir: string | null;
   lastRun: number | null; // epoch ms of the last attempted run
   lastResult: { at: number; ok: boolean; message: string } | null;

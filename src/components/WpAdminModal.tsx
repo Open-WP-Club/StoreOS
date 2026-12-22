@@ -8,7 +8,7 @@ interface WpAdminModalProps {
 }
 
 /**
- * Opens WP Admin outside the app renderer. In Electron the main process opens a
+ * Opens WP Admin outside the app renderer. Under the desktop shell Go opens a
  * sandboxed window with its own session partition, locked to the store origin
  * (no <webview>, no iframe). In a plain browser it opens a noopener tab.
  * Renders nothing; `onClose` fires once the request has been handed off.

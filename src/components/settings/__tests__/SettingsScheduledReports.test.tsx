@@ -44,7 +44,7 @@ describe('SettingsScheduledReports', () => {
     expect(screen.getByText('No folder selected')).toBeInTheDocument();
   });
 
-  it('disables folder + enable without Electron reports API', () => {
+  it('disables folder + enable without the reports bridge', () => {
     setApi(false);
     useScheduledReports.setState({ outputDir: '/x' });
     render(<SettingsScheduledReports language="en" />);

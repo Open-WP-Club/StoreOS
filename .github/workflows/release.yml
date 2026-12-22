@@ -42,88 +42,10 @@ jobs:
       - name: Run tests
         run: pnpm test
 
-  release:
-    name: Build & Release
-    needs: test
-    runs-on: ${{ matrix.os }}
-
-    strategy:
-      matrix:
-        os: [macos-latest, ubuntu-latest, windows-latest]
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - name: Enable corepack
-        run: corepack enable
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build application
-        run: pnpm run build
-
-      - name: Package Electron app (macOS)
-        if: matrix.os == 'macos-latest'
-        run: pnpm exec electron-builder --publish never
-
-      - name: Package Electron app (Linux)
-        if: matrix.os == 'ubuntu-latest'
-        run: pnpm exec electron-builder --publish never
-
-      - name: Package Electron app (Windows)
-        if: matrix.os == 'windows-latest'
-        run: pnpm exec electron-builder --publish never
-
-      - name: Upload artifacts (macOS)
-        if: matrix.os == 'macos-latest'
-        uses: actions/upload-artifact@v7
-        with:
-          name: macos-builds
-          path: |
-            release/*.dmg
-            release/*.zip
-            release/*.blockmap
-            release/latest*.yml
-          retention-days: 5
-
-      - name: Upload artifacts (Linux)
-        if: matrix.os == 'ubuntu-latest'
-        uses: actions/upload-artifact@v7
-        with:
-          name: linux-builds
-          path: |
-            release/*.AppImage
-            release/*.deb
-            release/*.rpm
-            release/*.blockmap
-            release/latest*.yml
-          retention-days: 5
-
-      - name: Upload artifacts (Windows)
-        if: matrix.os == 'windows-latest'
-        uses: actions/upload-artifact@v7
-        with:
-          name: windows-builds
-          path: |
-            release/*.exe
-            release/*.msi
-            release/*.blockmap
-            release/latest*.yml
-          retention-days: 5
-
   create-release:
     name: Create GitHub Release
-    # Also waits for the Wails build: a failed Wails job must not leave a half-published release.
-    needs: [release, wails-build]
+    # Waits for the Wails build: a failed Wails job must not leave a half-published release.
+    needs: [test, wails-build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -133,14 +55,6 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
-
-      - name: Download all artifacts
-        uses: actions/download-artifact@v8
-        with:
-          path: artifacts
-
-      - name: Display structure of downloaded files
-        run: ls -R artifacts
 
       - name: Extract version from tag
         id: version
@@ -152,15 +66,11 @@ jobs:
           name: Release ${{ steps.version.outputs.VERSION }}
           draft: false
           prerelease: false
-          generate_release_notes: true
-          files: |
-            artifacts/macos-builds/*
-            artifacts/linux-builds/*
-            artifacts/windows-builds/*
+          generate_release_notes: true # the installers are attached by wails-publish below
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # Wails app: same tag, same GitHub release (the Electron jobs above stay until Task 18 removes them).
+  # The app: built per OS by wails-build.yml, attached to the release created above.
   wails-build:
     name: Wails build
     uses: ./.github/workflows/wails-build.yml

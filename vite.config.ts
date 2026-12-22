@@ -5,7 +5,7 @@ import { resolve } from 'path';
 import type { Plugin } from 'vite';
 import packageJson from './package.json' with { type: 'json' };
 
-// Content-Security-Policy, delivered via <meta> so it also covers file:// production loads.
+// Content-Security-Policy, delivered via <meta>.
 // Production: no inline/eval scripts. Dev only adds what Vite HMR / React Refresh needs.
 function cspPlugin(): Plugin {
   return {
@@ -24,7 +24,7 @@ function cspPlugin(): Plugin {
           `connect-src 'self' https: http://localhost:* http://127.0.0.1:*${dev ? ' ws://localhost:*' : ''}`,
           "worker-src 'self' blob:",
           "object-src 'none'",
-          "frame-src 'none'", // WP Admin opens in an isolated main-process window instead
+          "frame-src 'none'", // WP Admin opens in an isolated native window instead
           "base-uri 'self'",
           "form-action 'none'",
         ].join('; ');
@@ -34,10 +34,10 @@ function cspPlugin(): Plugin {
   };
 }
 
-// The React app. Built standalone by `vite build` and as the renderer of electron.vite.config.ts.
+// The React app: `vite build` writes dist/, which main.go embeds (Wails serves it).
 export default defineConfig({
   root: '.',
-  // Relative asset URLs, as electron-vite sets for the renderer (file:// loads).
+  // Relative asset URLs.
   base: './',
   plugins: [
     cspPlugin(),
@@ -70,7 +70,7 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    // Same as electron-vite's renderer: the system webviews support modulepreload natively.
+    // The system webviews support modulepreload natively.
     modulePreload: { polyfill: false },
     minify: 'esbuild',
     target: 'esnext',

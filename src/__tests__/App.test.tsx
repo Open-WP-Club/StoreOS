@@ -131,7 +131,7 @@ describe('App', () => {
     expect(document.documentElement).not.toHaveClass('dark');
   });
 
-  it('handles Electron clear-cache and notification-click events', async () => {
+  it('handles native clear-cache and notification-click events', async () => {
     useStoreConfig.setState({ stores: [createMockStore()] });
     let clearCb: () => void = () => {};
     let notifCb: (d: { route?: string }) => void = () => {};

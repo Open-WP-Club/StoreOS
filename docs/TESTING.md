@@ -27,7 +27,7 @@ pnpm run test:woo   # integration/woo.itest.ts, not part of `pnpm test`; removes
 pnpm run woo:down   # stop and delete all data
 ```
 
-To use the desktop app with it, run `pnpm run dev` and add a store with these fake, local-only values (`woo:up` prints them):
+To use the desktop app with it, run `pnpm run dev` (needs Go) and add a store with these fake, local-only values (`woo:up` prints them):
 
 - URL: `http://localhost:8889` (type `http://`, and `localhost` rather than `127.0.0.1`: the request signature must match the site URL)
 - Consumer key: `ck_` followed by 40 zeros
@@ -69,7 +69,6 @@ src/stores/__tests__/       Zustand stores (cacheStore, storeConfigStore, posSto
 src/services/__tests__/     WooCommerceService (woocommerce*.test.*)
 src/utils/__tests__/        utilities (currency, dateTime, csvExport, searchService, indexedDBCache, ...)
 src/contexts/__tests__/     ToastContext
-electron/__tests__/         main-process helpers (ipcValidation, reportFiles)
 e2e/                        Playwright specs (*.e2e.ts), not part of `pnpm run test`
 ```
 
@@ -146,7 +145,7 @@ IndexedDB code can use `fake-indexeddb` (see `indexedDBCache.fake.test.ts`).
 
 1. Test behavior, not implementation; prefer `getByRole` / `getByLabelText` over test ids.
 2. Name tests after the expected behavior; keep them independent (AAA).
-3. Mock external dependencies (API, timers, Electron `window.electronAPI`); never hit the network.
+3. Mock external dependencies (API, timers, `window.electronAPI`, the bridge to Go); never hit the network.
 4. Cover error, empty and offline cases, not just the happy path.
 5. Wrap state updates in `act` / use `findBy*` and `waitFor` if you see "not wrapped in act(...)".
 

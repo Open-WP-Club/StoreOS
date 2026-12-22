@@ -44,7 +44,7 @@ describe('installWailsBridge', () => {
     expect(window.electronAPI).toBeUndefined();
   });
 
-  it('leaves an existing (Electron) bridge alone', () => {
+  it('leaves an existing bridge alone', () => {
     const electron = {} as NonNullable<Window['electronAPI']>;
     window.electronAPI = electron;
     expect(underWails()).toBe(electron);

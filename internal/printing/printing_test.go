@@ -6,8 +6,6 @@ import (
 	"encoding/base64"
 	"errors"
 	"math"
-	"os"
-	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -189,18 +187,6 @@ func TestWinRawCommand(t *testing.T) {
 	script := string(utf16.Decode(units))
 	if strings.Contains(script, "calc") || !strings.Contains(script, "WritePrinter") {
 		t.Error("script has the printer name, or lacks WritePrinter")
-	}
-}
-
-// The script must stay a literal copy of the one Electron ships (skipped once Electron is gone).
-func TestWinRawScriptMatchesElectron(t *testing.T) {
-	js, err := os.ReadFile("../../electron/winRawPrint.js")
-	if err != nil {
-		t.Skip("electron/winRawPrint.js is gone")
-	}
-	m := regexp.MustCompile("(?s)PS_SCRIPT = `(.*?)`;").FindSubmatch(js)
-	if m == nil || string(m[1]) != winRawScript {
-		t.Error("winrawprint.ps1 differs from electron/winRawPrint.js")
 	}
 }
 

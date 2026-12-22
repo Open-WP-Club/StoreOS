@@ -141,7 +141,7 @@ For Orders, Products and Customers:
 4. Restore a file made without a passphrase: a warning says the stores have no API keys; Stores lets you enter them.
 
 ## Fiscal device (Datecs FP) - HARDWARE UNVERIFIED
-Code: `electron/fiscalProtocol.js`, `electron/fiscal.js`, `src/utils/fiscal/`. Only the fake-port unit tests exist.
+Code: `internal/fiscal/`, `fiscal.go`, `src/utils/fiscal/`. Only the fake-port unit tests exist.
 With a real device, check: port/baud open (Settings > Fiscal), X report, a cash sale, a card sale, a split cash+card sale,
 a sale with line + sale discount (device total must equal the paid total), VAT letters (`20=Б,9=В,0=А` must match the
 device programming), error behaviour (unplug mid-sale -> sale kept, entry in the pending list), Z report.

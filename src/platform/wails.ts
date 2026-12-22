@@ -1,4 +1,4 @@
-// window.electronAPI on top of Wails. Parts not ported yet are left out; the UI checks for them.
+// window.electronAPI (the bridge name kept from the Electron app) on top of Wails. Parts not ported yet are left out; the UI checks for them.
 import { installStoreProxy } from './storeProxy';
 
 type Bridge = NonNullable<Window['electronAPI']>;
@@ -18,7 +18,7 @@ const base64 = (data: Blob | string | Uint8Array): Promise<string> =>
   });
 
 export function installWailsBridge(): void {
-  // The native message handler exists before any page script runs; Electron and browsers lack it.
+  // The native message handler exists before any page script runs; browsers lack it.
   const host = window as unknown as WailsHost;
   if (window.electronAPI || !(host.webkit?.messageHandlers?.external || host.chrome?.webview)) {
     return;

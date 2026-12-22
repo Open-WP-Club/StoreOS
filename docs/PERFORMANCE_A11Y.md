@@ -42,7 +42,7 @@ Benchmark: `node_modules/.bin/vitest run -c scripts/vitest.bench.config.ts --dis
 
 ## Accessibility
 
-`eslint-plugin-jsx-a11y` (recommended set) is enabled and `eslint src electron` is clean.
+`eslint-plugin-jsx-a11y` (recommended set) is enabled and `eslint src` is clean.
 
 ### Fixed
 
