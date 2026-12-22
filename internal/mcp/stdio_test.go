@@ -15,6 +15,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 )
 
 func stdioURL(port int) string { return "http://127.0.0.1:" + strconv.Itoa(port) + "/mcp" }
@@ -412,4 +413,23 @@ func hmacRaw(token string, port int, nonce []byte) string {
 	m.Write([]byte(strconv.Itoa(port) + "\n"))
 	m.Write(nonce)
 	return base64.RawURLEncoding.EncodeToString(m.Sum(nil))
+}
+
+func TestStdioIdentityTimeoutIsShort(t *testing.T) {
+	prev := identityTimeout
+	identityTimeout = 50 * time.Millisecond
+	defer func() { identityTimeout = prev }()
+	release := make(chan struct{})
+	defer close(release)
+	port, auth := fakePort(t, func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-release:
+		case <-time.After(5 * time.Second):
+		}
+	})
+	start := time.Now()
+	lines, raw, err := runStdio(t, stdioURL(port), testToken, `{"jsonrpc":"2.0","id":1,"method":"ping"}`)
+	if err != nil || len(lines) != 1 || lines[0]["error"] == nil || auth.Load() != 0 || time.Since(start) > 3*time.Second {
+		t.Fatalf("%v %q after %v", err, raw, time.Since(start))
+	}
 }

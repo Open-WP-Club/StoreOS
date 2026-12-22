@@ -73,19 +73,19 @@ type Server struct {
 	opts     Options
 	inFlight chan struct{}
 
-	mu            sync.Mutex
-	cur           *lifetime
-	running       bool
-	stopReason    string
-	authHash      [sha256.Size]byte // sha256("Bearer " + token); the token itself is not kept
-	identityKey   [sha256.Size]byte // IdentityKey(token), for /mcp/identity
-	idle          time.Duration
-	lastActive    time.Time
-	recentFails   []time.Time
-	totalFails    int
-	lockedUntil   time.Time
-	rate          bucket // authenticated requests
-	identityRate  bucket // /mcp/identity: unauthenticated, so it must not drain the client's quota
+	mu           sync.Mutex
+	cur          *lifetime
+	running      bool
+	stopReason   string
+	authHash     [sha256.Size]byte // sha256("Bearer " + token); the token itself is not kept
+	identityKey  [sha256.Size]byte // IdentityKey(token), for /mcp/identity
+	idle         time.Duration
+	lastActive   time.Time
+	recentFails  []time.Time
+	totalFails   int
+	lockedUntil  time.Time
+	rate         bucket // authenticated requests
+	identityRate bucket // /mcp/identity: unauthenticated, so it must not drain the client's quota
 }
 
 func NewServer(tools ToolCaller, opts Options) *Server {

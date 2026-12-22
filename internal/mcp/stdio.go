@@ -130,6 +130,9 @@ type shim struct {
 
 var errBusy = errors.New("busy")
 
+// identityTimeout bounds the identity check (a var so tests can shorten it).
+var identityTimeout = 3 * time.Second
+
 // oneConn hands its connection to the transport once; any further dial fails. So the bearer only
 // ever travels over the connection that passed the identity check.
 type oneConn struct {
@@ -154,7 +157,9 @@ func (sh *shim) verify(ctx context.Context, client *http.Client) error {
 	nonce := make([]byte, 32)
 	_, _ = rand.Read(nonce)
 	body, _ := json.Marshal(identityMessage{Nonce: base64.RawURLEncoding.EncodeToString(nonce)})
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, sh.target+"/identity", bytes.NewReader(body))
+	ictx, cancel := context.WithTimeout(ctx, identityTimeout) // a real server answers at once
+	defer cancel()
+	req, err := http.NewRequestWithContext(ictx, http.MethodPost, sh.target+"/identity", bytes.NewReader(body))
 	if err != nil {
 		return errUnreachable
 	}
