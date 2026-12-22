@@ -1,5 +1,5 @@
 // Package printing prints receipts and labels (HTML from the page) and kicks the cash drawer.
-// Port of the `receipt:` handlers in electron/main.js. The HTML is rendered by a native,
+// The HTML is rendered by a native,
 // script-less, hidden web view per OS (printing_darwin.m, render_windows.go, render_linux.c); Windows and Linux are UNTESTED.
 package printing
 
@@ -24,7 +24,7 @@ const (
 // DrawerKick is ESC p 0 25 250.
 var DrawerKick = []byte{0x1b, 0x70, 0x00, 0x19, 0xfa}
 
-// Result is the shape the Electron IPC handler answers with.
+// Result is the shape the page expects (see receipt.print in src/types/electron.d.ts).
 type Result struct {
 	Success bool   `json:"success"`
 	Error   string `json:"error,omitempty"`
@@ -75,7 +75,7 @@ func asRequest(payload any) Request {
 	return r
 }
 
-// Print validates like electron/main.js: html up to 200 KB (JS string length, UTF-16 units),
+// Print validates its input: html up to 200 KB (JS string length, UTF-16 units),
 // a named printer must be in the system list, the drawer only follows a successful print to one.
 func (s *Service) Print(payload any) Result {
 	r := asRequest(payload)
@@ -136,7 +136,7 @@ func lpPrinters(ctx context.Context) ([]string, error) {
 	return names, nil
 }
 
-// lpKick sends raw bytes through CUPS, as Electron did.
+// lpKick sends raw bytes through CUPS, through the CUPS `lp` command.
 func lpKick(ctx context.Context, printer string, data []byte) error {
 	cmd := exec.CommandContext(ctx, "lp", "-d", printer, "-o", "raw")
 	cmd.Stdin = strings.NewReader(string(data))
@@ -146,7 +146,7 @@ func lpKick(ctx context.Context, printer string, data []byte) error {
 //go:embed winrawprint.ps1
 var winRawScript string
 
-// WinRawCommand mirrors electron/winRawPrint.js: the script is fixed, printer and bytes travel
+// WinRawCommand builds the Windows raw-print command: the script is fixed, printer and bytes travel
 // only in env vars.
 func WinRawCommand(printer string, data []byte, baseEnv []string) (file string, args, env []string) {
 	units := utf16.Encode([]rune(winRawScript))

@@ -14,7 +14,7 @@ export default defineConfig({
       'pnpm exec vite build --outDir dist-e2e && pnpm exec vite preview --outDir dist-e2e --port 4173 --strictPort',
     cwd: import.meta.dirname + '/..',
     url: 'http://localhost:4173/',
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false, // never a stale server: it would serve an old build
     timeout: 180_000,
   },
 });

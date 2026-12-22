@@ -1,4 +1,4 @@
-// Package fiscal is a port of electron/fiscalProtocol.js and electron/fiscal.js: the Datecs FP
+// Package fiscal drives a Datecs FP fiscal device (ported from the old Electron app): the Datecs FP
 // serial protocol. UNTESTED against real hardware (like the JS it comes from); command numbers and
 // VAT letters must be checked against the device manual. Ported faithfully, not "fixed".
 package fiscal

@@ -84,7 +84,7 @@ declare global {
         onStatus: (callback: (state: UpdateState) => void) => () => void;
       };
       /** Synchronous bridge variant (the Electron app's; no current shell provides it); both return null when unavailable. */
-      secureStorage: {
+      secureStorage?: {
         encrypt: (text: string) => string | null;
         decrypt: (b64: string) => string | null;
       };

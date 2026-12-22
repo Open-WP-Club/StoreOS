@@ -106,5 +106,5 @@ export function installWailsBridge(): void {
         () => false
       ),
   };
-  window.electronAPI = bridge as Bridge;
+  window.electronAPI = bridge;
 }

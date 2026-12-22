@@ -61,12 +61,17 @@ jobs:
         run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
 
       - name: Create Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           name: Release ${{ steps.version.outputs.VERSION }}
-          draft: false
+          # Draft until wails-publish has uploaded every asset and SHA256SUMS; publish-release then publishes it.
+          draft: true
           prerelease: false
           generate_release_notes: true # the installers are attached by wails-publish below
+          body: |
+            **Upgrading from the Electron version (1.x):** the new app cannot read the old app's saved stores and API keys.
+            Before installing, let everything sync and export a backup with a passphrase (Settings > Backup), then choose
+            "Restore from Backup" on the first screen. Steps and what is not carried over: docs/UPGRADE_FROM_ELECTRON.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -130,3 +135,18 @@ jobs:
           sha256sum StoreOS-* > SHA256SUMS
           cat SHA256SUMS
           gh release upload "$TAG" SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
+
+  publish-release:
+    name: Publish the release
+    # The release is a draft until every asset and SHA256SUMS are attached (the updater refuses without checksums).
+    needs: [wails-publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: gh release edit "$TAG" --draft=false --repo "$GITHUB_REPOSITORY"

@@ -10,7 +10,7 @@ import (
 	"go.bug.st/serial"
 )
 
-// Result is the shape the Electron IPC handlers answer with.
+// Result is the shape the page expects (see FiscalSale/FiscalReport in src/types/electron.d.ts).
 type Result struct {
 	Success   bool   `json:"success"`
 	Error     string `json:"error,omitempty"`
@@ -32,7 +32,7 @@ type Config struct {
 func asMap(v any) map[string]any { m, _ := v.(map[string]any); return m }
 
 // ValidateConfig takes the untrusted page payload ({config: {...}}) and returns the config or the
-// same error strings as electron/fiscal.js.
+// stable error strings (the page shows them).
 func ValidateConfig(payload any) (Config, string) {
 	c := asMap(asMap(payload)["config"])
 	port, _ := c["port"].(string)

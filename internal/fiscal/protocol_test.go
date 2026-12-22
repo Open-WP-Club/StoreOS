@@ -107,7 +107,7 @@ func TestNextSeqWraps(t *testing.T) {
 	}
 }
 
-// Expected bytes come from electron/fiscalProtocol.js (buildFrame(0x20, CMD.SALE, ...)).
+// Expected bytes were taken from the old Electron implementation (buildFrame(0x20, CMD.SALE, ...)).
 func TestBuildFrameCyrillic(t *testing.T) {
 	data := CmdSaleData(Line{Name: "Хляб", TaxGroup: "Б", Price: 2, Quantity: 1})
 	want := []byte{
