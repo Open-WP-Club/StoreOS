@@ -61,7 +61,10 @@ export function useReportExport<T extends Record<string, unknown>>(
   };
 
   const handlePrint = (): void => {
-    window.print();
+    // WKWebView ignores window.print(); under Wails the native window print is used instead.
+    const native = window.electronAPI?.printWindow;
+    if (native) native().catch(() => {});
+    else window.print();
   };
 
   return { handleExportCSV, handleExportPDF, handlePrint };

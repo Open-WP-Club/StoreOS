@@ -35,6 +35,8 @@ declare global {
       };
       /** Wails only: blob downloads do not work there, so this asks where to save. */
       saveFile?: (filename: string, data: Blob) => Promise<void>;
+      /** Wails only: window.print() does nothing in WKWebView, so this opens the native print dialog. */
+      printWindow?: () => Promise<void>;
       /** System printer names (empty when unavailable). */
       getPrinters: () => Promise<string[]>;
       /** 80mm receipt print; openDrawer sends ESC/POS kick (needs a named printer; untested on hardware). */

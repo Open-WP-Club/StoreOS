@@ -1,0 +1,63 @@
+package printing
+
+import (
+	"regexp"
+	"strconv"
+	"strings"
+)
+
+// Page is the paper size from the document's @page rule, in mm. H == 0 means "auto": a roll that
+// is as long as the content.
+type Page struct{ W, H float64 }
+
+var (
+	pageRule  = regexp.MustCompile(`(?is)@page\s*\{[^}]*?\bsize\s*:\s*([^;}]+)`)
+	lengthRe  = regexp.MustCompile(`^(\d+(?:\.\d+)?)(mm|cm|in|pt|px)$`)
+	namedSize = map[string]Page{"a3": {297, 420}, "a4": {210, 297}, "a5": {148, 210}, "letter": {215.9, 279.4}}
+	unitMM    = map[string]float64{"mm": 1, "cm": 10, "in": 25.4, "pt": 25.4 / 72, "px": 25.4 / 96}
+	// defaultPage is the 80 mm receipt roll.
+	defaultPage = Page{W: 80}
+)
+
+// ParsePage reads `@page { size: ... }`. Anything unreadable or absurd gives the receipt roll.
+func ParsePage(html string) Page {
+	m := pageRule.FindStringSubmatch(html)
+	if m == nil {
+		return defaultPage
+	}
+	var lens []float64 // 0 = auto
+	var named *Page
+	landscape := false
+	for _, tok := range strings.Fields(strings.ToLower(m[1])) {
+		if p, ok := namedSize[tok]; ok {
+			named = &p
+		} else if tok == "landscape" {
+			landscape = true
+		} else if tok == "auto" {
+			lens = append(lens, 0)
+		} else if l := lengthRe.FindStringSubmatch(tok); l != nil {
+			v, _ := strconv.ParseFloat(l[1], 64)
+			lens = append(lens, v*unitMM[l[2]])
+		} else if tok != "portrait" {
+			return defaultPage
+		}
+	}
+	var p Page
+	switch {
+	case named != nil && len(lens) == 0:
+		p = *named
+		if landscape {
+			p.W, p.H = p.H, p.W
+		}
+	case named == nil && len(lens) == 1:
+		p = Page{lens[0], lens[0]}
+	case named == nil && len(lens) == 2:
+		p = Page{lens[0], lens[1]}
+	default:
+		return defaultPage
+	}
+	if p.W < 10 || p.W > 1000 || (p.H != 0 && (p.H < 10 || p.H > 3000)) {
+		return defaultPage
+	}
+	return p
+}

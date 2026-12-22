@@ -3,6 +3,7 @@ import { installWailsBridge } from '../wails';
 const runtime = vi.hoisted(() => ({
   listeners: new Map<string, Set<(event: { data: unknown }) => void>>(),
   byName: vi.fn(),
+  windowPrint: vi.fn(),
 }));
 
 vi.mock('@wailsio/runtime', () => ({
@@ -14,6 +15,7 @@ vi.mock('@wailsio/runtime', () => ({
     },
   },
   Call: { ByName: runtime.byName },
+  Window: { Print: runtime.windowPrint },
 }));
 
 const emit = (name: string, data?: unknown): void =>
@@ -88,15 +90,32 @@ describe('installWailsBridge', () => {
     expect(Object.keys(api).sort()).toEqual([
       'backups',
       'fiscal',
+      'getPrinters',
       'onClearCache',
       'onNotificationClicked',
       'openWpAdmin',
+      'printWindow',
+      'receipt',
       'reports',
       'saveFile',
       'secureStorageAsync',
       'showNotification',
       'updater',
     ]);
+  });
+
+  it('maps printing: printers, receipts and the native window print', async () => {
+    const api = underWails();
+    runtime.byName.mockResolvedValue(['Thermal']);
+    await expect(api.getPrinters()).resolves.toEqual(['Thermal']);
+    const payload = { html: '<p>x</p>', printer: 'Thermal', openDrawer: true };
+    runtime.byName.mockResolvedValue({ success: true });
+    await expect(api.receipt.print(payload)).resolves.toEqual({ success: true });
+    expect(runtime.byName).toHaveBeenCalledWith('main.App.ReceiptPrint', payload);
+    runtime.byName.mockRejectedValue(new Error('boom'));
+    await expect(api.getPrinters()).resolves.toEqual([]);
+    await api.printWindow!();
+    expect(runtime.windowPrint).toHaveBeenCalled();
   });
 
   it('maps the updater to the Go service', async () => {

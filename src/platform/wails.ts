@@ -57,6 +57,9 @@ export function installWailsBridge(): void {
     | 'reports'
     | 'backups'
     | 'saveFile'
+    | 'printWindow'
+    | 'getPrinters'
+    | 'receipt'
     | 'fiscal'
     | 'updater'
   > = {
@@ -81,6 +84,11 @@ export function installWailsBridge(): void {
       download: () => call<void>('UpdaterDownload'),
       install: () => call<void>('UpdaterInstall'),
       onStatus: (callback) => subscribe('updater:status', callback),
+    },
+    printWindow: () => runtime.then(({ Window }) => Window.Print()),
+    getPrinters: () => call<string[]>('GetPrinters').catch(() => []),
+    receipt: {
+      print: (payload) => call('ReceiptPrint', payload),
     },
     saveFile: async (filename, data) => call('SaveFile', filename, await base64(data)),
     secureStorageAsync: {

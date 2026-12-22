@@ -85,4 +85,16 @@ describe('useReportExport', () => {
     expect(print).toHaveBeenCalled();
     print.mockRestore();
   });
+
+  it('print uses the native window print under Wails', () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    const printWindow = vi.fn().mockResolvedValue(undefined);
+    window.electronAPI = { printWindow } as unknown as NonNullable<Window['electronAPI']>;
+    const { result } = renderHook(() => useReportExport<Row>(cfg([])));
+    result.current.handlePrint();
+    expect(printWindow).toHaveBeenCalled();
+    expect(print).not.toHaveBeenCalled();
+    delete window.electronAPI;
+    print.mockRestore();
+  });
 });
