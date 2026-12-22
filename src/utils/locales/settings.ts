@@ -67,6 +67,70 @@ export const en = {
   'settings.memoryAtOldCacheCleared': 'Memory at {0} — old cache cleared automatically.',
   'settings.memoryPressure': 'Memory Pressure',
   'settings.memoryAtClearingStaleCache': 'Memory at {0} — clearing stale cache.',
+  'settings.mcpTitle': 'AI access (MCP)',
+  'settings.mcpIntro':
+    'Lets an AI app on this computer (Claude Desktop, Claude Code) read data from the stores you choose, through StoreOS. Off by default.',
+  'settings.mcpRisk':
+    'Before you turn it on: the AI app sees the data of the ticked stores. Store data is untrusted text (a product name or a note can try to steer the AI). Changes are a separate setting, and every single change needs your confirmation in a StoreOS dialog. Anyone on this computer who has the token has the same access: keep it private.',
+  'settings.mcpEnable': 'Turn on AI access',
+  'settings.mcpDisable': 'Turn off and revoke token',
+  'settings.mcpRotate': 'New token',
+  'settings.mcpShowToken': 'Show token',
+  'settings.mcpHideToken': 'Hide token',
+  'settings.mcpTokenLabel': 'Access token',
+  'settings.mcpCopy': 'Copy',
+  'settings.mcpCopied': 'Copied',
+  'settings.mcpWaiting': 'Waiting for your confirmation in the StoreOS window…',
+  'settings.mcpRunning': 'On · port {0} · connections: {1}',
+  'settings.mcpStopped': 'Off',
+  'settings.mcpStopReason': 'Last stop: {0}',
+  'settings.mcpReasonDisabled': 'turned off',
+  'settings.mcpReasonLocked': 'StoreOS was locked',
+  'settings.mcpReasonWindowClosed': 'the window was closed',
+  'settings.mcpReasonQuit': 'StoreOS was closed',
+  'settings.mcpReasonIdle': 'no requests for a while',
+  'settings.mcpReasonRotated': 'token changed',
+  'settings.mcpReasonAuthFailures': 'too many wrong tokens',
+  'settings.mcpAuthFailures':
+    'AI access stopped after too many requests with a wrong token. The token was revoked. Turn AI access on again to get a new token, then update your AI app.',
+  'settings.mcpFixedPortWarning':
+    'A fixed port is weaker: other programs find the server more easily. Use a random port unless your AI app needs a fixed one.',
+  'settings.mcpWritesSuspended':
+    'Changes are paused after 3 declined or unanswered requests. Turn AI access off and on again to allow them.',
+  'settings.mcpSaveFailed':
+    'The AI access settings could not be saved. StoreOS keeps retrying; check disk space and folder permissions.',
+  'settings.mcpStores': 'Stores the AI app can see',
+  'settings.mcpNoStores': 'No store selected: the AI app sees no data.',
+  'settings.mcpPersonalData': 'Show personal data (names, emails, phones, addresses)',
+  'settings.mcpWrites':
+    'Allow changes (order status, stock, private order notes); each one is confirmed in a dialog',
+  'settings.mcpStartAtLaunch': 'Start together with StoreOS (the token is kept, encrypted)',
+  'settings.mcpIdle': 'Stop after this many idle minutes',
+  'settings.mcpPort': 'Port',
+  'settings.mcpPortRandom': 'Random (recommended)',
+  'settings.mcpPortFixed': 'Fixed',
+  'settings.mcpSaveNetwork': 'Save port and idle time',
+  'settings.mcpNextStart': 'Port and idle time apply at the next start.',
+  'settings.mcpTokenHidden':
+    'The token is hidden. Showing it asks for confirmation in a StoreOS dialog; it hides again after 60 seconds.',
+  'settings.mcpDesktopTitle': 'Claude Desktop (recommended)',
+  'settings.mcpDesktopHelp':
+    'Add this to claude_desktop_config.json. StoreOS relays the connection itself and checks that it talks to this StoreOS before it sends the token.',
+  'settings.mcpCodeTitle': 'Claude Code (HTTP)',
+  'settings.mcpCodeWarning':
+    'This command stays in your shell history with the token in it. Direct HTTP also skips the server identity check that the Claude Desktop setup does. Prefer the Claude Desktop setup.',
+  'settings.mcpRecent': 'Recent AI requests',
+  'settings.mcpNoRecent': 'No AI requests yet.',
+  'settings.mcpErrDeclined': 'Not changed: it was not confirmed in the StoreOS window.',
+  'settings.mcpErrBusy':
+    'Another confirmation is open or one was just declined. Wait a few seconds and try again.',
+  'settings.mcpErrLocked': 'StoreOS is locked.',
+  'settings.mcpErrStart': 'AI access could not start. Is the port in use?',
+  'settings.mcpErrChanged': 'AI access changed while the confirmation was open. Try again.',
+  'settings.mcpErrGeneric': 'Not changed. Try again.',
+  'settings.mcpIndicator': 'AI access · {0}',
+  'settings.mcpIndicatorOpen': 'AI access is on, {0} connections. Open settings',
+  'settings.mcpIndicatorStop': 'Stop AI access',
 };
 
 export const bg: Record<keyof typeof en, string> = {
@@ -141,4 +205,69 @@ export const bg: Record<keyof typeof en, string> = {
   'settings.memoryAtOldCacheCleared': 'Памет: {0} — старият кеш е изчистен автоматично.',
   'settings.memoryPressure': 'Натоварена памет',
   'settings.memoryAtClearingStaleCache': 'Памет: {0} — изчиства се остарелият кеш.',
+  'settings.mcpTitle': 'AI достъп (MCP)',
+  'settings.mcpIntro':
+    'Позволява на AI приложение на този компютър (Claude Desktop, Claude Code) да чете данни от избраните магазини през StoreOS. Изключено по подразбиране.',
+  'settings.mcpRisk':
+    'Преди да включиш: AI приложението вижда данните на отметнатите магазини. Данните от магазина са недоверен текст (име на продукт или бележка може да се опита да насочи AI-я). Промените са отделна настройка и всяка отделна промяна иска потвърждение в диалог на StoreOS. Всеки на този компютър, който има токена, има същия достъп: пази го в тайна.',
+  'settings.mcpEnable': 'Включи AI достъпа',
+  'settings.mcpDisable': 'Изключи и отнеми токена',
+  'settings.mcpRotate': 'Нов токен',
+  'settings.mcpShowToken': 'Покажи токена',
+  'settings.mcpHideToken': 'Скрий токена',
+  'settings.mcpTokenLabel': 'Токен за достъп',
+  'settings.mcpCopy': 'Копирай',
+  'settings.mcpCopied': 'Копирано',
+  'settings.mcpWaiting': 'Чака потвърждение в прозореца на StoreOS…',
+  'settings.mcpRunning': 'Включен · порт {0} · връзки: {1}',
+  'settings.mcpStopped': 'Изключен',
+  'settings.mcpStopReason': 'Последно спиране: {0}',
+  'settings.mcpReasonDisabled': 'изключен',
+  'settings.mcpReasonLocked': 'StoreOS беше заключен',
+  'settings.mcpReasonWindowClosed': 'прозорецът беше затворен',
+  'settings.mcpReasonQuit': 'StoreOS беше затворен',
+  'settings.mcpReasonIdle': 'дълго без заявки',
+  'settings.mcpReasonRotated': 'смяна на токена',
+  'settings.mcpReasonAuthFailures': 'твърде много грешни токени',
+  'settings.mcpAuthFailures':
+    'AI достъпът спря след твърде много заявки с грешен токен. Токенът е отнет. Включи AI достъпа отново, за да получиш нов токен, и обнови AI приложението.',
+  'settings.mcpFixedPortWarning':
+    'Фиксираният порт е по-слаба защита: други програми откриват сървъра по-лесно. Ползвай случаен порт, освен ако AI приложението не иска фиксиран.',
+  'settings.mcpWritesSuspended':
+    'Промените са спрени след 3 отказани или неотговорени заявки. Изключи и включи AI достъпа, за да ги разрешиш отново.',
+  'settings.mcpSaveFailed':
+    'Настройките на AI достъпа не можаха да се запишат. StoreOS опитва отново; провери мястото на диска и правата на папката.',
+  'settings.mcpStores': 'Магазини, които AI приложението вижда',
+  'settings.mcpNoStores': 'Няма избран магазин: AI приложението не вижда данни.',
+  'settings.mcpPersonalData': 'Показвай лични данни (имена, имейли, телефони, адреси)',
+  'settings.mcpWrites':
+    'Разреши промени (статус на поръчка, наличност, частни бележки); всяка се потвърждава в диалог',
+  'settings.mcpStartAtLaunch': 'Стартирай заедно със StoreOS (токенът се пази криптиран)',
+  'settings.mcpIdle': 'Спри след толкова минути без заявки',
+  'settings.mcpPort': 'Порт',
+  'settings.mcpPortRandom': 'Случаен (препоръчително)',
+  'settings.mcpPortFixed': 'Фиксиран',
+  'settings.mcpSaveNetwork': 'Запази порт и време',
+  'settings.mcpNextStart': 'Портът и времето важат от следващото пускане.',
+  'settings.mcpTokenHidden':
+    'Токенът е скрит. Показването иска потвърждение в диалог на StoreOS; скрива се отново след 60 секунди.',
+  'settings.mcpDesktopTitle': 'Claude Desktop (препоръчително)',
+  'settings.mcpDesktopHelp':
+    'Добави това в claude_desktop_config.json. StoreOS сам препраща връзката и проверява, че говори с този StoreOS, преди да изпрати токена.',
+  'settings.mcpCodeTitle': 'Claude Code (HTTP)',
+  'settings.mcpCodeWarning':
+    'Тази команда остава в историята на shell-а заедно с токена. Директният HTTP също пропуска проверката на сървъра, която прави настройката за Claude Desktop. Предпочитай нея.',
+  'settings.mcpRecent': 'Последни AI заявки',
+  'settings.mcpNoRecent': 'Още няма AI заявки.',
+  'settings.mcpErrDeclined': 'Без промяна: не беше потвърдено в прозореца на StoreOS.',
+  'settings.mcpErrBusy':
+    'Друго потвърждение е отворено или току-що беше отказано. Изчакай няколко секунди и опитай пак.',
+  'settings.mcpErrLocked': 'StoreOS е заключен.',
+  'settings.mcpErrStart': 'AI достъпът не можа да тръгне. Портът зает ли е?',
+  'settings.mcpErrChanged':
+    'AI достъпът се промени, докато потвърждението беше отворено. Опитай пак.',
+  'settings.mcpErrGeneric': 'Без промяна. Опитай пак.',
+  'settings.mcpIndicator': 'AI достъп · {0}',
+  'settings.mcpIndicatorOpen': 'AI достъпът е включен, връзки: {0}. Отвори настройките',
+  'settings.mcpIndicatorStop': 'Спри AI достъпа',
 };

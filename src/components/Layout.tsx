@@ -44,6 +44,7 @@ import { useTheme, useSettings, useCache, useShallow, useStoreConfig } from '../
 import { prefetchAnalyticsPages } from '../App';
 import type { WooCommerceProduct, WooCommerceOrder } from '../types';
 import StoreLogo from './StoreLogo';
+import McpIndicator from './McpIndicator';
 import { tx } from '../utils/i18n';
 
 type ApiStatus = 'online' | 'degraded' | 'offline';
@@ -336,6 +337,7 @@ function Layout(): React.ReactElement {
 
         {/* Title Bar Controls */}
         <div className="flex items-center gap-2">
+          <McpIndicator />
           <StoreSelector />
 
           {/* Notification Center */}

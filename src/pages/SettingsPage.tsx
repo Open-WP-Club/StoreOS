@@ -15,6 +15,7 @@ import SettingsScheduledReports from '../components/settings/SettingsScheduledRe
 import SettingsInsights from '../components/settings/SettingsInsights';
 import SettingsUpdates from '../components/settings/SettingsUpdates';
 import SettingsBackup from '../components/settings/SettingsBackup';
+import SettingsMcp from '../components/settings/SettingsMcp';
 
 export default function SettingsPage(): ReactElement {
   const {
@@ -161,6 +162,8 @@ export default function SettingsPage(): ReactElement {
         />
 
         <SettingsInsights />
+
+        <SettingsMcp />
 
         <SettingsScheduledReports language={language} />
 

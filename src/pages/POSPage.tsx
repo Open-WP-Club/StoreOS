@@ -19,6 +19,7 @@ import { usePOSDailyReport } from '../hooks/usePOSDailyReport';
 import { usePOSVariants } from '../hooks/usePOSVariants';
 import { useBarcodeScanner } from '../hooks/useBarcodeScanner';
 import { storeCurrencySymbol } from '../utils/currency';
+import McpIndicator from '../components/McpIndicator';
 import Numpad from '../components/Numpad';
 import POSProductGrid from '../components/POSProductGrid';
 import POSCart from '../components/POSCart';
@@ -224,6 +225,8 @@ export default function POSPage(): ReactElement {
         </div>
 
         <div className="flex items-center gap-3">
+          {/* POS has no Layout title bar: the AI-access badge goes here. */}
+          <McpIndicator />
           <span className="text-sm text-gray-500 dark:text-gray-400">
             {currentStore.name || currentStore.url}
           </span>
