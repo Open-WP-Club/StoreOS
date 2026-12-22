@@ -1,0 +1,15 @@
+name: Wails (manual)
+
+# Per-OS build + go test + packaging on demand (Actions tab > Run workflow). Not run on pull requests.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wails:
+    name: Wails
+    uses: ./.github/workflows/wails-build.yml
+    with:
+      test: true

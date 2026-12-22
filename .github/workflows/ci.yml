@@ -7,13 +7,10 @@ on:
 permissions:
   contents: read
 
+# The per-OS Wails jobs (macOS, Windows, Linux: go test + packaging) are not part of PR checks: they are slow
+# (macOS runners queue for long) and run at release time (release.yml) or by hand (wails-manual.yml).
+# Locally: `sh scripts/check.sh` runs everything this machine can and prints a "Local-checks:" line for the commit message.
 jobs:
-  wails:
-    name: Wails
-    uses: ./.github/workflows/wails-build.yml
-    with:
-      test: true
-
   test:
     name: Test
     runs-on: ubuntu-latest

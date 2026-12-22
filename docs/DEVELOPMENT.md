@@ -28,6 +28,8 @@ pnpm run format:check
 go vet ./... && go test -race ./...
 ```
 
+**Checks run locally, not on every push.** Pull-request CI runs only the web checks (lint, format, unit tests, web build, Chromium e2e). The per-OS Wails jobs (macOS, Windows, Linux: `go test` and packaging) run at release time and on demand (Actions > "Wails (manual)"). Before pushing run `sh scripts/check.sh` (add `--quick` to skip e2e and the `.app` build): it runs everything this machine can, prints timings and a `Local-checks:` line (also saved to `.git/LOCAL_CHECKS`) to paste at the end of the commit message, so the history shows what was verified and how long it took. Windows and Linux can only be vetted by cross-compiling on a Mac; their real test run is the manual/release workflow.
+
 Other scripts: `test:watch`, `test:coverage`, `test:e2e` (Playwright, first run `pnpm exec playwright install chromium`), `woo:up` / `test:woo` / `woo:down` (real WooCommerce in Docker), `lint:fix`, `format`, `typecheck:watch`, `preview`.
 Testing details: [TESTING.md](TESTING.md); manual checklist: [MANUAL_TEST.md](MANUAL_TEST.md).
 
