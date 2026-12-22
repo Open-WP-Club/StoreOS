@@ -1,4 +1,8 @@
 export const en = {
+  'pos.scannerEnabled': 'Barcode scanner',
+  'pos.scannerGap': 'Gap between characters (ms)',
+  'pos.scannerHint':
+    'Lower is stricter (USB scanners ~10 ms). Raise it up to 200 for Bluetooth scanners that send characters more slowly; scans are ignored while a dialog is open.',
   'pos.noProductWithCode': 'No product with code {0}',
   'pos.pleaseSetUpAStore': 'Please set up a store first',
   'pos.goToSetup': 'Go to setup',
@@ -180,6 +184,10 @@ export const en = {
 };
 
 export const bg: Record<keyof typeof en, string> = {
+  'pos.scannerEnabled': 'Баркод скенер',
+  'pos.scannerGap': 'Интервал между знаци (ms)',
+  'pos.scannerHint':
+    'По-ниско = по-строго (USB скенерите са ~10 ms). Вдигни до 200 за Bluetooth скенери, които пращат знаците по-бавно; сканирането се игнорира, докато има отворен прозорец.',
   'pos.noProductWithCode': 'Няма продукт с код {0}',
   'pos.pleaseSetUpAStore': 'Моля, конфигурирайте магазин първо',
   'pos.goToSetup': 'Към настройки',

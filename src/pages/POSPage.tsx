@@ -11,6 +11,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { useStoreConfig } from '../stores';
+import useAppSettings from '../stores/appSettingsStore';
 import { usePOSStore } from '../stores/posStore';
 import { usePOSProducts } from '../hooks/usePOSProducts';
 import { usePOSCheckout } from '../hooks/usePOSCheckout';
@@ -75,13 +76,19 @@ export default function POSPage(): ReactElement {
 
   // Hardware barcode scanner: fast keyboard burst + Enter, looked up by SKU / barcode meta
   const toast = useToast();
+  const scannerEnabled = useAppSettings((s) => s.scannerEnabled);
+  const scannerMaxGapMs = useAppSettings((s) => s.scannerMaxGapMs);
   const { products: scanProducts } = productsHook;
   const { handleProductClick } = variants;
-  useBarcodeScanner((code) => {
-    const product = findProductByCode(scanProducts, code);
-    if (product) void handleProductClick(product);
-    else toast.warning(tx('pos.noProductWithCode', code));
-  }, !checkout.showCheckout);
+  useBarcodeScanner(
+    (code) => {
+      const product = findProductByCode(scanProducts, code);
+      if (product) void handleProductClick(product);
+      else toast.warning(tx('pos.noProductWithCode', code));
+    },
+    scannerEnabled && !checkout.showCheckout,
+    { maxGapMs: scannerMaxGapMs }
+  );
 
   // Numpad state
   const [numpadOpen, setNumpadOpen] = useState(false);

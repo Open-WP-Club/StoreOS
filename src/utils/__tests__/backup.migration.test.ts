@@ -132,6 +132,30 @@ describe('POS and receipt settings in the backup', () => {
   });
 });
 
+describe('scanner settings in the backup', () => {
+  const restoreWith = (patch: Record<string, unknown>) => {
+    const backup = createBackup({ includeProducts: false });
+    Object.assign(backup.data.appSettings as object, patch);
+    restoreBackup(JSON.parse(JSON.stringify(backup)));
+    return useAppSettings.getState();
+  };
+  beforeEach(() => useAppSettings.setState({ scannerEnabled: true, scannerMaxGapMs: 50 }));
+
+  it('restores scannerEnabled/scannerMaxGapMs and clamps invalid values', () => {
+    expect(restoreWith({ scannerEnabled: false, scannerMaxGapMs: 120 })).toMatchObject({
+      scannerEnabled: false,
+      scannerMaxGapMs: 120,
+    });
+    expect(restoreWith({ scannerMaxGapMs: 999 }).scannerMaxGapMs).toBe(200);
+    expect(restoreWith({ scannerMaxGapMs: 3 }).scannerMaxGapMs).toBe(20);
+    useAppSettings.setState({ scannerEnabled: true, scannerMaxGapMs: 50 });
+    expect(restoreWith({ scannerMaxGapMs: 'x', scannerEnabled: 'x' })).toMatchObject({
+      scannerEnabled: true,
+      scannerMaxGapMs: 50,
+    });
+  });
+});
+
 describe('hostile backup file: new app-settings fields', () => {
   const restoreWith = (patch: Record<string, unknown>) => {
     const backup = createBackup({ includeProducts: false });

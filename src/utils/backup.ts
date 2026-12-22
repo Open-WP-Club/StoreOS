@@ -22,6 +22,7 @@ import useSearch from '../stores/searchStore';
 import useOffline from '../stores/offlineStore';
 import useCache from '../stores/cacheStore';
 import { tx } from './i18n';
+import { clampScanGap } from './barcodeScanner';
 import { RECENT_TRANSACTIONS_KEY } from './posOfflineSale';
 
 // ============================================
@@ -49,6 +50,8 @@ export interface BackupData {
       receiptShowLogo?: boolean;
       receiptVatRate?: number;
       maxDiscountPercent?: number;
+      scannerEnabled?: boolean;
+      scannerMaxGapMs?: number;
       openCashDrawer?: boolean;
       syncCustomerProfile?: boolean;
       noteTemplates?: unknown[];
@@ -257,6 +260,8 @@ export function createBackup(options: { includeProducts: boolean }): BackupData 
         receiptShowLogo: appSettingsState.receiptShowLogo,
         receiptVatRate: appSettingsState.receiptVatRate,
         maxDiscountPercent: appSettingsState.maxDiscountPercent,
+        scannerEnabled: appSettingsState.scannerEnabled,
+        scannerMaxGapMs: appSettingsState.scannerMaxGapMs,
         openCashDrawer: appSettingsState.openCashDrawer,
         syncCustomerProfile: appSettingsState.syncCustomerProfile,
         noteTemplates: appSettingsState.noteTemplates,
@@ -478,6 +483,11 @@ export function restoreBackup(backup: BackupData): RestoreResult {
           receiptShowLogo: bool(data.appSettings.receiptShowLogo),
           receiptVatRate: percent(data.appSettings.receiptVatRate),
           maxDiscountPercent: percent(data.appSettings.maxDiscountPercent),
+          scannerEnabled: bool(data.appSettings.scannerEnabled),
+          scannerMaxGapMs:
+            typeof data.appSettings.scannerMaxGapMs === 'number'
+              ? clampScanGap(data.appSettings.scannerMaxGapMs)
+              : undefined,
           openCashDrawer: bool(data.appSettings.openCashDrawer),
           syncCustomerProfile: bool(data.appSettings.syncCustomerProfile),
           noteTemplates: noteTemplatesOf(data.appSettings.noteTemplates),

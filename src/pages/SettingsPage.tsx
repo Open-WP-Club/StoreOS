@@ -31,6 +31,10 @@ export default function SettingsPage(): ReactElement {
     setMaxDiscountPercent,
     openCashDrawer,
     setOpenCashDrawer,
+    scannerEnabled,
+    setScannerEnabled,
+    scannerMaxGapMs,
+    setScannerMaxGapMs,
     syncCustomerProfile,
     setSyncCustomerProfile,
     pinEnabled,
@@ -102,6 +106,10 @@ export default function SettingsPage(): ReactElement {
           setMaxDiscountPercent={setMaxDiscountPercent}
           openCashDrawer={openCashDrawer}
           setOpenCashDrawer={setOpenCashDrawer}
+          scannerEnabled={scannerEnabled}
+          setScannerEnabled={setScannerEnabled}
+          scannerMaxGapMs={scannerMaxGapMs}
+          setScannerMaxGapMs={setScannerMaxGapMs}
         />
 
         <SettingsFiscal />

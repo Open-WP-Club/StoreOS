@@ -4,6 +4,7 @@ import { createSecureStorage } from '../utils/secureStorage';
 import { getCurrentLanguage, setCurrentLanguage, type Language } from '../utils/i18n';
 import { MAX_DISCOUNT_PERCENT } from '../utils/posPricing';
 import { hashPin, verifyPinHash, isLegacyHash } from '../utils/pinHash';
+import { SCAN_MAX_GAP_MS, clampScanGap } from '../utils/barcodeScanner';
 import { DEFAULT_VAT_MAP } from '../utils/fiscal';
 
 /** Serializes verifyPin calls. */
@@ -47,6 +48,8 @@ export interface AppSettingsState {
   autoPrintReceipt: boolean; // POS: print on checkout
   receiptShowLogo: boolean; // Receipt: print the store logo at the top
   receiptVatRate: number; // Receipt: VAT % included in prices; 0 hides the VAT line
+  scannerEnabled: boolean; // POS: hardware barcode scanner listener
+  scannerMaxGapMs: number; // POS: max gap between scanner keystrokes (20-200)
   maxDiscountPercent: number; // POS: highest % discount a cashier can apply (0-100)
   openCashDrawer: boolean; // POS: ESC/POS kick with the receipt (needs a named printer)
   fiscal: FiscalSettings; // Bulgarian fiscal device (Datecs FP, serial); untested on hardware
@@ -77,6 +80,8 @@ interface AppSettingsActions {
   setAutoPrintReceipt: (v: boolean) => void;
   setReceiptVatRate: (v: number) => void;
   setMaxDiscountPercent: (v: number) => void;
+  setScannerEnabled: (v: boolean) => void;
+  setScannerMaxGapMs: (v: number) => void;
   setReceiptShowLogo: (v: boolean) => void;
   setOpenCashDrawer: (v: boolean) => void;
   setFiscal: (patch: Partial<FiscalSettings>) => void;
@@ -136,6 +141,8 @@ const useAppSettings = create<AppSettingsStore>()(
       receiptShowLogo: false,
       receiptVatRate: 20,
       maxDiscountPercent: MAX_DISCOUNT_PERCENT,
+      scannerEnabled: true,
+      scannerMaxGapMs: SCAN_MAX_GAP_MS,
       openCashDrawer: false,
       fiscal: DEFAULT_FISCAL,
       setFiscal: (patch) => set((s) => ({ fiscal: { ...s.fiscal, ...patch } })),
@@ -180,6 +187,8 @@ const useAppSettings = create<AppSettingsStore>()(
       setReceiptVatRate: (v: number) => set({ receiptVatRate: v }),
       setMaxDiscountPercent: (v: number) =>
         set({ maxDiscountPercent: Math.min(100, Math.max(0, Number.isFinite(v) ? v : 0)) }),
+      setScannerEnabled: (v: boolean) => set({ scannerEnabled: v }),
+      setScannerMaxGapMs: (v: number) => set({ scannerMaxGapMs: clampScanGap(v) }),
       setReceiptShowLogo: (v: boolean) => set({ receiptShowLogo: v }),
       setOpenCashDrawer: (v: boolean) => set({ openCashDrawer: v }),
       setSyncCustomerProfile: (v: boolean) => set({ syncCustomerProfile: v }),
@@ -275,6 +284,8 @@ const useAppSettings = create<AppSettingsStore>()(
           receiptShowLogo: false,
           receiptVatRate: 20,
           maxDiscountPercent: MAX_DISCOUNT_PERCENT,
+          scannerEnabled: true,
+          scannerMaxGapMs: SCAN_MAX_GAP_MS,
           openCashDrawer: false,
           fiscal: DEFAULT_FISCAL,
           syncCustomerProfile: false,
@@ -306,6 +317,8 @@ const useAppSettings = create<AppSettingsStore>()(
         receiptShowLogo: state.receiptShowLogo,
         receiptVatRate: state.receiptVatRate,
         maxDiscountPercent: state.maxDiscountPercent,
+        scannerEnabled: state.scannerEnabled,
+        scannerMaxGapMs: state.scannerMaxGapMs,
         openCashDrawer: state.openCashDrawer,
         fiscal: state.fiscal,
         syncCustomerProfile: state.syncCustomerProfile,

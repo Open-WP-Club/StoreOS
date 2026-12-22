@@ -4,6 +4,9 @@ import {
   findProductByCode,
   isTextEntryTarget,
   countDifferences,
+  createDuplicateFilter,
+  isModalOpen,
+  clampScanGap,
 } from '../barcodeScanner';
 import { createMockProduct } from '../../__test_utils__';
 
@@ -81,5 +84,28 @@ describe('countDifferences', () => {
         { productId: 2, system: 5, counted: 3 },
       ])
     ).toEqual([{ productId: 2, system: 5, counted: 3, diff: -2 }]);
+  });
+});
+
+describe('scanner guards', () => {
+  it('drops the same code repeated within 250 ms', () => {
+    const dup = createDuplicateFilter();
+    expect(dup('4006381333931', 1000)).toBe(false);
+    expect(dup('4006381333931', 1200)).toBe(true);
+    expect(dup('4006381333931', 1300)).toBe(false); // > 250 ms since the last accepted
+    expect(dup('5901234123457', 1310)).toBe(false);
+  });
+  it('isModalOpen sees aria-modal and role=dialog', () => {
+    document.body.innerHTML = '<div role="dialog"></div>';
+    expect(isModalOpen()).toBe(true);
+    document.body.innerHTML = '<div aria-modal="true"></div>';
+    expect(isModalOpen()).toBe(true);
+    document.body.innerHTML = '';
+    expect(isModalOpen()).toBe(false);
+  });
+  it('clampScanGap keeps 20-200 and defaults on junk', () => {
+    expect([clampScanGap(999), clampScanGap(1), clampScanGap('x'), clampScanGap(80)]).toEqual([
+      200, 20, 50, 80,
+    ]);
   });
 });

@@ -1,24 +1,38 @@
 import { useEffect, useRef } from 'react';
-import { createBurstDetector, isTextEntryTarget } from '../utils/barcodeScanner';
+import {
+  createBurstDetector,
+  createDuplicateFilter,
+  isModalOpen,
+  isTextEntryTarget,
+} from '../utils/barcodeScanner';
 
-/** Global scanner listener; bursts typed into regular text inputs are ignored. */
-export function useBarcodeScanner(onScan: (code: string) => void, enabled = true): void {
+/**
+ * Global scanner listener. Bursts typed into regular text inputs, scans while a dialog is open
+ * and scanner double-sends of the same code are ignored.
+ */
+export function useBarcodeScanner(
+  onScan: (code: string) => void,
+  enabled = true,
+  opts: { maxGapMs?: number } = {}
+): void {
   const handler = useRef(onScan);
   useEffect(() => {
     handler.current = onScan;
   });
+  const { maxGapMs } = opts;
   useEffect(() => {
     if (!enabled) return;
-    const detect = createBurstDetector();
+    const detect = createBurstDetector({ maxGapMs });
+    const isDuplicate = createDuplicateFilter();
     const onKey = (e: KeyboardEvent): void => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const code = detect(e.key, e.timeStamp);
-      if (code && !isTextEntryTarget(e.target)) {
+      if (code && !isTextEntryTarget(e.target) && !isModalOpen()) {
         e.preventDefault();
-        handler.current(code);
+        if (!isDuplicate(code, e.timeStamp)) handler.current(code);
       }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [enabled]);
+  }, [enabled, maxGapMs]);
 }
