@@ -41,12 +41,8 @@ function escapeCSVValue(value: unknown): string {
   }
 
   // If value contains comma, quote, or newline, wrap in quotes and escape quotes
-  if (
-    stringValue.includes(',') ||
-    stringValue.includes('"') ||
-    stringValue.includes('\n') ||
-    stringValue.includes('\r')
-  ) {
+  // `;` and tab are quoted too: lossless hardening for semicolon-locale spreadsheets
+  if (/[",;\t\r\n]/.test(stringValue)) {
     return `"${stringValue.replace(/"/g, '""')}"`;
   }
 

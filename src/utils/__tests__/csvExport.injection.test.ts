@@ -1,3 +1,4 @@
+import { parseCSV } from '../csvImport';
 import { convertToCSV } from '../csvExport';
 
 describe('convertToCSV formula injection', () => {
@@ -5,7 +6,7 @@ describe('convertToCSV formula injection', () => {
 
   it.each(['=1+1', '+SUM(A1)', '-2+3', '@cmd', '\tx'])('prefixes text cell %j', (v) => {
     const row = convertToCSV([{ v }], columns).split('\n')[1] ?? '';
-    expect(row.startsWith("'")).toBe(true);
+    expect(row.replace(/^"/, '').startsWith("'")).toBe(true);
   });
 
   it('keeps negative numbers and normal text unchanged', () => {
@@ -20,7 +21,7 @@ describe('convertToCSV formula injection', () => {
 
   it('leaves legitimate text with internal `; -` and newline-dash unchanged', () => {
     expect(convertToCSV([{ v: 'Pack; -5% promo' }], columns).split('\n')[1]).toBe(
-      'Pack; -5% promo'
+      '"Pack; -5% promo"'
     );
     expect(convertToCSV([{ v: 'a\n- b\n= c' }], columns)).toBe('V\n"a\n- b\n= c"');
   });
@@ -31,8 +32,14 @@ describe('convertToCSV formula injection', () => {
   });
 
   it('leaves normal text and numbers unchanged', () => {
-    expect(convertToCSV([{ v: 'A x2; B x1' }], columns).split('\n')[1]).toBe('A x2; B x1');
+    expect(convertToCSV([{ v: 'A x2; B x1' }], columns).split('\n')[1]).toBe('"A x2; B x1"');
     expect(convertToCSV([{ v: 'a-b=c' }], columns).split('\n')[1]).toBe('a-b=c');
     expect(convertToCSV([{ v: -5.5 }], columns).split('\n')[1]).toBe('-5.5');
+  });
+
+  it('quotes cells with ; or tab and the importer parses them back unchanged', () => {
+    const out = convertToCSV([{ v: 'a;b' }, { v: 'a\tb' }], columns);
+    expect(out).toBe('V\n"a;b"\n"a\tb"');
+    expect(parseCSV(out)).toEqual([['V'], ['a;b'], ['a\tb']]);
   });
 });

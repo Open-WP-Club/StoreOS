@@ -4,7 +4,11 @@ import type { WooCommerceOrder, WooCommerceCustomer } from '../types';
 import { tx } from './i18n';
 import { formatPrice } from './currency';
 
-/** Composite cells are built from parts; each part is neutralized (leading =,+,-,@, tab, CR) before joining. */
+/**
+ * Composite cells are built from parts; each part is neutralized (leading =,+,-,@, tab, CR) before joining.
+ * Residual risk: internal separators are not neutralized (that would corrupt legitimate text). A
+ * semicolon-locale Excel that opens this comma CSV unquoted could split a cell at `;`, but cells with
+ * `;`/tab are always quoted by the writer, so only a non-standard reader is exposed. */
 const safePart = (t: string): string => (/^[=+\-@\t\r]/.test(t) ? `'${t}` : t);
 
 const itemsText = (_: unknown, o: WooCommerceOrder): string =>
