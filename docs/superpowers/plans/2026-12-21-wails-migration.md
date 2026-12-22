@@ -182,6 +182,7 @@
 
 - [ ] **Step 1:** CI: `go vet`, `go test ./...`, Wails билд за трите ОС. Release: артефакти и файловете, които updater-ът от Task 13 очаква.
 - [ ] **Step 2:** Workflow-ите са зелени в PR-а (`gh pr checks`); release не се пуска. Commit.
+- [ ] **Step 3:** Release публикува `SHA256SUMS` до артефактите – без него updater-ът от Task 13 отказва всяко обновяване. Подписан манифест остава за момента, в който има подписване.
 
 ### Task 16: e2e в Chromium
 
