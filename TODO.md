@@ -103,6 +103,13 @@ The adversarial review found no way around the gates; the follow-ups below are h
 - [ ] The CI `Test` job runs `internal/mcp` on three OSes; if `TestStopsAfterTwentyFailures`-style ordering flakes
       return, check the status-publishing order in `internal/mcp/server.go` first.
 
+- [ ] `tsconfig.json` no longer type-checks `config/`, `e2e/` and `scripts/` (about 12 existing errors appear when
+      they are included: Vite/Vitest plugin option types for `babel`/`esbuild`, a missing return in
+      `config/vite.config.ts`, undefined checks in `e2e/offlineSync.e2e.ts`, `window.electronAPI` not declared in
+      a second project, a type mismatch in `scripts/perf-bench.ts`). Add a second tsconfig project and fix them.
+- [ ] Insights: focus is lost when the last card is dismissed (the section unmounts); focus move after dismiss
+      has no test; the stagnant check still uses the local `date_created` in `reorderReport.ts`.
+
 ## Housekeeping
 
 - [ ] Delete the local `.superpowers/` scratch folder when nothing in it is needed (it is git-ignored).
