@@ -2,8 +2,7 @@ import { memo, useState, useEffect } from 'react';
 import { Printer, RefreshCw } from 'lucide-react';
 import NumberInput from '../NumberInput';
 import { MAX_DISCOUNT_PERCENT } from '../../utils/posPricing';
-import { tx } from '../../utils/i18n';
-import { t } from '../../utils/i18n';
+import { t, tx } from '../../utils/i18n';
 import type { Language } from '../../utils/i18n';
 
 interface SettingsPrinterProps {

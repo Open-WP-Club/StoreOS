@@ -100,6 +100,10 @@ describe('scanner guards', () => {
     expect(isModalOpen()).toBe(true);
     document.body.innerHTML = '<div aria-modal="true"></div>';
     expect(isModalOpen()).toBe(true);
+    document.body.innerHTML = '<div hidden><div role="dialog"></div></div>';
+    expect(isModalOpen()).toBe(false);
+    document.body.innerHTML = '<div aria-hidden="true"><div aria-modal="true"></div></div>';
+    expect(isModalOpen()).toBe(false);
     document.body.innerHTML = '';
     expect(isModalOpen()).toBe(false);
   });

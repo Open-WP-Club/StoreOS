@@ -103,7 +103,7 @@ export default function PinLockScreen(): ReactElement | null {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="PIN"
+      aria-label={tx('pos.pinLock')}
       className="fixed inset-0 bg-white dark:bg-gray-900 flex items-center justify-center z-[9999]"
     >
       <div className={`text-center ${shake ? 'animate-shake' : ''}`}>

@@ -4,7 +4,7 @@ import { render, fireEvent, act } from '@testing-library/react';
 import useAppSettings from '../../stores/appSettingsStore';
 import { MemoryRouter } from 'react-router-dom';
 import POSPage from '../POSPage';
-import { createMockStore } from '../../__test_utils__';
+import { createMockProduct, createMockStore } from '../../__test_utils__';
 import { usePOSStore } from '../../stores/posStore';
 
 beforeAll(() => setCurrentLanguage('bg'));
@@ -55,10 +55,11 @@ vi.mock('../../hooks/usePOSProducts', () => ({
   }),
 }));
 let checkoutOpen = false;
+const checkoutHooks: { setShowCheckout: (v: boolean) => void } = { setShowCheckout: vi.fn() };
 vi.mock('../../hooks/usePOSCheckout', () => ({
   usePOSCheckout: () => ({
     showCheckout: checkoutOpen,
-    setShowCheckout: vi.fn(),
+    setShowCheckout: (v: boolean) => checkoutHooks.setShowCheckout(v),
     processingOrder: false,
     showCustomerSearch: false,
     setShowCustomerSearch: vi.fn(),
@@ -173,5 +174,18 @@ describe('POSPage barcode scanning', () => {
     act(() => useAppSettings.setState({ isLocked: false }));
     burst('TEE-001');
     expect(lookupScannedCode).toHaveBeenCalledWith('TEE-001');
+  });
+
+  it('F8 opens checkout only when unlocked', () => {
+    const setShowCheckout = vi.fn();
+    useAppSettings.setState({ pinEnabled: true, pinCode: 'hash', isLocked: true });
+    usePOSStore.getState().addToCart(createMockProduct({ id: 1 }));
+    checkoutHooks.setShowCheckout = setShowCheckout;
+    renderPage();
+    fireEvent.keyDown(document.body, { key: 'F8' });
+    expect(setShowCheckout).not.toHaveBeenCalled();
+    act(() => useAppSettings.setState({ isLocked: false }));
+    fireEvent.keyDown(document.body, { key: 'F8' });
+    expect(setShowCheckout).toHaveBeenCalledWith(true);
   });
 });

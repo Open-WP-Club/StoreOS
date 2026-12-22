@@ -148,10 +148,11 @@ describe('scanner settings in the backup', () => {
     });
     expect(restoreWith({ scannerMaxGapMs: 999 }).scannerMaxGapMs).toBe(200);
     expect(restoreWith({ scannerMaxGapMs: 3 }).scannerMaxGapMs).toBe(20);
-    useAppSettings.setState({ scannerEnabled: true, scannerMaxGapMs: 50 });
+    // Junk is "left alone" (the current non-default value stays), not reset to the default.
+    useAppSettings.setState({ scannerEnabled: false, scannerMaxGapMs: 130 });
     expect(restoreWith({ scannerMaxGapMs: 'x', scannerEnabled: 'x' })).toMatchObject({
-      scannerEnabled: true,
-      scannerMaxGapMs: 50,
+      scannerEnabled: false,
+      scannerMaxGapMs: 130,
     });
   });
 });
@@ -180,6 +181,17 @@ describe('hostile backup file: new app-settings fields', () => {
       expect(restoreWith({ pinLength: bad }).pinLength).toBe(0);
     }
   );
+
+  it('scanner fields: junk is ignored, numbers clamped to 20-200', () => {
+    useAppSettings.setState({ scannerEnabled: false, scannerMaxGapMs: 90 });
+    expect(restoreWith({ scannerEnabled: 'yes', scannerMaxGapMs: { a: 1 } })).toMatchObject({
+      scannerEnabled: false,
+      scannerMaxGapMs: 90,
+    });
+    expect(restoreWith({ scannerMaxGapMs: Infinity }).scannerMaxGapMs).toBe(90);
+    expect(restoreWith({ scannerMaxGapMs: 1e9 }).scannerMaxGapMs).toBe(200);
+    expect(restoreWith({ scannerMaxGapMs: -5 }).scannerMaxGapMs).toBe(20);
+  });
 
   it.each([4, 5, 6])('pinLength %i is kept', (ok) => {
     expect(restoreWith({ pinLength: ok }).pinLength).toBe(ok);

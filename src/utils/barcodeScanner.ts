@@ -14,7 +14,10 @@ export const clampScanGap = (v: unknown): number =>
 
 /** True while any modal dialog is open; scans must not reach the cart behind it. */
 export function isModalOpen(doc: Document = document): boolean {
-  return !!doc.querySelector('[aria-modal="true"], [role="dialog"], [role="alertdialog"]');
+  // Skip dialogs that are hidden (hidden attribute / aria-hidden subtree) but left mounted.
+  return Array.from(
+    doc.querySelectorAll('[aria-modal="true"], [role="dialog"], [role="alertdialog"]')
+  ).some((el) => !el.closest('[hidden], [aria-hidden="true"]'));
 }
 
 /** Returns true (= skip) when the same code was accepted less than windowMs ago. */

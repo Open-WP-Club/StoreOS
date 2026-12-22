@@ -6,6 +6,7 @@ import { useToast } from '../contexts/ToastContext';
 import type { WooCommerceProduct } from '../types';
 import { findProductByCode } from '../utils/barcodeScanner';
 import { tx } from '../utils/i18n';
+import { isAppLocked } from '../stores/appSettingsStore';
 
 const PRODUCTS_PER_PAGE = 20;
 const EMPTY_PRODUCTS: WooCommerceProduct[] = [];
@@ -40,7 +41,7 @@ interface UsePOSProductsResult {
   lookupScannedCode: (
     code: string
   ) => Promise<'added' | 'picker' | 'unknown' | 'offline' | 'error'>;
-  scanNotice: { id: number; name: string } | null;
+  scanNotice: { id: number; name: string; seq: number } | null;
 }
 
 /**
@@ -319,7 +320,10 @@ export function usePOSProducts(
   }, [products, searchTerm, selectedCategory]);
 
   // Last successfully scanned item: drives the cart's polite live region and row highlight.
-  const [scanNotice, setScanNotice] = useState<{ id: number; name: string } | null>(null);
+  const [scanNotice, setScanNotice] = useState<{ id: number; name: string; seq: number } | null>(
+    null
+  );
+  const scanSeq = useRef(0);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
@@ -334,22 +338,36 @@ export function usePOSProducts(
    * as a products query filter; older servers ignore it, so every API hit is re-checked
    * for an exact match). Reports problems with a toast; success is announced, not toasted.
    */
+  const storeIdRef = useRef(currentStore?.id);
+  useEffect(() => {
+    storeIdRef.current = currentStore?.id;
+  });
+
   const lookupScannedCode = useCallback(
     async (raw: string): Promise<'added' | 'picker' | 'unknown' | 'offline' | 'error'> => {
       const code = raw.trim();
       if (!code) return 'unknown';
-      const done = (product: WooCommerceProduct, viaPicker: boolean): 'added' | 'picker' => {
-        if (viaPicker) pick(product);
-        else addToCart(product);
-        if (product.type === 'variable') return 'picker';
-        setScanNotice({ id: product.id, name: product.name });
+      if (isAppLocked()) return 'unknown';
+      const storeId = currentStore?.id;
+      // Everything goes through `pick` (variable -> variant picker, else add), so cache and API hits behave alike.
+      const done = (product: WooCommerceProduct): 'added' | 'picker' | 'unknown' => {
+        if (product.stock_status === 'outofstock') {
+          toast.warning(tx('pos.outOfStockCode', product.name));
+          return 'unknown';
+        }
+        pick(product);
+        if (product.type === 'variable' && (product.variations?.length ?? 0) > 0) return 'picker';
+        setScanNotice({ id: product.id, name: product.name, seq: ++scanSeq.current });
         if (noticeTimer.current) clearTimeout(noticeTimer.current);
         noticeTimer.current = setTimeout(() => setScanNotice(null), 1500);
         return 'added';
       };
       const cached = findProductByCode(products, code);
-      if (cached) return done(cached, true);
-      if (!currentStore) return 'unknown';
+      if (cached) return done(cached);
+      if (!currentStore) {
+        toast.error(tx('pos.pleaseSetUpAStore'));
+        return 'unknown';
+      }
       if (!useOffline.getState().isOnline) {
         toast.error(tx('pos.noConnectionTheItemWith') + code + tx('pos.isNotCached'));
         return 'offline';
@@ -359,17 +377,19 @@ export function usePOSProducts(
       // (type "variation" with parent_id); cached products lack variations.
       for (const params of [{ sku: code }, { global_unique_id: code }]) {
         const result = await service.getProducts(params);
+        // The lock engaged or the store changed while waiting: drop the result silently.
+        if (isAppLocked() || storeIdRef.current !== storeId) return 'unknown';
         if (!result.success) {
           toast.error(tx('pos.errorLookingUpCode') + code + '": ' + result.error);
           return 'error';
         }
         const found = findProductByCode(result.data, code);
-        if (found) return done(found, false);
+        if (found) return done(found);
       }
       toast.warning(tx('pos.noProductWithCode', code));
       return 'unknown';
     },
-    [products, pick, addToCart, currentStore, toast]
+    [products, pick, currentStore, toast]
   );
 
   const handleSearchKeyDown = useCallback(

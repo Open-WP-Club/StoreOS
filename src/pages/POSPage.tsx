@@ -11,7 +11,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { useStoreConfig } from '../stores';
-import useAppSettings from '../stores/appSettingsStore';
+import useAppSettings, { isAppLocked } from '../stores/appSettingsStore';
 import { usePOSStore } from '../stores/posStore';
 import { usePOSProducts } from '../hooks/usePOSProducts';
 import { usePOSCheckout } from '../hooks/usePOSCheckout';
@@ -140,6 +140,7 @@ export default function POSPage(): ReactElement {
   // Global keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: globalThis.KeyboardEvent): void => {
+      if (isAppLocked()) return; // nothing may act behind the PIN lock screen
       const target = e.target as HTMLElement;
       const isInputField = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA';
 
@@ -209,7 +210,7 @@ export default function POSPage(): ReactElement {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-gray-100 dark:bg-gray-900">
+    <div inert={locked} className="h-screen flex flex-col bg-gray-100 dark:bg-gray-900">
       {/* Header */}
       <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-4">

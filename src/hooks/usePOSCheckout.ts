@@ -20,6 +20,7 @@ import { PAYMENTS_META, paymentTitle } from '../utils/payments';
 import { buildFiscalSale, fiscalize } from '../utils/fiscal';
 import type { WooCommerceCustomer } from '../types';
 import { tx } from '../utils/i18n';
+import { isAppLocked } from '../stores/appSettingsStore';
 
 interface UsePOSCheckoutResult {
   showCheckout: boolean;
@@ -118,7 +119,7 @@ export function usePOSCheckout(
   };
 
   const handleCheckout = async (): Promise<void> => {
-    if (!currentStore || cart.length === 0 || checkoutInFlight.current) return;
+    if (!currentStore || cart.length === 0 || checkoutInFlight.current || isAppLocked()) return;
     checkoutInFlight.current = true;
 
     try {

@@ -1,7 +1,7 @@
 import { setCurrentLanguage } from '../../utils/i18n';
 import type React from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { POSCart } from '../POSCart';
 import { createMockProduct, createMockCustomer } from '../../__test_utils__';
 import useAppSettings from '../../stores/appSettingsStore';
@@ -228,5 +228,13 @@ describe('POSCart', () => {
     const status = screen.getByRole('status');
     expect(status).toHaveAttribute('aria-live', 'polite');
     expect(status).toHaveTextContent('Widget');
+  });
+
+  it('changes the live-region text for a repeat scan of the same product', () => {
+    setup({ scanNotice: { id: 1, name: 'Widget', seq: 1 } });
+    const t1 = screen.getByRole('status').textContent;
+    cleanup();
+    setup({ scanNotice: { id: 1, name: 'Widget', seq: 2 } });
+    expect(screen.getByRole('status').textContent).not.toBe(t1);
   });
 });

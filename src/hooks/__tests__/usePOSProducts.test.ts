@@ -7,6 +7,7 @@ import { createMockStore, createMockProduct } from '../../__test_utils__';
 import type { WooCommerceProduct } from '../../types';
 import type { KeyboardEvent } from 'react';
 import useOffline from '../../stores/offlineStore';
+import useAppSettings from '../../stores/appSettingsStore';
 
 vi.mock('../../stores', () => ({
   useStoreConfig: vi.fn(),
@@ -439,8 +440,102 @@ describe('usePOSProducts', () => {
     it('success is announced via scanNotice, with no toast', async () => {
       const p = createMockProduct({ id: 5, name: 'Tee', sku: 'T-1' });
       const { result } = await lookup('T-1', [p]);
-      expect(result.current.scanNotice).toEqual({ id: 5, name: 'Tee' });
+      expect(result.current.scanNotice).toMatchObject({ id: 5, name: 'Tee' });
       expect(mockToast.success).not.toHaveBeenCalled();
+    });
+
+    it('a variable product found via the API opens the picker, never the parent', async () => {
+      const pick = vi.fn();
+      const parent = createMockProduct({
+        id: 20,
+        sku: 'HOOD',
+        type: 'variable',
+        variations: [1, 2],
+      });
+      mockGetProducts.mockResolvedValue({ success: true, data: [], headers: {} });
+      const { result } = renderHook(() => usePOSProducts(mockAddToCart, pick));
+      await waitFor(() => expect(result.current.loading).toBe(false));
+      mockGetProducts.mockResolvedValue({ success: true, data: [parent], headers: {} });
+      let status = '';
+      await act(async () => {
+        status = await result.current.lookupScannedCode('HOOD');
+      });
+      expect(status).toBe('picker');
+      expect(pick).toHaveBeenCalledWith(parent);
+      expect(mockAddToCart).not.toHaveBeenCalled();
+    });
+
+    it('an out-of-stock item found via the API is not added', async () => {
+      const oos = createMockProduct({ id: 21, sku: 'OOS', stock_status: 'outofstock' });
+      const { status } = await lookup('OOS', [], async () => ({
+        success: true,
+        data: [oos],
+        headers: {},
+      }));
+      expect(status).toBe('unknown');
+      expect(mockAddToCart).not.toHaveBeenCalled();
+      expect(mockToast.warning).toHaveBeenCalled();
+    });
+
+    it.each([['the PIN lock engages'], ['the store changes']])(
+      'drops a pending lookup when %s meanwhile',
+      async (what) => {
+        const p = createMockProduct({ id: 22, sku: 'LATE' });
+        const { result, rerender } = renderHook(() => usePOSProducts(mockAddToCart));
+        await waitFor(() => expect(result.current.loading).toBe(false));
+        let release: () => void = () => undefined;
+        const gate = new Promise<void>((r) => (release = r));
+        mockGetProducts.mockReset();
+        mockGetProducts.mockImplementation(async () => {
+          await gate;
+          return { success: true, data: [p], headers: {} };
+        });
+        let pending: Promise<string> = Promise.resolve('');
+        act(() => {
+          pending = result.current.lookupScannedCode('LATE');
+        });
+        if (what === 'the PIN lock engages') {
+          useAppSettings.setState({ pinEnabled: true, pinCode: 'h', isLocked: true });
+        } else {
+          const other = createMockStore({ id: 'other-store' });
+          (useStoreConfig as unknown as Mock).mockImplementation(
+            (selector?: (state: unknown) => unknown) => {
+              const state = { getCurrentStore: () => other };
+              return selector ? selector(state) : state;
+            }
+          );
+          rerender();
+        }
+        release();
+        let status = '';
+        await act(async () => {
+          status = await pending;
+        });
+        useAppSettings.setState({ pinEnabled: false, pinCode: null, isLocked: false });
+        expect(status).toBe('unknown');
+        expect(mockAddToCart).not.toHaveBeenCalled();
+      }
+    );
+
+    it('does nothing while the app is locked', async () => {
+      useAppSettings.setState({ pinEnabled: true, pinCode: 'h', isLocked: true });
+      const { status } = await lookup('LOCK-1', [createMockProduct({ id: 3, sku: 'LOCK-1' })]);
+      useAppSettings.setState({ pinEnabled: false, pinCode: null, isLocked: false });
+      expect(status).toBe('unknown');
+      expect(mockAddToCart).not.toHaveBeenCalled();
+      expect(mockGetProducts).not.toHaveBeenCalled();
+    });
+
+    it('toasts when there is no current store', async () => {
+      (useStoreConfig as unknown as Mock).mockImplementation(
+        (selector?: (state: unknown) => unknown) => {
+          const state = { getCurrentStore: () => undefined };
+          return selector ? selector(state) : state;
+        }
+      );
+      const { status } = await lookup('ANY-1');
+      expect(status).toBe('unknown');
+      expect(mockToast.error).toHaveBeenCalled();
     });
 
     it('toasts on API error', async () => {

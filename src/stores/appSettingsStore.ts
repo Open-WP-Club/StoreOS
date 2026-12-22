@@ -340,3 +340,9 @@ export default useAppSettings;
 useAppSettings.subscribe?.((state, prev) => {
   if (state.language !== prev.language) setCurrentLanguage(state.language);
 });
+
+/** True while the PIN lock screen is up. Read at event time so stale closures can't act behind it. */
+export const isAppLocked = (): boolean => {
+  const s = useAppSettings.getState();
+  return s.isLocked && s.pinEnabled && !!s.pinCode;
+};

@@ -1,4 +1,6 @@
 export const en = {
+  'pos.pinLock': 'PIN lock',
+  'pos.outOfStockCode': '{0} is out of stock',
   'pos.scannedAdded': 'Added {0}',
   'pos.scannerEnabled': 'Barcode scanner',
   'pos.scannerGap': 'Gap between characters (ms)',
@@ -185,6 +187,8 @@ export const en = {
 };
 
 export const bg: Record<keyof typeof en, string> = {
+  'pos.pinLock': 'Заключване с ПИН',
+  'pos.outOfStockCode': '{0} е изчерпан',
   'pos.scannedAdded': 'Добавен: {0}',
   'pos.scannerEnabled': 'Баркод скенер',
   'pos.scannerGap': 'Интервал между знаци (ms)',

@@ -61,7 +61,7 @@ interface POSCartProps {
   onOpenQuantityNumpad: (productId: number, currentQty: number) => void;
   onOpenAmountNumpad: () => void;
   /** Last scanned item: announced politely and its row briefly highlighted. */
-  scanNotice?: { id: number; name: string } | null;
+  scanNotice?: { id: number; name: string; seq?: number } | null;
 }
 
 /**
@@ -121,7 +121,10 @@ export function POSCart({
   return (
     <div className="w-96 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 flex flex-col">
       <div role="status" aria-live="polite" className="sr-only">
-        {scanNotice ? tx('pos.scannedAdded', scanNotice.name) : ''}
+        {/* the zero-width suffix alternates so a repeat scan of the same item is announced again */}
+        {scanNotice
+          ? tx('pos.scannedAdded', scanNotice.name) + ((scanNotice.seq ?? 0) % 2 ? '\u200b' : '')
+          : ''}
       </div>
       {/* Cart Header */}
       <div className="p-4 border-b border-gray-200 dark:border-gray-700">
