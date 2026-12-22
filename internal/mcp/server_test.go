@@ -17,6 +17,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -362,13 +363,10 @@ func TestStopsAfterTwentyFailures(t *testing.T) {
 		if i > 0 && i%5 == 0 {
 			ts.clock.Add(61 * time.Second)
 		}
-		r := ts.req("POST", "/mcp", pingBody, bad)
-		resp, err := ts.client.Do(r)
-		if err == nil {
-			if i < 19 && resp.StatusCode != 401 {
-				t.Fatalf("failure %d → %d", i+1, resp.StatusCode)
-			}
-			resp.Body.Close()
+		// Every answer, the 20th included, is a 401. The server publishes the stopped status
+		// before writing the 20th, so that response is the sync point: no sleep, no polling.
+		if c := ts.ping(bad); c != 401 {
+			t.Fatalf("failure %d → %d", i+1, c)
 		}
 	}
 	st := ts.s.Status()
@@ -376,10 +374,10 @@ func TestStopsAfterTwentyFailures(t *testing.T) {
 		t.Fatalf("%+v", st)
 	}
 	ts.mu.Lock()
-	last := ts.status[len(ts.status)-1]
+	seen := slices.Clone(ts.status)
 	ts.mu.Unlock()
-	if last.Running || last.StopReason != "auth-failures" {
-		t.Fatalf("OnStatus %+v", last)
+	if len(seen) != 2 || !seen[0].Running || seen[1].Running || seen[1].StopReason != "auth-failures" || seen[1].AuthFailures != 20 {
+		t.Fatalf("OnStatus %+v", seen)
 	}
 	if _, err := ts.client.Do(ts.req("POST", "/mcp", pingBody, nil)); err == nil {
 		t.Fatal("still serving after auth-failures stop")

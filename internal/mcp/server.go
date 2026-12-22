@@ -63,6 +63,7 @@ type lifetime struct {
 	port  int
 	conns int
 	done  chan struct{}
+	final Status // set by markStopped
 }
 
 type Server struct {
@@ -163,8 +164,12 @@ func (s *Server) Start(port int, token string, idle time.Duration) (int, error) 
 	s.idle, s.lastActive = idle, now
 	s.recentFails, s.totalFails, s.lockedUntil = nil, 0, time.Time{}
 	s.rateTokens, s.rateUpdatedAt = rateBurst, now
+	started := s.statusLocked()
 	s.mu.Unlock()
 
+	// OnStatus(running) is delivered before any request can be served, so it can never arrive
+	// after the stopped status of this lifetime.
+	s.publish(started)
 	go func() { _ = rn.srv.Serve(newLimitListener(ln, maxConns)) }()
 	go func() {
 		t := time.NewTicker(idleCheckEvery)
@@ -178,18 +183,20 @@ func (s *Server) Start(port int, token string, idle time.Duration) (int, error) 
 			}
 		}
 	}()
-	s.notify()
 	return rn.port, nil
 }
 
-// Stop is idempotent. It closes the listener and every connection.
+// Stop is idempotent. It closes the listener and every connection, and returns only after
+// OnStatus has been called with the stopped status.
 func (s *Server) Stop(reason string) {
 	if rn := s.markStopped(reason); rn != nil {
-		s.finishStop(rn)
+		s.closeLifetime(rn)
+		s.publish(rn.final)
 	}
 }
 
-// markStopped flips the state under the lock and returns the lifetime to tear down (nil if already stopped).
+// markStopped flips the state under the lock and returns the lifetime to tear down (nil if already
+// stopped). The lifetime carries the stopped status as it was at that moment.
 func (s *Server) markStopped(reason string) *lifetime {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -198,18 +205,22 @@ func (s *Server) markStopped(reason string) *lifetime {
 	}
 	s.running, s.stopReason = false, reason
 	s.authHash = [sha256.Size]byte{}
+	s.cur.final = s.statusLocked()
 	return s.cur
 }
 
-func (s *Server) finishStop(rn *lifetime) {
+func (s *Server) closeLifetime(rn *lifetime) {
 	close(rn.done)
 	_ = rn.srv.Close()
-	s.notify()
 }
 
 func (s *Server) Status() Status {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	return s.statusLocked()
+}
+
+func (s *Server) statusLocked() Status {
 	st := Status{Running: s.running, StopReason: s.stopReason, AuthFailures: s.totalFails}
 	if s.cur != nil {
 		st.Port, st.Connections = s.cur.port, s.cur.conns
@@ -217,9 +228,11 @@ func (s *Server) Status() Status {
 	return st
 }
 
-func (s *Server) notify() {
+// publish hands a snapshot to OnStatus; never called with the lock held. Snapshots, not a fresh
+// Status(), so a stop is always reported as a stop even if a new Start follows quickly.
+func (s *Server) publish(st Status) {
 	if s.opts.OnStatus != nil {
-		s.opts.OnStatus(s.Status())
+		s.opts.OnStatus(st)
 	}
 }
 
@@ -298,11 +311,16 @@ func (s *Server) handle(rn *lifetime, w http.ResponseWriter, r *http.Request) {
 
 	if !s.authorized(r) {
 		stopping := s.authFailed(now)
+		if stopping != nil {
+			s.publish(stopping.final)
+		}
 		h.Set("WWW-Authenticate", "Bearer")
 		writeError(w, http.StatusUnauthorized, "unauthorized")
 		if stopping != nil {
+			// The stopped status was published before this 401 was written, then the listener
+			// closes: whoever got the response can rely on OnStatus having run.
 			_ = http.NewResponseController(w).Flush()
-			s.finishStop(stopping)
+			s.closeLifetime(stopping)
 		}
 		return
 	}
