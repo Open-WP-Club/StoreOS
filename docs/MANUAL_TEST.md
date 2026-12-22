@@ -125,8 +125,8 @@ For Orders, Products and Customers:
    Expect: file downloads and opens; formula-like text cells are neutralized in CSV.
 
 ## Checks that used to be Electron e2e (now manual: Playwright cannot drive WKWebView/WebView2)
-1. **WP Admin window** (the WP Admin button): opens in its own window without the app's storage or bridge
-   (DevTools there: `typeof window.electronAPI` is `undefined`); `location.href` to another origin and `window.open` to another origin do nothing.
+1. **WP Admin** (the WP Admin button): opens the store's wp-admin in the system browser, not in the app window; the app window
+   stays on the app (`location.href` / `window.open` to another origin in DevTools never navigate it).
    Rejected inputs (`http://` non-local, `file://`, `javascript:`) are unit-tested in Go (`TestAllowedExternal`, `TestNavAllowed`).
 2. **Production CSP in the real shell**: in a `WAILS_DEVTOOLS=1` build, the console shows no CSP violation while visiting every page;
    `document.head.appendChild` of an inline `<script>` is blocked (securitypolicyviolation).

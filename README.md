@@ -190,7 +190,7 @@ object is built in `src/platform/wails.ts` (and faked in `e2e/fakeBridge.ts`).
   Windows Credential Manager, Secret Service on Linux). Without a working keychain the app does not start on
   encrypted data and does not fall back to plaintext.
 - Requests to your stores go through a local proxy in the app (WordPress rejects the app's own origin); API keys are not logged.
-- Navigation is locked: only `https` links open, in the system browser; WP Admin opens in an isolated window.
+- Navigation is locked: only `https` links open, in the system browser; WP Admin opens in the system browser.
 - All API communications use HTTPS (plain `http` only for `localhost` development stores)
 - Consumer keys and secrets are never exposed in the UI
 - The application runs locally on your machine

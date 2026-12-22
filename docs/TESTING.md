@@ -39,7 +39,7 @@ Over plain http WooCommerce expects OAuth 1.0a instead of basic auth, and the RE
 
 `e2e/*.e2e.ts` run the web build (`vite preview` of `dist-e2e`) in headless Chromium, against `e2e/mockWoo.ts`, a stateful in-memory wc/v3 server (`seed`, `calls`, `queries`, `find`, `fail` for injected HTTP errors; it sends CORS headers, so the app talks to it directly, without the Go store proxy). `window.electronAPI` is replaced by `e2e/fakeBridge.ts`: secure storage (a reversible fake, not a keychain), report/backup/download files, receipt prints, fiscal calls, notifications and WP Admin opens are recorded in memory and reachable as `app.bridge` (`app.bridge.files.downloads`, `.dirs.reports = '/x'`, `.decryptWorks = false`, ...). The first run needs `pnpm exec playwright install chromium`.
 
-What Chromium cannot show (WKWebView/WebView2 behaviour, the navigation guard, WP Admin window, native dialogs, the real keychain, printers) is covered by Go tests (`go test ./...`) and [MANUAL_TEST.md](MANUAL_TEST.md).
+What Chromium cannot show (WKWebView/WebView2 behaviour, the navigation guard, WP Admin hand-off, native dialogs, the real keychain, printers) is covered by Go tests (`go test ./...`) and [MANUAL_TEST.md](MANUAL_TEST.md).
 
 - Import `test` from `./app` so launched browsers are closed (`launchApp(profile)` again on the same profile = an app restart); `./journey` has `open`, `goto`, `body`.
 - Journeys: `stores`, `catalog`, `orderJourneys`, `pos`, `operations`; the other files cover infrastructure (security, CSP, IndexedDB, offline, virtualization).

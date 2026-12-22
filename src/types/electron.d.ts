@@ -26,7 +26,7 @@ declare global {
       showNotification: (payload: { title: string; body: string; route?: string }) => void;
       /** Returns an unsubscribe function. */
       onNotificationClicked: (callback: (data: { route?: string }) => void) => () => void;
-      /** Opens WP Admin in an isolated main-process window. Resolves false if rejected. */
+      /** Opens WP Admin in the system browser (https, or http on localhost). Resolves false if rejected. */
       openWpAdmin: (url: string) => Promise<boolean>;
       /** Scheduled-report output; the folder is chosen natively and held by the main process. */
       reports: {

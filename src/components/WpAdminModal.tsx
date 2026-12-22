@@ -8,9 +8,9 @@ interface WpAdminModalProps {
 }
 
 /**
- * Opens WP Admin outside the app renderer. Under the desktop shell Go opens a
- * sandboxed window with its own session partition, locked to the store origin
- * (no <webview>, no iframe). In a plain browser it opens a noopener tab.
+ * Opens WP Admin outside the app renderer. Under the desktop shell Go hands the URL to the
+ * system browser (https, or http on localhost; no <webview>, no iframe). In a plain browser it
+ * opens a noopener tab.
  * Renders nothing; `onClose` fires once the request has been handed off.
  */
 export default function WpAdminModal({ isOpen, url, onClose }: WpAdminModalProps): null {
