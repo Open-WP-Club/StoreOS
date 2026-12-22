@@ -2,6 +2,7 @@
 import type { CSVColumn } from './csvExport';
 import type { WooCommerceOrder, WooCommerceCustomer } from '../types';
 import { tx } from './i18n';
+import { formatPrice } from './currency';
 
 const itemsText = (_: unknown, o: WooCommerceOrder): string =>
   (o.line_items ?? []).map((i) => `${i.name} x${i.quantity}`).join('; ');
@@ -51,7 +52,15 @@ export const CUSTOMER_EXPORT_COLUMNS: CSVColumn<WooCommerceCustomer>[] = [
   'postcode',
   'state',
   'country',
-].map((f) => ({
-  key: ['email', 'first_name', 'last_name'].includes(f) ? f : `billing.${f}`,
-  label: f,
-}));
+]
+  .map((f) => ({
+    key: ['email', 'first_name', 'last_name'].includes(f) ? f : `billing.${f}`,
+    label: f,
+  }))
+  // extra columns the old export had; the importer ignores them (no field alias matches)
+  .concat([
+    { key: 'id', label: 'id' },
+    { key: 'orders_count', label: 'orders_count' },
+    { key: 'total_spent', label: 'total_spent', format: (v: unknown) => formatPrice(v as string) },
+    { key: 'date_created', label: 'date_created' },
+  ] as never[]);
