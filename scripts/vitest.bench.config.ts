@@ -11,7 +11,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
-    setupFiles: ['./vitest.setup.ts'],
+    setupFiles: ['./config/vitest.setup.ts'],
     include: ['scripts/perf-bench.ts'],
     testTimeout: 300_000,
     server: { deps: { inline: [/lucide-react/, /@woocommerce/] } },

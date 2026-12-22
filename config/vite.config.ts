@@ -1,9 +1,15 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nodePolyfills } from 'vite-plugin-node-polyfills';
+import tailwindcss from '@tailwindcss/postcss';
 import { resolve } from 'path';
 import type { Plugin } from 'vite';
-import packageJson from './package.json' with { type: 'json' };
+import packageJson from '../package.json' with { type: 'json' };
+
+// This file lives in config/; everything else is relative to the repository root.
+// Every vite command needs `-c config/vite.config.ts` (use the package.json scripts): without it
+// Vite builds with no CSP plugin, and TestBuiltPageHasCSP (internal/app) fails.
+const root = resolve(import.meta.dirname, '..');
 
 // Content-Security-Policy, delivered via <meta>.
 // Production: no inline/eval scripts. Dev only adds what Vite HMR / React Refresh needs.
@@ -36,7 +42,7 @@ function cspPlugin(): Plugin {
 
 // The React app: `vite build` writes dist/, which main.go embeds (Wails serves it).
 export default defineConfig({
-  root: '.',
+  root,
   // Relative asset URLs.
   base: './',
   plugins: [
@@ -53,19 +59,21 @@ export default defineConfig({
       globals: { Buffer: true, global: true, process: true },
     }),
   ],
+  // Tailwind v4 through PostCSS (inline: no postcss.config.js at the root).
+  css: { postcss: { plugins: [tailwindcss()] } },
   define: {
     __APP_VERSION__: JSON.stringify(packageJson.version),
   },
   resolve: {
     alias: {
-      '@': resolve(import.meta.dirname, './src'),
-      '@components': resolve(import.meta.dirname, './src/components'),
-      '@pages': resolve(import.meta.dirname, './src/pages'),
-      '@stores': resolve(import.meta.dirname, './src/stores'),
-      '@hooks': resolve(import.meta.dirname, './src/hooks'),
-      '@utils': resolve(import.meta.dirname, './src/utils'),
-      '@services': resolve(import.meta.dirname, './src/services'),
-      '@constants': resolve(import.meta.dirname, './src/constants'),
+      '@': resolve(root, './src'),
+      '@components': resolve(root, './src/components'),
+      '@pages': resolve(root, './src/pages'),
+      '@stores': resolve(root, './src/stores'),
+      '@hooks': resolve(root, './src/hooks'),
+      '@utils': resolve(root, './src/utils'),
+      '@services': resolve(root, './src/services'),
+      '@constants': resolve(root, './src/constants'),
     },
   },
   build: {
@@ -80,7 +88,7 @@ export default defineConfig({
     },
     rollupOptions: {
       input: {
-        index: resolve(import.meta.dirname, 'index.html'),
+        index: resolve(root, 'index.html'),
       },
       output: {
         // Improved chunk naming for lazy-loaded routes

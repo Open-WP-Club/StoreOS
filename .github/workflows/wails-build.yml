@@ -89,7 +89,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build frontend (go:embed needs dist/)
-        run: pnpm exec vite build
+        run: pnpm run build
 
       - name: Wails CLI (packaging helper for installer, AppImage, deb)
         run: |

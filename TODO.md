@@ -33,7 +33,7 @@ WooCommerce server unless it says so. Manual checklist: `docs/MANUAL_TEST.md`.
 - [ ] Windows: NSIS installer, updater swap, drawer via PowerShell (`internal/printing/winrawprint.ps1`), the
       navigation guard (it reflects on Wails private fields: re-check on every Wails upgrade).
 - [ ] Linux: AppImage/deb start, WebKitGTK navigation guard, printing. AppImage/deb cannot self-update.
-- [ ] A real WooCommerce server (Docker is not available on the dev machine; `docker/woocommerce`,
+- [ ] A real WooCommerce server (Docker is not available on the dev machine; `test/docker/woocommerce`,
       `pnpm run test:woo` have never run): barcode lookup by SKU and `global_unique_id`, customer CSV import
       (batch result mapping is by index, `/customers` role filter), refunds/profit endpoints, POS prices without VAT.
 - [ ] Updater end to end (download, SHA-256 check, swap, restart) and linuxdeploy honouring `LDAI_RUNTIME_FILE`.

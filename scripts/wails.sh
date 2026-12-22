@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 
 case "${1:-build}" in
   dev)
-    pnpm exec vite --port 5173 --strictPort &
+    pnpm exec vite -c config/vite.config.ts --port 5173 --strictPort &
     vite=$!
     trap 'kill "$vite" 2>/dev/null || true' EXIT INT TERM
     until curl -so /dev/null http://localhost:5173; do
@@ -15,13 +15,13 @@ case "${1:-build}" in
       sleep 0.3
     done
     # go:embed needs dist/ to exist even though the dev server supplies the assets.
-    [ -f dist/index.html ] || pnpm exec vite build
+    [ -f dist/index.html ] || pnpm run build
     FRONTEND_DEVSERVER_URL=http://localhost:5173 go run .
     ;;
   build)
     app="${APP_OUT:-bin}/StoreOS - Built for WooCommerce.app"
     version=$(node -p 'require("./package.json").version')
-    [ "${SKIP_FRONTEND:-}" = 1 ] || pnpm exec vite build
+    [ "${SKIP_FRONTEND:-}" = 1 ] || pnpm run build
     rm -rf "$app"
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
     CGO_ENABLED=1 MACOSX_DEPLOYMENT_TARGET=12.0 CGO_CFLAGS=-mmacosx-version-min=12.0 CGO_LDFLAGS=-mmacosx-version-min=12.0 \

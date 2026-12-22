@@ -3,20 +3,20 @@
  * `pnpm run test:woo`). Plain http, so the REST library signs with OAuth 1.0a on its own.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import WooCommerceService from '../src/services/woocommerce';
-import { batchErrorIds } from '../src/utils/batchResult';
-import { CLIENT_ID_META } from '../src/utils/offlineCreates';
-import { replayOperation } from '../src/utils/offlineReplay';
-import { buildDiscountOrderParts, computeTotals } from '../src/utils/posPricing';
-import { submitReturn } from '../src/utils/posReturn';
-import { buildRefundRequest, getRefundableItems } from '../src/utils/refunds';
+import WooCommerceService from '../../src/services/woocommerce';
+import { batchErrorIds } from '../../src/utils/batchResult';
+import { CLIENT_ID_META } from '../../src/utils/offlineCreates';
+import { replayOperation } from '../../src/utils/offlineReplay';
+import { buildDiscountOrderParts, computeTotals } from '../../src/utils/posPricing';
+import { submitReturn } from '../../src/utils/posReturn';
+import { buildRefundRequest, getRefundableItems } from '../../src/utils/refunds';
 import type {
   ApiResponse,
   PendingOperation,
   PendingOperationType,
   WooCommerceCustomer,
   WooCommerceStore,
-} from '../src/types';
+} from '../../src/types';
 
 // The app code under test expects a browser; these two are all it touches here.
 vi.hoisted(() => {

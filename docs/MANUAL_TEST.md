@@ -152,7 +152,7 @@ Code: `internal/app/nav_windows.go`, `internal/winwv2`, `internal/app/nav_linux.
 Nobody has run any of it. On a real machine of each OS:
 
 0. **Debug build for the guard test** (release builds have no DevTools): macOS `WAILS_DEVTOOLS=1 pnpm run wails:build`;
-   Windows/Linux `pnpm exec vite build && go build -tags production,devtools -o storeos .` (Linux needs libgtk-4-dev + libwebkitgtk-6.0-dev;
+   Windows/Linux `pnpm run build && go build -tags production,devtools -o storeos .` (Linux needs libgtk-4-dev + libwebkitgtk-6.0-dev;
    `-tags gtk3` for the GTK3 stack). Do not ship that binary.
 1. **Navigation guard.** Start the app (it must start; "could not install the navigation guard" / "navigation guard missing" means the
    guard failed and the app stopped on purpose). In DevTools, run `location.href='https://example.com'`, `window.open('https://example.com')`,

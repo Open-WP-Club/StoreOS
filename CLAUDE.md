@@ -25,7 +25,7 @@ StoreOS - Built for WooCommerce is a Wails v3 (Go) desktop application for manag
 - **Wails v3 (Go)** - Desktop shell: window, menu, keychain, files, printing, fiscal device, updater, store proxy (`*.go`, `internal/`)
 - **React 19.x** - UI library with hooks (React Compiler enabled via `babel-plugin-react-compiler`)
 - **TypeScript 7.x** (`tsc`; TS 6 API kept for tooling) - Strict mode (see `tsconfig.json` gotchas below)
-- **Vite 8** - Build tool/dev server (`vite.config.ts`); `vite build` writes `dist/`, which `main.go` embeds
+- **Vite 8** - Build tool/dev server (`config/vite.config.ts`; always via the package.json scripts or `-c config/vite.config.ts`); `vite build` writes `dist/`, which `main.go` embeds
 - **Zustand 5.x** - Lightweight state management with persistence, split into domain stores
 - **Tailwind CSS 4.x** - Utility-first styling framework
 - **React Router 7.x** - Client-side routing
@@ -106,14 +106,17 @@ StoreOS/
 ├── build/ + scripts/          # per-OS packaging inputs; scripts/wails.sh (dev/build, macOS), scripts/package.sh (release)
 ├── docs/                      # ARCHITECTURE.md (Wails design + decisions), MCP.md, TESTING.md, MANUAL_TEST.md,
 │                              # SECURITY_RELEASE.md, WAILS_RELEASE.md, CSV_EXPORT_CHANGES.md
-├── vite.config.ts             # the only Vite config: CSP meta, path aliases, manualChunks (`vite build` → dist/)
-├── vitest.config.ts / vitest.setup.ts
-├── eslint.config.js           # Flat config
+├── config/                   # vite.config.ts (the only Vite config: CSP meta, path aliases, manualChunks, Tailwind/PostCSS inline;
+│                             # `pnpm run build` → dist/), vitest.config.ts, vitest.setup.ts, vitest.woo.config.ts
+├── test/                     # mocks/ (chart.js + react-chartjs-2 Vitest aliases), integration/ (real-Woo suite),
+│                             # docker/woocommerce/ (the disposable store for it)
+├── assets/                   # app icons (page imports icon.svg; packaging uses .icns/.ico/.png)
+├── eslint.config.js, .prettierrc   # stay at the root: editors discover them there
 ├── tsconfig.json              # Strict TS incl. noUncheckedIndexedAccess (see gotcha below)
 └── package.json
 ```
 
-**Path aliases** (defined in `tsconfig.json`, `vite.config.ts` and `vitest.config.ts` — keep them in sync if you add one):
+**Path aliases** (defined in `tsconfig.json`, `config/vite.config.ts` and `config/vitest.config.ts` — keep them in sync if you add one):
 `@/*`, `@components/*`, `@pages/*`, `@stores/*`, `@hooks/*`, `@utils/*`, `@services/*`, `@constants/*`
 
 ## Key Architectural Patterns
@@ -278,7 +281,7 @@ pnpm run dev   # scripts/wails.sh dev — Vite on :5173 + the Go app loading it 
 ### Building
 
 ```bash
-pnpm run build            # vite build → dist/ (embedded by Go; any `go` command needs dist/ to exist)
+pnpm run build            # vite build -c config/vite.config.ts → dist/ (embedded by Go; any `go` command needs dist/ to exist)
 pnpm run wails:build      # macOS .app in bin/ (scripts/wails.sh)
 pnpm run wails:package    # per-OS release packaging into release-wails/ (docs/WAILS_RELEASE.md)
 ```
@@ -294,12 +297,12 @@ pnpm run test:e2e         # Playwright: `vite preview` of the web build in Chrom
 go vet ./... && go test -race ./...   # the Go side (needs dist/)
 ```
 
-Coverage thresholds (see `vitest.config.ts`): branches 25%, functions 30%, lines 35%, statements 35%.
+Coverage thresholds (see `config/vitest.config.ts`): branches 25%, functions 30%, lines 35%, statements 35%.
 
 ### Code Quality
 
 ```bash
-pnpm run lint             # eslint src e2e integration
+pnpm run lint             # eslint src e2e test
 pnpm run lint:fix
 pnpm run format           # prettier --write
 pnpm run format:check
@@ -445,9 +448,9 @@ Verify field names match the data shape (e.g. `billing.email`, not `email`) and 
 
 The project has a full **Vitest** suite (225 files, ~2,600 tests) — this is not a "manual testing only" project. Key points:
 
-- `clearMocks: true` in `vitest.config.ts` — mock implementations reset between tests automatically.
+- `clearMocks: true` in `config/vitest.config.ts` — mock implementations reset between tests automatically.
 - Set up mocks in `beforeEach()`, not inside `vi.mock()` factories.
-- `jsdom` test environment; Chart.js and `react-chartjs-2` are aliased to hand-written mocks in `__mocks__/`.
+- `jsdom` test environment; Chart.js and `react-chartjs-2` are aliased to hand-written mocks in `test/mocks/`.
 - Shared fixtures/mock factories live in `src/__test_utils__/`.
 - Run `pnpm run typecheck` separately from tests — Vitest does not type-check by default, so a passing test suite doesn't guarantee no type errors (test files currently have some pre-existing `noUncheckedIndexedAccess`-driven errors; check before assuming a clean baseline).
 
@@ -488,7 +491,7 @@ The project has a full **Vitest** suite (225 files, ~2,600 tests) — this is no
 - **Load errors**: `src/utils/loadErrors.ts` (`isInvalidCredentials`, `loadFailureMessage`, `openSetupAction`) powers the "Open Setup" toast in `DataManager` and `StoreHealthPage`.
 - **PIN length**: `appSettingsStore.pinLength` (default 4) is saved with the PIN; the lock screen shows that many dots and submits on the last digit. The app always starts locked when a PIN is enabled.
 - **More shared UI classes** (`src/index.css`): `card`, `modal-panel/title/footer`, `tab`, `segmented`, `chip`, `toolbar`, `btn-link`, `btn-success`, `input-sm`, `input-error`.
-- **Real WooCommerce tests**: `docker/woocommerce/` + `pnpm run woo:up` / `test:woo` / `woo:down` (see `docs/TESTING.md`).
+- **Real WooCommerce tests**: `test/docker/woocommerce/` + `test/integration/` + `pnpm run woo:up` / `test:woo` / `woo:down` (see `docs/TESTING.md`).
 - **Current store**: subscribe to `currentStoreId` (not just the stable `getCurrentStore` function), or the component will not re-render on store switch.
 - **Buttons/inputs**: use the shared classes in `src/index.css` (`btn` + `btn-primary`/`btn-secondary`/`btn-danger`, `btn-sm`, `btn-icon`, `input`); add only layout utilities on top. One primary button per view, the rest secondary; red only for destructive actions.
 - **Modal**: `src/components/Modal.tsx` (`onClose`, `closeOnEscape`, `closeOnBackdrop`, `className`, aria props) is the shared modal shell.
@@ -549,7 +552,7 @@ pnpm run typecheck / typecheck:watch
 - **`src/components/Layout.tsx`** — main layout, navigation, per-route ErrorBoundary
 - **`src/constants/config.js`** — all magic numbers (cache TTLs, thresholds, delays)
 - **`main.go`** → **`internal/app/app.go`** / **`src/platform/wails.ts`** — Go entry (embeds dist/) → `app.Run`, bound `App` service / the bridge the page sees
-- **`vite.config.ts`** — the Vite config: path aliases, CSP, chunk splitting
+- **`config/vite.config.ts`** — the Vite config: path aliases, CSP, chunk splitting
 
 ## AI Assistant Guidelines
 

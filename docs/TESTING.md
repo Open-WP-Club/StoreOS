@@ -8,8 +8,8 @@ Tests run on **Vitest 5** (`jsdom` environment) with React Testing Library. This
 pnpm run test             # full suite (vitest run)
 pnpm run test:watch       # watch mode
 pnpm run test:coverage    # v8 coverage (text + html + lcov in coverage/)
-pnpm exec vitest run src/utils/__tests__/currency.test.js   # one file
-pnpm exec vitest run -t "should render"                      # by test name
+pnpm run test src/utils/__tests__/currency.test.js         # one file
+pnpm run test -t "should render"                            # by test name
 pnpm run test:e2e         # Playwright: the web build in Chromium with a fake bridge (builds into dist-e2e itself)
 ```
 
@@ -19,11 +19,11 @@ Manual checks for features the automated tests cannot cover (printers, OS dialog
 
 ## Real WooCommerce (Docker)
 
-A throwaway store in `docker/woocommerce/` (EUR, Bulgaria, 20% VAT, prices include tax). Needs Docker; the first start downloads the images and WooCommerce.
+A throwaway store in `test/docker/woocommerce/` (EUR, Bulgaria, 20% VAT, prices include tax). Needs Docker; the first start downloads the images and WooCommerce.
 
 ```bash
 pnpm run woo:up     # start and set up (safe to re-run)
-pnpm run test:woo   # integration/woo.itest.ts, not part of `pnpm test`; removes what it creates
+pnpm run test:woo   # test/integration/woo.itest.ts, not part of `pnpm test`; removes what it creates
 pnpm run woo:down   # stop and delete all data
 ```
 
@@ -48,11 +48,11 @@ What Chromium cannot show (WKWebView/WebView2 behaviour, the navigation guard, W
 
 ## Configuration
 
-`vitest.config.ts` + `vitest.setup.ts` (localStorage/IndexedDB/matchMedia style mocks):
+`config/vitest.config.ts` + `config/vitest.setup.ts` (localStorage/IndexedDB/matchMedia style mocks):
 
 - `include`: `**/__tests__/**/*.(test|spec).(js|jsx|ts|tsx)` and `**/*.(test|spec).(js|jsx|ts|tsx)`
 - `clearMocks: true` (mock calls reset between tests); set implementations in `beforeEach`, not in `vi.mock()` factories
-- `chart.js` and `react-chartjs-2` are aliased to `__mocks__/chartjs.js` and `__mocks__/react-chartjs-2.js`
+- `chart.js` and `react-chartjs-2` are aliased to `test/mocks/chartjs.js` and `test/mocks/react-chartjs-2.js`
 - Path aliases (`@/`, `@components/`, ...) match `tsconfig.json`
 - Coverage thresholds: branches 25%, functions 30%, lines 35%, statements 35%
 - `testTimeout`: 10s
@@ -70,6 +70,7 @@ src/services/__tests__/     WooCommerceService (woocommerce*.test.*)
 src/utils/__tests__/        utilities (currency, dateTime, csvExport, searchService, indexedDBCache, ...)
 src/contexts/__tests__/     ToastContext
 e2e/                        Playwright specs (*.e2e.ts), not part of `pnpm run test`
+test/integration/           real-WooCommerce suite (*.itest.ts, `pnpm run test:woo`)
 ```
 
 Shared helpers live in `src/__test_utils__/` (`mockFactories.ts`, `setupStoreMocks.ts`, `renderWithRouter.tsx`). Check there before writing new fixtures.

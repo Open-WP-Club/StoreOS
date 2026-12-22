@@ -12,7 +12,7 @@ mkdir -p "$out"
 # makensis is a native Windows program: its File command does not find "D:/a/..." (forward slashes) and Git Bash
 # would also rewrite -D... arguments. On the Windows runner pass real Windows paths and switch the rewriting off.
 native() { if command -v cygpath >/dev/null 2>&1; then cygpath -w "$1"; else printf '%s\n' "$1"; fi; }
-frontend() { [ "${SKIP_FRONTEND:-}" = 1 ] || pnpm exec vite build; }
+frontend() { [ "${SKIP_FRONTEND:-}" = 1 ] || pnpm run build; }
 zipdir() { # zipdir <zip> <dir> <entry>: a zip whose only top-level entry is <entry>
   python3 -c 'import sys,zipfile,os
 z=zipfile.ZipFile(sys.argv[1],"w",zipfile.ZIP_DEFLATED)

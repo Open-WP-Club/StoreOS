@@ -11,7 +11,7 @@ export default defineConfig({
   reporter: [['list']],
   webServer: {
     command:
-      'pnpm exec vite build --outDir dist-e2e && pnpm exec vite preview --outDir dist-e2e --port 4173 --strictPort',
+      'pnpm run build --outDir dist-e2e && pnpm run preview --outDir dist-e2e --port 4173 --strictPort',
     cwd: import.meta.dirname + '/..',
     url: 'http://localhost:4173/',
     reuseExistingServer: false, // never a stale server: it would serve an old build

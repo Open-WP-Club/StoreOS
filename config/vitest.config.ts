@@ -1,11 +1,13 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
-import packageJson from './package.json' with { type: 'json' };
+import packageJson from '../package.json' with { type: 'json' };
 
-const projectRoot = import.meta.dirname;
+// This file lives in config/; paths are relative to the repository root.
+const projectRoot = resolve(import.meta.dirname, '..');
 
 export default defineConfig({
+  root: projectRoot,
   define: {
     __APP_VERSION__: JSON.stringify(packageJson.version),
   },
@@ -31,7 +33,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
-    setupFiles: ['./vitest.setup.ts'],
+    setupFiles: [resolve(projectRoot, 'config/vitest.setup.ts')],
     css: false,
 
     // Performance
@@ -52,8 +54,8 @@ export default defineConfig({
 
     // Module mocking
     alias: {
-      'chart.js': resolve(projectRoot, '__mocks__/chartjs.js'),
-      'react-chartjs-2': resolve(projectRoot, '__mocks__/react-chartjs-2.js'),
+      'chart.js': resolve(projectRoot, 'test/mocks/chartjs.js'),
+      'react-chartjs-2': resolve(projectRoot, 'test/mocks/react-chartjs-2.js'),
     },
 
     // Coverage

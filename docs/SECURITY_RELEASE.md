@@ -7,7 +7,7 @@ The app is a Wails (Go) binary with the web build embedded; there is no Node or 
 - Navigation guard (`internal/app/nav*.go`, `internal/app/navguard*.go`, `internal/app/navpolicy.go`): the main window stays on the app; only `https` links
   open, in the system browser (`internal/app/links.go`); WP Admin opens in the system browser (`internal/app/notify.go`: https, or http on localhost; the app's guard blocks remote pages in the app window).
 - `internal/app/guard.go` blocks the Wails runtime's `Browser.OpenURL` call from the page (it would open http:, mailto: and custom schemes).
-- Production CSP in the `index.html` meta (`vite.config.ts`): no inline/eval scripts, `frame-src 'none'`, `object-src 'none'`.
+- Production CSP in the `index.html` meta (`config/vite.config.ts`; `TestBuiltPageHasCSP` fails on a build without it): no inline/eval scripts, `frame-src 'none'`, `object-src 'none'`.
 - Secrets: `internal/secure` encrypts with AES-256-GCM under a random key in the OS keychain; no plaintext fallback.
   The renderer decrypts once at start (`initSecureStorage`); an undecryptable value keeps the app on a locked screen.
 - Store requests go through `internal/app/proxy.go` (`/__store`): the target travels in a header, nothing is logged.

@@ -61,3 +61,16 @@ func TestProductNameMatchesPackaging(t *testing.T) {
 		}
 	}
 }
+
+// The Vite config lives in config/: a vite build without `-c config/vite.config.ts` skips the CSP
+// plugin and leaves the placeholder, i.e. a page with no Content-Security-Policy. dist/ is what
+// main.go embeds, so this checks the build Go is about to ship.
+func TestBuiltPageHasCSP(t *testing.T) {
+	b, err := os.ReadFile(root + "dist/index.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), "Content-Security-Policy") || strings.Contains(string(b), "__CSP__") {
+		t.Fatal("dist/index.html has no CSP: build with `pnpm run build` (vite -c config/vite.config.ts)")
+	}
+}

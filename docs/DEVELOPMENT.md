@@ -18,7 +18,7 @@ pnpm run wails:package  # release packaging per OS, see WAILS_RELEASE.md
 ```
 
 The page hot-reloads in `pnpm run dev`; Go changes need a restart. `go` commands need `dist/` to exist (run `pnpm run build` once).
-Without Go, `pnpm exec vite` serves the web app in a browser (no native features: files, printing, keychain are missing).
+Without Go, `pnpm exec vite -c config/vite.config.ts` serves the web app in a browser (no native features: files, printing, keychain are missing).
 
 Quality checks (run before committing):
 
@@ -35,7 +35,7 @@ Testing details: [TESTING.md](TESTING.md); manual checklist: [MANUAL_TEST.md](MA
 
 - **Wails v3** (Go): window, menu, native dialogs, keychain, printing, fiscal device, updater, store proxy, MCP server
 - **React** (with React Compiler) + **TypeScript**: UI
-- **Vite**: build and dev server (`vite.config.ts`; `dist/` is embedded in the Go binary)
+- **Vite**: build and dev server (`config/vite.config.ts`; `dist/` is embedded in the Go binary)
 - **Tailwind CSS**, **Zustand**, **React Router** (HashRouter), **WooCommerce REST API**
 - **Vitest** / **Playwright** (Chromium, fake bridge) / **go test**: unit, e2e and Go tests
 
@@ -53,11 +53,13 @@ StoreOS/
 │   ├── components/ pages/ services/woocommerce/ stores/ hooks/ utils/ types/ constants/ contexts/
 │   └── App.tsx, main.tsx, index.css
 ├── e2e/                # Playwright: web build in Chromium + fakeBridge.ts + mockWoo.ts
-├── integration/        # tests against a real WooCommerce in Docker (docker/woocommerce)
+├── test/               # mocks/ (Vitest aliases), integration/ + docker/woocommerce/ (real WooCommerce in Docker)
+├── config/             # vite.config.ts, vitest.config.ts, vitest.setup.ts, vitest.woo.config.ts
+├── assets/             # app icons
 ├── build/              # per-OS packaging inputs (Info.plist, NSIS, nfpm, AppImage)
 ├── scripts/            # wails.sh (dev/build, macOS), package.sh (release packaging)
 ├── docs/               # see the documentation index in README.md
-└── vite.config.ts, vitest.config.ts, eslint.config.js, tsconfig.json, go.mod, package.json
+└── main.go, eslint.config.js, .prettierrc, tsconfig.json, index.html, go.mod, package.json
 ```
 
 The page talks to Go through `window.electronAPI`. The name is left over from the Electron app and kept for now; the object is built in `src/platform/wails.ts` (and faked in `e2e/fakeBridge.ts`).

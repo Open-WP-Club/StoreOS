@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { vi } from 'vitest';
 
 // ConfirmDialog is awaited imperatively; page/hook tests answer it through window.confirm.
-vi.mock('./src/components/confirmAction', () => ({
+vi.mock('../src/components/confirmAction', () => ({
   confirmAction: async (o: { message?: string }) => window.confirm(o.message),
 }));
 
