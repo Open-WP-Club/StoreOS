@@ -60,6 +60,8 @@ interface POSCartProps {
   currencySymbol: string;
   onOpenQuantityNumpad: (productId: number, currentQty: number) => void;
   onOpenAmountNumpad: () => void;
+  /** Last scanned item: announced politely and its row briefly highlighted. */
+  scanNotice?: { id: number; name: string } | null;
 }
 
 /**
@@ -99,6 +101,7 @@ export function POSCart({
   currencySymbol,
   onOpenQuantityNumpad,
   onOpenAmountNumpad,
+  scanNotice = null,
 }: POSCartProps): ReactElement {
   const payment = getPaymentSummary();
   const lineDiscountTotal = getLineDiscountAmount();
@@ -117,6 +120,9 @@ export function POSCart({
     setSplitPayments((splitPayments ?? []).map((p, idx) => (idx === i ? { ...p, ...patch } : p)));
   return (
     <div className="w-96 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 flex flex-col">
+      <div role="status" aria-live="polite" className="sr-only">
+        {scanNotice ? tx('pos.scannedAdded', scanNotice.name) : ''}
+      </div>
       {/* Cart Header */}
       <div className="p-4 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
@@ -200,7 +206,14 @@ export function POSCart({
           </div>
         ) : (
           cart.map((item) => (
-            <div key={item.product.id} className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3">
+            <div
+              key={item.product.id}
+              className={`rounded-lg p-3 transition-colors ${
+                scanNotice?.id === item.product.id
+                  ? 'bg-green-100 dark:bg-green-900/40'
+                  : 'bg-gray-50 dark:bg-gray-700/50'
+              }`}
+            >
               <div className="flex items-start gap-3">
                 <div className="w-12 h-12 rounded-lg bg-gray-200 dark:bg-gray-600 overflow-hidden flex-shrink-0">
                   {item.product.images?.[0]?.src ? (

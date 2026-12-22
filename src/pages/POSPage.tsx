@@ -17,9 +17,7 @@ import { usePOSProducts } from '../hooks/usePOSProducts';
 import { usePOSCheckout } from '../hooks/usePOSCheckout';
 import { usePOSDailyReport } from '../hooks/usePOSDailyReport';
 import { usePOSVariants } from '../hooks/usePOSVariants';
-import { useToast } from '../contexts/ToastContext';
 import { useBarcodeScanner } from '../hooks/useBarcodeScanner';
-import { findProductByCode } from '../utils/barcodeScanner';
 import { storeCurrencySymbol } from '../utils/currency';
 import Numpad from '../components/Numpad';
 import POSProductGrid from '../components/POSProductGrid';
@@ -75,18 +73,14 @@ export default function POSPage(): ReactElement {
   const productsHook = usePOSProducts(addToCart, variants.handleProductClick);
 
   // Hardware barcode scanner: fast keyboard burst + Enter, looked up by SKU / barcode meta
-  const toast = useToast();
   const scannerEnabled = useAppSettings((s) => s.scannerEnabled);
   const scannerMaxGapMs = useAppSettings((s) => s.scannerMaxGapMs);
-  const { products: scanProducts } = productsHook;
-  const { handleProductClick } = variants;
+  // The PIN lock screen must also stop the scanner: nothing may reach the cart or the API behind it.
+  const locked = useAppSettings((s) => s.isLocked && s.pinEnabled && !!s.pinCode);
+  const { lookupScannedCode } = productsHook;
   useBarcodeScanner(
-    (code) => {
-      const product = findProductByCode(scanProducts, code);
-      if (product) void handleProductClick(product);
-      else toast.warning(tx('pos.noProductWithCode', code));
-    },
-    scannerEnabled && !checkout.showCheckout,
+    (code) => void lookupScannedCode(code),
+    scannerEnabled && !locked && !checkout.showCheckout,
     { maxGapMs: scannerMaxGapMs }
   );
 
@@ -333,6 +327,7 @@ export default function POSPage(): ReactElement {
 
         {/* Right: Cart */}
         <POSCart
+          scanNotice={productsHook.scanNotice}
           cart={cart}
           removeFromCart={removeFromCart}
           updateQuantity={updateQuantity}

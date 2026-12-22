@@ -252,6 +252,8 @@ export interface ProductQueryParams {
   status?: ProductStatus;
   type?: ProductType;
   sku?: string;
+  /** Exact GTIN/EAN filter; only newer WooCommerce reads it (older servers ignore it). */
+  global_unique_id?: string;
   featured?: boolean;
   category?: string;
   tag?: string;

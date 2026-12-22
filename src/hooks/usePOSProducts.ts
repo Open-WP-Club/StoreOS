@@ -37,6 +37,10 @@ interface UsePOSProductsResult {
   loadMoreProducts: () => void;
   cancelRetry: () => void;
   handleSearchKeyDown: (e: KeyboardEvent<HTMLInputElement>) => void;
+  lookupScannedCode: (
+    code: string
+  ) => Promise<'added' | 'picker' | 'unknown' | 'offline' | 'error'>;
+  scanNotice: { id: number; name: string } | null;
 }
 
 /**
@@ -314,42 +318,68 @@ export function usePOSProducts(
     return filtered;
   }, [products, searchTerm, selectedCategory]);
 
-  // Barcode scan handler: cache first, then API lookup by SKU on a miss.
+  // Last successfully scanned item: drives the cart's polite live region and row highlight.
+  const [scanNotice, setScanNotice] = useState<{ id: number; name: string } | null>(null);
+  const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (noticeTimer.current) clearTimeout(noticeTimer.current);
+    },
+    []
+  );
+
+  /**
+   * The one lookup behind both the global scanner and Enter in the search field:
+   * cache, then the API by SKU, then by global_unique_id (WooCommerce 9.2+ trunk reads it
+   * as a products query filter; older servers ignore it, so every API hit is re-checked
+   * for an exact match). Reports problems with a toast; success is announced, not toasted.
+   */
+  const lookupScannedCode = useCallback(
+    async (raw: string): Promise<'added' | 'picker' | 'unknown' | 'offline' | 'error'> => {
+      const code = raw.trim();
+      if (!code) return 'unknown';
+      const done = (product: WooCommerceProduct, viaPicker: boolean): 'added' | 'picker' => {
+        if (viaPicker) pick(product);
+        else addToCart(product);
+        if (product.type === 'variable') return 'picker';
+        setScanNotice({ id: product.id, name: product.name });
+        if (noticeTimer.current) clearTimeout(noticeTimer.current);
+        noticeTimer.current = setTimeout(() => setScanNotice(null), 1500);
+        return 'added';
+      };
+      const cached = findProductByCode(products, code);
+      if (cached) return done(cached, true);
+      if (!currentStore) return 'unknown';
+      if (!useOffline.getState().isOnline) {
+        toast.error(tx('pos.noConnectionTheItemWith') + code + tx('pos.isNotCached'));
+        return 'offline';
+      }
+      const service = new WooCommerceService(currentStore);
+      // products?sku=X also searches product_variation posts, so a variation can come back
+      // (type "variation" with parent_id); cached products lack variations.
+      for (const params of [{ sku: code }, { global_unique_id: code }]) {
+        const result = await service.getProducts(params);
+        if (!result.success) {
+          toast.error(tx('pos.errorLookingUpCode') + code + '": ' + result.error);
+          return 'error';
+        }
+        const found = findProductByCode(result.data, code);
+        if (found) return done(found, false);
+      }
+      toast.warning(tx('pos.noProductWithCode', code));
+      return 'unknown';
+    },
+    [products, pick, addToCart, currentStore, toast]
+  );
+
   const handleSearchKeyDown = useCallback(
     (e: KeyboardEvent<HTMLInputElement>): void => {
       if (e.key !== 'Enter' || !searchTerm) return;
-      const code = searchTerm.trim();
-      const lower = code.toLowerCase();
-      const product = findProductByCode(products, code);
-      if (product) {
-        pick(product);
-        setSearchTerm('');
-        return;
-      }
-      if (!currentStore) return;
-      if (!useOffline.getState().isOnline) {
-        toast.error(tx('pos.noConnectionTheItemWith') + code + tx('pos.isNotCached'));
-        return;
-      }
-      void (async () => {
-        // WooCommerce's products?sku=X searches both `product` and `product_variation`
-        // post types (WC_REST_Products_Controller::prepare_objects_query), so variations
-        // come back as type "variation" with parent_id. Cached products lack variations.
-        const result = await new WooCommerceService(currentStore).getProducts({ sku: code });
-        if (!result.success) {
-          toast.error(tx('pos.errorLookingUpCode') + code + '": ' + result.error);
-          return;
-        }
-        const found = result.data.find((p) => p.sku?.toLowerCase() === lower);
-        if (!found) {
-          toast.error(tx('pos.noItemFoundWithCode') + code + '"');
-          return;
-        }
-        addToCart(found);
-        setSearchTerm('');
-      })();
+      void lookupScannedCode(searchTerm).then((r) => {
+        if (r === 'added' || r === 'picker') setSearchTerm('');
+      });
     },
-    [searchTerm, products, pick, addToCart, currentStore, toast]
+    [searchTerm, lookupScannedCode]
   );
 
   return {
@@ -378,6 +408,8 @@ export function usePOSProducts(
     loadMoreProducts,
     cancelRetry,
     handleSearchKeyDown,
+    lookupScannedCode,
+    scanNotice,
   };
 }
 

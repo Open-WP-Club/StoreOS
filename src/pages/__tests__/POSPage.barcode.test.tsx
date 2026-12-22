@@ -1,16 +1,17 @@
 import { setCurrentLanguage } from '../../utils/i18n';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, fireEvent, act } from '@testing-library/react';
+import useAppSettings from '../../stores/appSettingsStore';
 import { MemoryRouter } from 'react-router-dom';
 import POSPage from '../POSPage';
-import { createMockProduct, createMockStore } from '../../__test_utils__';
+import { createMockStore } from '../../__test_utils__';
 import { usePOSStore } from '../../stores/posStore';
 
 beforeAll(() => setCurrentLanguage('bg'));
 
 const toast = { warning: vi.fn(), error: vi.fn(), success: vi.fn(), info: vi.fn() };
 const getProductVariations = vi.fn();
-let scanProducts: ReturnType<typeof createMockProduct>[] = [];
+const lookupScannedCode = vi.fn();
 
 vi.mock('../../stores', () => ({
   useStoreConfig: (selector: (s: unknown) => unknown) =>
@@ -24,7 +25,7 @@ vi.mock('../../services/woocommerce', () => ({
 }));
 vi.mock('../../hooks/usePOSProducts', () => ({
   usePOSProducts: () => ({
-    products: scanProducts,
+    products: [],
     filteredProducts: [],
     loading: false,
     loadingMore: false,
@@ -49,6 +50,8 @@ vi.mock('../../hooks/usePOSProducts', () => ({
     loadMoreProducts: vi.fn(),
     cancelRetry: vi.fn(),
     handleSearchKeyDown: vi.fn(),
+    lookupScannedCode,
+    scanNotice: null,
   }),
 }));
 let checkoutOpen = false;
@@ -116,41 +119,20 @@ describe('POSPage barcode scanning', () => {
   beforeEach(() => {
     checkoutOpen = false;
     usePOSStore.getState().clearCart();
-    scanProducts = [
-      createMockProduct({ id: 1, name: 'Simple Tee', sku: 'TEE-001', type: 'simple' }),
-      createMockProduct({
-        id: 2,
-        name: 'Variable Hoodie',
-        sku: 'HOOD-9',
-        type: 'variable',
-        variations: [21, 22],
-      }),
-    ];
+    useAppSettings.setState({
+      scannerEnabled: true,
+      scannerMaxGapMs: 50,
+      isLocked: false,
+      pinEnabled: false,
+      pinCode: null,
+    });
     getProductVariations.mockResolvedValue({ success: true, data: [] });
   });
 
-  it('adds the found product to the cart', () => {
+  it('sends a scanned code to the shared lookup', () => {
     renderPage();
     burst('TEE-001');
-    const cart = usePOSStore.getState().cart;
-    expect(cart).toHaveLength(1);
-    expect(cart[0]!.product.id).toBe(1);
-    expect(toast.warning).not.toHaveBeenCalled();
-  });
-
-  it('opens the variant picker for a variable product instead of adding it', async () => {
-    renderPage();
-    burst('HOOD-9');
-    expect(await screen.findByTestId('variant-picker')).toHaveTextContent('Variable Hoodie');
-    expect(usePOSStore.getState().cart).toHaveLength(0);
-    await waitFor(() => expect(getProductVariations).toHaveBeenCalledWith(2));
-  });
-
-  it('warns with a toast on an unknown code', () => {
-    renderPage();
-    burst('ZZZ-404');
-    expect(toast.warning).toHaveBeenCalledWith('Няма продукт с код ZZZ-404');
-    expect(usePOSStore.getState().cart).toHaveLength(0);
+    expect(lookupScannedCode).toHaveBeenCalledWith('TEE-001');
   });
 
   it('ignores a burst typed into a text input', () => {
@@ -159,21 +141,37 @@ describe('POSPage barcode scanning', () => {
     document.body.appendChild(input);
     burst('TEE-001', input);
     input.remove();
-    expect(usePOSStore.getState().cart).toHaveLength(0);
-    expect(toast.warning).not.toHaveBeenCalled();
+    expect(lookupScannedCode).not.toHaveBeenCalled();
   });
 
   it('ignores too-short codes', () => {
     renderPage();
-    burst('AB'); // shorter than the minimum length
-    expect(toast.warning).not.toHaveBeenCalled();
-    expect(usePOSStore.getState().cart).toHaveLength(0);
+    burst('AB');
+    expect(lookupScannedCode).not.toHaveBeenCalled();
   });
 
   it('does not scan while the checkout panel is open', () => {
     checkoutOpen = true;
     renderPage();
     burst('TEE-001');
+    expect(lookupScannedCode).not.toHaveBeenCalled();
+  });
+
+  it('does not scan when the scanner is switched off in settings', () => {
+    useAppSettings.setState({ scannerEnabled: false });
+    renderPage();
+    burst('TEE-001');
+    expect(lookupScannedCode).not.toHaveBeenCalled();
+  });
+
+  it('a scan while the PIN lock is on does nothing; after unlock it works', () => {
+    useAppSettings.setState({ pinEnabled: true, pinCode: 'hash', isLocked: true });
+    renderPage();
+    burst('TEE-001');
+    expect(lookupScannedCode).not.toHaveBeenCalled();
     expect(usePOSStore.getState().cart).toHaveLength(0);
+    act(() => useAppSettings.setState({ isLocked: false }));
+    burst('TEE-001');
+    expect(lookupScannedCode).toHaveBeenCalledWith('TEE-001');
   });
 });

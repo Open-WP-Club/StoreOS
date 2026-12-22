@@ -13,7 +13,7 @@ vi.mock('../../stores', () => ({
   useCache: vi.fn(),
 }));
 vi.mock('../../services/woocommerce');
-const mockToast = { error: vi.fn(), success: vi.fn() };
+const mockToast = { error: vi.fn(), success: vi.fn(), warning: vi.fn() };
 vi.mock('../../contexts/ToastContext', () => ({ useToast: () => mockToast }));
 
 // Mock IntersectionObserver
@@ -344,8 +344,103 @@ describe('usePOSProducts', () => {
 
     it('toasts when the SKU is not found', async () => {
       await scan('NOPE');
-      await waitFor(() => expect(mockToast.error).toHaveBeenCalled());
+      await waitFor(() =>
+        expect(mockToast.warning).toHaveBeenCalledWith(expect.stringContaining('NOPE'))
+      );
       expect(mockAddToCart).not.toHaveBeenCalled();
+    });
+
+    const lookup = async (
+      code: string,
+      cache: WooCommerceProduct[] = [],
+      api?: (params: Record<string, string>) => Promise<unknown>
+    ): Promise<{ status: string; result: { current: ReturnType<typeof usePOSProducts> } }> => {
+      (useCache as unknown as Mock).mockImplementation((sel?: (st: unknown) => unknown) => {
+        const state = { cache: { products: { data: cache } } };
+        return sel ? sel(state) : state;
+      });
+      const { result } = renderHook(() => usePOSProducts(mockAddToCart));
+      await waitFor(() => expect(result.current.loading).toBe(false));
+      mockGetProducts.mockReset();
+      mockGetProducts.mockImplementation(
+        api ?? (async () => ({ success: true, data: [], headers: {} }))
+      );
+      let status = '';
+      await act(async () => {
+        status = await result.current.lookupScannedCode(code);
+      });
+      return { status, result };
+    };
+
+    it('global scan falls back to the API by SKU when the cache misses', async () => {
+      const p = createMockProduct({ id: 5, sku: 'ABC-1' });
+      const { status } = await lookup('ABC-1', [], async () => ({
+        success: true,
+        data: [p],
+        headers: {},
+      }));
+      expect(status).toBe('added');
+      expect(mockGetProducts).toHaveBeenCalledWith({ sku: 'ABC-1' });
+      expect(mockAddToCart).toHaveBeenCalledWith(p);
+    });
+
+    it('falls back to global_unique_id after a SKU miss', async () => {
+      const p = createMockProduct({ id: 6, sku: 'X', global_unique_id: '4006381333931' });
+      const { status } = await lookup('4006381333931', [], async (params) => ({
+        success: true,
+        data: params.global_unique_id ? [p] : [],
+        headers: {},
+      }));
+      expect(status).toBe('added');
+      expect(mockGetProducts).toHaveBeenCalledWith({ global_unique_id: '4006381333931' });
+    });
+
+    it('global scan matches global_unique_id in the cache', async () => {
+      const p = createMockProduct({ id: 7, sku: 'S', global_unique_id: '5901234123457' });
+      const { status } = await lookup('5901234123457', [p]);
+      expect(status).toBe('added');
+      expect(mockGetProducts).not.toHaveBeenCalled();
+      expect(mockAddToCart).toHaveBeenCalledWith(p);
+    });
+
+    it('API result must match the code exactly', async () => {
+      const { status } = await lookup('ABC', [], async () => ({
+        success: true,
+        data: [createMockProduct({ id: 8, sku: 'ABC-1' })],
+        headers: {},
+      }));
+      expect(status).toBe('unknown');
+      expect(mockAddToCart).not.toHaveBeenCalled();
+    });
+
+    it('offline miss shows the not-cached error and calls no API', async () => {
+      useOffline.setState({ isOnline: false });
+      const { status } = await lookup('OFF-1');
+      expect(status).toBe('offline');
+      expect(mockGetProducts).not.toHaveBeenCalled();
+      expect(mockToast.error).toHaveBeenCalledWith(expect.stringContaining('OFF-1'));
+    });
+
+    it('search-field Enter and global scan use the same lookup', async () => {
+      const variation = createMockProduct({ id: 99, sku: 'VAR-1', parent_id: 5 });
+      const api = async (params: Record<string, string>): Promise<unknown> => ({
+        success: true,
+        data: params.sku ? [variation] : [],
+        headers: {},
+      });
+      mockGetProducts.mockImplementation(api);
+      await scan('VAR-1');
+      await waitFor(() => expect(mockAddToCart).toHaveBeenCalledWith(variation));
+      mockAddToCart.mockClear();
+      await lookup('VAR-1', [], api);
+      expect(mockAddToCart).toHaveBeenCalledWith(variation);
+    });
+
+    it('success is announced via scanNotice, with no toast', async () => {
+      const p = createMockProduct({ id: 5, name: 'Tee', sku: 'T-1' });
+      const { result } = await lookup('T-1', [p]);
+      expect(result.current.scanNotice).toEqual({ id: 5, name: 'Tee' });
+      expect(mockToast.success).not.toHaveBeenCalled();
     });
 
     it('toasts on API error', async () => {

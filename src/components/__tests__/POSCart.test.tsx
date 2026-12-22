@@ -222,4 +222,11 @@ describe('POSCart', () => {
       expect(p.setShowCheckout).toHaveBeenCalledWith(false);
     });
   });
+
+  it('announces the scanned product in the polite live region', () => {
+    setup({ scanNotice: { id: 1, name: 'Widget' } });
+    const status = screen.getByRole('status');
+    expect(status).toHaveAttribute('aria-live', 'polite');
+    expect(status).toHaveTextContent('Widget');
+  });
 });

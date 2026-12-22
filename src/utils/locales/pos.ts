@@ -1,4 +1,5 @@
 export const en = {
+  'pos.scannedAdded': 'Added {0}',
   'pos.scannerEnabled': 'Barcode scanner',
   'pos.scannerGap': 'Gap between characters (ms)',
   'pos.scannerHint':
@@ -184,6 +185,7 @@ export const en = {
 };
 
 export const bg: Record<keyof typeof en, string> = {
+  'pos.scannedAdded': 'Добавен: {0}',
   'pos.scannerEnabled': 'Баркод скенер',
   'pos.scannerGap': 'Интервал между знаци (ms)',
   'pos.scannerHint':

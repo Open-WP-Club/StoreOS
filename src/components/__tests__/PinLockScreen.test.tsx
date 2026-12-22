@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import PinLockScreen from '../PinLockScreen';
+import { isModalOpen } from '../../utils/barcodeScanner';
 import useAppSettings from '../../stores/appSettingsStore';
 
 const press = (digits: string): void => {
@@ -11,6 +12,12 @@ describe('PinLockScreen', () => {
   beforeEach(async () => {
     useAppSettings.setState({ pinEnabled: true, isLocked: true });
     await useAppSettings.getState().setPinCode('123456');
+  });
+
+  it('is a modal dialog, so the barcode scanner ignores keys while it is shown', () => {
+    render(<PinLockScreen />);
+    expect(screen.getByRole('dialog')).toHaveAttribute('aria-modal', 'true');
+    expect(isModalOpen()).toBe(true);
   });
 
   it('shows one dot per PIN digit', () => {
