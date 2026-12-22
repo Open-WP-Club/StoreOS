@@ -1,5 +1,5 @@
 import { isLowStock } from './lowStock';
-import { salesByProduct } from './reorderReport';
+import { salesByProduct, orderTime } from './reorderReport';
 import { tx, statusLabel } from './i18n';
 import { formatDate } from './dateTime';
 import type { WooCommerceOrder, WooCommerceProduct } from '../types';
@@ -58,15 +58,6 @@ export function clampThresholds(v: unknown): Partial<InsightThresholds> {
 }
 
 const time = (s: unknown): number => (typeof s === 'string' ? Date.parse(s) : NaN);
-/** GMT timestamp when present (store-local `date_created` has no offset), else the local one. */
-const orderTime = (o: Pick<WooCommerceOrder, 'date_created' | 'date_created_gmt'>): number => {
-  const g = o.date_created_gmt;
-  if (typeof g === 'string' && g) {
-    const t = Date.parse(/(Z|[+-]\d\d:?\d\d)$/.test(g) ? g : `${g}Z`);
-    if (Number.isFinite(t)) return t;
-  }
-  return time(o.date_created);
-};
 const blank = (s: unknown): boolean =>
   typeof s !== 'string' ||
   s

@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { buildReorderReport, suggestQty, getSupplier, salesByProduct } from '../reorderReport';
+import {
+  buildReorderReport,
+  suggestQty,
+  getSupplier,
+  salesByProduct,
+  orderTime,
+} from '../reorderReport';
 import type { Product, Order } from '../../types';
 
 const NOW = Date.parse('2026-06-30T00:00:00Z');
@@ -104,5 +110,13 @@ describe('reorderReport', () => {
     expect(getSupplier(prod({ meta_data: [{ id: 1, key: 'supplier', value: '  ' }] }))).toBe(
       'Unassigned'
     );
+  });
+});
+
+describe('orderTime', () => {
+  it('prefers the GMT timestamp over the offset-less local one', () => {
+    expect(
+      orderTime({ date_created: '2026-01-01T10:00:00', date_created_gmt: '2026-01-01T08:00:00' })
+    ).toBe(Date.parse('2026-01-01T08:00:00Z'));
   });
 });

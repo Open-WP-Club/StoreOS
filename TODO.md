@@ -98,9 +98,3 @@ The adversarial review found no way around the gates; the follow-ups below are h
 - [ ] `tsconfig.json` does not type-check `config/`, `e2e/` and `scripts/`. A second project shows 6 errors: missing
       return in the `manualChunks` function, `possibly undefined` in `e2e/offlineSync.e2e.ts` (2), `category` type in
       `scripts/perf-bench.ts`.
-- [ ] Insights: the stagnant check still uses the local `date_created` in `reorderReport.ts`.
-
-## Housekeeping
-
-- [ ] Delete the local `.superpowers/` scratch folder when nothing in it is needed (it is git-ignored).
-- [ ] Remove merged branches (`wails`, `mcp-insights`) on the remote after the PRs are closed.
