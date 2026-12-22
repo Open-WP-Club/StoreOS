@@ -2,7 +2,6 @@ package main
 
 import (
 	"embed"
-	"encoding/json"
 	"log"
 	"sync/atomic"
 
@@ -26,17 +25,12 @@ type App struct {
 	updates  *updateService
 }
 
-func productName() string {
-	var pkg struct {
-		Build struct {
-			ProductName string `json:"productName"`
-		} `json:"build"`
-	}
-	if err := json.Unmarshal(packageJSON, &pkg); err != nil {
-		log.Fatal(err)
-	}
-	return pkg.Build.ProductName
-}
+// productName is the one place the product name lives in Go. Packaging files repeat it as plain
+// text (build/, scripts/package.sh); TestProductNameMatchesPackaging keeps them equal.
+// It used to come from package.json build.productName, which no longer exists.
+const productNameValue = "StoreOS - Built for WooCommerce"
+
+func productName() string { return productNameValue }
 
 func main() {
 	name := productName()
