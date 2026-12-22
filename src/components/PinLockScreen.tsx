@@ -81,6 +81,17 @@ export default function PinLockScreen(): ReactElement | null {
     if (!shouldShow) return;
 
     const handleKeyDown = (e: KeyboardEvent): void => {
+      if (e.key === 'Tab') {
+        // keep focus on the lock screen: nothing outside it may be reached
+        e.preventDefault();
+        const items = Array.from(
+          rootRef.current?.querySelectorAll<HTMLElement>('button:not([disabled])') ?? []
+        );
+        const at = items.indexOf(document.activeElement as HTMLElement);
+        const next = e.shiftKey ? (at <= 0 ? items.length - 1 : at - 1) : (at + 1) % items.length;
+        (items[next] ?? rootRef.current)?.focus();
+        return;
+      }
       if (e.repeat && e.key === 'Enter') return;
       if (e.key >= '0' && e.key <= '9') {
         handleKeyPress(e.key);

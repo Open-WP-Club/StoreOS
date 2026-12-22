@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Columns3 } from 'lucide-react';
 import { nextSort, toggleHidden } from '../utils/listView';
 import type { SortState } from '../types';
 import { tx } from '../utils/i18n';
+import { isAppLocked } from '../stores/appSettingsStore';
 
 interface SortableThProps {
   label: string;
@@ -58,6 +59,7 @@ export function ColumnsMenu({ columns, hidden, onChange }: ColumnsMenuProps): Re
       if (!ref.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent): void => {
+      if (isAppLocked()) return;
       if (e.key === 'Escape') setOpen(false);
     };
     document.addEventListener('mousedown', onDown);

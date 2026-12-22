@@ -49,4 +49,13 @@ describe('PinLockScreen', () => {
     const { container } = render(<PinLockScreen />);
     expect(container.querySelectorAll('.rounded-full.w-4')).toHaveLength(4);
   });
+
+  it('Tab stays inside the lock screen', () => {
+    render(<PinLockScreen />);
+    const dialog = screen.getByRole('dialog');
+    for (let i = 0; i < 30; i++) {
+      fireEvent.keyDown(window, { key: 'Tab', shiftKey: i % 7 === 0 });
+      expect(dialog.contains(document.activeElement)).toBe(true);
+    }
+  });
 });

@@ -16,6 +16,7 @@ import {
 import useNotifications from '../stores/notificationStore';
 import type { NotificationType } from '../stores/notificationStore';
 import { tx } from '../utils/i18n';
+import { isAppLocked } from '../stores/appSettingsStore';
 
 const TYPE_CONFIG: Record<NotificationType, { icon: typeof Bell; color: string; bgColor: string }> =
   {
@@ -90,6 +91,7 @@ export default function NotificationCenter(): React.ReactElement {
     if (!isOpen) return;
 
     const handleKey = (e: KeyboardEvent): void => {
+      if (isAppLocked()) return;
       if (e.key === 'Escape') setIsOpen(false);
     };
 

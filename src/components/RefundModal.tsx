@@ -9,6 +9,7 @@ import {
 } from '../utils/refunds';
 import type { CreateRefundRequest, Order, OrderRefundDetail } from '../types';
 import { tx } from '../utils/i18n';
+import { isAppLocked } from '../stores/appSettingsStore';
 
 interface RefundModalProps {
   order: Order;
@@ -39,6 +40,7 @@ export function RefundModal({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
+      if (isAppLocked()) return;
       if (e.key === 'Escape' && !submitting) onCancel();
     };
     document.addEventListener('keydown', onKey);

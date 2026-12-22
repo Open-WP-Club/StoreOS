@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactElement, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { tx } from '../utils/i18n';
+import { isAppLocked } from '../stores/appSettingsStore';
 
 interface ModalProps {
   onClose: () => void;
@@ -48,6 +49,7 @@ export default function Modal({
   useEffect(() => {
     if (!closeOnEscape) return;
     const onKey = (e: KeyboardEvent): void => {
+      if (isAppLocked()) return;
       if (e.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', onKey);
@@ -73,6 +75,7 @@ export default function Modal({
         onKeyDown={(e) => {
           // stopPropagation keeps global shortcuts out, so Escape from inside is handled here
           e.stopPropagation();
+          if (isAppLocked()) return;
           if (e.key === 'Escape' && closeOnEscape) onClose();
           if (e.key !== 'Tab') return;
           // Focus trap: cycle Tab / Shift+Tab inside the dialog.

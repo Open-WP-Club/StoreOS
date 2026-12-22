@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, ReactElement } from 'react';
 import { ZoomIn, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import Modal from './Modal';
 import { tx } from '../utils/i18n';
+import { isAppLocked } from '../stores/appSettingsStore';
 
 interface LightboxImage {
   src: string;
@@ -30,6 +31,7 @@ export function ImageLightbox({ images, initialIndex, onClose }: ImageLightboxPr
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent): void => {
+      if (isAppLocked()) return;
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowRight') goNext();
       if (e.key === 'ArrowLeft') goPrev();

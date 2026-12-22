@@ -2,6 +2,7 @@ import React, { memo, useEffect, useCallback } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 import Modal from './Modal';
 import { tx } from '../utils/i18n';
+import { isAppLocked } from '../stores/appSettingsStore';
 
 type DialogVariant = 'danger' | 'warning' | 'info';
 
@@ -39,7 +40,7 @@ const ConfirmDialog = memo(function ConfirmDialog({
 }: ConfirmDialogProps): React.ReactElement | null {
   const handleKeyDown = useCallback(
     (e: KeyboardEvent): void => {
-      if (!isOpen) return;
+      if (!isOpen || isAppLocked()) return;
 
       if (e.key === 'Enter' && !isLoading && !(e.target instanceof HTMLButtonElement)) {
         // a focused button handles Enter itself, so Enter on Cancel never confirms
