@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { isAppLocked } from '../stores/appSettingsStore';
 
 /**
  * Options for keyboard shortcut hook
@@ -36,6 +37,7 @@ export function useKeyboardShortcut(
     if (!enabled) return;
 
     const handleKeyDown = (event: KeyboardEvent): void => {
+      if (isAppLocked()) return; // no global shortcut may act behind the PIN lock screen
       // Normalize keys to an array
       const keyArray = Array.isArray(keys) ? keys : [keys];
 

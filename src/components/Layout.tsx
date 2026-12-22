@@ -39,6 +39,7 @@ import GlobalSearch from './GlobalSearch';
 import NotificationCenter from './NotificationCenter';
 import KeyboardShortcutsModal from './KeyboardShortcutsModal';
 import ErrorBoundary from './ErrorBoundary';
+import { isAppLocked } from '../stores/appSettingsStore';
 import { useTheme, useSettings, useCache, useShallow, useStoreConfig } from '../stores';
 import { prefetchAnalyticsPages } from '../App';
 import type { WooCommerceProduct, WooCommerceOrder } from '../types';
@@ -120,6 +121,7 @@ function Layout(): React.ReactElement {
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent): void => {
+      if (isAppLocked()) return;
       // Ctrl+R or Cmd+R: Refresh current page
       if ((e.ctrlKey || e.metaKey) && e.key === 'r') {
         e.preventDefault();

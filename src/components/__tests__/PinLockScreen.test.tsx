@@ -20,6 +20,11 @@ describe('PinLockScreen', () => {
     expect(isModalOpen()).toBe(true);
   });
 
+  it('takes focus when it appears', () => {
+    render(<PinLockScreen />);
+    expect(screen.getByRole('dialog')).toHaveFocus();
+  });
+
   it('shows one dot per PIN digit', () => {
     const { container } = render(<PinLockScreen />);
     expect(container.querySelectorAll('.rounded-full.w-4')).toHaveLength(6);

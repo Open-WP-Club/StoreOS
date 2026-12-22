@@ -115,6 +115,17 @@ describe('App', () => {
     expect(await screen.findByText('pin-locked')).toBeInTheDocument();
   });
 
+  it('makes the content inert while locked and interactive again after unlock; DataManager stays mounted', async () => {
+    useStoreConfig.setState({ stores: [createMockStore()] });
+    useAppSettings.setState({ pinEnabled: true, pinCode: 'hash' });
+    render(<App />);
+    const page = await screen.findByText('dashboard-page');
+    expect(page.closest('[inert]')).not.toBeNull();
+    expect(dataManagerMounts).toHaveBeenCalled();
+    act(() => useAppSettings.setState({ isLocked: false }));
+    expect(page.closest('[inert]')).toBeNull();
+  });
+
   it('does not lock without a PIN', async () => {
     useStoreConfig.setState({ stores: [createMockStore()] });
     render(<App />);

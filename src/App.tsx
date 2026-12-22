@@ -120,6 +120,7 @@ function AppContent(): React.ReactElement {
   const hasStores = stores.length > 0;
   // Remount the UI when the language changes so every tx() call re-evaluates.
   const language = useAppSettings((state) => state.language);
+  const locked = useAppSettings((s) => s.isLocked && s.pinEnabled && !!s.pinCode);
   const toast = useToast();
 
   // App settings for loading screen and PIN lock
@@ -253,83 +254,84 @@ function AppContent(): React.ReactElement {
       {/* PIN Lock Screen - shows when locked */}
       <PinLockScreen />
 
-      {/* Offline Indicator - shows when offline or has pending operations */}
-      <OfflineIndicator />
-
       {/* DataManager: Centralized data fetching that never unmounts */}
       {hasStores && <DataManager />}
       {hasStores && <ScheduledReportRunner />}
       {hasStores && <ScheduledBackupRunner />}
 
-      {/* Order celebration overlay with confetti */}
-      <OrderCelebrationOverlay />
-      <Router>
-        {/* Handle notification click navigation */}
-        <NotificationRouter />
-        {/* Command Palette - global keyboard navigation */}
-        <CommandPalette />
-        <Suspense fallback={<PageLoadingFallback />}>
-          <Routes>
-            {!hasStores ? (
-              <>
-                <Route
-                  path="/setup"
-                  element={
-                    <main className="h-screen overflow-y-auto">
-                      <div className="drag-region h-10" />
-                      <div className="px-6 pb-10">
-                        <SetupPage />
-                      </div>
-                    </main>
-                  }
-                />
-                <Route path="*" element={<Navigate to="/setup" replace />} />
-              </>
-            ) : (
-              <>
-                {/* POS Mode - Full screen, no layout */}
-                <Route path="/pos" element={<POSPage />} />
+      {/* Everything the user can interact with is inert behind the PIN lock screen (data fetching
+          and runners stay mounted above). `contents` keeps the layout unchanged. */}
+      <div inert={locked} className="contents">
+        <OfflineIndicator />
+        <OrderCelebrationOverlay />
+        <Router>
+          {/* Handle notification click navigation */}
+          <NotificationRouter />
+          {/* Command Palette - global keyboard navigation */}
+          <CommandPalette />
+          <Suspense fallback={<PageLoadingFallback />}>
+            <Routes>
+              {!hasStores ? (
+                <>
+                  <Route
+                    path="/setup"
+                    element={
+                      <main className="h-screen overflow-y-auto">
+                        <div className="drag-region h-10" />
+                        <div className="px-6 pb-10">
+                          <SetupPage />
+                        </div>
+                      </main>
+                    }
+                  />
+                  <Route path="*" element={<Navigate to="/setup" replace />} />
+                </>
+              ) : (
+                <>
+                  {/* POS Mode - Full screen, no layout */}
+                  <Route path="/pos" element={<POSPage />} />
 
-                <Route element={<Layout />}>
-                  {/* Eager-loaded routes */}
-                  <Route path="/" element={<Dashboard />} />
-                  <Route path="/orders" element={<OrdersPage />} />
-                  <Route path="/products" element={<ProductsPage />} />
-                  <Route path="/setup" element={<SetupPage />} />
-                  <Route path="/settings" element={<SettingsPage />} />
+                  <Route element={<Layout />}>
+                    {/* Eager-loaded routes */}
+                    <Route path="/" element={<Dashboard />} />
+                    <Route path="/orders" element={<OrdersPage />} />
+                    <Route path="/products" element={<ProductsPage />} />
+                    <Route path="/setup" element={<SetupPage />} />
+                    <Route path="/settings" element={<SettingsPage />} />
 
-                  {/* Lazy-loaded routes */}
-                  <Route path="/multi-store" element={<MultiStoreView />} />
-                  <Route path="/orders/:id" element={<OrderDetailPage />} />
-                  <Route path="/products/:id" element={<ProductEditPage />} />
-                  <Route path="/inventory" element={<InventoryPage />} />
-                  <Route path="/purchase-orders" element={<PurchaseOrdersPage />} />
-                  <Route path="/customers" element={<CustomersPage />} />
-                  <Route path="/coupons" element={<CouponsPage />} />
-                  <Route path="/categories" element={<CategoriesPage />} />
-                  <Route path="/attributes" element={<AttributesPage />} />
-                  <Route path="/tax" element={<TaxPage />} />
-                  <Route path="/store-health" element={<StoreHealthPage />} />
-                  <Route path="/reviews" element={<ReviewsPage />} />
-                  <Route path="/activity-log" element={<ActivityLogPage />} />
+                    {/* Lazy-loaded routes */}
+                    <Route path="/multi-store" element={<MultiStoreView />} />
+                    <Route path="/orders/:id" element={<OrderDetailPage />} />
+                    <Route path="/products/:id" element={<ProductEditPage />} />
+                    <Route path="/inventory" element={<InventoryPage />} />
+                    <Route path="/purchase-orders" element={<PurchaseOrdersPage />} />
+                    <Route path="/customers" element={<CustomersPage />} />
+                    <Route path="/coupons" element={<CouponsPage />} />
+                    <Route path="/categories" element={<CategoriesPage />} />
+                    <Route path="/attributes" element={<AttributesPage />} />
+                    <Route path="/tax" element={<TaxPage />} />
+                    <Route path="/store-health" element={<StoreHealthPage />} />
+                    <Route path="/reviews" element={<ReviewsPage />} />
+                    <Route path="/activity-log" element={<ActivityLogPage />} />
 
-                  {/* Analytics routes (lazy-loaded with chart.js) */}
-                  <Route path="/analytics" element={<AnalyticsPage />} />
-                  <Route path="/analytics/sales" element={<SalesAnalyticsPage />} />
-                  <Route path="/analytics/customers" element={<CustomerAnalyticsPage />} />
-                  <Route path="/analytics/products" element={<ProductAnalyticsPage />} />
-                  <Route path="/analytics/orders" element={<OrderAnalyticsPage />} />
-                  <Route path="/analytics/financial" element={<FinancialAnalyticsPage />} />
-                  <Route path="/analytics/kpis" element={<KPIDashboardPage />} />
-                  <Route path="/analytics/geographic" element={<GeographicAnalyticsPage />} />
+                    {/* Analytics routes (lazy-loaded with chart.js) */}
+                    <Route path="/analytics" element={<AnalyticsPage />} />
+                    <Route path="/analytics/sales" element={<SalesAnalyticsPage />} />
+                    <Route path="/analytics/customers" element={<CustomerAnalyticsPage />} />
+                    <Route path="/analytics/products" element={<ProductAnalyticsPage />} />
+                    <Route path="/analytics/orders" element={<OrderAnalyticsPage />} />
+                    <Route path="/analytics/financial" element={<FinancialAnalyticsPage />} />
+                    <Route path="/analytics/kpis" element={<KPIDashboardPage />} />
+                    <Route path="/analytics/geographic" element={<GeographicAnalyticsPage />} />
 
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Route>
-              </>
-            )}
-          </Routes>
-        </Suspense>
-      </Router>
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Route>
+                </>
+              )}
+            </Routes>
+          </Suspense>
+        </Router>
+      </div>
     </ErrorBoundary>
   );
 }

@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import useAppSettings from '../../stores/appSettingsStore';
 import { renderHook } from '@testing-library/react';
 import { useKeyboardShortcut, useIsMac, getShortcutDisplay } from '../useKeyboardShortcut';
 
@@ -11,6 +12,20 @@ describe('useKeyboardShortcut', () => {
 
   afterEach(() => {
     vi.clearAllMocks();
+  });
+
+  it('does nothing while the app is locked, works after unlock', () => {
+    renderHook(() => useKeyboardShortcut('ctrl+k', callback));
+    const press = () =>
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true })
+      );
+    useAppSettings.setState({ pinEnabled: true, pinCode: 'h', isLocked: true });
+    press();
+    expect(callback).not.toHaveBeenCalled();
+    useAppSettings.setState({ pinEnabled: false, pinCode: null, isLocked: false });
+    press();
+    expect(callback).toHaveBeenCalledTimes(1);
   });
 
   it('should call callback when shortcut is pressed', () => {
