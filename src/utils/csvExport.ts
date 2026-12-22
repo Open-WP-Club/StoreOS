@@ -40,6 +40,12 @@ function escapeCSVValue(value: unknown): string {
     stringValue = `'${stringValue}`;
   }
 
+  // Composite text cells ("x;=1+1", "a\n=cmd"): also neutralize a trigger after an internal separator.
+  // The importer undoes this (customerImport `cell()`), so round trips keep the original text.
+  if (typeof value === 'string') {
+    stringValue = stringValue.replace(/([;\t\r\n][\s"]*)(?=[=+\-@])/g, "$1'");
+  }
+
   // If value contains comma, quote, or newline, wrap in quotes and escape quotes
   if (
     stringValue.includes(',') ||

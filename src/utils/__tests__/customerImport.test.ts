@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { parseCSV, detectDelimiter, autoMapHeaders } from '../csvImport';
 import { CUSTOMER_IMPORT_FIELDS, computeCustomerImportDiff } from '../customerImport';
+import { convertToCSV } from '../csvExport';
 import type { WooCommerceCustomer } from '../../types';
 
 const cust = (o: Record<string, unknown>): WooCommerceCustomer =>
@@ -77,6 +78,25 @@ describe('customer import', () => {
     expect(run("email,company\na@b.bg,'=Acme\n")[0]?.payload).toMatchObject({
       billing: { company: '=Acme' },
     });
+  });
+
+  it('undoes internal-separator neutralization from our export', () => {
+    expect(run('email,company\na@b.bg,"x;\'=1+1"\n')[0]?.payload).toMatchObject({
+      billing: { company: 'x;=1+1' },
+    });
+  });
+
+  it('round-trips exported composite cells through the importer', () => {
+    for (const company of ['x;"=1+1;', 'x;\u00a0=1+1', 'a\t@SUM(1)']) {
+      const csv = convertToCSV(
+        [{ email: 'a@b.bg', company }],
+        [
+          { key: 'email', label: 'email' },
+          { key: 'company', label: 'company' },
+        ]
+      );
+      expect(run(csv)[0]?.payload).toMatchObject({ billing: { company } });
+    }
   });
 
   it('flags every row when the email column is missing', () => {

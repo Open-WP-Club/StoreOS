@@ -91,6 +91,7 @@ export function computeCustomerImportDiff(
     let v = mapping[f] >= 0 ? (r[mapping[f]] ?? '').trim() : '';
     // undo the leading apostrophe our own export adds in front of =,+,-,@
     if (/^'[=+\-@]/.test(v)) v = v.slice(1);
+    v = v.replace(/([;\t\r\n][\s"]*)'(?=[=+\-@])/g, '$1');
     return v;
   };
 
