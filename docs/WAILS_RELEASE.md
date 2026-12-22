@@ -1,7 +1,7 @@
 # Wails release: packaging, assets, signing
 
 `scripts/package.sh darwin <arm64|amd64> | windows | linux` (`pnpm run wails:package ...`) writes to `release-wails/`.
-CI (`.github/workflows/wails-release.yml`) runs it per OS on a version tag and publishes the assets plus `SHA256SUMS`.
+CI: `.github/workflows/wails-build.yml` (reusable) runs it per OS on every PR (`ci.yml`) and on a version tag (`release.yml`), where `wails-publish` attaches the assets and then `SHA256SUMS` to the release (checksums last: until they exist the updater refuses updates).
 
 ## Asset names (what `updater.go` / `pkg/updater` look for)
 The GitHub provider picks the **first** asset whose lowercase name contains the platform (`darwin`/`windows`/`linux`) **and**
