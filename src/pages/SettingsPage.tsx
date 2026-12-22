@@ -7,6 +7,7 @@ import { useToast } from '../hooks/useToast';
 import ToastContainer from '../components/ToastContainer';
 import SettingsLanguage from '../components/settings/SettingsLanguage';
 import SettingsPrinter from '../components/settings/SettingsPrinter';
+import SettingsScanner from '../components/settings/SettingsScanner';
 import SettingsFiscal from '../components/settings/SettingsFiscal';
 import SettingsNotifications from '../components/settings/SettingsNotifications';
 import SettingsSecurity from '../components/settings/SettingsSecurity';
@@ -33,10 +34,6 @@ export default function SettingsPage(): ReactElement {
     setMaxDiscountPercent,
     openCashDrawer,
     setOpenCashDrawer,
-    scannerEnabled,
-    setScannerEnabled,
-    scannerMaxGapMs,
-    setScannerMaxGapMs,
     syncCustomerProfile,
     setSyncCustomerProfile,
     pinEnabled,
@@ -108,11 +105,9 @@ export default function SettingsPage(): ReactElement {
           setMaxDiscountPercent={setMaxDiscountPercent}
           openCashDrawer={openCashDrawer}
           setOpenCashDrawer={setOpenCashDrawer}
-          scannerEnabled={scannerEnabled}
-          setScannerEnabled={setScannerEnabled}
-          scannerMaxGapMs={scannerMaxGapMs}
-          setScannerMaxGapMs={setScannerMaxGapMs}
         />
+
+        <SettingsScanner />
 
         <SettingsFiscal />
 

@@ -35,6 +35,7 @@ import PageHeader from '../components/PageHeader';
 import EmptyState from '../components/EmptyState';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { tx, wordLabel, statusLabel } from '../utils/i18n';
+import ResultsSummary from '../components/ResultsSummary';
 
 interface ReviewStats {
   total: number;
@@ -574,15 +575,12 @@ function ReviewsPage(): React.ReactElement {
         </div>
 
         {/* Results Summary */}
-        <div className="mt-3 text-sm text-gray-600 dark:text-gray-400">
-          {tx('orders.showing')}
-          <span className="font-semibold text-gray-900 dark:text-white">
-            {filteredReviews.length}
-          </span>
-          {tx('orders.of')}
-          <span className="font-semibold text-gray-900 dark:text-white">{reviews.length}</span>
-          {tx('manage.reviews2')}
-        </div>
+        <ResultsSummary
+          shown={filteredReviews.length}
+          total={reviews.length}
+          noun={tx('manage.reviews2')}
+          className="mt-3"
+        />
       </div>
 
       {loading ? (

@@ -145,6 +145,19 @@ describe('CustomersPage', () => {
     });
   });
 
+  it('shows the result count with spaces around the numbers', async () => {
+    render(
+      <MemoryRouter>
+        <CustomersPage />
+      </MemoryRouter>
+    );
+    await waitFor(() => {
+      expect(
+        screen.getByText((_, el) => el?.textContent === 'Showing 2 of 2 customers')
+      ).toBeInTheDocument();
+    });
+  });
+
   it('should show loading state when no cached data', async () => {
     mockGetCachedData.mockResolvedValue(null);
 

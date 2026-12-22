@@ -3,6 +3,7 @@ export const en = {
   'pos.outOfStockCode': '{0} is out of stock',
   'pos.scannedAdded': 'Added {0}',
   'pos.scannerEnabled': 'Barcode scanner',
+  'pos.scannerUse': 'Use a barcode scanner in POS',
   'pos.scannerGap': 'Gap between characters (ms)',
   'pos.scannerHint':
     'Lower is stricter (USB scanners ~10 ms). Raise it up to 200 for Bluetooth scanners that send characters more slowly; scans are ignored while a dialog is open.',
@@ -191,6 +192,7 @@ export const bg: Record<keyof typeof en, string> = {
   'pos.outOfStockCode': '{0} е изчерпан',
   'pos.scannedAdded': 'Добавен: {0}',
   'pos.scannerEnabled': 'Баркод скенер',
+  'pos.scannerUse': 'Използвай баркод скенер в POS',
   'pos.scannerGap': 'Интервал между знаци (ms)',
   'pos.scannerHint':
     'По-ниско = по-строго (USB скенерите са ~10 ms). Вдигни до 200 за Bluetooth скенери, които пращат знаците по-бавно; сканирането се игнорира, докато има отворен прозорец.',

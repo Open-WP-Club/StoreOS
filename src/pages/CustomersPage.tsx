@@ -57,6 +57,7 @@ import useCustomerNotes from '../stores/customerNotesStore';
 import { findDuplicateGroups } from '../utils/customerProfile';
 import { segmentCustomers, SEGMENTS, type Segment } from '../utils/customerSegments';
 import { tx } from '../utils/i18n';
+import ResultsSummary from '../components/ResultsSummary';
 
 interface CustomerStats {
   total: number;
@@ -496,15 +497,12 @@ function CustomersPage(): React.ReactElement {
         </div>
 
         {/* Results Summary */}
-        <div className="mt-3 text-sm text-gray-600 dark:text-gray-400">
-          {tx('orders.showing')}
-          <span className="font-semibold text-gray-900 dark:text-white">
-            {searchedCustomers.length}
-          </span>
-          {tx('orders.of')}
-          <span className="font-semibold text-gray-900 dark:text-white">{customers.length}</span>
-          {tx('manage.customers2')}
-        </div>
+        <ResultsSummary
+          shown={searchedCustomers.length}
+          total={customers.length}
+          noun={tx('manage.customers2')}
+          className="mt-3"
+        />
       </div>
 
       {loadError && customers.length === 0 && !loading ? (

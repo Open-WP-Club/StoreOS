@@ -2,7 +2,7 @@ import { memo, useState, useEffect } from 'react';
 import { Printer, RefreshCw } from 'lucide-react';
 import NumberInput from '../NumberInput';
 import { MAX_DISCOUNT_PERCENT } from '../../utils/posPricing';
-import { t, tx } from '../../utils/i18n';
+import { t } from '../../utils/i18n';
 import type { Language } from '../../utils/i18n';
 
 interface SettingsPrinterProps {
@@ -19,10 +19,6 @@ interface SettingsPrinterProps {
   setMaxDiscountPercent: (v: number) => void;
   openCashDrawer: boolean;
   setOpenCashDrawer: (v: boolean) => void;
-  scannerEnabled: boolean;
-  setScannerEnabled: (v: boolean) => void;
-  scannerMaxGapMs: number;
-  setScannerMaxGapMs: (v: number) => void;
 }
 
 const SettingsPrinter = memo(function SettingsPrinter({
@@ -39,10 +35,6 @@ const SettingsPrinter = memo(function SettingsPrinter({
   setMaxDiscountPercent,
   openCashDrawer,
   setOpenCashDrawer,
-  scannerEnabled,
-  setScannerEnabled,
-  scannerMaxGapMs,
-  setScannerMaxGapMs,
 }: SettingsPrinterProps) {
   const [printers, setPrinters] = useState<string[]>([]);
   const [loadingPrinters, setLoadingPrinters] = useState(false);
@@ -160,27 +152,6 @@ const SettingsPrinter = memo(function SettingsPrinter({
             ? 'Отваряне на касовото чекмедже (ESC/POS) при плащане в брой'
             : 'Open cash drawer (ESC/POS) on cash payments'}
         </label>
-        <label className="flex items-center gap-3">
-          <input
-            type="checkbox"
-            checked={scannerEnabled}
-            onChange={(e) => setScannerEnabled(e.target.checked)}
-          />
-          {tx('pos.scannerEnabled')}
-        </label>
-        <label className="flex items-center gap-3">
-          <NumberInput
-            min={20}
-            max={200}
-            fallback={50}
-            value={scannerMaxGapMs}
-            onValueChange={setScannerMaxGapMs}
-            disabled={!scannerEnabled}
-            className="input w-20 text-center"
-          />
-          {tx('pos.scannerGap')}
-        </label>
-        <p className="text-xs text-gray-500 dark:text-gray-400">{tx('pos.scannerHint')}</p>
         <p className="text-xs text-gray-500 dark:text-gray-400">
           {language === 'bg'
             ? 'Чекмеджето изисква избран принтер и е нетествано с реален хардуер (macOS/Linux).'

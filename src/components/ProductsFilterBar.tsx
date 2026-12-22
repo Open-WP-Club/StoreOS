@@ -7,6 +7,7 @@ import { PRODUCT_COLUMNS } from '../utils/listView';
 import type { FilterPreset, SortState } from '../types';
 import type { ProductFilters } from '../hooks/useProductFilters';
 import { tx, enSuffix, statusLabel } from '../utils/i18n';
+import ResultsSummary from './ResultsSummary';
 
 interface ProductsFilterBarProps {
   searchTerm: string;
@@ -258,17 +259,11 @@ export function ProductsFilterBar({
               </div>
             </div>
 
-            <div className="text-sm text-gray-600 dark:text-gray-400">
-              {tx('orders.showing')}
-              <span className="font-semibold text-gray-900 dark:text-white">
-                {filteredProductsCount}
-              </span>
-              {tx('products.of')}
-              <span className="font-semibold text-gray-900 dark:text-white">
-                {totalProductsCount}
-              </span>
-              {tx('products.products2')}
-            </div>
+            <ResultsSummary
+              shown={filteredProductsCount}
+              total={totalProductsCount}
+              noun={tx('products.products2')}
+            />
           </div>
         )}
       </div>

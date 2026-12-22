@@ -60,6 +60,14 @@ describe('DashboardInsights', () => {
     expect(screen.getByText(/Not enough order history/)).toBeInTheDocument();
   });
 
+  it('does not stretch a note-only card to its neighbour’s height', () => {
+    const p = createMockProduct({ stock_quantity: 1, images: [{ id: 1, src: 'x' } as never] });
+    renderWithRouter(<DashboardInsights products={[p]} orders={[createMockOrder()]} />);
+    const stagnant = screen.getByRole('region', { name: 'Stagnant products' });
+    expect(stagnant.parentElement).toHaveClass('items-start');
+    expect(within(stagnant).queryByRole('list')).toBeNull();
+  });
+
   it('renders store text as text, not HTML', () => {
     const evil = '<img src=x onerror=alert(1)>';
     const { container } = renderWithRouter(

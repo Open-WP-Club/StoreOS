@@ -47,6 +47,7 @@ import EmptyState from '../components/EmptyState';
 import BulkGenerateCouponsModal from '../components/BulkGenerateCouponsModal';
 import CopyToStoreModal from '../components/CopyToStoreModal';
 import { tx, wordLabel } from '../utils/i18n';
+import ResultsSummary from '../components/ResultsSummary';
 
 interface CouponStats {
   total: number;
@@ -596,15 +597,12 @@ function CouponsPage(): React.ReactElement {
             {tx('pos.refresh')}
           </button>
         </div>
-        <div className="mt-3 text-sm text-gray-600 dark:text-gray-400">
-          {tx('orders.showing')}
-          <span className="font-semibold text-gray-900 dark:text-white">
-            {filteredCoupons.length}
-          </span>
-          {tx('orders.of')}
-          <span className="font-semibold text-gray-900 dark:text-white">{coupons.length}</span>
-          {tx('manage.coupons2')}
-        </div>
+        <ResultsSummary
+          shown={filteredCoupons.length}
+          total={coupons.length}
+          noun={tx('manage.coupons2')}
+          className="mt-3"
+        />
       </div>
 
       {/* Table */}

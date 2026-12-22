@@ -52,7 +52,8 @@ const DashboardInsights = React.memo(function DashboardInsights({ products, orde
       <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
         {tx('analytics.insightsSubtitle')}
       </p>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      {/* items-start: a card with only a note stays compact instead of matching its row neighbour */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
         {visible.map((ins) => {
           const title = tx(TITLES[ins.kind] as never);
           return (
@@ -62,7 +63,9 @@ const DashboardInsights = React.memo(function DashboardInsights({ products, orde
               aria-label={title}
               className="card p-4 transition-colors"
             >
-              <div className="flex items-start justify-between gap-2 mb-2">
+              <div
+                className={`flex items-start justify-between gap-2 ${ins.items.length > 0 ? 'mb-2' : 'mb-1'}`}
+              >
                 <div className="flex items-center gap-2">
                   <h3 className="font-semibold text-gray-900 dark:text-white">{title}</h3>
                   {ins.count > 0 && (
@@ -104,7 +107,11 @@ const DashboardInsights = React.memo(function DashboardInsights({ products, orde
                 </p>
               )}
               {ins.note && (
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">{ins.note}</p>
+                <p
+                  className={`text-xs text-gray-500 dark:text-gray-400 ${ins.items.length > 0 ? 'mt-2' : ''}`}
+                >
+                  {ins.note}
+                </p>
               )}
             </article>
           );

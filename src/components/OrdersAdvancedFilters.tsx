@@ -2,6 +2,7 @@ import React, { ChangeEvent } from 'react';
 import { X } from 'lucide-react';
 import type { OrderFilters } from '../types';
 import { tx, statusLabel } from '../utils/i18n';
+import ResultsSummary from './ResultsSummary';
 
 interface OrdersAdvancedFiltersProps {
   filters: OrderFilters;
@@ -158,13 +159,7 @@ function OrdersAdvancedFilters({
       </div>
 
       {/* Results Summary */}
-      <div className="text-sm text-gray-600 dark:text-gray-400">
-        {tx('orders.showing')}
-        <span className="font-semibold text-gray-900 dark:text-white">{filteredOrdersCount}</span>
-        {tx('orders.of')}
-        <span className="font-semibold text-gray-900 dark:text-white">{ordersCount}</span>
-        {tx('orders.orders3')}
-      </div>
+      <ResultsSummary shown={filteredOrdersCount} total={ordersCount} noun={tx('orders.orders3')} />
     </div>
   );
 }
