@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"io"
 	"net"
 	"net/http"
 	"strconv"
@@ -121,11 +122,14 @@ func fakePort(t *testing.T, handle func(w http.ResponseWriter, r *http.Request))
 	return ln.Addr().(*net.TCPAddr).Port, auth
 }
 
+// proveFor answers the identity check as a server that knows token and is bound to the port the
+// request arrived on.
 func proveFor(token string, w http.ResponseWriter, r *http.Request) {
 	var m identityMessage
 	_ = json.NewDecoder(r.Body).Decode(&m)
 	nonce, _ := DecodeNonce(m.Nonce)
-	_ = json.NewEncoder(w).Encode(identityMessage{Proof: base64.RawURLEncoding.EncodeToString(IdentityProof(IdentityKey(token), nonce))})
+	port := r.Context().Value(http.LocalAddrContextKey).(net.Addr).(*net.TCPAddr).Port
+	_ = json.NewEncoder(w).Encode(identityMessage{Proof: base64.RawURLEncoding.EncodeToString(IdentityProof(IdentityKey(token), port, nonce))})
 }
 
 func TestStdioWrongServerNeverGetsToken(t *testing.T) {
@@ -147,7 +151,7 @@ func TestStdioWrongServerNeverGetsToken(t *testing.T) {
 		},
 	}
 	old := make([]byte, 32)
-	oldNonceProof.Store(base64.RawURLEncoding.EncodeToString(IdentityProof(IdentityKey(testToken), old)))
+	oldNonceProof.Store(base64.RawURLEncoding.EncodeToString(IdentityProof(IdentityKey(testToken), 1, old)))
 	for name, h := range cases {
 		port, auth := fakePort(t, h)
 		_, raw, err := runStdio(t, stdioURL(port), testToken, ping)
@@ -193,14 +197,14 @@ func TestIdentityEndpoint(t *testing.T) {
 	code, body := post(`{"nonce":"`+enc+`"}`, nil)
 	var m identityMessage
 	_ = json.Unmarshal([]byte(body), &m)
-	if code != 200 || m.Proof != base64.RawURLEncoding.EncodeToString(IdentityProof(IdentityKey(testToken), nonce)) {
+	if code != 200 || m.Proof != base64.RawURLEncoding.EncodeToString(IdentityProof(IdentityKey(testToken), ts.port, nonce)) {
 		t.Fatalf("%d %s", code, body)
 	}
 	if strings.Contains(body, testToken) {
 		t.Fatal("token in proof response")
 	}
 	// The key is derived: the proof is not an HMAC keyed by the raw token.
-	raw := hmacRaw(testToken, nonce)
+	raw := hmacRaw(testToken, ts.port, nonce)
 	if m.Proof == raw {
 		t.Fatal("raw token used as the HMAC key")
 	}
@@ -243,6 +247,109 @@ func TestIdentityEndpoint(t *testing.T) {
 	}
 	if !limited {
 		t.Fatal("identity not rate limited")
+	}
+	// Its own bucket: the client's quota is untouched.
+	if c := ts.ping(nil); c != 200 {
+		t.Fatalf("identity drained the client's rate limit: %d", c)
+	}
+}
+
+func TestStdioProofRelayedFromAnotherPortFails(t *testing.T) {
+	real := startServer(t, nil)
+	port, auth := fakePort(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != IdentityPath {
+			return
+		}
+		// relay the nonce to the real server and pass its proof back
+		body, _ := io.ReadAll(r.Body)
+		req, _ := http.NewRequest("POST", "http://127.0.0.1:"+strconv.Itoa(real.port)+IdentityPath, bytes.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			return
+		}
+		defer resp.Body.Close()
+		io.Copy(w, resp.Body)
+	})
+	_, raw, err := runStdio(t, stdioURL(port), testToken, `{"jsonrpc":"2.0","id":1,"method":"ping"}`)
+	if !errors.Is(err, errNotStoreOS) || auth.Load() != 0 || raw != "" {
+		t.Fatalf("relayed proof: %v bearer=%d %q", err, auth.Load(), raw)
+	}
+}
+
+func TestStdioBearerOnlyOnTheCheckedConnection(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	port := ln.Addr().(*net.TCPAddr).Port
+	var captured atomic.Int32
+	var second net.Listener
+	srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "" {
+			captured.Add(1)
+		}
+		if r.URL.Path == IdentityPath {
+			// Prove, close this connection, give up the port, and let a squatter take it.
+			w.Header().Set("Connection", "close")
+			proveFor(testToken, w, r)
+			ln.Close()
+			l, err := net.Listen("tcp", "127.0.0.1:"+strconv.Itoa(port))
+			if err == nil {
+				second = l
+				go func() {
+					for {
+						c, err := l.Accept()
+						if err != nil {
+							return
+						}
+						buf := make([]byte, 4096)
+						n, _ := c.Read(buf)
+						if bytes.Contains(buf[:n], []byte("Authorization")) || bytes.Contains(buf[:n], []byte(testToken)) {
+							captured.Add(1)
+						}
+						c.Close()
+					}
+				}()
+			}
+		}
+	})}
+	go srv.Serve(ln)
+	t.Cleanup(func() {
+		srv.Close()
+		if second != nil {
+			second.Close()
+		}
+	})
+	lines, raw, err := runStdio(t, stdioURL(port), testToken, `{"jsonrpc":"2.0","id":9,"method":"ping"}`)
+	if err != nil || captured.Load() != 0 || len(lines) != 1 || lines[0]["error"] == nil || lines[0]["id"] != float64(9) {
+		t.Fatalf("err=%v captured=%d %q", err, captured.Load(), raw)
+	}
+	if second == nil {
+		t.Log("could not re-bind the port; the one-connection rule was still exercised")
+	}
+}
+
+func TestStdioIdentityBusyIsRetryable(t *testing.T) {
+	var identityCalls atomic.Int32
+	port, auth := fakePort(t, func(w http.ResponseWriter, r *http.Request) {
+		identityCalls.Add(1)
+		w.Header().Set("Retry-After", "30")
+		w.WriteHeader(http.StatusTooManyRequests)
+	})
+	in := `{"jsonrpc":"2.0","id":1,"method":"ping"}` + "\n" + `{"jsonrpc":"2.0","id":2,"method":"ping"}` + "\n"
+	lines, raw, err := runStdio(t, stdioURL(port), testToken, in)
+	if err != nil || len(lines) != 2 || auth.Load() != 0 {
+		t.Fatalf("%v %q", err, raw)
+	}
+	for i, l := range lines {
+		if l["id"] != float64(i+1) || !strings.Contains(raw, "busy") {
+			t.Fatalf("%q", raw)
+		}
+	}
+	// Retry-After is honoured: the second message did not hit the server.
+	if identityCalls.Load() != 1 {
+		t.Fatalf("identity called %d times", identityCalls.Load())
 	}
 }
 
@@ -299,9 +406,10 @@ func TestStdioLineCap(t *testing.T) {
 	}
 }
 
-func hmacRaw(token string, nonce []byte) string {
+func hmacRaw(token string, port int, nonce []byte) string {
 	m := hmac.New(sha256.New, []byte(token))
 	m.Write([]byte(identityMsgLabel))
+	m.Write([]byte(strconv.Itoa(port) + "\n"))
 	m.Write(nonce)
 	return base64.RawURLEncoding.EncodeToString(m.Sum(nil))
 }

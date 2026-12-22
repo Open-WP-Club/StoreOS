@@ -84,8 +84,8 @@ type Server struct {
 	recentFails   []time.Time
 	totalFails    int
 	lockedUntil   time.Time
-	rateTokens    float64
-	rateUpdatedAt time.Time
+	rate          bucket // authenticated requests
+	identityRate  bucket // /mcp/identity: unauthenticated, so it must not drain the client's quota
 }
 
 func NewServer(tools ToolCaller, opts Options) *Server {
@@ -167,7 +167,7 @@ func (s *Server) Start(port int, token string, idle time.Duration) (int, error) 
 	s.identityKey = IdentityKey(token)
 	s.idle, s.lastActive = idle, now
 	s.recentFails, s.totalFails, s.lockedUntil = nil, 0, time.Time{}
-	s.rateTokens, s.rateUpdatedAt = rateBurst, now
+	s.rate, s.identityRate = bucket{rateBurst, now}, bucket{rateBurst, now}
 	started := s.statusLocked()
 	s.mu.Unlock()
 
@@ -315,7 +315,7 @@ func (s *Server) handle(rn *lifetime, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if identity {
-		s.identity(w, r, now)
+		s.identity(w, r, rn.port, now)
 		return
 	}
 
@@ -335,7 +335,7 @@ func (s *Server) handle(rn *lifetime, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if !s.takeRateToken(now) {
+	if !s.takeRateToken(&s.rate, now) {
 		h.Set("Retry-After", "1")
 		writeError(w, http.StatusTooManyRequests, "rate limited")
 		return
@@ -424,18 +424,23 @@ func (s *Server) authFailed(now time.Time) *lifetime {
 	return nil
 }
 
+type bucket struct {
+	tokens  float64
+	updated time.Time
+}
+
 // takeRateToken is a token bucket: 60 per minute, burst 20.
-func (s *Server) takeRateToken(now time.Time) bool {
+func (s *Server) takeRateToken(b *bucket, now time.Time) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if elapsed := now.Sub(s.rateUpdatedAt).Seconds(); elapsed > 0 {
-		s.rateTokens = math.Min(rateBurst, s.rateTokens+elapsed*ratePerSecond)
+	if elapsed := now.Sub(b.updated).Seconds(); elapsed > 0 {
+		b.tokens = math.Min(rateBurst, b.tokens+elapsed*ratePerSecond)
 	}
-	s.rateUpdatedAt = now
-	if s.rateTokens < 1 {
+	b.updated = now
+	if b.tokens < 1 {
 		return false
 	}
-	s.rateTokens--
+	b.tokens--
 	return true
 }
 
@@ -524,10 +529,13 @@ func IdentityKey(token string) [sha256.Size]byte {
 	return k
 }
 
-// IdentityProof is HMAC-SHA256(IdentityKey(token), label || nonce).
-func IdentityProof(key [sha256.Size]byte, nonce []byte) []byte {
+// IdentityProof is HMAC-SHA256(IdentityKey(token), label || port || "\n" || nonce). The port is
+// the one the server is bound to (never taken from the request) and the one the client dialled,
+// so a proof relayed from another port does not verify.
+func IdentityProof(key [sha256.Size]byte, port int, nonce []byte) []byte {
 	m := hmac.New(sha256.New, key[:])
 	m.Write([]byte(identityMsgLabel))
+	m.Write([]byte(strconv.Itoa(port) + "\n"))
 	m.Write(nonce)
 	return m.Sum(nil)
 }
@@ -549,8 +557,8 @@ type identityMessage struct {
 	Proof string `json:"proof,omitempty"`
 }
 
-func (s *Server) identity(w http.ResponseWriter, r *http.Request, now time.Time) {
-	if !s.takeRateToken(now) {
+func (s *Server) identity(w http.ResponseWriter, r *http.Request, port int, now time.Time) {
+	if !s.takeRateToken(&s.identityRate, now) {
 		w.Header().Set("Retry-After", "1")
 		writeError(w, http.StatusTooManyRequests, "rate limited")
 		return
@@ -580,6 +588,6 @@ func (s *Server) identity(w http.ResponseWriter, r *http.Request, now time.Time)
 	s.mu.Lock()
 	key := s.identityKey
 	s.mu.Unlock()
-	out, _ := json.Marshal(identityMessage{Proof: base64.RawURLEncoding.EncodeToString(IdentityProof(key, nonce))})
+	out, _ := json.Marshal(identityMessage{Proof: base64.RawURLEncoding.EncodeToString(IdentityProof(key, port, nonce))})
 	_, _ = w.Write(out)
 }

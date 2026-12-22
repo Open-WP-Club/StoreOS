@@ -10,9 +10,11 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"strconv"
+	"sync"
 	"time"
 )
 
@@ -29,34 +31,6 @@ var (
 	errNotStoreOS  = errors.New("the program on the MCP port is not StoreOS with this token (wrong token, or another program took the port); nothing was sent")
 	errUnreachable = errors.New("unreachable")
 )
-
-// verifyServer asks the port to prove, with a fresh nonce, that it knows the token. Only a
-// server that answers correctly ever gets the bearer token.
-func verifyServer(ctx context.Context, client *http.Client, target string, key [32]byte) error {
-	nonce := make([]byte, 32)
-	_, _ = rand.Read(nonce)
-	body, _ := json.Marshal(identityMessage{Nonce: base64.RawURLEncoding.EncodeToString(nonce)})
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, target+"/identity", bytes.NewReader(body))
-	if err != nil {
-		return errUnreachable
-	}
-	req.Header.Set("Content-Type", "application/json")
-	resp, err := client.Do(req)
-	if err != nil {
-		return errUnreachable
-	}
-	defer resp.Body.Close()
-	raw, err := io.ReadAll(io.LimitReader(resp.Body, maxIdentityBody))
-	var msg identityMessage
-	if err != nil || resp.StatusCode != http.StatusOK || json.Unmarshal(raw, &msg) != nil {
-		return errNotStoreOS
-	}
-	got, err := base64.RawURLEncoding.Strict().DecodeString(msg.Proof)
-	if err != nil || !hmac.Equal(got, IdentityProof(key, nonce)) {
-		return errNotStoreOS
-	}
-	return nil
-}
 
 // stdioEndpoint accepts only http://127.0.0.1:<port>/mcp: the token goes nowhere else.
 func stdioEndpoint(raw string) (string, error) {
@@ -109,12 +83,9 @@ func RunStdio(ctx context.Context, in io.Reader, out io.Writer, endpoint, token 
 	if len(token) < minTokenLen {
 		return errors.New("STOREOS_MCP_TOKEN is missing or too short")
 	}
-	client := &http.Client{
-		Timeout:       stdioTimeout,
-		Transport:     &http.Transport{Proxy: nil}, // never through a proxy from the environment
-		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
-	}
-	defer client.CloseIdleConnections()
+	u, _ := url.Parse(target)
+	port, _ := strconv.Atoi(u.Port())
+	sh := &shim{target: target, addr: u.Host, port: port, token: token, key: IdentityKey(token)}
 	reader := bufio.NewReaderSize(in, 64<<10)
 	write := func(b []byte) error {
 		_, err := out.Write(append(b, '\n'))
@@ -131,7 +102,7 @@ func RunStdio(ctx context.Context, in io.Reader, out io.Writer, endpoint, token 
 				return err
 			}
 		case len(bytes.TrimSpace(line)) > 0:
-			reply, err := forward(ctx, client, target, token, line)
+			reply, err := sh.forward(ctx, line)
 			if err != nil {
 				return err
 			}
@@ -150,9 +121,75 @@ func RunStdio(ctx context.Context, in io.Reader, out io.Writer, endpoint, token 
 	}
 }
 
-// forward checks the server's identity, then posts one message. A nil reply means nothing to
-// write (a notification); an error ends the shim (the server could not prove itself).
-func forward(ctx context.Context, client *http.Client, target, token string, line []byte) ([]byte, error) {
+type shim struct {
+	target, addr, token string
+	port                int
+	key                 [32]byte
+	notBefore           time.Time // after a 429/503 from the identity check
+}
+
+var errBusy = errors.New("busy")
+
+// oneConn hands its connection to the transport once; any further dial fails. So the bearer only
+// ever travels over the connection that passed the identity check.
+type oneConn struct {
+	mu sync.Mutex
+	c  net.Conn
+}
+
+func (o *oneConn) dial(context.Context, string, string) (net.Conn, error) {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	if o.c == nil {
+		return nil, errUnreachable
+	}
+	c := o.c
+	o.c = nil
+	return c, nil
+}
+
+// verify asks the server to prove, over this client's single connection and with a fresh
+// nonce, that it knows the token and is bound to the port we dialled.
+func (sh *shim) verify(ctx context.Context, client *http.Client) error {
+	nonce := make([]byte, 32)
+	_, _ = rand.Read(nonce)
+	body, _ := json.Marshal(identityMessage{Nonce: base64.RawURLEncoding.EncodeToString(nonce)})
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, sh.target+"/identity", bytes.NewReader(body))
+	if err != nil {
+		return errUnreachable
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := client.Do(req)
+	if err != nil {
+		return errUnreachable
+	}
+	defer resp.Body.Close()
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, maxIdentityBody))
+	if resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode == http.StatusServiceUnavailable {
+		wait, perr := strconv.Atoi(resp.Header.Get("Retry-After"))
+		if perr != nil || wait < 1 {
+			wait = 1
+		}
+		sh.notBefore = time.Now().Add(time.Duration(min(wait, 60)) * time.Second)
+		return errBusy
+	}
+	var msg identityMessage
+	if err != nil || resp.StatusCode != http.StatusOK || json.Unmarshal(raw, &msg) != nil {
+		return errNotStoreOS
+	}
+	got, err := base64.RawURLEncoding.Strict().DecodeString(msg.Proof)
+	if err != nil || !hmac.Equal(got, IdentityProof(sh.key, sh.port, nonce)) {
+		return errNotStoreOS
+	}
+	return nil
+}
+
+// forward sends one message over a fresh connection: identity check first, then the message
+// with the bearer on the same connection. A nil reply means nothing to write (a
+// notification); an error ends the shim (the server could not prove itself).
+// Residual risk: the window between the check and the request on one TCP connection; and HTTP
+// clients that skip this shim send the bearer to whatever listens on the port.
+func (sh *shim) forward(ctx context.Context, line []byte) ([]byte, error) {
 	var head struct {
 		ID json.RawMessage `json:"id"`
 	}
@@ -168,23 +205,52 @@ func forward(ctx context.Context, client *http.Client, target, token string, lin
 		}
 		return rpcError(id, codeInternal, msg), nil
 	}
-	// Checked before every request: the port can change hands whenever StoreOS stops.
-	switch err := verifyServer(ctx, client, target, IdentityKey(token)); {
+	const unreachable = "StoreOS is not reachable; is AI access on?"
+	if time.Now().Before(sh.notBefore) {
+		return fail("StoreOS is busy; try again shortly")
+	}
+	conn, err := (&net.Dialer{Timeout: 5 * time.Second}).DialContext(ctx, "tcp", sh.addr)
+	if err != nil {
+		return fail(unreachable)
+	}
+	one := &oneConn{c: conn}
+	tr := &http.Transport{
+		Proxy:               nil, // never through a proxy from the environment
+		DialContext:         one.dial,
+		MaxConnsPerHost:     1,
+		MaxIdleConnsPerHost: 1,
+	}
+	defer func() {
+		tr.CloseIdleConnections()
+		one.mu.Lock()
+		if one.c != nil {
+			_ = one.c.Close()
+		}
+		one.mu.Unlock()
+	}()
+	client := &http.Client{
+		Timeout:       stdioTimeout,
+		Transport:     tr,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
+	switch err := sh.verify(ctx, client); {
+	case errors.Is(err, errBusy):
+		return fail("StoreOS is busy; try again shortly")
 	case errors.Is(err, errUnreachable):
-		return fail("StoreOS is not reachable; is AI access on?")
+		return fail(unreachable)
 	case err != nil:
 		return nil, err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, target, bytes.NewReader(line))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, sh.target, bytes.NewReader(line))
 	if err != nil {
-		return fail("StoreOS is not reachable")
+		return fail(unreachable)
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json")
-	req.Header.Set("Authorization", "Bearer "+token)
+	req.Header.Set("Authorization", "Bearer "+sh.token)
 	resp, err := client.Do(req)
 	if err != nil {
-		return fail("StoreOS is not reachable; is AI access on?")
+		return fail(unreachable)
 	}
 	defer resp.Body.Close()
 	body, err := io.ReadAll(io.LimitReader(resp.Body, maxStdioResponse+1))
