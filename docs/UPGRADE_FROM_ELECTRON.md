@@ -5,12 +5,9 @@ store list, API keys and settings were encrypted with the old app's key (Electro
 app's profile. A fresh install therefore starts empty (the first screen says so and offers "Restore from Backup").
 Move your data with a backup. Do this **before** installing, while the old app still works.
 
-> **OWNER DECISION (open): ship a final Electron 1.2.x.** Old installs update only through electron-updater, which reads
-> `latest*.yml` from the GitHub release; the new releases no longer publish those files, so Electron users will never be
-> told about the new app. Old 1.2.0 also has no "not synced yet" warning, does not put the PIN length in the backup and
-> shows no notice. Recommended: release one last Electron 1.2.x from `main` (with the unsynced warning, `pinLength` in the
-> backup and an in-app notice linking to this page) *and* keep publishing its `latest*.yml` for that release. Until then,
-> users only find this page if the release notes or website point them to it.
+> **No final Electron release will be published.** Users of the old app must export an encrypted backup from the old
+> version themselves (steps below) before installing the new app. Old installs are not told about the new app by
+> auto-update (the new releases publish no `latest*.yml`), so this page has to be linked from the release notes or website.
 
 ## Steps (written for the OLD app, which shows no warning of its own)
 

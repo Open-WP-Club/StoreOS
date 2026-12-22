@@ -7,10 +7,6 @@ WooCommerce server unless it says so. Manual checklist: `docs/MANUAL_TEST.md`.
 
 ## Before the first Wails release
 
-- [ ] **OWNER** Old Electron installs only auto-update through `electron-updater` (`latest*.yml`), which Wails
-      releases do not publish. Decide whether to ship a final Electron 1.2.x (built from the last pre-migration
-      commit, `42c9e33`) that tells users to export a backup and install the new app. See
-      `docs/UPGRADE_FROM_ELECTRON.md` (OWNER DECISION block). That release should also store `pinLength` in backups.
 - [ ] **OWNER** Updater signing: generate an Ed25519 key and set `Config.PublicKey`. Today the updater only checks the
       SHA-256 from the release's `SHA256SUMS`. Do this before the first public release (old builds cannot verify
       signatures later).
@@ -67,9 +63,9 @@ The adversarial review found no way around the gates; the follow-ups below are h
 - [ ] Customer CSV import creates real customers; "create new" is off by default. Untested against a real store.
 - [ ] Order import is intentionally not implemented (creating orders in a live store changes stock, sends e-mails,
       has no idempotency key). If needed: create as `pending`, `set_paid: false`, client-id meta.
-- [ ] CSV export: internal `;`/tab/newline formula triggers are not neutralised (it corrupts real text). Mitigation:
-      cells with `;` or tab are quoted, composite cells are built safely. Residual risk: semicolon-locale Excel
-      opening a comma CSV. Option: first line `sep=,` (and make the importer skip it) or a locale delimiter.
+- [ ] CSV export: internal `;`/tab/newline formula triggers are not neutralised (it corrupts real text); cells with
+      `;` or tab are quoted and UI exports start with `sep=,` (setting `csvExcelSepLine`). Not covered: a reader that
+      ignores both, e.g. an import wizard with a wrong delimiter, or non-Excel tools that show the `sep=,` line as a row.
 - [ ] The orders CSV now has an ISO date and raw total and a different column order (`docs/CSV_EXPORT_CHANGES.md`).
 - [ ] Insights: a brand-new store always shows "not enough history" on the stagnant card until dismissed; dismissals
       are not part of backups; "high refunds" is an approximation.
