@@ -21,7 +21,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/events"
 )
 
-// WebKitGTK serves the app from wails://localhost (see docs/superpowers/plans/wails-spike-results.md).
+// WebKitGTK serves the app from wails://localhost (see docs/ARCHITECTURE.md, "Store proxy").
 const linuxAppScheme, linuxAppHost = "wails", "localhost"
 
 // installNavigationGuard: UNTESTED (written without a Linux machine; CI only compiles it).

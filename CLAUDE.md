@@ -43,7 +43,7 @@ StoreOS - Built for WooCommerce is a Wails v3 (Go) desktop application for manag
 
 ### Development & Testing Tools
 
-- **Vitest 5.x** - Test runner (`jsdom` environment), **not Jest** — 210 test files, ~2,460 tests
+- **Vitest 5.x** - Test runner (`jsdom` environment), **not Jest** — 225 test files, ~2,600 tests
 - **@testing-library/react** + **jest-dom** matchers + **user-event**
 - **ESLint 10.x** - Flat config (`eslint.config.js`, not `.eslintrc.json`), includes `eslint-plugin-react-compiler`
 - **Prettier** - Code formatting
@@ -57,8 +57,9 @@ StoreOS/
 │                             # Go app: the bound `App` service (every exported method is callable from the page)
 ├── proxy.go, guard.go, links.go, nav*.go, navguard*.go, navpolicy.go
 │                             # store proxy (/__store), runtime-call guard, navigation guard (+ *_test.go)
+├── mcp.go                    # AI access (MCP): bound Mcp* methods, native dialogs, mcp.json, kill switch (docs/MCP.md)
 ├── internal/                 # secure (OS keychain key), files (reports/backups), printing (receipts, labels),
-│                             # fiscal (Datecs FP), winwv2 (WebView2 glue)
+│                             # fiscal (Datecs FP), winwv2 (WebView2 glue), mcp (MCP server, tools, relay, stdio shim)
 ├── src/
 │   ├── components/           # ~50 reusable React components (.tsx), incl. subfolders:
 │   │   ├── analytics/        # AnalyticsRevenueCards, AnalyticsTopProducts
@@ -102,7 +103,8 @@ StoreOS/
 │   └── __test_utils__/        # Shared test fixtures/mock factories
 ├── e2e/                       # Playwright e2e: web build in Chromium + fakeBridge.ts + mockWoo.ts
 ├── build/ + scripts/          # per-OS packaging inputs; scripts/wails.sh (dev/build, macOS), scripts/package.sh (release)
-├── docs/                      # TESTING.md, MANUAL_TEST.md (manual checklist), SECURITY_RELEASE.md
+├── docs/                      # ARCHITECTURE.md (Wails design + decisions), MCP.md, TESTING.md, MANUAL_TEST.md,
+│                              # SECURITY_RELEASE.md, WAILS_RELEASE.md, CSV_EXPORT_CHANGES.md
 ├── vite.config.ts             # the only Vite config: CSP meta, path aliases, manualChunks (`vite build` → dist/)
 ├── vitest.config.ts / vitest.setup.ts
 ├── eslint.config.js           # Flat config
@@ -283,7 +285,7 @@ pnpm run wails:package    # per-OS release packaging into release-wails/ (docs/W
 ### Testing
 
 ```bash
-pnpm run test             # vitest run — full suite (210 files, ~2,460 tests)
+pnpm run test             # vitest run — full suite (225 files, ~2,600 tests)
 pnpm run test:watch       # vitest (watch mode)
 pnpm run test:coverage    # vitest run --coverage (v8 provider)
 pnpm run test:e2e         # Playwright: `vite preview` of the web build in Chromium with e2e/fakeBridge.ts (not part of `test`;
@@ -440,7 +442,7 @@ Verify field names match the data shape (e.g. `billing.email`, not `email`) and 
 
 ## Testing Guidelines
 
-The project has a full **Vitest** suite (210 files, ~2,460 tests) — this is not a "manual testing only" project. Key points:
+The project has a full **Vitest** suite (225 files, ~2,600 tests) — this is not a "manual testing only" project. Key points:
 
 - `clearMocks: true` in `vitest.config.ts` — mock implementations reset between tests automatically.
 - Set up mocks in `beforeEach()`, not inside `vi.mock()` factories.
@@ -507,6 +509,10 @@ The project has a full **Vitest** suite (210 files, ~2,460 tests) — this is no
 - **Store proxy**: under Wails, WooCommerce requests go to the same-origin `/__store` path (`src/platform/storeProxy.ts` ↔ `proxy.go`), because WordPress rejects the `wails://localhost` origin. The store URL travels in the `X-Store-Target` header; nothing is logged. In a browser (dev, e2e) the app calls the store directly.
 - **Security (Go)**: navigation guard (`nav*.go`, `navguard*.go`, `navpolicy.go`: only https links leave, in the system browser), `guard.go` (blocks the runtime's `Browser.OpenURL` call, which would open http:/mailto:), WP Admin in the system browser (`OpenWpAdmin`: https, or http on localhost), bound methods validate their arguments. Windows/Linux parts are unverified on hardware (docs/MANUAL_TEST.md).
 - **Upgrade from the Electron app**: old values cannot be read (different storage, different key). First-run Setup shows a restore-from-backup block (`SettingsBackup restoreOnly`); export warns about unsynced operations (`unsyncedWork()` in `backup.ts`). See `docs/UPGRADE_FROM_ELECTRON.md`.
+- **POS scanner**: `appSettingsStore.scannerEnabled` / `scannerMaxGapMs` (20–200 ms, Settings); `useBarcodeScanner` ignores scans while any `aria-modal` dialog (incl. the PIN lock screen) is open and drops scanner double-sends (`createDuplicateFilter`); one lookup for scans and search-box Enter (`lookupScannedCode` in `usePOSProducts`: cache → API `sku` → `global_unique_id`, exact match), success is announced in `POSCart`'s `role=status` region, not a toast.
+- **Customer import / CSV export**: `utils/customerImport.ts` + `CustomerImportModal` (match by lowercase email, empty cells never clear a value, dry run first, creating new customers is an opt-in checkbox, ≤ 2 MB / 5,000 rows). Order and customer CSV columns are in `utils/orderExport.ts`; what changed versus the old export is in `docs/CSV_EXPORT_CHANGES.md`. Orders are export-only on purpose (no order import: stock, emails, no idempotency key).
+- **Insights**: `utils/insights.ts` (`computeInsights`, pure, from cached data) → `dashboard/DashboardInsights.tsx`; thresholds in `appSettingsStore.insightThresholds` (`settings/SettingsInsights.tsx`, exported in backups), dismissals (`dismissedInsights`, 7 days) are not backed up. "Abandoned carts" = old `pending` + recent `failed`/`on-hold` orders (WooCommerce core has no cart API); "many refunds" is per order, attributed to all its items.
+- **AI access (MCP)**: `internal/mcp` (JSON-RPC over `POST /mcp` on `127.0.0.1` only, bearer token, Host/Origin checks, lockout, tools with a Go field whitelist, `--mcp-stdio` shim with an identity check) + `mcp.go` (bound `Mcp*` methods, native dialogs, kill switch File → Stop AI Access). Go holds no store keys: every tool call is relayed to the page as `mcp:call` (fixed op table in `src/platform/mcpRelay.ts`, mounted by `McpRelay.tsx`) and answered with `McpRespond`. Settings and token are in Go only (`<UserConfigDir>/com.storeos.desktop/mcp.json`, token encrypted with `internal/secure` only with start-at-launch): **never** add MCP fields to `appSettingsStore` or `backup.ts` (a Go test enforces it). Every widening, token reveal and write is a native Go dialog; the page cannot open native dialogs (`guard.go`). UI: `settings/SettingsMcp.tsx` (`#/settings#mcp`), `McpIndicator.tsx`. Docs and threat model: `docs/MCP.md`.
 - **Packaging**: `scripts/package.sh` + `build/<os>/` (dmg, NSIS, nfpm deb, AppImage), `.github/workflows/wails-build.yml`; signing/notarization not configured (`docs/WAILS_RELEASE.md`).
 
 ## Resources & Documentation

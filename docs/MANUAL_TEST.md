@@ -165,3 +165,41 @@ Nobody has run any of it. On a real machine of each OS:
    Linux: a printer name that is not in `lpstat -e` (e.g. one removed after the list was loaded) must give "unknown printer", not a print to the default.
 3. **Cash drawer** after a successful print to a named printer (Linux: `lp -o raw`; Windows: winspool RAW via PowerShell).
 4. Linux: if the printed page is blank, the hidden view must be mapped off screen (see the `ponytail:` note in `render_linux.c`).
+
+## AI access (MCP) - native parts UNVERIFIED (Go/unit/e2e tests use fakes; see `docs/MCP.md`)
+Code: `mcp.go`, `internal/mcp/`, `src/components/settings/SettingsMcp.tsx`, `McpIndicator.tsx`, `McpRelay.tsx`.
+Use a staging store and a packaged build. Nothing here has been run in the real Wails app yet.
+
+1. **Enable dialog.** Settings → AI access (MCP): tick one store, Turn on AI access. Expect a native, app-modal dialog listing
+   the access; Cancel is the default (Enter = Cancel). Cancel → stays off, UI shows our "not confirmed" text; a second click within
+   10 s is refused without a dialog (cooldown). Allow → badge "AI access · 0" in the title bar and in the POS header.
+2. **macOS Escape.** With any MCP dialog open, press Escape. Wails binds `\r` only to the default button, so Escape may do nothing:
+   leaving the dialog open must end as a refusal at the timeout (enable/token 2 min, write 60 s); clicking Allow after that changes nothing.
+3. **Windows dialog fallback.** Wails uses a TaskDialog for custom buttons and falls back to MessageBox if comctl32 v6 is missing.
+   Check on Windows that "Allow" and "Cancel" (or the fallback's OK/Cancel/Yes/No) map to allow/refuse correctly and that closing the
+   dialog with X is a refusal. A wrong mapping is a security bug.
+4. **Widening vs narrowing.** Tick a second store / personal data / changes / start at launch / a fixed port: each asks in a native
+   dialog whose first lines are the security-relevant ones; Cancel reverts the checkbox. Unticking applies at once with no dialog.
+5. **Token + snippets.** Show token → native dialog; token and snippets appear, hide after 60 s and on stop/rotate/disable.
+   Copy works; note the clipboard keeps it.
+6. **`--mcp-stdio` against the built binary.** Put the Claude Desktop snippet into `claude_desktop_config.json` (macOS:
+   `~/Library/Application Support/Claude/`), restart Claude Desktop: tools list, `get_orders` works, no StoreOS window opens for the
+   shim. With StoreOS off: the client shows an error, no hang. With a wrong token: "not StoreOS with this token" and the shim exits.
+   Also run it in a terminal: `STOREOS_MCP_URL=... STOREOS_MCP_TOKEN=... ".../Contents/MacOS/storeos" --mcp-stdio` and paste
+   `{"jsonrpc":"2.0","id":1,"method":"ping"}`. Windows (`-H windowsgui`, no console) and Linux: does stdio work at all?
+7. **Claude Code command.** macOS/Linux shell and PowerShell: the copied command works as is. Windows `cmd.exe`: single quotes do not
+   quote; replace them with double quotes (documented in `docs/MCP.md`).
+8. **Writes.** Turn changes on; ask the AI to set an order's status. Dialog names store, order and change, says the customer may be
+   emailed. Cancel → nothing on the store; Allow → exactly one change; three Cancels in a row → "changes are off", the write tools
+   disappear, Settings shows the suspended alert; turn off + on again → they work.
+9. **Stops.** Each of: PIN lock, closing the window, quit, idle (set 5 min), File → Stop AI Access (MCP) / `Cmd/Ctrl+Shift+M`,
+   the badge's Stop button: badge gone, client calls fail. With start at launch: unlock / reopen restarts it; after the kill switch it
+   does not (also not after a relaunch).
+10. **`#/settings#mcp` navigation.** Click the badge from any page and from POS: Settings opens scrolled to the MCP section (HashRouter).
+11. **Title bar.** The badge's two buttons are clickable and the rest of the title bar still drags the window (`.drag-region button`).
+12. **Light/dark.** The MCP section, alerts, snippets and badge read well in both themes.
+13. **Error text from Go.** Refuse a dialog, trigger the cooldown, try enabling while locked: the UI shows its own bg/en text, never a
+    raw Go message. The UI matches Go's English `errMcp*` strings by substring (`mcp.go`); check that Wails v3 passes the error message
+    through to the rejected promise (if not, every case falls back to "Not changed. Try again.").
+14. **20 wrong tokens** (`curl` with a bad bearer): server stops, notification, Settings says the token was revoked; a fixed port is reset.
+15. **Backup.** Create a backup while MCP is on, restore it in a fresh profile: MCP is off and Settings shows nothing configured.
