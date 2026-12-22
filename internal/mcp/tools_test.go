@@ -622,3 +622,49 @@ func TestAuditHasNoArguments(t *testing.T) {
 }
 
 func fmtAudit(a Audit) string { b, _ := json.Marshal(a); return string(b) }
+
+func TestHiddenCharactersStrippedInStoreText(t *testing.T) {
+	hidden := "\u00ad\u034f\u115f\u17b4\u180b\u200d\u202e\u2066\u3164\ufe0f\uffa0\ufff9\U000E0041\U000E0100"
+	cfg := allowed
+	cfg.ShowPersonalData = true
+	h := newHarness(t, cfg)
+	h.relay.answers[OpProductsGet] = `{"id":101,"name":"Mu` + hidden + `g","short_description":"<p>Go` + hidden + `od</p>","categories":[{"name":"Ki` + hidden + `t"}]}`
+	h.relay.answers[OpOrdersGet] = strings.Replace(strings.Replace(fixture(t, "order.json"),
+		`"customer_note": "Leave`, `"customer_note": "Le`+hidden+`ave`, 1), `"method_title": "Courier"`, `"method_title": "Cou`+hidden+`rier"`, 1)
+	p := h.ok(t, "get_product", `{"store_id":"s1","product_id":101}`)["product"].(map[string]any)
+	if p["name"] != "Mug" || p["short_description"] != "Good" || p["categories"].([]any)[0].(map[string]any)["name"] != "Kit" {
+		t.Fatalf("product %v", p)
+	}
+	o := h.ok(t, "get_order", `{"store_id":"s1","order_id":4242}`)["order"].(map[string]any)
+	if !strings.HasPrefix(o["customer_note"].(string), "Leave at") || o["shipping_lines"].([]any)[0].(map[string]any)["method_title"] != "Courier" {
+		t.Fatalf("order %v", o)
+	}
+}
+
+func TestCustomerSearchNeedsPersonalData(t *testing.T) {
+	h := newHarness(t, allowed)
+	h.wantErr(t, "get_customers", `{"store_id":"s1","search":"jane.secret@example.com"}`, "invalid arguments")
+	if len(h.relay.ops()) != 0 {
+		t.Fatal("customer search reached the relay with personal data off")
+	}
+	schema := func() string {
+		for _, i := range h.tools.List() {
+			if i.Name == "get_customers" {
+				return string(i.InputSchema)
+			}
+		}
+		t.Fatal("get_customers not listed")
+		return ""
+	}
+	if strings.Contains(schema(), "search") {
+		t.Fatal("search advertised with personal data off")
+	}
+	h.setCfg(Config{StoreIDs: []string{"s1"}, ShowPersonalData: true})
+	if !strings.Contains(schema(), `"search"`) {
+		t.Fatal("search not advertised with personal data on")
+	}
+	h.ok(t, "get_customers", `{"store_id":"s1","search":"jane"}`)
+	if h.relay.last(t).Args["search"] != "jane" {
+		t.Fatal("search not passed on")
+	}
+}

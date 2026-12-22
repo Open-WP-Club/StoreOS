@@ -146,6 +146,7 @@ func NewTools(relay Relay, confirm Confirmer, cfg func() Config, audit func(Audi
 
 type tool struct {
 	name, desc, schema string
+	schemaPII          string // used instead of schema while personal data is shown
 	write              bool
 	run                func(t *Tools, ctx context.Context, cfg Config, args json.RawMessage, a *Audit) (any, string, *toolError)
 }
@@ -163,13 +164,18 @@ func (t *Tools) writesOn(cfg Config) bool {
 
 // List returns the read tools, plus the write tools while writes are allowed and not suspended.
 func (t *Tools) List() []ToolInfo {
-	writes := t.writesOn(t.cfg().Normalize())
+	cfg := t.cfg().Normalize()
+	writes := t.writesOn(cfg)
 	out := []ToolInfo{}
 	for _, tl := range toolTable {
 		if tl.write && !writes {
 			continue
 		}
-		out = append(out, ToolInfo{Name: tl.name, Description: tl.desc, InputSchema: json.RawMessage(tl.schema)})
+		schema := tl.schema
+		if cfg.ShowPersonalData && tl.schemaPII != "" {
+			schema = tl.schemaPII
+		}
+		out = append(out, ToolInfo{Name: tl.name, Description: tl.desc, InputSchema: json.RawMessage(schema)})
 	}
 	return out
 }
@@ -674,6 +680,11 @@ func getCustomers(t *Tools, ctx context.Context, cfg Config, args json.RawMessag
 	}
 	q := map[string]any{"per_page": limit}
 	if p.Search != nil {
+		// Customer search matches names and emails: with personal data hidden it would still
+		// answer "is jane@x a customer?", so it is only available when personal data is shown.
+		if !cfg.ShowPersonalData {
+			return nil, p.StoreID, toolErr(errBadArgs)
+		}
 		s := strings.TrimSpace(*p.Search)
 		if s == "" || runeLen(*p.Search) > 100 || CleanText(s, 100) != s {
 			return nil, p.StoreID, toolErr(errBadArgs)
@@ -732,5 +743,6 @@ var toolTable = []tool{
 			`"date_min":{"type":"string","format":"date"}`, `"date_max":{"type":"string","format":"date"}`),
 		run: salesSummary},
 	{name: "get_customers", desc: "List customers of a store.",
-		schema: obj(`"store_id"`, schemaStore, `"search":`+schemaSearch, schemaLimit), run: getCustomers},
+		schema:    obj(`"store_id"`, schemaStore, schemaLimit),
+		schemaPII: obj(`"store_id"`, schemaStore, `"search":`+schemaSearch, schemaLimit), run: getCustomers},
 }

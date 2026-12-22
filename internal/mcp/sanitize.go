@@ -6,27 +6,26 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 )
 
-// invisible reports runes that can hide or reorder text for a reader or a model:
-// C0 controls except '\n', DEL, C1 controls, bidi embeddings/overrides/isolates and marks,
-// zero-width characters, line/paragraph separators, word joiners and Unicode tag characters
-// (used for "ASCII smuggling").
+// invisible reports runes that can hide or reorder text for a reader or a model: control
+// characters except '\n' (C0, DEL, C1), all format characters (Cf: bidi controls, zero-width
+// characters, soft hyphen, BOM, interlinear annotations, Unicode tags used for "ASCII
+// smuggling"), other default-ignorable code points (Hangul fillers, U+034F, U+17B4-17B5, ...),
+// variation selectors, line/paragraph separators and the whole U+E0000-E0FFF block.
+// Emoji lose their variation selectors and ZWJ sequences split into their parts; accepted.
 func invisible(r rune) bool {
 	switch {
 	case r == '\n':
 		return false
 	case r < 0x20, r >= 0x7F && r <= 0x9F:
 		return true
-	case r == 0x061C, r == 0x180E, r == 0xFEFF:
-		return true
-	case r >= 0x200B && r <= 0x200F, r >= 0x2028 && r <= 0x202E, r >= 0x2060 && r <= 0x206F:
-		return true
-	case r >= 0xE0000 && r <= 0xE007F:
+	case r == 0x2028, r == 0x2029, r >= 0xE0000 && r <= 0xE0FFF:
 		return true
 	}
-	return false
+	return unicode.In(r, unicode.Cf, unicode.Other_Default_Ignorable_Code_Point, unicode.Variation_Selector)
 }
 
 // CleanText drops control, bidi and zero-width characters (invalid UTF-8 becomes U+FFFD)
