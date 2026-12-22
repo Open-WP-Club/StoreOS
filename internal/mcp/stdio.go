@@ -4,6 +4,9 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"crypto/hmac"
+	"crypto/rand"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"io"
@@ -19,7 +22,41 @@ const (
 	codeInternal     = -32603
 )
 
-var errStdioEndpoint = errors.New("STOREOS_MCP_URL must be http://127.0.0.1:<port>/mcp")
+var (
+	errStdioEndpoint = errors.New("STOREOS_MCP_URL must be http://127.0.0.1:<port>/mcp")
+	// errNotStoreOS: something answered on the port but could not prove it knows the token
+	// (another program on a released port, or an old token). The token was not sent.
+	errNotStoreOS  = errors.New("the program on the MCP port is not StoreOS with this token (wrong token, or another program took the port); nothing was sent")
+	errUnreachable = errors.New("unreachable")
+)
+
+// verifyServer asks the port to prove, with a fresh nonce, that it knows the token. Only a
+// server that answers correctly ever gets the bearer token.
+func verifyServer(ctx context.Context, client *http.Client, target string, key [32]byte) error {
+	nonce := make([]byte, 32)
+	_, _ = rand.Read(nonce)
+	body, _ := json.Marshal(identityMessage{Nonce: base64.RawURLEncoding.EncodeToString(nonce)})
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, target+"/identity", bytes.NewReader(body))
+	if err != nil {
+		return errUnreachable
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := client.Do(req)
+	if err != nil {
+		return errUnreachable
+	}
+	defer resp.Body.Close()
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, maxIdentityBody))
+	var msg identityMessage
+	if err != nil || resp.StatusCode != http.StatusOK || json.Unmarshal(raw, &msg) != nil {
+		return errNotStoreOS
+	}
+	got, err := base64.RawURLEncoding.Strict().DecodeString(msg.Proof)
+	if err != nil || !hmac.Equal(got, IdentityProof(key, nonce)) {
+		return errNotStoreOS
+	}
+	return nil
+}
 
 // stdioEndpoint accepts only http://127.0.0.1:<port>/mcp: the token goes nowhere else.
 func stdioEndpoint(raw string) (string, error) {
@@ -94,7 +131,11 @@ func RunStdio(ctx context.Context, in io.Reader, out io.Writer, endpoint, token 
 				return err
 			}
 		case len(bytes.TrimSpace(line)) > 0:
-			if reply := forward(ctx, client, target, token, line); reply != nil {
+			reply, err := forward(ctx, client, target, token, line)
+			if err != nil {
+				return err
+			}
+			if reply != nil {
 				if err := write(reply); err != nil {
 					return err
 				}
@@ -109,8 +150,9 @@ func RunStdio(ctx context.Context, in io.Reader, out io.Writer, endpoint, token 
 	}
 }
 
-// forward posts one message. nil means nothing to write (a notification).
-func forward(ctx context.Context, client *http.Client, target, token string, line []byte) []byte {
+// forward checks the server's identity, then posts one message. A nil reply means nothing to
+// write (a notification); an error ends the shim (the server could not prove itself).
+func forward(ctx context.Context, client *http.Client, target, token string, line []byte) ([]byte, error) {
 	var head struct {
 		ID json.RawMessage `json:"id"`
 	}
@@ -120,11 +162,18 @@ func forward(ctx context.Context, client *http.Client, target, token string, lin
 	if !validID(id) {
 		id = nil
 	}
-	fail := func(msg string) []byte {
+	fail := func(msg string) ([]byte, error) {
 		if notification {
-			return nil
+			return nil, nil
 		}
-		return rpcError(id, codeInternal, msg)
+		return rpcError(id, codeInternal, msg), nil
+	}
+	// Checked before every request: the port can change hands whenever StoreOS stops.
+	switch err := verifyServer(ctx, client, target, IdentityKey(token)); {
+	case errors.Is(err, errUnreachable):
+		return fail("StoreOS is not reachable; is AI access on?")
+	case err != nil:
+		return nil, err
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, target, bytes.NewReader(line))
 	if err != nil {
@@ -144,7 +193,7 @@ func forward(ctx context.Context, client *http.Client, target, token string, lin
 	}
 	switch {
 	case resp.StatusCode == http.StatusAccepted:
-		return nil
+		return nil, nil
 	case resp.StatusCode != http.StatusOK:
 		return fail("StoreOS refused the request (HTTP " + strconv.Itoa(resp.StatusCode) + ")")
 	}
@@ -152,5 +201,5 @@ func forward(ctx context.Context, client *http.Client, target, token string, lin
 	if json.Compact(&compact, body) != nil {
 		return fail("StoreOS answer could not be read")
 	}
-	return compact.Bytes()
+	return compact.Bytes(), nil
 }

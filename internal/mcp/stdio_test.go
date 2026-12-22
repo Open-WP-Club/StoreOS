@@ -3,7 +3,11 @@ package mcp
 import (
 	"bytes"
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"net"
 	"net/http"
 	"strconv"
@@ -96,21 +100,149 @@ func TestStdioOnlyLoopbackEndpoint(t *testing.T) {
 	}
 }
 
-func TestStdioNoRedirects(t *testing.T) {
-	var followed atomic.Int32
-	ln, _ := net.Listen("tcp", "127.0.0.1:0")
+// fakePort is a listener that is not StoreOS. It records every Authorization header it sees.
+// prove: answer the identity check correctly (as if it knew the token); replay: answer with a
+// proof for a different nonce.
+func fakePort(t *testing.T, handle func(w http.ResponseWriter, r *http.Request)) (port int, auth *atomic.Int32) {
+	t.Helper()
+	auth = &atomic.Int32{}
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
 	srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/mcp" {
-			followed.Add(1)
-			return
+		if r.Header.Get("Authorization") != "" {
+			auth.Add(1)
 		}
-		http.Redirect(w, r, "/elsewhere", http.StatusTemporaryRedirect)
+		handle(w, r)
 	})}
 	go srv.Serve(ln)
-	defer srv.Close()
-	lines, raw, err := runStdio(t, stdioURL(ln.Addr().(*net.TCPAddr).Port), testToken, `{"jsonrpc":"2.0","id":3,"method":"ping"}`)
+	t.Cleanup(func() { srv.Close() })
+	return ln.Addr().(*net.TCPAddr).Port, auth
+}
+
+func proveFor(token string, w http.ResponseWriter, r *http.Request) {
+	var m identityMessage
+	_ = json.NewDecoder(r.Body).Decode(&m)
+	nonce, _ := DecodeNonce(m.Nonce)
+	_ = json.NewEncoder(w).Encode(identityMessage{Proof: base64.RawURLEncoding.EncodeToString(IdentityProof(IdentityKey(token), nonce))})
+}
+
+func TestStdioWrongServerNeverGetsToken(t *testing.T) {
+	ping := `{"jsonrpc":"2.0","id":3,"method":"ping"}` + "\n"
+	var oldNonceProof atomic.Value
+	cases := map[string]func(w http.ResponseWriter, r *http.Request){
+		"answers 200 to everything": func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(`{"jsonrpc":"2.0","id":3,"result":{}}`)) },
+		"no identity endpoint":      func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) },
+		"redirects": func(w http.ResponseWriter, r *http.Request) {
+			http.Redirect(w, r, "/elsewhere", http.StatusTemporaryRedirect)
+		},
+		"wrong key":   func(w http.ResponseWriter, r *http.Request) { proveFor(strings.Repeat("k", 43), w, r) },
+		"empty proof": func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(`{"proof":""}`)) },
+		"replayed proof": func(w http.ResponseWriter, r *http.Request) {
+			// a proof the real server once gave for another nonce
+			if v, ok := oldNonceProof.Load().(string); ok {
+				w.Write([]byte(`{"proof":"` + v + `"}`))
+			}
+		},
+	}
+	old := make([]byte, 32)
+	oldNonceProof.Store(base64.RawURLEncoding.EncodeToString(IdentityProof(IdentityKey(testToken), old)))
+	for name, h := range cases {
+		port, auth := fakePort(t, h)
+		_, raw, err := runStdio(t, stdioURL(port), testToken, ping)
+		if !errors.Is(err, errNotStoreOS) || auth.Load() != 0 || raw != "" {
+			t.Errorf("%s: err=%v bearer sent %d times, out %q", name, err, auth.Load(), raw)
+		}
+		if err != nil && strings.Contains(err.Error(), testToken) {
+			t.Errorf("%s: token in error", name)
+		}
+	}
+	// A server that proves itself but then redirects: no redirect is followed.
+	var followed atomic.Int32
+	port, _ := fakePort(t, func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case IdentityPath:
+			proveFor(testToken, w, r)
+		case "/mcp":
+			http.Redirect(w, r, "/elsewhere", http.StatusTemporaryRedirect)
+		default:
+			followed.Add(1)
+		}
+	})
+	lines, raw, err := runStdio(t, stdioURL(port), testToken, ping)
 	if err != nil || followed.Load() != 0 || len(lines) != 1 || lines[0]["error"] == nil || lines[0]["id"] != float64(3) {
 		t.Fatalf("%v followed=%d %q", err, followed.Load(), raw)
+	}
+}
+
+func TestIdentityEndpoint(t *testing.T) {
+	ts := startServer(t, nil)
+	post := func(body string, edit func(*http.Request)) (int, string) {
+		r := ts.req("POST", IdentityPath, body, func(r *http.Request) {
+			r.Header.Del("Authorization")
+			if edit != nil {
+				edit(r)
+			}
+		})
+		resp, b := ts.do(r)
+		return resp.StatusCode, b
+	}
+	nonce := make([]byte, 16)
+	enc := base64.RawURLEncoding.EncodeToString(nonce)
+	code, body := post(`{"nonce":"`+enc+`"}`, nil)
+	var m identityMessage
+	_ = json.Unmarshal([]byte(body), &m)
+	if code != 200 || m.Proof != base64.RawURLEncoding.EncodeToString(IdentityProof(IdentityKey(testToken), nonce)) {
+		t.Fatalf("%d %s", code, body)
+	}
+	if strings.Contains(body, testToken) {
+		t.Fatal("token in proof response")
+	}
+	// The key is derived: the proof is not an HMAC keyed by the raw token.
+	raw := hmacRaw(testToken, nonce)
+	if m.Proof == raw {
+		t.Fatal("raw token used as the HMAC key")
+	}
+	for name, b := range map[string]string{
+		"short":    `{"nonce":"` + base64.RawURLEncoding.EncodeToString(make([]byte, 15)) + `"}`,
+		"long":     `{"nonce":"` + base64.RawURLEncoding.EncodeToString(make([]byte, 65)) + `"}`,
+		"padded":   `{"nonce":"` + base64.URLEncoding.EncodeToString(make([]byte, 16)) + `"}`,
+		"std b64":  `{"nonce":"+++++++++++++++++++++w"}`,
+		"empty":    `{}`,
+		"extra":    `{"nonce":"` + enc + `","x":1}`,
+		"trailing": `{"nonce":"` + enc + `"}{}`,
+		"number":   `{"nonce":5}`,
+		"huge":     `{"nonce":"` + strings.Repeat("A", 2000) + `"}`,
+	} {
+		if c, _ := post(b, nil); c == 200 {
+			t.Errorf("%s accepted", name)
+		}
+	}
+	// Same front checks as /mcp.
+	if c, _ := post(`{"nonce":"`+enc+`"}`, func(r *http.Request) { r.Header.Set("Origin", "https://evil.example") }); c != 403 {
+		t.Errorf("origin → %d", c)
+	}
+	if c, _ := post(`{"nonce":"`+enc+`"}`, func(r *http.Request) { r.Host = "evil.example" }); c != 403 {
+		t.Errorf("host → %d", c)
+	}
+	if c, _ := post(`{"nonce":"`+enc+`"}`, func(r *http.Request) { r.Header.Set("Content-Type", "text/plain") }); c != 415 {
+		t.Errorf("content type → %d", c)
+	}
+	if c := ts.code("GET", IdentityPath, "", nil); c != 405 {
+		t.Errorf("GET → %d", c)
+	}
+	// Never an auth failure, however many; but rate limited.
+	limited := false
+	for range 40 {
+		c, _ := post(`{"nonce":"`+enc+`"}`, nil)
+		limited = limited || c == 429
+	}
+	if st := ts.s.Status(); st.AuthFailures != 0 || !st.Running {
+		t.Fatalf("identity counted as auth failure: %+v", st)
+	}
+	if !limited {
+		t.Fatal("identity not rate limited")
 	}
 }
 
@@ -128,11 +260,11 @@ func TestStdioServerDownIsJSONRPCError(t *testing.T) {
 			t.Fatalf("%q", raw)
 		}
 	}
-	// A wrong token is an error with the id too, and never echoes the token.
+	// A wrong token cannot pass the identity check: the shim stops, the bearer is never sent.
 	ts2 := startServer(t, nil)
-	lines, raw, _ = runStdio(t, stdioURL(ts2.port), strings.Repeat("z", 40), `{"jsonrpc":"2.0","id":5,"method":"ping"}`)
-	if len(lines) != 1 || lines[0]["id"] != float64(5) || !strings.Contains(raw, "401") || strings.Contains(raw, "zzzz") {
-		t.Fatalf("%q", raw)
+	_, raw, err = runStdio(t, stdioURL(ts2.port), strings.Repeat("z", 40), `{"jsonrpc":"2.0","id":5,"method":"ping"}`)
+	if !errors.Is(err, errNotStoreOS) || raw != "" || strings.Contains(err.Error(), "zzzz") || ts2.s.Status().AuthFailures != 0 {
+		t.Fatalf("%v %q", err, raw)
 	}
 	// Garbage in, server down: error with id null.
 	lines, _, _ = runStdio(t, stdioURL(port), testToken, `{not json`)
@@ -165,4 +297,11 @@ func TestStdioLineCap(t *testing.T) {
 	if len(lines) != 1 || lines[0]["id"] != float64(4) {
 		t.Fatalf("%v", lines)
 	}
+}
+
+func hmacRaw(token string, nonce []byte) string {
+	m := hmac.New(sha256.New, []byte(token))
+	m.Write([]byte(identityMsgLabel))
+	m.Write(nonce)
+	return base64.RawURLEncoding.EncodeToString(m.Sum(nil))
 }

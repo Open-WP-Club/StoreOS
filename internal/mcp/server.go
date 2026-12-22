@@ -1,6 +1,8 @@
 package mcp
 
 import (
+	"bytes"
+	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
@@ -76,6 +78,7 @@ type Server struct {
 	running       bool
 	stopReason    string
 	authHash      [sha256.Size]byte // sha256("Bearer " + token); the token itself is not kept
+	identityKey   [sha256.Size]byte // IdentityKey(token), for /mcp/identity
 	idle          time.Duration
 	lastActive    time.Time
 	recentFails   []time.Time
@@ -161,6 +164,7 @@ func (s *Server) Start(port int, token string, idle time.Duration) (int, error) 
 	now := s.opts.Now()
 	s.cur, s.running, s.stopReason = rn, true, ""
 	s.authHash = sha256.Sum256([]byte("Bearer " + token))
+	s.identityKey = IdentityKey(token)
 	s.idle, s.lastActive = idle, now
 	s.recentFails, s.totalFails, s.lockedUntil = nil, 0, time.Time{}
 	s.rateTokens, s.rateUpdatedAt = rateBurst, now
@@ -205,6 +209,7 @@ func (s *Server) markStopped(reason string) *lifetime {
 	}
 	s.running, s.stopReason = false, reason
 	s.authHash = [sha256.Size]byte{}
+	s.identityKey = [sha256.Size]byte{}
 	s.cur.final = s.statusLocked()
 	return s.cur
 }
@@ -272,7 +277,8 @@ func (s *Server) handle(rn *lifetime, w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusServiceUnavailable, "stopped")
 		return
 	}
-	if r.URL.Path != "/mcp" || r.URL.RawPath != "" {
+	identity := r.URL.Path == IdentityPath
+	if (r.URL.Path != "/mcp" && !identity) || r.URL.RawPath != "" {
 		writeError(w, http.StatusNotFound, "not found")
 		return
 	}
@@ -306,6 +312,10 @@ func (s *Server) handle(rn *lifetime, w http.ResponseWriter, r *http.Request) {
 	if locked {
 		h.Set("Retry-After", retryAfter(wait))
 		writeError(w, http.StatusTooManyRequests, "too many failed attempts")
+		return
+	}
+	if identity {
+		s.identity(w, r, now)
 		return
 	}
 
@@ -487,4 +497,89 @@ func (c *limitConn) Close() error {
 	err := c.Conn.Close()
 	c.once.Do(c.release)
 	return err
+}
+
+// IdentityPath lets a client check, before it sends the bearer token, that the server on the
+// port knows the token: another program may have taken a released port. It needs no
+// credentials, so it never counts toward the auth lockout or the 20-failure stop, never moves the
+// idle timer, and tells nothing beyond the proof. It does count toward the rate limit.
+// Residual risk: clients that talk HTTP directly (e.g. Claude Code --transport http) skip this
+// check and send the bearer to whatever listens on the port; and a local process of the same
+// user can read the token from the client's config anyway. The --mcp-stdio shim checks.
+const IdentityPath = "/mcp/identity"
+
+const (
+	identityKeyLabel   = "storeos-mcp-identity-key-v1"
+	identityMsgLabel   = "storeos-mcp-identity-v1\n"
+	minNonce, maxNonce = 16, 64
+	maxIdentityBody    = 1 << 10
+)
+
+// IdentityKey derives the proof key from the token; the raw token is never the HMAC key.
+func IdentityKey(token string) [sha256.Size]byte {
+	m := hmac.New(sha256.New, []byte(token))
+	m.Write([]byte(identityKeyLabel))
+	var k [sha256.Size]byte
+	copy(k[:], m.Sum(nil))
+	return k
+}
+
+// IdentityProof is HMAC-SHA256(IdentityKey(token), label || nonce).
+func IdentityProof(key [sha256.Size]byte, nonce []byte) []byte {
+	m := hmac.New(sha256.New, key[:])
+	m.Write([]byte(identityMsgLabel))
+	m.Write(nonce)
+	return m.Sum(nil)
+}
+
+// DecodeNonce accepts base64url (no padding) of 16..64 bytes.
+func DecodeNonce(s string) ([]byte, bool) {
+	if len(s) > base64.RawURLEncoding.EncodedLen(maxNonce) {
+		return nil, false
+	}
+	b, err := base64.RawURLEncoding.Strict().DecodeString(s)
+	if err != nil || len(b) < minNonce || len(b) > maxNonce {
+		return nil, false
+	}
+	return b, true
+}
+
+type identityMessage struct {
+	Nonce string `json:"nonce,omitempty"`
+	Proof string `json:"proof,omitempty"`
+}
+
+func (s *Server) identity(w http.ResponseWriter, r *http.Request, now time.Time) {
+	if !s.takeRateToken(now) {
+		w.Header().Set("Retry-After", "1")
+		writeError(w, http.StatusTooManyRequests, "rate limited")
+		return
+	}
+	if !jsonContentType(r.Header.Values("Content-Type")) {
+		writeError(w, http.StatusUnsupportedMediaType, "content type must be application/json")
+		return
+	}
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxIdentityBody))
+	if err != nil {
+		writeError(w, http.StatusRequestEntityTooLarge, "body too large")
+		return
+	}
+	var req struct {
+		Nonce string `json:"nonce"`
+	}
+	dec := json.NewDecoder(bytes.NewReader(body))
+	dec.DisallowUnknownFields()
+	nonce, ok := []byte(nil), false
+	if dec.Decode(&req) == nil && !dec.More() {
+		nonce, ok = DecodeNonce(req.Nonce)
+	}
+	if !ok {
+		writeError(w, http.StatusBadRequest, "bad nonce")
+		return
+	}
+	s.mu.Lock()
+	key := s.identityKey
+	s.mu.Unlock()
+	out, _ := json.Marshal(identityMessage{Proof: base64.RawURLEncoding.EncodeToString(IdentityProof(key, nonce))})
+	_, _ = w.Write(out)
 }
