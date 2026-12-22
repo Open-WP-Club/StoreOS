@@ -41,9 +41,11 @@ export function installWailsBridge(): void {
       off?.();
     };
   };
-  // Methods of the App service in the Go main package.
+  // Methods of the App service (Go: internal/app). Wails names them <package path>.App.<Method>;
+  // TestBindingPrefix in internal/app/name_test.go pins this prefix.
+  const goApp = 'github.com/Open-WP-Club/StoreOS/internal/app.App.';
   const call = <T = unknown>(method: string, ...args: unknown[]): Promise<T> =>
-    runtime.then(({ Call }) => Call.ByName(`main.App.${method}`, ...args) as Promise<T>);
+    runtime.then(({ Call }) => Call.ByName(goApp + method, ...args) as Promise<T>);
 
   const chooseDir = (method: string) => () => call<string>(method).then((dir) => dir || null);
 

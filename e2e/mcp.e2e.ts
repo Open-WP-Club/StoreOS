@@ -4,7 +4,7 @@ import { open, goto } from './journey';
 
 /**
  * UI only: an in-page stand-in for the Go side of `electronAPI.mcp` (no server, no dialogs).
- * The real path (HTTP, relay, native confirmations) is tested in Go: mcp_e2e_test.go.
+ * The real path (HTTP, relay, native confirmations) is tested in Go: internal/app/mcp_e2e_test.go.
  */
 async function installFakeMcp(context: BrowserContext): Promise<void> {
   // Context init scripts run in order, after installFakeBridge's, so electronAPI exists.

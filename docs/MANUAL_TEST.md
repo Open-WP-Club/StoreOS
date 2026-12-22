@@ -141,14 +141,14 @@ For Orders, Products and Customers:
 4. Restore a file made without a passphrase: a warning says the stores have no API keys; Stores lets you enter them.
 
 ## Fiscal device (Datecs FP) - HARDWARE UNVERIFIED
-Code: `internal/fiscal/`, `fiscal.go`, `src/utils/fiscal/`. Only the fake-port unit tests exist.
+Code: `internal/fiscal/`, `internal/app/fiscal.go`, `src/utils/fiscal/`. Only the fake-port unit tests exist.
 With a real device, check: port/baud open (Settings > Fiscal), X report, a cash sale, a card sale, a split cash+card sale,
 a sale with line + sale discount (device total must equal the paid total), VAT letters (`20=Б,9=В,0=А` must match the
 device programming), error behaviour (unplug mid-sale -> sale kept, entry in the pending list), Z report.
 Confirm command numbers 48/49/53/56/60/69, tab-separated params, and payment mode codes against your model's manual.
 
 ## Wails app on Windows and Linux - UNVERIFIED (written on macOS, only cross-compiled / built in CI)
-Code: `nav_windows.go`, `internal/winwv2`, `nav_linux.go`/`.c`, `internal/printing/render_windows.go`, `render_linux.go`/`.c`.
+Code: `internal/app/nav_windows.go`, `internal/winwv2`, `internal/app/nav_linux.go`/`.c`, `internal/printing/render_windows.go`, `render_linux.go`/`.c`.
 Nobody has run any of it. On a real machine of each OS:
 
 0. **Debug build for the guard test** (release builds have no DevTools): macOS `WAILS_DEVTOOLS=1 pnpm run wails:build`;
@@ -167,7 +167,7 @@ Nobody has run any of it. On a real machine of each OS:
 4. Linux: if the printed page is blank, the hidden view must be mapped off screen (see the `ponytail:` note in `render_linux.c`).
 
 ## AI access (MCP) - native parts UNVERIFIED (Go/unit/e2e tests use fakes; see `docs/MCP.md`)
-Code: `mcp.go`, `internal/mcp/`, `src/components/settings/SettingsMcp.tsx`, `McpIndicator.tsx`, `McpRelay.tsx`.
+Code: `internal/app/mcp.go`, `internal/mcp/`, `src/components/settings/SettingsMcp.tsx`, `McpIndicator.tsx`, `McpRelay.tsx`.
 Use a staging store and a packaged build. Nothing here has been run in the real Wails app yet.
 
 1. **Enable dialog.** Settings → AI access (MCP): tick one store, Turn on AI access. Expect a native, app-modal dialog listing
@@ -205,7 +205,7 @@ Use a staging store and a packaged build. Nothing here has been run in the real 
 11. **Title bar.** The badge's two buttons are clickable and the rest of the title bar still drags the window (`.drag-region button`).
 12. **Light/dark.** The MCP section, alerts, snippets and badge read well in both themes.
 13. **Error text from Go.** Refuse a dialog, trigger the cooldown, try enabling while locked: the UI shows its own bg/en text, never a
-    raw Go message. The UI matches Go's English `errMcp*` strings by substring (`mcp.go`); check that Wails v3 passes the error message
+    raw Go message. The UI matches Go's English `errMcp*` strings by substring (`internal/app/mcp.go`); check that Wails v3 passes the error message
     through to the rejected promise (if not, every case falls back to "Not changed. Try again.").
 14. **20 wrong tokens** (`curl` with a bad bearer): server stops, notification, Settings says the token was revoked; a fixed port is reset.
 15. **Failed revoke.** Make the settings folder read-only (`chmod 500 ".../com.storeos.desktop"`) with start at launch on, then

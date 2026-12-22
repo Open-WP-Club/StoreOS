@@ -22,7 +22,7 @@ const REASONS: Record<string, TextKey> = {
   'auth-failures': 'settings.mcpReasonAuthFailures',
 };
 
-// Go's errors are fixed English strings (mcp.go); show our own text, never the raw message.
+// Go's errors are fixed English strings (internal/app/mcp.go); show our own text, never the raw message.
 function errorText(e: unknown): string {
   const m = e instanceof Error ? e.message : String(e);
   if (/confirmation is open|wait a moment/i.test(m)) return tx('settings.mcpErrBusy');

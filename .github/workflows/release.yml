@@ -99,7 +99,7 @@ jobs:
           pattern: wails-*
           path: wails-assets
 
-      - name: Check names, SHA256SUMS (sha256sum format, what updater.go expects), upload
+      - name: Check names, SHA256SUMS (sha256sum format, what internal/app/updater.go expects), upload
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
@@ -129,7 +129,7 @@ jobs:
           cd release-files
           ls -l
           # Signing placeholder: sign each asset here (Ed25519 key in a secret) and upload the .sig files
-          # once updater.go has Config.PublicKey. See docs/WAILS_RELEASE.md.
+          # once internal/app/updater.go has Config.PublicKey. See docs/WAILS_RELEASE.md.
           gh release upload "$TAG" StoreOS-* --clobber --repo "$GITHUB_REPOSITORY"
           # SHA256SUMS last: until it exists the updater refuses every update (fail closed).
           sha256sum StoreOS-* > SHA256SUMS

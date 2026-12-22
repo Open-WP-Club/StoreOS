@@ -43,10 +43,9 @@ Testing details: [TESTING.md](TESTING.md); manual checklist: [MANUAL_TEST.md](MA
 
 ```
 StoreOS/
-├── main.go, menu.go, notify.go, secure.go, files.go, printing.go, fiscal.go, mcp.go, updater*.go
-│                       # Go app: bound `App` service (the page calls it), window, menu
-├── proxy.go, guard.go, links.go, nav*.go, navguard*.go, navpolicy.go
-│                       # store proxy (/__store), runtime-call guard, navigation guard (only https links leave the app)
+├── main.go             # embeds dist/ + package.json, calls app.Run (go:embed cannot reach outside its directory)
+├── internal/app/       # Go app: bound `App` service (the page calls it), window, menu, store proxy (/__store),
+│                       # runtime-call guard, navigation guard (only https links leave the app), updater, MCP wiring
 ├── internal/           # secure (OS keychain), files (reports/backups), printing (80 mm receipts, labels),
 │                       # fiscal (Datecs FP over serial), mcp (AI access), winwv2 (WebView2 glue)
 ├── src/

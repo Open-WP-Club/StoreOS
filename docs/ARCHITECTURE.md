@@ -6,12 +6,13 @@ that drove the Electron → Wails move (December 2026). Day-to-day conventions a
 
 ## Shape
 
-- **Go app** (`package main` at the repo root + `internal/`): Wails v3.1 window, menu, notifications, keychain,
+- **Go app** (`internal/app` + the other `internal/` packages; the root `main.go` only embeds and calls `app.Run`): Wails v3.1 window, menu, notifications, keychain,
   files, printing, fiscal device, updater, store proxy, navigation guard and the MCP server. `main.go` embeds the
-  Vite build (`go:embed all:dist`), so every `go` command needs `dist/` (`pnpm run build` once).
+  Vite build and `package.json` (`go:embed all:dist`), so every `go` command needs `dist/` (`pnpm run build` once).
 - **Page**: the unchanged React/TypeScript app, served by Wails from `dist/` (origin `wails://localhost` on macOS and
   Linux, `http://wails.localhost` on Windows per the Wails source; not tested there).
-- The bound Go service is `App`: every exported method is callable from the page as `main.App.<Method>`, so every
+- The bound Go service is `App`: every exported method is callable from the page as
+  `github.com/Open-WP-Club/StoreOS/internal/app.App.<Method>` (Wails uses the Go package path; `TestBindingPrefix` pins it), so every
   exported method validates its arguments as untrusted input.
 
 ## The bridge (`window.electronAPI`)
@@ -20,22 +21,22 @@ The page talks to Go only through `window.electronAPI` (types: `src/types/electr
 from the Electron app **on purpose**: pages and components did not have to change in the migration. Renaming it is a
 mechanical refactor for later, not a bug.
 
-- `src/platform/wails.ts` builds the object over `Call.ByName('main.App.<Method>')` when the Wails message handler
+- `src/platform/wails.ts` builds the object over `Call.ByName('<package path>.App.<Method>')` when the Wails message handler
   exists; `main.tsx` installs it before the app loads. Outside Wails (browser, `vite preview`) it stays undefined and
   the UI hides the native features.
 - Optional parts (`mcp?`, `secureStorage?`) are optional in the type; the UI checks for their presence.
 - `e2e/fakeBridge.ts` fakes it for Playwright (Chromium against `vite preview`), because Playwright cannot drive
   WKWebView/WebView2. The packaged app is checked by hand (`docs/MANUAL_TEST.md`).
-- `guard.go` is asset-server middleware that blocks two Wails runtime objects from the page: **Browser**
+- `internal/app/guard.go` is asset-server middleware that blocks two Wails runtime objects from the page: **Browser**
   (`Browser.OpenURL` would open `http:`, `mailto:` and custom schemes; external links go through `allowedExternal`
-  in `links.go`, https only) and **Dialog** (the page shows no native dialogs, so it cannot fake an MCP
+  in `internal/app/links.go`, https only) and **Dialog** (the page shows no native dialogs, so it cannot fake an MCP
   confirmation). It mirrors Wails' request parsing (`pkg/application/transport_http.go`): re-check it on every Wails
   upgrade.
 
 ## Store proxy (`/__store`) and why
 
 Under Wails every WooCommerce request goes to the same-origin path `/__store` (`src/platform/storeProxy.ts` ↔
-`proxy.go`), and Go forwards it.
+`internal/app/proxy.go`), and Go forwards it.
 
 Reason (measured in a packaged app, December 2026): WordPress's `rest_send_cors_headers` runs the request `Origin`
 through `sanitize_url()`; `wails` is not in `wp_allowed_protocols()`, so `esc_url()` returns an empty string and the
@@ -55,14 +56,14 @@ goes through it too. In a browser (dev, e2e) the page calls the store directly.
 Only the app's own origin (and `about:blank`) may load in a window; `https` links open in the system browser; every
 other scheme is dropped. If the guard cannot be installed, the app stops (it never starts unprotected).
 
-- **macOS** (`nav_darwin.go` + Objective-C): Wails v3.1 has no navigation hook, so the guard hooks WKWebView's
+- **macOS** (`internal/app/nav_darwin.go` + Objective-C): Wails v3.1 has no navigation hook, so the guard hooks WKWebView's
   navigation delegate for the window class; the hidden print web view is excluded by window id and never reaches the
   runtime.
-- **Windows** (`nav_windows.go`, `internal/winwv2`): WebView2 `NavigationStarting` + `NewWindowRequested`. It reaches
+- **Windows** (`internal/app/nav_windows.go`, `internal/winwv2`): WebView2 `NavigationStarting` + `NewWindowRequested`. It reaches
   Wails' private fields by reflection; after a Wails upgrade a startup error "Wails layout changed" means it needs
   updating.
-- **Linux** (`nav_linux.go` + `.c`, GTK4 default, `-tags gtk3` for GTK3): WebKitGTK `decide-policy`.
-- Policy in one place: `navpolicy.go` (`navAllowed`, `navDecide`), unit-tested.
+- **Linux** (`internal/app/nav_linux.go` + `.c`, GTK4 default, `-tags gtk3` for GTK3): WebKitGTK `decide-policy`.
+- Policy in one place: `internal/app/navpolicy.go` (`navAllowed`, `navDecide`), unit-tested.
 - WP Admin opens in the system browser (`OpenWpAdmin`: https, or http on localhost), not in an app window: no Go
   bindings are exposed to foreign pages.
 
@@ -83,24 +84,24 @@ other scheme is dropped. If the guard cannot be installed, the app stops (it nev
 
 ## Files, printing, fiscal
 
-- `internal/files` (`files.go`): scheduled reports and automatic backups. The page supplies only a strictly
+- `internal/files` (`internal/app/files.go`): scheduled reports and automatic backups. The page supplies only a strictly
   validated file name; the folder is chosen only in a native dialog and remembered in Go. Atomic writes
   (`WriteAtomic`), backups `0600`, a failed write never deletes an older backup. CSV/PDF downloads and manual backups
   go through a native "Save as" (`saveFile`), because Blob downloads do not work in WKWebView.
-- `internal/printing` (`printing.go`): receipts and labels are HTML from the page, rendered by a hidden, script-less
+- `internal/printing` (`internal/app/printing.go`): receipts and labels are HTML from the page, rendered by a hidden, script-less
   native web view per OS and printed to a named printer without a dialog: macOS `WKWebView` + `NSPrintOperation`
   (`runOperationModalForWindow:`, verified to PDF only, no real printer), Windows own WebView2 +
   `ICoreWebView2_16.Print`, Linux `WebKitWebView` + `webkit_print_operation_print`. Paper size comes from the HTML's
   `@page`, not a hard-coded 80 mm. Printer list: `lpstat -e` (macOS/Linux), PowerShell `Get-Printer` (Windows). Cash
   drawer kick `1B 70 00 19 FA` after a successful print to a named printer only (`lp -o raw`; Windows winspool RAW via
   `winrawprint.ps1`, printer and bytes via env).
-- `internal/fiscal` (`fiscal.go`): Datecs FP protocol and serial driver (`go.bug.st/serial`), a byte-for-byte port of
+- `internal/fiscal` (`internal/app/fiscal.go`): Datecs FP protocol and serial driver (`go.bug.st/serial`), a byte-for-byte port of
   the Electron implementation and its tests; one operation at a time, NAK retries, a failed close reports
   `ambiguous: true`.
 
 ## Updater
 
-`updater.go` uses Wails' GitHub Releases provider (`Open-WP-Club/StoreOS`). Nothing downloads without a click.
+`internal/app/updater.go` uses Wails' GitHub Releases provider (`Open-WP-Club/StoreOS`). Nothing downloads without a click.
 Disabled in non-production builds and with `STOREOS_DISABLE_UPDATER=1`. Each release publishes `SHA256SUMS`; an asset
 without a matching line is refused. **There is no signature key yet** (`Config.PublicKey` unset): the checksum comes
 from the same release, so this is integrity, not authenticity. Closing that needs an Ed25519 key in CI and `.sig`

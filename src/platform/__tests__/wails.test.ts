@@ -20,6 +20,8 @@ vi.mock('@wailsio/runtime', () => ({
 
 const emit = (name: string, data?: unknown): void =>
   runtime.listeners.get(name)?.forEach((cb) => cb({ data }));
+// Wails' name for the Go App service (internal/app); TestBindingPrefix pins the Go side.
+const APP = 'github.com/Open-WP-Club/StoreOS/internal/app.App.';
 const loaded = () => vi.dynamicImportSettled();
 
 describe('installWailsBridge', () => {
@@ -77,14 +79,11 @@ describe('installWailsBridge', () => {
     const api = underWails();
     api.showNotification({ title: 't', body: 'b' });
     await expect(api.openWpAdmin('https://shop.test/wp-admin')).resolves.toBe(true);
-    expect(runtime.byName).toHaveBeenCalledWith('main.App.ShowNotification', {
+    expect(runtime.byName).toHaveBeenCalledWith(APP + 'ShowNotification', {
       title: 't',
       body: 'b',
     });
-    expect(runtime.byName).toHaveBeenCalledWith(
-      'main.App.OpenWpAdmin',
-      'https://shop.test/wp-admin'
-    );
+    expect(runtime.byName).toHaveBeenCalledWith(APP + 'OpenWpAdmin', 'https://shop.test/wp-admin');
     runtime.byName.mockRejectedValue(new Error('boom'));
     await expect(api.openWpAdmin('https://shop.test')).resolves.toBe(false);
     expect(Object.keys(api).sort()).toEqual([
@@ -112,7 +111,7 @@ describe('installWailsBridge', () => {
     const payload = { html: '<p>x</p>', printer: 'Thermal', openDrawer: true };
     runtime.byName.mockResolvedValue({ success: true });
     await expect(api.receipt.print(payload)).resolves.toEqual({ success: true });
-    expect(runtime.byName).toHaveBeenCalledWith('main.App.ReceiptPrint', payload);
+    expect(runtime.byName).toHaveBeenCalledWith(APP + 'ReceiptPrint', payload);
     runtime.byName.mockRejectedValue(new Error('boom'));
     await expect(api.getPrinters()).resolves.toEqual([]);
     await api.printWindow!();
@@ -127,14 +126,14 @@ describe('installWailsBridge', () => {
     await api.updater.install();
     await api.updater.getState();
     expect(runtime.byName.mock.calls.map((c) => c[0])).toEqual([
-      'main.App.UpdaterCheck',
-      'main.App.UpdaterDownload',
-      'main.App.UpdaterInstall',
-      'main.App.UpdaterGetState',
+      APP + 'UpdaterCheck',
+      APP + 'UpdaterDownload',
+      APP + 'UpdaterInstall',
+      APP + 'UpdaterGetState',
     ]);
   });
 
-  it('mcp bridge maps to main.App.Mcp* methods and mcp:* events', async () => {
+  it('mcp bridge maps to App.Mcp* methods and mcp:* events', async () => {
     const mcp = underWails().mcp!;
     const cfg = {
       store_ids: ['s1'],
@@ -154,15 +153,15 @@ describe('installWailsBridge', () => {
     await mcp.autoStart();
     await mcp.respond('a'.repeat(32), true, '[]', '');
     expect(runtime.byName.mock.calls).toEqual([
-      ['main.App.McpStatus'],
-      ['main.App.McpEnable', 'bg'],
-      ['main.App.McpConfigure', cfg, 'en'],
-      ['main.App.McpDisable'],
-      ['main.App.McpRotate', 'en'],
-      ['main.App.McpToken', 'bg'],
-      ['main.App.McpLocked'],
-      ['main.App.McpAutoStart'],
-      ['main.App.McpRespond', 'a'.repeat(32), true, '[]', ''],
+      [APP + 'McpStatus'],
+      [APP + 'McpEnable', 'bg'],
+      [APP + 'McpConfigure', cfg, 'en'],
+      [APP + 'McpDisable'],
+      [APP + 'McpRotate', 'en'],
+      [APP + 'McpToken', 'bg'],
+      [APP + 'McpLocked'],
+      [APP + 'McpAutoStart'],
+      [APP + 'McpRespond', 'a'.repeat(32), true, '[]', ''],
     ]);
     const got: unknown[] = [];
     mcp.onCall((c) => got.push(['call', c]));
@@ -182,11 +181,11 @@ describe('installWailsBridge', () => {
   it('sends reports and downloads as base64, and maps "no folder" to null', async () => {
     const api = underWails();
     await api.reports.save('a.pdf', new Uint8Array([0, 255, 16]));
-    expect(runtime.byName).toHaveBeenCalledWith('main.App.SaveReport', 'a.pdf', 'AP8Q');
+    expect(runtime.byName).toHaveBeenCalledWith(APP + 'SaveReport', 'a.pdf', 'AP8Q');
     await api.saveFile!('a.csv', new Blob(['ß']));
-    expect(runtime.byName).toHaveBeenCalledWith('main.App.SaveFile', 'a.csv', 'w58=');
+    expect(runtime.byName).toHaveBeenCalledWith(APP + 'SaveFile', 'a.csv', 'w58=');
     await api.backups.save('b.json', '{}', 3);
-    expect(runtime.byName).toHaveBeenCalledWith('main.App.SaveBackup', 'b.json', '{}', 3);
+    expect(runtime.byName).toHaveBeenCalledWith(APP + 'SaveBackup', 'b.json', '{}', 3);
     runtime.byName.mockResolvedValue('');
     await expect(api.reports.getDir()).resolves.toBeNull();
     await expect(api.backups.chooseDir()).resolves.toBeNull();

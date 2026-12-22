@@ -81,7 +81,7 @@ The adversarial review found no way around the gates; the follow-ups below are h
 
 - [ ] A success toast can appear before a save-failure toast on file saves.
 - [ ] `esbuild.drop` is probably ignored, so `console.log` calls can remain in `dist`.
-- [ ] Redirect/loopback checks in `proxy.go` do not cover odd loopback spellings; an unparseable `Location` is
+- [ ] Redirect/loopback checks in `internal/app/proxy.go` do not cover odd loopback spellings; an unparseable `Location` is
       reported as `network`.
 - [ ] Fiscal serial `Write` has no timeout of its own; the print dialog holds a lock while open; receipts shorter
       than 81 mm are unverified; the CSP blocks `data:` images.

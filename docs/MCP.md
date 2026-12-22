@@ -5,7 +5,7 @@ computer (Claude Desktop, Claude Code, any MCP client) can read store data and, 
 changes that you approve one by one in StoreOS.
 
 It is **off by default**, it listens only on `127.0.0.1`, and it works only while the StoreOS window is open and
-unlocked. Code: `internal/mcp/` (protocol, server, tools, relay, stdio shim), `mcp.go` (app wiring, native dialogs,
+unlocked. Code: `internal/mcp/` (protocol, server, tools, relay, stdio shim), `internal/app/mcp.go` (app wiring, native dialogs,
 settings), `src/platform/mcpRelay.ts` + `src/components/McpRelay.tsx` (the page side), `SettingsMcp.tsx`,
 `McpIndicator.tsx`.
 
@@ -154,7 +154,7 @@ What protects what, and what is not covered.
   to the three tools above. Read the dialog before allowing. Keep **changes** off unless you need them.
 - **A compromised page (renderer).** The page already holds the store API keys today. MCP does not widen what it can
   do: it cannot turn MCP on, add stores, show the token or approve a change, because those are native dialogs in Go,
-  and the page can no longer open native message dialogs itself (`guard.go` blocks the runtime's Dialog calls). One
+  and the page can no longer open native message dialogs itself (`internal/app/guard.go` blocks the runtime's Dialog calls). One
   gap: the page is the PIN-lock authority, so a compromised page could restart MCP after a lock, but only with *start
   at launch* already approved and only with the saved token.
 - **Token at rest.** With *start at launch* the token is stored encrypted (`internal/secure`, key in the OS keychain),

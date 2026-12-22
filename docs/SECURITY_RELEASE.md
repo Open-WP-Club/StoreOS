@@ -4,17 +4,17 @@ The app is a Wails (Go) binary with the web build embedded; there is no Node or 
 
 ## What the code enforces (tests: `go test ./...`)
 
-- Navigation guard (`nav*.go`, `navguard*.go`, `navpolicy.go`): the main window stays on the app; only `https` links
-  open, in the system browser (`links.go`); WP Admin opens in the system browser (`notify.go`: https, or http on localhost; the app's guard blocks remote pages in the app window).
-- `guard.go` blocks the Wails runtime's `Browser.OpenURL` call from the page (it would open http:, mailto: and custom schemes).
+- Navigation guard (`internal/app/nav*.go`, `internal/app/navguard*.go`, `internal/app/navpolicy.go`): the main window stays on the app; only `https` links
+  open, in the system browser (`internal/app/links.go`); WP Admin opens in the system browser (`internal/app/notify.go`: https, or http on localhost; the app's guard blocks remote pages in the app window).
+- `internal/app/guard.go` blocks the Wails runtime's `Browser.OpenURL` call from the page (it would open http:, mailto: and custom schemes).
 - Production CSP in the `index.html` meta (`vite.config.ts`): no inline/eval scripts, `frame-src 'none'`, `object-src 'none'`.
 - Secrets: `internal/secure` encrypts with AES-256-GCM under a random key in the OS keychain; no plaintext fallback.
   The renderer decrypts once at start (`initSecureStorage`); an undecryptable value keeps the app on a locked screen.
-- Store requests go through `proxy.go` (`/__store`): the target travels in a header, nothing is logged.
+- Store requests go through `internal/app/proxy.go` (`/__store`): the target travels in a header, nothing is logged.
 - AI access (MCP, `docs/MCP.md`): off in a fresh install and after any backup restore or upgrade (settings and token live
   only in Go's `mcp.json`, never in backups; a Go test checks `backup.ts`/`appSettingsStore.ts` never mention it). It binds
   `127.0.0.1` only, refuses browser requests (Host/Origin/Sec-Fetch), needs a bearer token, and every widening of access,
-  token reveal and write is a native dialog the page cannot open (`guard.go` blocks the runtime's Dialog calls).
+  token reveal and write is a native dialog the page cannot open (`internal/app/guard.go` blocks the runtime's Dialog calls).
   Release check: a clean install shows AI access off; File > Stop AI Access (MCP) works; `docs/MANUAL_TEST.md` MCP rows.
 - Release binaries are built with the `production` tag only (no DevTools); `WAILS_DEVTOOLS=1` is for local debugging.
 

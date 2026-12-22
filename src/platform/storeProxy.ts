@@ -1,4 +1,4 @@
-// Under Wails, store requests go through the Go proxy (proxy.go): WordPress rejects the
+// Under Wails, store requests go through the Go proxy (internal/app/proxy.go): WordPress rejects the
 // wails://localhost origin. Only the destination changes: the WooCommerce client (XHR) and
 // fetch build and sign each request as before.
 const PROXY_PATH = '/__store';
