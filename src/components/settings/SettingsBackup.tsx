@@ -14,6 +14,7 @@ import {
   decryptCredentials,
 } from '../../utils/backup';
 import type { BackupData } from '../../utils/backup';
+import { settled } from '../../utils/secureStorage';
 import useOffline from '../../stores/offlineStore';
 import useStoreConfig from '../../stores/storeConfigStore';
 import type { ToastType } from '../../types/ui';
@@ -24,6 +25,11 @@ interface SettingsBackupProps {
   /** First run: only restore, with the note for users coming from the old Electron app. */
   restoreOnly?: boolean;
 }
+
+/** Reload after a pause for the toast, but only once the (async) secure-storage writes have landed. */
+export const reloadWhenSaved = (ms: number): void => {
+  setTimeout(() => void settled().then(() => window.location.reload()), ms);
+};
 
 const SettingsBackup = memo(function SettingsBackup({
   language,
@@ -114,16 +120,16 @@ const SettingsBackup = memo(function SettingsBackup({
             : `${keyless} store(s) have no API keys (backup made without a passphrase). Enter them again under Stores.`,
           'warning'
         );
-        setTimeout(() => window.location.reload(), 4000);
+        reloadWhenSaved(4000);
       } else if (result.success) {
         showToast(t('restoreSuccess', language), 'success');
-        setTimeout(() => window.location.reload(), 1500);
+        reloadWhenSaved(1500);
       } else if (result.restored.length > 0) {
         showToast(
           `${t('restorePartialSuccess', language)}: ${result.errors.join(', ')}`,
           'warning'
         );
-        setTimeout(() => window.location.reload(), 2500);
+        reloadWhenSaved(2500);
       } else {
         showToast(t('restoreError', language), 'error');
       }

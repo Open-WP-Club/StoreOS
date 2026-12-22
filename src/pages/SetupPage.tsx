@@ -7,6 +7,8 @@ import type { WooCommerceStore } from '../types';
 import NumberInput from '../components/NumberInput';
 import appIcon from '../../assets/icon.svg';
 import { tx, enSuffix, wordLabel } from '../utils/i18n';
+import { useToast } from '../hooks/useToast';
+import ToastContainer from '../components/ToastContainer';
 import SettingsBackup from '../components/settings/SettingsBackup';
 import useAppSettings from '../stores/appSettingsStore';
 
@@ -43,6 +45,7 @@ function SetupPage(): React.ReactElement {
   const [error, setError] = useState<string>('');
   const [success, setSuccess] = useState<string>('');
   const [showAddForm, setShowAddForm] = useState<boolean>(false);
+  const { toasts, showToast, removeToast } = useToast();
   const language = useAppSettings((state) => state.language);
 
   // First run: nothing to list, so the form is the page.
@@ -467,13 +470,8 @@ function SetupPage(): React.ReactElement {
         </section>
       )}
 
-      {isFirstRun && (
-        <SettingsBackup
-          restoreOnly
-          language={language}
-          showToast={(msg, type) => (type === 'success' ? setSuccess(msg) : setError(msg))}
-        />
-      )}
+      {isFirstRun && <SettingsBackup restoreOnly language={language} showToast={showToast} />}
+      <ToastContainer toasts={toasts} removeToast={removeToast} />
 
       <footer className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
         <span>

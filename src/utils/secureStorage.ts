@@ -20,6 +20,14 @@ const fail = (name: string, error: unknown): void => {
   listeners.forEach((l) => l());
 };
 
+/**
+ * Resolves when every encryption started so far has been written to localStorage. Under Wails the
+ * writes are async; reloading before this settles would lose the latest state (e.g. a restore).
+ */
+export const settled = async (): Promise<void> => {
+  await Promise.all([...queue.values()]);
+};
+
 /** For useSyncExternalStore: has anything failed to decrypt or to be saved? */
 export const secureStorageFailed = (): boolean => failed;
 export const onSecureStorageFailure = (listener: () => void): (() => void) => {

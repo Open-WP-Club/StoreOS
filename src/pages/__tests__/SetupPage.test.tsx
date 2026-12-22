@@ -1,5 +1,5 @@
 import { vi, Mock } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import SetupPage from '../SetupPage';
 import { useStoreConfig } from '../../stores';
 import WooCommerceService from '../../services/woocommerce';
@@ -36,6 +36,16 @@ beforeEach(() => {
   });
 
   window.confirm = vi.fn(() => true);
+});
+
+describe('SetupPage restore block', () => {
+  it('first run: a bad backup file is reported with a toast next to the block', async () => {
+    const { container } = render(<SetupPage />);
+    expect(screen.getByText(/Coming from the old \(Electron\) version\?/)).toBeInTheDocument();
+    const input = container.querySelector('input[type=file]') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [new File(['not json'], 'b.json')] } });
+    await waitFor(() => expect(screen.getByText(/invalid/i)).toBeInTheDocument());
+  });
 });
 
 describe('SetupPage', () => {
