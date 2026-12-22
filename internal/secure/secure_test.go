@@ -3,6 +3,7 @@ package secure
 import (
 	"encoding/base64"
 	"errors"
+	"sync"
 	"testing"
 
 	"github.com/zalando/go-keyring"
@@ -127,5 +128,70 @@ func TestKeyIsReadOncePerLaunch(t *testing.T) {
 	}
 	if reads != 2 {
 		t.Fatalf("%d reads", reads)
+	}
+}
+
+func TestFailedKeyWriteFailsClosedAndIsNotCached(t *testing.T) {
+	mockKeychain()
+	denied := errors.New("write denied")
+	keySet = func(string, string, string) error { return denied }
+	if _, err := Encrypt("cs_test"); !errors.Is(err, denied) {
+		t.Fatalf("got %v", err)
+	}
+	if cachedKey != nil {
+		t.Fatal("a key that was never stored is cached: data would become undecryptable after restart")
+	}
+	keySet = keyring.Set // the retry creates and stores a key
+	sealed, err := Encrypt("cs_test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := keyring.Get(service, account); err != nil {
+		t.Fatal("key not stored")
+	}
+	if got, err := Decrypt(sealed); err != nil || got != "cs_test" {
+		t.Fatalf("%q %v", got, err)
+	}
+}
+
+func TestConcurrentFirstEncryptsShareOneKey(t *testing.T) {
+	mockKeychain()
+	const n = 20
+	sealed := make([]string, n)
+	errs := make(chan error, n)
+	var wg sync.WaitGroup
+	for i := range n {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			s, err := Encrypt("cs_test")
+			sealed[i] = s
+			errs <- err
+		}()
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	cachedKey = nil // as after a relaunch: only the stored key counts
+	for i, s := range sealed {
+		if got, err := Decrypt(s); err != nil || got != "cs_test" {
+			t.Fatalf("value %d undecryptable (two keys created?): %q %v", i, got, err)
+		}
+	}
+}
+
+func TestWrongKeyCannotDecrypt(t *testing.T) {
+	mockKeychain()
+	sealed, _ := Encrypt("cs_test")
+	mockKeychain()
+	if _, err := Encrypt("other"); err != nil { // a different key now
+		t.Fatal(err)
+	}
+	if got, err := Decrypt(sealed); err == nil {
+		t.Fatalf("decrypted with the wrong key: %q", got)
 	}
 }
