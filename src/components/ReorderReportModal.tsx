@@ -96,7 +96,7 @@ const ReorderReportModal: React.FC<ReorderReportModalProps> = ({
   };
 
   const handleCSV = (): void => {
-    exportToCSV(finalRows, columns, `reorder-${storeName}-${stamp}.csv`);
+    exportToCSV(finalRows, columns, `reorder-${storeName}-${stamp}.csv`, { excelSep: true });
   };
   const handlePDF = (): void => {
     exportTableToPDF(finalRows, columns, {

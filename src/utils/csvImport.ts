@@ -81,9 +81,12 @@ export type ColumnMapping = Record<ImportField, number>;
 const STOCK_STATUSES = ['instock', 'outofstock', 'onbackorder'];
 const STATUSES = ['draft', 'pending', 'private', 'publish'];
 
+/** Excel's optional first line `sep=,` (written by our exports) is not data. */
+const stripSepLine = (s: string): string => s.replace(/^sep=[^\r\n]?(\r\n|\n|\r|$)/i, '');
+
 /** RFC-4180-ish parser: quotes, escaped quotes, commas/newlines in quotes, CRLF, BOM. */
 export function parseCSV(input: string, delimiter: ',' | ';' = ','): string[][] {
-  const text = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input;
+  const text = stripSepLine(input.charCodeAt(0) === 0xfeff ? input.slice(1) : input);
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = '';
@@ -118,7 +121,8 @@ export function parseCSV(input: string, delimiter: ',' | ';' = ','): string[][] 
 }
 
 /** `;` when the header line (outside quotes) has more semicolons than commas (Excel with a Bulgarian/EU locale). */
-export function detectDelimiter(input: string): ',' | ';' {
+export function detectDelimiter(raw: string): ',' | ';' {
+  const input = stripSepLine(raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw);
   let quoted = false;
   let commas = 0;
   let semis = 0;

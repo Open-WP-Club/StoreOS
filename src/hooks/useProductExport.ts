@@ -49,7 +49,7 @@ export function useProductExport(): UseProductExportResult {
     ];
 
     const filename = `products-${currentStore.name}-${new Date().toISOString().split('T')[0]}.csv`;
-    exportToCSV(filteredProducts as ProductRecord[], columns, filename);
+    exportToCSV(filteredProducts as ProductRecord[], columns, filename, { excelSep: true });
   };
 
   const handleExportPDF = (filteredProducts: Product[]): void => {

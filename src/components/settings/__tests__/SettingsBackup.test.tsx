@@ -4,6 +4,7 @@ import SettingsBackup, { reloadWhenSaved } from '../SettingsBackup';
 import { createSecureStorage } from '../../../utils/secureStorage';
 import useOffline from '../../../stores/offlineStore';
 import * as backup from '../../../utils/backup';
+import useAppSettings from '../../../stores/appSettingsStore';
 
 beforeEach(() => {
   useOffline.setState({ pendingOperations: [] });
@@ -96,5 +97,19 @@ describe('reload after a restore', () => {
     await vi.advanceTimersByTimeAsync(500);
     expect(onFailed).toHaveBeenCalledTimes(1);
     expect(reload).not.toHaveBeenCalled();
+  });
+});
+
+describe('SettingsBackup CSV sep line', () => {
+  it('toggles the setting and is hidden in restore-only mode', () => {
+    useAppSettings.setState({ csvExcelSepLine: true });
+    const { unmount } = render(<SettingsBackup language="en" showToast={vi.fn()} />);
+    const box = screen.getByRole('checkbox', { name: /sep=,/ });
+    expect(box).toBeChecked();
+    fireEvent.click(box);
+    expect(useAppSettings.getState().csvExcelSepLine).toBe(false);
+    unmount();
+    render(<SettingsBackup language="en" showToast={vi.fn()} restoreOnly />);
+    expect(screen.queryByRole('checkbox', { name: /sep=,/ })).toBeNull();
   });
 });

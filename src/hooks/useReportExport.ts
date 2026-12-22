@@ -38,7 +38,7 @@ export function useReportExport<T extends Record<string, unknown>>(
     const timestamp = new Date().toISOString().split('T')[0];
     const filename = `${config.filenamePrefix}-${storeName}-${timestamp}.csv`;
 
-    exportToCSV(config.data, csvColumns, filename);
+    exportToCSV(config.data, csvColumns, filename, { excelSep: true });
   };
 
   const handleExportPDF = (): void => {

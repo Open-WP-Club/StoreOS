@@ -55,6 +55,7 @@ export interface BackupData {
       scannerMaxGapMs?: number;
       openCashDrawer?: boolean;
       syncCustomerProfile?: boolean;
+      csvExcelSepLine?: boolean;
       insightThresholds?: unknown;
       noteTemplates?: unknown[];
       lastActivity: number | null;
@@ -266,6 +267,7 @@ export function createBackup(options: { includeProducts: boolean }): BackupData 
         scannerMaxGapMs: appSettingsState.scannerMaxGapMs,
         openCashDrawer: appSettingsState.openCashDrawer,
         syncCustomerProfile: appSettingsState.syncCustomerProfile,
+        csvExcelSepLine: appSettingsState.csvExcelSepLine,
         insightThresholds: appSettingsState.insightThresholds,
         noteTemplates: appSettingsState.noteTemplates,
         lastActivity: appSettingsState.lastActivity,
@@ -497,6 +499,7 @@ export function restoreBackup(backup: BackupData): RestoreResult {
               : undefined,
           openCashDrawer: bool(data.appSettings.openCashDrawer),
           syncCustomerProfile: bool(data.appSettings.syncCustomerProfile),
+          csvExcelSepLine: bool(data.appSettings.csvExcelSepLine),
           noteTemplates: noteTemplatesOf(data.appSettings.noteTemplates),
           insightThresholds: {
             ...useAppSettings.getState().insightThresholds,

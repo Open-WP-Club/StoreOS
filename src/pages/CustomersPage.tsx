@@ -293,7 +293,7 @@ function CustomersPage(): React.ReactElement {
     const columns = CUSTOMER_EXPORT_COLUMNS;
 
     const filename = `customers-${currentStore.name}-${new Date().toISOString().split('T')[0]}.csv`;
-    exportToCSV(searchedCustomers, columns, filename);
+    exportToCSV(searchedCustomers, columns, filename, { excelSep: true });
   };
 
   const handleExportPDF = (): void => {

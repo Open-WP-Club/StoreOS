@@ -49,6 +49,8 @@ export const en = {
   'settings.invalidBackupNotValidJson': 'Invalid backup: not valid JSON',
   'settings.passphraseRequiredToVerifyEncrypted': 'Passphrase required to verify encrypted backup',
   'settings.noDataToExport': 'No data to export',
+  'settings.csvExcelSepLine':
+    'Add a "sep=," first line to CSV exports (Excel with a semicolon locale then splits columns correctly; other programs may show it as a row)',
   'settings.csvExportedSuccessfully': 'CSV exported successfully',
   'settings.exportFailed': 'Export failed: {0}',
   'settings.databaseDeletionBlocked': 'Database deletion blocked',
@@ -185,6 +187,8 @@ export const bg: Record<keyof typeof en, string> = {
   'settings.passphraseRequiredToVerifyEncrypted':
     'Изисква се парола за проверка на криптиран архив',
   'settings.noDataToExport': 'Няма данни за експорт',
+  'settings.csvExcelSepLine':
+    'Добави ред "sep=," в началото на CSV експортите (Excel с българска/европейска локализация разделя колоните правилно; други програми може да го покажат като ред)',
   'settings.csvExportedSuccessfully': 'CSV файлът е експортиран',
   'settings.exportFailed': 'Експортът е неуспешен: {0}',
   'settings.databaseDeletionBlocked': 'Изтриването на базата е блокирано',

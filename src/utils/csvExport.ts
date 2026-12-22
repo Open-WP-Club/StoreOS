@@ -1,4 +1,7 @@
-import { tx } from './i18n'; /**
+import { tx } from './i18n';
+import useAppSettings from '../stores/appSettingsStore';
+
+/**
  * Utility functions for exporting data to CSV format
  */
 
@@ -120,14 +123,20 @@ export function downloadCSV(csvContent: string, filename: string): void {
 }
 
 /**
- * Export data to CSV file
+ * Export data to CSV file. `excelSep: true` (UI downloads) prepends `sep=,` when the app setting
+ * `csvExcelSepLine` is on, so Excel in semicolon locales splits on commas. Our importers skip that line.
  */
 export function exportToCSV<T extends object>(
   data: T[],
   columns: CSVColumn<T>[],
-  filename?: string
+  filename?: string,
+  options?: { excelSep?: boolean }
 ): ExportResult {
-  const csvContent = convertToCSV(data, columns);
+  const body = convertToCSV(data, columns);
+  const csvContent =
+    body && options?.excelSep && useAppSettings.getState().csvExcelSepLine
+      ? `sep=,\n${body}`
+      : body;
 
   if (!csvContent) {
     return { success: false, message: tx('settings.noDataToExport') };

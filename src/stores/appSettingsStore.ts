@@ -69,6 +69,8 @@ export interface AppSettingsState {
   // Customers
   syncCustomerProfile: boolean; // Push/pull local tags+notes via WooCommerce customer meta_data (default OFF)
 
+  csvExcelSepLine: boolean; // CSV exports start with `sep=,` so Excel in semicolon locales splits columns (default ON)
+
   // PIN Lock
   pinEnabled: boolean;
   pinCode: string | null; // Stored as hashed value
@@ -99,6 +101,7 @@ interface AppSettingsActions {
   setFiscal: (patch: Partial<FiscalSettings>) => void;
 
   setSyncCustomerProfile: (v: boolean) => void;
+  setCsvExcelSepLine: (v: boolean) => void;
   setInsightThresholds: (patch: Partial<InsightThresholds>) => void;
   dismissInsight: (storeId: string, kind: InsightKind, now?: number) => void;
   isInsightDismissed: (storeId: string, kind: InsightKind, now?: number) => boolean;
@@ -162,6 +165,7 @@ const useAppSettings = create<AppSettingsStore>()(
       fiscal: DEFAULT_FISCAL,
       setFiscal: (patch) => set((s) => ({ fiscal: { ...s.fiscal, ...patch } })),
       syncCustomerProfile: false,
+      csvExcelSepLine: true,
       insightThresholds: DEFAULT_INSIGHT_THRESHOLDS,
       dismissedInsights: {},
       setInsightThresholds: (patch) =>
@@ -227,6 +231,7 @@ const useAppSettings = create<AppSettingsStore>()(
       setReceiptShowLogo: (v: boolean) => set({ receiptShowLogo: v }),
       setOpenCashDrawer: (v: boolean) => set({ openCashDrawer: v }),
       setSyncCustomerProfile: (v: boolean) => set({ syncCustomerProfile: v }),
+      setCsvExcelSepLine: (v: boolean) => set({ csvExcelSepLine: v }),
 
       // PIN Lock
       setPinEnabled: (enabled: boolean) => {
@@ -324,6 +329,7 @@ const useAppSettings = create<AppSettingsStore>()(
           openCashDrawer: false,
           fiscal: DEFAULT_FISCAL,
           syncCustomerProfile: false,
+          csvExcelSepLine: true,
           insightThresholds: DEFAULT_INSIGHT_THRESHOLDS,
           dismissedInsights: {},
           pinEnabled: false,
@@ -384,6 +390,7 @@ const useAppSettings = create<AppSettingsStore>()(
         openCashDrawer: state.openCashDrawer,
         fiscal: state.fiscal,
         syncCustomerProfile: state.syncCustomerProfile,
+        csvExcelSepLine: state.csvExcelSepLine,
         insightThresholds: state.insightThresholds,
         dismissedInsights: state.dismissedInsights,
         pinEnabled: state.pinEnabled,

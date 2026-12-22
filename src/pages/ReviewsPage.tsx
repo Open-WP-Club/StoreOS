@@ -368,7 +368,8 @@ function ReviewsPage(): React.ReactElement {
         review: r.review.replace(/<[^>]*>/g, ''),
       })),
       columns,
-      filename
+      filename,
+      { excelSep: true }
     );
   };
 

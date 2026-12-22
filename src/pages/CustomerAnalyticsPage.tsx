@@ -454,7 +454,8 @@ const CustomerAnalyticsPage: React.FC = (): React.ReactElement => {
                         exportToCSV(
                           segmentCsvRows(segmentation.rows, s.segment),
                           SEGMENT_CSV_COLUMNS,
-                          `customers-${s.segment.toLowerCase().replace(/\s+/g, '-')}.csv`
+                          `customers-${s.segment.toLowerCase().replace(/\s+/g, '-')}.csv`,
+                          { excelSep: true }
                         )
                       }
                       className="btn-link"

@@ -263,7 +263,8 @@ function CouponsPage(): React.ReactElement {
         { key: 'date_expires', label: tx('manage.expires') },
         { key: 'description', label: tx('products.description') },
       ],
-      `coupons-${currentStore.name}-${new Date().toISOString().split('T')[0]}.csv`
+      `coupons-${currentStore.name}-${new Date().toISOString().split('T')[0]}.csv`,
+      { excelSep: true }
     );
   }, [currentStore, filteredCoupons]);
 

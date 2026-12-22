@@ -199,7 +199,9 @@ const InventoryPage: React.FC = (): React.ReactElement => {
     ];
 
     const filename = `inventory-${currentStore.name}-${new Date().toISOString().split('T')[0] ?? ''}.csv`;
-    exportToCSV(filteredProducts as unknown as Record<string, unknown>[], columns, filename);
+    exportToCSV(filteredProducts as unknown as Record<string, unknown>[], columns, filename, {
+      excelSep: true,
+    });
   };
 
   const handleExportPDF = (): void => {

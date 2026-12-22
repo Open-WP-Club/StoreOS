@@ -94,7 +94,7 @@ const PurchaseOrdersPage: React.FC = (): React.ReactElement => {
   };
 
   const handleCSV = (o: PurchaseOrder): void => {
-    exportToCSV(poExportRows(o), poExportColumns, `PO-${o.number}.csv`);
+    exportToCSV(poExportRows(o), poExportColumns, `PO-${o.number}.csv`, { excelSep: true });
   };
   const handlePDF = (o: PurchaseOrder): void => {
     exportTableToPDF(poExportRows(o), poExportColumns, {

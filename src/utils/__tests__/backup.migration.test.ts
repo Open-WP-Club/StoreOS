@@ -241,3 +241,21 @@ describe('hostile backup file: new app-settings fields', () => {
     expect(restoreWith({ noteTemplates: many }).noteTemplates).toHaveLength(100);
   });
 });
+
+describe('csvExcelSepLine in a backup', () => {
+  it.each([['no'], [0], [null], [{}]])('hostile value %j is ignored', (bad) => {
+    useAppSettings.setState({ csvExcelSepLine: false });
+    const backup = createBackup({ includeProducts: false });
+    Object.assign(backup.data.appSettings as object, { pinCode: 'h', csvExcelSepLine: bad });
+    restoreBackup(JSON.parse(JSON.stringify(backup)));
+    expect(useAppSettings.getState().csvExcelSepLine).toBe(false);
+  });
+
+  it('a boolean is restored', () => {
+    useAppSettings.setState({ csvExcelSepLine: true });
+    const backup = createBackup({ includeProducts: false });
+    Object.assign(backup.data.appSettings as object, { pinCode: 'h', csvExcelSepLine: false });
+    restoreBackup(JSON.parse(JSON.stringify(backup)));
+    expect(useAppSettings.getState().csvExcelSepLine).toBe(false);
+  });
+});

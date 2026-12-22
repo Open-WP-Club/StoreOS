@@ -2,7 +2,8 @@ import { getAppLocale } from '../../utils/dateTime';
 import { memo, useState, useRef } from 'react';
 import { HardDrive, AlertTriangle, Download, Upload, X } from 'lucide-react';
 import Modal from '../Modal';
-import { t } from '../../utils/i18n';
+import { t, tx } from '../../utils/i18n';
+import useAppSettings from '../../stores/appSettingsStore';
 import type { Language } from '../../utils/i18n';
 import {
   createBackup,
@@ -45,6 +46,8 @@ const SettingsBackup = memo(function SettingsBackup({
   restoreOnly = false,
 }: SettingsBackupProps) {
   const bg = language === 'bg';
+  const csvSep = useAppSettings((s) => s.csvExcelSepLine);
+  const setCsvSep = useAppSettings((s) => s.setCsvExcelSepLine);
   // Queued operations include POS sales; this also re-reads the POS list when the queue changes.
   const queued = useOffline((st) => st.pendingOperations.length);
   const unsynced = queued > 0 ? unsyncedWork() : { operations: 0, posSales: 0 };
@@ -169,6 +172,18 @@ const SettingsBackup = memo(function SettingsBackup({
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 ml-8">
           {t('backupRestoreDescription', language)}
         </p>
+
+        {!restoreOnly && (
+          <label className="flex items-start gap-3 mb-4 ml-8 text-sm text-gray-700 dark:text-gray-300">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={csvSep}
+              onChange={(e) => setCsvSep(e.target.checked)}
+            />
+            <span>{tx('settings.csvExcelSepLine')}</span>
+          </label>
+        )}
 
         <div className="flex items-start gap-2 p-3 mb-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
           <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />

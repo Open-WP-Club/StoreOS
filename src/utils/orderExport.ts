@@ -6,9 +6,10 @@ import { formatPrice } from './currency';
 
 /**
  * Composite cells are built from parts; each part is neutralized (leading =,+,-,@, tab, CR) before joining.
- * Residual risk: internal separators are not neutralized (that would corrupt legitimate text). A
- * semicolon-locale Excel that opens this comma CSV unquoted could split a cell at `;`, but cells with
- * `;`/tab are always quoted by the writer, so only a non-standard reader is exposed. */
+ * Internal separators are not neutralized (that would corrupt legitimate text); cells with `;`/tab are
+ * always quoted by the writer, and the optional `sep=,` first line (setting `csvExcelSepLine`) makes
+ * semicolon-locale Excel split on commas. Not covered: a reader that ignores both (e.g. Excel opening
+ * the file via an import wizard with a wrong delimiter). */
 const safePart = (t: string): string => (/^[=+\-@\t\r]/.test(t) ? `'${t}` : t);
 
 const itemsText = (_: unknown, o: WooCommerceOrder): string =>

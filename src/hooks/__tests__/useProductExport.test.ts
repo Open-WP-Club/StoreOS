@@ -75,7 +75,8 @@ describe('useProductExport', () => {
           }),
           expect.objectContaining({ key: 'status', label: 'Status' }),
         ]),
-        expect.stringContaining('products-Test Store-')
+        expect.stringContaining('products-Test Store-'),
+        { excelSep: true }
       );
     });
 

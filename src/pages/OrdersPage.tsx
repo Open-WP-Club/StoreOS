@@ -160,7 +160,7 @@ function OrdersPage(): React.ReactElement {
     const columns = orderExportColumns();
 
     const filename = `orders-${currentStore.name}-${new Date().toISOString().split('T')[0]}.csv`;
-    exportToCSV(filteredOrders, columns, filename);
+    exportToCSV(filteredOrders, columns, filename, { excelSep: true });
   };
 
   const handleExportPDF = (): void => {
@@ -386,7 +386,7 @@ function OrdersPage(): React.ReactElement {
     if (selectedOrders.length === 0) return;
 
     const exportFilename = `orders-export-${new Date().toISOString().split('T')[0]}`;
-    exportToCSV(selectedOrders, orderExportColumns(), exportFilename);
+    exportToCSV(selectedOrders, orderExportColumns(), exportFilename, { excelSep: true });
     showToast(tx('orders.exportedOrders', selectedOrders.length), 'success');
   }, [selectedOrders, showToast]);
 
