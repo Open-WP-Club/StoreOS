@@ -4,8 +4,10 @@ package main
 
 /*
 #include <stdlib.h>
-// 0 = guard installed on this window's web view; 1 = no web view found (not created yet); 2 = error.
+// 0 = guard installed on this window's web view; 1 = no web view found; 2 = error.
 int storeosGuardWindow(void *gtkWindow);
+// The window's WebKitWebView (its identity), or NULL.
+void *storeosWebView(void *gtkWindow);
 */
 import "C"
 
@@ -25,18 +27,18 @@ const linuxAppScheme, linuxAppHost = "wails", "localhost"
 func installNavigationGuard() {
 	guardEachWindow(
 		[]events.WindowEventType{events.Linux.WindowLoadStarted, events.Linux.WindowLoadFinished, events.Common.WindowShow},
-		func(w application.Window) (bool, error) {
+		func(w application.Window) (uintptr, error) {
 			native := w.NativeWindow()
 			if native == nil {
-				return false, nil
+				return 0, nil
 			}
-			switch C.storeosGuardWindow(native) {
-			case 0:
-				return true, nil
-			case 1:
-				return false, nil
+			return uintptr(C.storeosWebView(native)), nil // 0: no web view (yet)
+		},
+		func(w application.Window) error {
+			if native := w.NativeWindow(); native != nil && C.storeosGuardWindow(native) == 0 {
+				return nil
 			}
-			return false, errors.New("WebKit signal handlers could not be connected")
+			return errors.New("WebKit signal handlers could not be connected")
 		})
 }
 

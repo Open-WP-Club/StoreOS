@@ -65,3 +65,7 @@ int storeosGuardWindow(void *gtkWindow) {
   g_object_set_data(G_OBJECT(wv), "storeos-guard", GINT_TO_POINTER(1));
   return 0;
 }
+
+void *storeosWebView(void *gtkWindow) {
+  return GTK_IS_WIDGET(gtkWindow) ? find_webview(GTK_WIDGET(gtkWindow)) : NULL;
+}

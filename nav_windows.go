@@ -19,20 +19,24 @@ const windowsAppScheme, windowsAppHost = "http", "wails.localhost"
 //
 // Wails v3.1.0 neither hooks navigation nor exposes the window's ICoreWebView2, so the pointer is
 // read from Wails' private fields by reflection (impl -> chromium -> webview) and the guard is
-// attached with raw COM (internal/winwv2). RE-CHECK ON EVERY WAILS VERSION BUMP: a renamed field
+// attached with raw COM (internal/winwv2). Wails rebuilds the view after a browser-process crash:
+// the new instance has a different pointer, is seen by the per-second check and guarded again. RE-CHECK ON EVERY WAILS VERSION BUMP: a renamed field
 // makes the app stop at startup (fail closed), it never runs without the guard.
 func installNavigationGuard() {
 	guardEachWindow(
 		[]events.WindowEventType{events.Windows.WebViewNavigationCompleted, events.Common.WindowShow},
-		func(w application.Window) (bool, error) {
+		func(w application.Window) (uintptr, error) {
 			p, err := wailsWebView(w)
-			if p.P == nil || err != nil {
-				return false, err // nil, nil: the web view is not created yet
+			return uintptr(p.P), err // 0: the web view does not exist (yet / any more)
+		},
+		func(w application.Window) error {
+			p, err := wailsWebView(w)
+			if err != nil || p.P == nil {
+				return errors.New("web view vanished before the guard was installed")
 			}
-			err = winwv2.Guard(p, func(uri string, newWindow bool) bool {
+			return winwv2.Guard(p, func(uri string, newWindow bool) bool {
 				return navDecide(uri, windowsAppScheme, windowsAppHost) && !newWindow
 			})
-			return err == nil, err
 		})
 }
 
