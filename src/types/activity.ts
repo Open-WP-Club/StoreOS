@@ -19,7 +19,10 @@ export type ActivityAction =
   | 'gateway_toggled'
   | 'cache_cleared'
   | 'settings_changed'
-  | 'customers_imported';
+  | 'customers_imported'
+  | 'mcp_call'
+  | 'mcp_write'
+  | 'mcp_state';
 
 export type ActivityEntityType = 'order' | 'product' | 'coupon' | 'store' | 'system';
 

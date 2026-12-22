@@ -91,6 +91,7 @@ describe('installWailsBridge', () => {
       'backups',
       'fiscal',
       'getPrinters',
+      'mcp',
       'onClearCache',
       'onNotificationClicked',
       'openWpAdmin',
@@ -130,6 +131,51 @@ describe('installWailsBridge', () => {
       'main.App.UpdaterDownload',
       'main.App.UpdaterInstall',
       'main.App.UpdaterGetState',
+    ]);
+  });
+
+  it('mcp bridge maps to main.App.Mcp* methods and mcp:* events', async () => {
+    const mcp = underWails().mcp!;
+    const cfg = {
+      store_ids: ['s1'],
+      show_personal_data: false,
+      allow_writes: false,
+      start_at_launch: false,
+      idle_minutes: 30,
+      port: 0,
+    };
+    await mcp.status();
+    await mcp.enable('bg');
+    await mcp.configure(cfg, 'en');
+    await mcp.disable();
+    await mcp.rotate('en');
+    await mcp.token('bg');
+    await mcp.locked();
+    await mcp.autoStart();
+    await mcp.respond('a'.repeat(32), true, '[]', '');
+    expect(runtime.byName.mock.calls).toEqual([
+      ['main.App.McpStatus'],
+      ['main.App.McpEnable', 'bg'],
+      ['main.App.McpConfigure', cfg, 'en'],
+      ['main.App.McpDisable'],
+      ['main.App.McpRotate', 'en'],
+      ['main.App.McpToken', 'bg'],
+      ['main.App.McpLocked'],
+      ['main.App.McpAutoStart'],
+      ['main.App.McpRespond', 'a'.repeat(32), true, '[]', ''],
+    ]);
+    const got: unknown[] = [];
+    mcp.onCall((c) => got.push(['call', c]));
+    mcp.onStatus((s) => got.push(['status', s]));
+    mcp.onAudit((a) => got.push(['audit', a]));
+    await loaded();
+    emit('mcp:call', 1);
+    emit('mcp:status', 2);
+    emit('mcp:audit', 3);
+    expect(got).toEqual([
+      ['call', 1],
+      ['status', 2],
+      ['audit', 3],
     ]);
   });
 

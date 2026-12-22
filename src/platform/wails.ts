@@ -62,7 +62,22 @@ export function installWailsBridge(): void {
     | 'receipt'
     | 'fiscal'
     | 'updater'
+    | 'mcp'
   > = {
+    mcp: {
+      status: () => call('McpStatus'),
+      enable: (lang) => call('McpEnable', lang),
+      configure: (cfg, lang) => call('McpConfigure', cfg, lang),
+      disable: () => call('McpDisable'),
+      rotate: (lang) => call('McpRotate', lang),
+      token: (lang) => call<string>('McpToken', lang),
+      locked: () => call('McpLocked'),
+      autoStart: () => call('McpAutoStart'),
+      respond: (id, ok, data, error) => call<boolean>('McpRespond', id, ok, data, error),
+      onCall: (callback) => subscribe('mcp:call', callback),
+      onStatus: (callback) => subscribe('mcp:status', callback),
+      onAudit: (callback) => subscribe('mcp:audit', callback),
+    },
     reports: {
       getDir: chooseDir('ReportsDir'),
       chooseDir: chooseDir('ChooseReportsDir'),

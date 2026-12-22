@@ -14,6 +14,53 @@ export interface UpdateState {
   error?: string;
 }
 
+/** In-app MCP server settings, held by Go (mcp.json); JSON is snake_case. */
+export interface McpConfig {
+  store_ids: string[];
+  show_personal_data: boolean;
+  allow_writes: boolean;
+  start_at_launch: boolean;
+  /** 5..240 (0 → 30). */
+  idle_minutes: number;
+  /** 0 = random, else 1024..65535. */
+  port: number;
+}
+
+/** Never carries the token. */
+export interface McpStatus {
+  running: boolean;
+  port: number;
+  connections: number;
+  /** "launch"|"disabled"|"locked"|"window-closed"|"quit"|"idle"|"auth-failures"|"rotated"|"" */
+  stopReason: string;
+  authFailures: number;
+  config: McpConfig;
+  /** "" when stopped, else http://127.0.0.1:<port>/mcp */
+  url: string;
+  execPath: string;
+  writesSuspended: boolean;
+  fixedPort: boolean;
+  saveFailed: boolean;
+}
+
+/** A relay request from Go: data only, executed by src/platform/mcpRelay.ts from a fixed table. */
+export interface McpCall {
+  id: string;
+  op: string;
+  storeId: string;
+  args: Record<string, unknown>;
+}
+
+export interface McpAudit {
+  tool: string;
+  storeId: string;
+  write: boolean;
+  approved: boolean;
+  ok: boolean;
+  millis: number;
+  error: string;
+}
+
 /**
  * The bridge between the app and the desktop shell (Wails, see src/platform/wails.ts). It keeps the name
  * `window.electronAPI` from the Electron app; renaming it is a separate, mechanical change.
@@ -82,6 +129,28 @@ declare global {
         install: () => Promise<void>;
         /** Returns an unsubscribe function. */
         onStatus: (callback: (state: UpdateState) => void) => () => void;
+      };
+      /**
+       * Wails only: the in-app MCP server. Every widening call (enable, configure, rotate, token)
+       * shows a native confirmation in Go and rejects when refused, busy or locked.
+       */
+      mcp?: {
+        status: () => Promise<McpStatus>;
+        enable: (lang: string) => Promise<McpStatus>;
+        configure: (cfg: McpConfig, lang: string) => Promise<McpStatus>;
+        disable: () => Promise<McpStatus>;
+        rotate: (lang: string) => Promise<McpStatus>;
+        /** "" while stopped. */
+        token: (lang: string) => Promise<string>;
+        /** Call when the PIN lock engages. */
+        locked: () => Promise<McpStatus>;
+        /** Call when mounted unlocked and after every unlock (it is the unlock signal). */
+        autoStart: () => Promise<McpStatus>;
+        respond: (id: string, ok: boolean, data: string, error: string) => Promise<boolean>;
+        /** Each returns an unsubscribe function. */
+        onCall: (callback: (call: McpCall) => void) => () => void;
+        onStatus: (callback: (status: McpStatus) => void) => () => void;
+        onAudit: (callback: (audit: McpAudit) => void) => () => void;
       };
       /** Synchronous bridge variant (the Electron app's; no current shell provides it); both return null when unavailable. */
       secureStorage?: {

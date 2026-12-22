@@ -13,6 +13,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import DataManager from './components/DataManager';
 import ScheduledReportRunner from './components/ScheduledReportRunner';
 import ScheduledBackupRunner from './components/ScheduledBackupRunner';
+import McpRelay from './components/McpRelay';
 import LoadingScreen from './components/LoadingScreen';
 import PinLockScreen from './components/PinLockScreen';
 import OfflineIndicator from './components/OfflineIndicator';
@@ -258,6 +259,8 @@ function AppContent(): React.ReactElement {
       {hasStores && <DataManager />}
       {hasStores && <ScheduledReportRunner />}
       {hasStores && <ScheduledBackupRunner />}
+      {/* MCP relay + PIN lock signal; mounted without stores too, so a lock still stops MCP. */}
+      <McpRelay />
 
       {/* Everything the user can interact with is inert behind the PIN lock screen (data fetching
           and runners stay mounted above). `contents` keeps the layout unchanged. */}
