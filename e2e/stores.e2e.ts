@@ -92,7 +92,9 @@ test('server 500: load failure and a failed delete are reported, data is unchang
   await expect(page.getByText(/Failed to load orders/).first()).toBeVisible({ timeout: 30_000 });
 
   await goto(page, 'products');
-  await expect(page.getByRole('link', { name: 'Product 2' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('row').getByRole('link', { name: 'Product 2' })).toBeVisible({
+    timeout: 30_000,
+  });
   mock.fail = (method) => (method === 'DELETE' ? 500 : undefined);
   await page
     .getByRole('row')
@@ -101,7 +103,7 @@ test('server 500: load failure and a failed delete are reported, data is unchang
     .click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByText(/Failed to delete product/)).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Product 2' })).toBeVisible();
+  await expect(page.getByRole('row').getByRole('link', { name: 'Product 2' })).toBeVisible();
   expect(mock.find('products', 2)).toBeDefined();
   await done();
 });
