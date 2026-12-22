@@ -212,6 +212,9 @@ export const en = {
   'orders.cash': 'Cash',
   'orders.card': 'Card',
   'orders.other': 'Other',
+  'orders.csvPhone': 'Phone',
+  'orders.csvCurrency': 'Currency',
+  'orders.csvItems': 'Items',
 };
 
 export const bg: Record<keyof typeof en, string> = {
@@ -428,4 +431,7 @@ export const bg: Record<keyof typeof en, string> = {
   'orders.cash': 'Каса',
   'orders.card': 'Карта',
   'orders.other': 'Друго',
+  'orders.csvPhone': 'Телефон',
+  'orders.csvCurrency': 'Валута',
+  'orders.csvItems': 'Артикули',
 };

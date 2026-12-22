@@ -6,6 +6,7 @@ import { batchErrorIds } from '../utils/batchResult';
 import WooCommerceService from '../services/woocommerce';
 import { formatPrice } from '../utils/currency';
 import { formatDate } from '../utils/dateTime';
+import { orderExportColumns } from '../utils/orderExport';
 import { exportToCSV } from '../utils/csvExport';
 import { exportTableToPDF } from '../utils/pdfExport';
 import ExportMenu from '../components/ExportMenu';
@@ -156,24 +157,7 @@ function OrdersPage(): React.ReactElement {
   const handleExportCSV = (): void => {
     if (!currentStore) return;
 
-    const columns = [
-      { key: 'id', label: tx('orders.orderId') },
-      {
-        key: 'date_created',
-        label: tx('orders.date'),
-        format: (val: unknown) => formatDate(val as string),
-      },
-      { key: 'billing.first_name', label: tx('orders.firstName') },
-      { key: 'billing.last_name', label: tx('orders.lastName') },
-      { key: 'billing.email', label: tx('orders.email') },
-      { key: 'status', label: tx('orders.status') },
-      {
-        key: 'total',
-        label: tx('orders.total'),
-        format: (val: unknown) => formatPrice(val as string),
-      },
-      { key: 'payment_method_title', label: tx('orders.paymentMethod') },
-    ];
+    const columns = orderExportColumns();
 
     const filename = `orders-${currentStore.name}-${new Date().toISOString().split('T')[0]}.csv`;
     exportToCSV(filteredOrders, columns, filename);
@@ -401,35 +385,8 @@ function OrdersPage(): React.ReactElement {
   const handleBulkExport = useCallback((): void => {
     if (selectedOrders.length === 0) return;
 
-    const exportData = selectedOrders.map((order) => ({
-      'Order ID': order.id,
-      Status: order.status,
-      Customer: `${order.billing?.first_name || ''} ${order.billing?.last_name || ''}`.trim(),
-      Email: order.billing?.email || '',
-      Phone: order.billing?.phone || '',
-      Total: order.total,
-      Currency: order.currency,
-      'Payment Method': order.payment_method_title || order.payment_method || '',
-      Date: order.date_created,
-      Items: (order.line_items || []).map((item) => `${item.name} x${item.quantity}`).join('; '),
-      'Shipping Address': [
-        order.shipping?.address_1,
-        order.shipping?.city,
-        order.shipping?.postcode,
-        order.shipping?.country,
-      ]
-        .filter(Boolean)
-        .join(', '),
-    }));
-
     const exportFilename = `orders-export-${new Date().toISOString().split('T')[0]}`;
-    const exportColumns = (
-      Object.keys(exportData[0] ?? {}) as (keyof (typeof exportData)[0])[]
-    ).map((k) => ({
-      key: k as string,
-      label: k as string,
-    }));
-    exportToCSV(exportData, exportColumns, exportFilename);
+    exportToCSV(selectedOrders, orderExportColumns(), exportFilename);
     showToast(tx('orders.exportedOrders', selectedOrders.length), 'success');
   }, [selectedOrders, showToast]);
 

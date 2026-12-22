@@ -1,0 +1,57 @@
+/** CSV column sets for exporting orders and customers (written by exportToCSV, which neutralizes formulas). */
+import type { CSVColumn } from './csvExport';
+import type { WooCommerceOrder, WooCommerceCustomer } from '../types';
+import { tx } from './i18n';
+
+const itemsText = (_: unknown, o: WooCommerceOrder): string =>
+  (o.line_items ?? []).map((i) => `${i.name} x${i.quantity}`).join('; ');
+
+const shippingText = (_: unknown, o: WooCommerceOrder): string =>
+  [
+    o.shipping?.address_1,
+    o.shipping?.address_2,
+    o.shipping?.city,
+    o.shipping?.postcode,
+    o.shipping?.country,
+  ]
+    .filter(Boolean)
+    .join(', ');
+
+export function orderExportColumns(): CSVColumn<WooCommerceOrder>[] {
+  return [
+    { key: 'id', label: tx('orders.orderId') },
+    { key: 'date_created', label: tx('orders.date') },
+    { key: 'status', label: tx('orders.status') },
+    { key: 'billing.first_name', label: tx('orders.firstName') },
+    { key: 'billing.last_name', label: tx('orders.lastName') },
+    { key: 'billing.email', label: tx('orders.email') },
+    { key: 'billing.phone', label: tx('orders.csvPhone') },
+    { key: 'total', label: tx('orders.total') },
+    { key: 'currency', label: tx('orders.csvCurrency') },
+    {
+      key: 'payment_method_title',
+      label: tx('orders.paymentMethod'),
+      format: (v, o) => String(v || o.payment_method || ''),
+    },
+    { key: 'line_items', label: tx('orders.csvItems'), format: itemsText },
+    { key: 'shipping', label: tx('orders.shippingAddress'), format: shippingText },
+  ];
+}
+
+/** Stable English headers, all recognized by the customer import (round trip). */
+export const CUSTOMER_EXPORT_COLUMNS: CSVColumn<WooCommerceCustomer>[] = [
+  'email',
+  'first_name',
+  'last_name',
+  'company',
+  'phone',
+  'address_1',
+  'address_2',
+  'city',
+  'postcode',
+  'state',
+  'country',
+].map((f) => ({
+  key: ['email', 'first_name', 'last_name'].includes(f) ? f : `billing.${f}`,
+  label: f,
+}));
