@@ -5,6 +5,13 @@ on:
     branches: [main, master, develop]
 
 jobs:
+  # Wails app (Electron jobs below stay until Task 18 removes them).
+  wails:
+    name: Wails
+    uses: ./.github/workflows/wails-build.yml
+    with:
+      test: true
+
   test:
     name: Test
     runs-on: ubuntu-latest

@@ -151,3 +151,42 @@ jobs:
             artifacts/windows-builds/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Wails app: same tag, same GitHub release (the Electron jobs above stay until Task 18 removes them).
+  wails-build:
+    name: Wails build
+    uses: ./.github/workflows/wails-build.yml
+    with:
+      test: true
+      check_tag: true
+
+  wails-publish:
+    name: Attach Wails assets + SHA256SUMS
+    # After create-release: the release must exist before assets are attached to it.
+    needs: [wails-build, create-release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download Wails artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: wails-*
+          merge-multiple: true
+          path: wails-assets
+
+      - name: SHA256SUMS (sha256sum format, what updater.go expects) and upload
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd wails-assets
+          ls -l
+          # Signing placeholder: sign each asset here (Ed25519 key in a secret) and upload the .sig files
+          # once updater.go has Config.PublicKey. See docs/WAILS_RELEASE.md.
+          gh release upload "$TAG" StoreOS-* --clobber --repo "$GITHUB_REPOSITORY"
+          # SHA256SUMS last: until it exists the updater refuses every update (fail closed).
+          sha256sum StoreOS-* > SHA256SUMS
+          cat SHA256SUMS
+          gh release upload "$TAG" SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"

@@ -1,0 +1,114 @@
+# Reusable: builds and packages the Wails app on all three OSes (called by ci.yml and release.yml).
+# Linux and Windows code has only ever been compiled here, never run: this is its first real check.
+name: Wails build
+
+on:
+  workflow_call:
+    inputs:
+      test:
+        description: Run go vet and go test
+        type: boolean
+        default: true
+      check_tag:
+        description: Fail unless package.json's version equals the pushed tag (release only)
+        type: boolean
+        default: false
+
+env:
+  WAILS_CLI: v3.1.0 # keep in step with go.mod
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macos-arm64, os: macos-latest, target: "darwin arm64", vet: true }
+          - { name: macos-amd64, os: macos-latest, target: "darwin amd64", vet: false }
+          - { name: windows-amd64, os: windows-latest, target: "windows", vet: true }
+          - { name: linux-amd64, os: ubuntu-24.04, target: "linux", vet: true }
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "pnpm"
+
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      - name: Check version matches the tag
+        if: inputs.check_tag
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          v=$(node -p 'require("./package.json").version')
+          [ "$tag" = "$v" ] || { echo "tag $tag != package.json version $v (the updater compares them)"; exit 1; }
+
+      - name: Linux build dependencies (GTK4, WebKitGTK 6.0; FUSE for the AppImage tooling)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev libwebkitgtk-6.0-dev pkg-config libfuse2t64 file
+
+      - name: NSIS (Windows installer)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue) -and -not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) {
+            choco install nsis -y --no-progress
+          }
+          "C:\Program Files (x86)\NSIS" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build frontend (go:embed needs dist/)
+        run: pnpm exec vite build
+
+      - name: Wails CLI (packaging helper for installer, AppImage, deb)
+        run: |
+          go install github.com/wailsapp/wails/v3/cmd/wails3@${WAILS_CLI}
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: go vet
+        if: inputs.test && matrix.vet
+        run: go vet ./...
+
+      - name: go test
+        if: inputs.test && matrix.vet
+        run: go test ./...
+
+      - name: go test -race
+        if: inputs.test && matrix.vet && runner.os != 'Windows'
+        run: go test -race ./...
+
+      # Signing placeholders (not used until the secrets exist):
+      #   macOS:   APPLE_CERTIFICATE (base64 .p12), APPLE_CERTIFICATE_PASSWORD, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID
+      #   Windows: WINDOWS_CERTIFICATE (base64 .pfx), WINDOWS_CERTIFICATE_PASSWORD (or Azure Trusted Signing)
+      - name: Package
+        env:
+          SKIP_FRONTEND: "1"
+          REQUIRE_INSTALLER: "1"
+        run: sh scripts/package.sh ${{ matrix.target }}
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: wails-${{ matrix.name }}
+          path: release-wails/StoreOS-*
+          if-no-files-found: error
+          retention-days: 5
