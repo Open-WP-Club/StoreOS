@@ -99,3 +99,35 @@ describe('unsyncedWork', () => {
     expect(unsyncedWork()).toEqual({ operations: 1, posSales: 1 });
   });
 });
+
+describe('POS and receipt settings in the backup', () => {
+  it('carries non-secret settings and note templates, never the fiscal device config', async () => {
+    useAppSettings.setState({
+      receiptVatRate: 9,
+      maxDiscountPercent: 15,
+      openCashDrawer: true,
+      autoPrintReceipt: true,
+      noteTemplates: [{ id: 't1', text: 'Shipped' }] as never,
+      fiscal: { ...useAppSettings.getState().fiscal, password: 'fiscal-secret' } as never,
+    });
+    const file = JSON.stringify(createBackup({ includeProducts: false }));
+    expect(file).not.toContain('fiscal-secret');
+    useAppSettings.setState({ receiptVatRate: 0, maxDiscountPercent: 100, noteTemplates: [] });
+    restoreBackup(await readBackupFile(new File([file], 'b.json')));
+    expect(useAppSettings.getState()).toMatchObject({
+      receiptVatRate: 9,
+      maxDiscountPercent: 15,
+      openCashDrawer: true,
+      autoPrintReceipt: true,
+      noteTemplates: [{ id: 't1', text: 'Shipped' }],
+    });
+  });
+
+  it('an older backup without them leaves the current values alone', async () => {
+    useAppSettings.setState({ receiptVatRate: 20 });
+    const backup = createBackup({ includeProducts: false });
+    delete backup.data.appSettings?.receiptVatRate;
+    restoreBackup(backup);
+    expect(useAppSettings.getState().receiptVatRate).toBe(20);
+  });
+});

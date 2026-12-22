@@ -44,6 +44,14 @@ export interface BackupData {
       pinTimeout: number;
       /** Digits in the PIN; absent in backups made before 1.3 (the lock screen then asks for a submit). */
       pinLength?: number;
+      /** Non-secret POS/receipt settings; absent in older backups (then left as they are). */
+      autoPrintReceipt?: boolean;
+      receiptShowLogo?: boolean;
+      receiptVatRate?: number;
+      maxDiscountPercent?: number;
+      openCashDrawer?: boolean;
+      syncCustomerProfile?: boolean;
+      noteTemplates?: unknown[];
       lastActivity: number | null;
     };
     settings?: {
@@ -160,6 +168,10 @@ export async function decryptCredentials(
   };
 }
 
+/** Drop undefined values so a field missing from an older backup keeps its current value. */
+const definedOnly = <T extends object>(o: T): Partial<T> =>
+  Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
+
 interface RestoreResult {
   success: boolean;
   restored: string[];
@@ -222,6 +234,13 @@ export function createBackup(options: { includeProducts: boolean }): BackupData 
         pinCode: appSettingsState.pinCode,
         pinTimeout: appSettingsState.pinTimeout,
         pinLength: appSettingsState.pinLength,
+        autoPrintReceipt: appSettingsState.autoPrintReceipt,
+        receiptShowLogo: appSettingsState.receiptShowLogo,
+        receiptVatRate: appSettingsState.receiptVatRate,
+        maxDiscountPercent: appSettingsState.maxDiscountPercent,
+        openCashDrawer: appSettingsState.openCashDrawer,
+        syncCustomerProfile: appSettingsState.syncCustomerProfile,
+        noteTemplates: appSettingsState.noteTemplates,
         lastActivity: appSettingsState.lastActivity,
       },
       settings: {
@@ -434,6 +453,17 @@ export function restoreBackup(backup: BackupData): RestoreResult {
         // instead of auto-submitting at 4 digits (which would make a longer PIN impossible to enter).
         pinLength: data.appSettings.pinCode ? (data.appSettings.pinLength ?? 0) : 4,
         lastActivity: data.appSettings.lastActivity,
+        // Fiscal device settings (they hold a password) are deliberately never in a backup.
+        ...definedOnly({
+          autoPrintReceipt: data.appSettings.autoPrintReceipt,
+          receiptShowLogo: data.appSettings.receiptShowLogo,
+          receiptVatRate: data.appSettings.receiptVatRate,
+          maxDiscountPercent: data.appSettings.maxDiscountPercent,
+          openCashDrawer: data.appSettings.openCashDrawer,
+          syncCustomerProfile: data.appSettings.syncCustomerProfile,
+          noteTemplates: data.appSettings.noteTemplates as
+            ReturnType<typeof useAppSettings.getState>['noteTemplates'] | undefined,
+        }),
       });
       restored.push('appSettings');
     } catch (e) {
