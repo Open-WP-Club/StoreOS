@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
-import react from '@vitejs/plugin-react';
+import babel from '@rolldown/plugin-babel';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { resolve } from 'path';
 import packageJson from '../package.json' with { type: 'json' };
 
@@ -11,13 +12,7 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(packageJson.version),
   },
-  plugins: [
-    react({
-      babel: {
-        plugins: [['babel-plugin-react-compiler', { target: '19' }]],
-      },
-    }),
-  ],
+  plugins: [react(), babel({ presets: [reactCompilerPreset({ target: '19' })] })],
   resolve: {
     alias: {
       '@': resolve(projectRoot, './src'),
@@ -62,7 +57,13 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{js,jsx,ts,tsx}'],
-      exclude: ['src/main.tsx', 'src/main.jsx', 'src/**/*.test.{js,jsx,ts,tsx}', 'src/**/__tests__/**', 'src/**/*.d.ts'],
+      exclude: [
+        'src/main.tsx',
+        'src/main.jsx',
+        'src/**/*.test.{js,jsx,ts,tsx}',
+        'src/**/__tests__/**',
+        'src/**/*.d.ts',
+      ],
       thresholds: {
         branches: 25,
         functions: 30,

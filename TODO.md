@@ -95,12 +95,9 @@ The adversarial review found no way around the gates; the follow-ups below are h
 - [ ] The CI `Test` job runs `internal/mcp` on three OSes; if `TestStopsAfterTwentyFailures`-style ordering flakes
       return, check the status-publishing order in `internal/mcp/server.go` first.
 
-- [ ] `tsconfig.json` does not type-check `config/`, `e2e/` and `scripts/`. A second project shows 6 errors: the
-      important one is that `@vitejs/plugin-react` 6 ignores the `babel` option in `config/vite.config.ts` and
-      `config/vitest.config.ts`, so **React Compiler is not applied to the build** (no memo-cache calls in the app chunks of `dist`).
-      Fix with `react({ compiler: true })` (needs `oxc-transform-react`) or `reactCompilerPreset` +
-      `@rolldown/plugin-babel`, then check the app and tests. The rest: missing return in the `manualChunks`
-      function, `possibly undefined` in `e2e/offlineSync.e2e.ts` (2), `category` type in `scripts/perf-bench.ts`.
+- [ ] `tsconfig.json` does not type-check `config/`, `e2e/` and `scripts/`. A second project shows 6 errors: missing
+      return in the `manualChunks` function, `possibly undefined` in `e2e/offlineSync.e2e.ts` (2), `category` type in
+      `scripts/perf-bench.ts`.
 - [ ] Insights: the stagnant check still uses the local `date_created` in `reorderReport.ts`.
 
 ## Housekeeping
