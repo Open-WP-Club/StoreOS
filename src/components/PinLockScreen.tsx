@@ -93,6 +93,8 @@ export default function PinLockScreen(): ReactElement | null {
         return;
       }
       if (e.repeat && e.key === 'Enter') return;
+      // a focused button handles Enter itself (click); don't also submit
+      if (e.key === 'Enter' && e.target instanceof HTMLButtonElement) return;
       if (e.key >= '0' && e.key <= '9') {
         handleKeyPress(e.key);
       } else if (e.key === 'Backspace') {

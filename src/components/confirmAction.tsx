@@ -9,6 +9,7 @@ type Options = Pick<
 
 /** Promise-based replacement for window.confirm, rendered with ConfirmDialog. */
 export function confirmAction(options: Options): Promise<boolean> {
+  if (isAppLocked()) return Promise.resolve(false);
   return new Promise((resolve) => {
     const host = document.body.appendChild(document.createElement('div'));
     const root = createRoot(host);
@@ -24,7 +25,6 @@ export function confirmAction(options: Options): Promise<boolean> {
       host.remove();
       resolve(ok);
     };
-    if (isAppLocked()) return resolve(false);
     // leaving the page cancels: the dialog lives outside the router
     window.addEventListener('hashchange', dismiss);
     root.render(

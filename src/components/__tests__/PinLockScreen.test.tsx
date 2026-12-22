@@ -58,4 +58,14 @@ describe('PinLockScreen', () => {
       expect(dialog.contains(document.activeElement)).toBe(true);
     }
   });
+
+  it('Enter on a focused numpad button does not also submit', async () => {
+    useAppSettings.setState({ pinLength: 0 });
+    render(<PinLockScreen />);
+    press('12');
+    fireEvent.keyDown(screen.getByRole('button', { name: '3' }), { key: 'Enter' });
+    await new Promise((r) => setTimeout(r, 250));
+    expect(useAppSettings.getState().failedPinAttempts).toBe(0);
+    expect(useAppSettings.getState().isLocked).toBe(true);
+  });
 });
