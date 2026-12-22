@@ -16,7 +16,6 @@ WooCommerce server unless it says so. Manual checklist: `docs/MANUAL_TEST.md`.
 - [ ] **OWNER** Version number of the first Wails release (`package.json` is still 1.2.0, the last Electron version).
 - [ ] The release workflow creates a draft release, uploads assets and publishes it in `publish-release`. The
       `gh release upload/edit` calls on a draft by tag have never run; test with a throwaway pre-release tag.
-- [ ] pnpm 13 will stop reading `peerDependencyRules` in `pnpm-workspace.yaml`; move them to `overrides` with `:peer`.
 
 ## Verify on real systems (manual, `docs/MANUAL_TEST.md`)
 
@@ -71,17 +70,14 @@ The adversarial review found no way around the gates; the follow-ups below are h
       are not part of backups; "high refunds" is an approximation.
 - [ ] POS scanner: a variable product found by scan opens the picker without a screen-reader announcement; not
       tested with a real HID scanner (USB or Bluetooth).
-- [ ] The unused locale key `orders.of` can be removed.
 
 ## Known issues and tech debt
 
 - [ ] A success toast can appear before a save-failure toast on file saves.
-- [ ] `esbuild.drop` is probably ignored, so `console.log` calls can remain in `dist`.
 - [ ] Redirect/loopback checks in `internal/app/proxy.go` do not cover odd loopback spellings; an unparseable `Location` is
       reported as `network`.
 - [ ] Fiscal serial `Write` has no timeout of its own; the print dialog holds a lock while open; receipts shorter
       than 81 mm are unverified; the CSP blocks `data:` images.
-- [ ] `format:check` does not cover `docs/`, and `docs/MANUAL_TEST.md` is not Prettier-formatted.
 - [ ] i18n: mixed Bulgarian/English on several screens (e.g. Shipments, Customer Analytics).
 - [ ] `pnpm audit`: findings are in build/lint tooling only; re-run it. Drop `fixupPluginRules` for ESLint 10 and the
       double TypeScript 6/7 setup once the plugins support them.
@@ -99,12 +95,13 @@ The adversarial review found no way around the gates; the follow-ups below are h
 - [ ] The CI `Test` job runs `internal/mcp` on three OSes; if `TestStopsAfterTwentyFailures`-style ordering flakes
       return, check the status-publishing order in `internal/mcp/server.go` first.
 
-- [ ] `tsconfig.json` no longer type-checks `config/`, `e2e/` and `scripts/` (about 12 existing errors appear when
-      they are included: Vite/Vitest plugin option types for `babel`/`esbuild`, a missing return in
-      `config/vite.config.ts`, undefined checks in `e2e/offlineSync.e2e.ts`, `window.electronAPI` not declared in
-      a second project, a type mismatch in `scripts/perf-bench.ts`). Add a second tsconfig project and fix them.
-- [ ] Insights: focus is lost when the last card is dismissed (the section unmounts); focus move after dismiss
-      has no test; the stagnant check still uses the local `date_created` in `reorderReport.ts`.
+- [ ] `tsconfig.json` does not type-check `config/`, `e2e/` and `scripts/`. A second project shows 6 errors: the
+      important one is that `@vitejs/plugin-react` 6 ignores the `babel` option in `config/vite.config.ts` and
+      `config/vitest.config.ts`, so **React Compiler is not applied to the build** (no memo-cache calls in the app chunks of `dist`).
+      Fix with `react({ compiler: true })` (needs `oxc-transform-react`) or `reactCompilerPreset` +
+      `@rolldown/plugin-babel`, then check the app and tests. The rest: missing return in the `manualChunks`
+      function, `possibly undefined` in `e2e/offlineSync.e2e.ts` (2), `category` type in `scripts/perf-bench.ts`.
+- [ ] Insights: the stagnant check still uses the local `date_created` in `reorderReport.ts`.
 
 ## Housekeeping
 
