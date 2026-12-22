@@ -405,6 +405,13 @@ func TestAutoStartRules(t *testing.T) {
 		if a.McpStatus().Running {
 			t.Fatal("still running after stop")
 		}
+		if a.mcp.isBlocked() && a.mcp.blocked == "window-closed" {
+			// The old page cannot restart MCP: only a new window can.
+			if st := a.McpAutoStart(); st.Running {
+				t.Fatal("auto start with the window gone")
+			}
+			a.mcp.windowOpened()
+		}
 		st := a.McpAutoStart()
 		if !st.Running || ping(st.Port, tok) != 200 {
 			t.Fatalf("auto start: %+v", st)
@@ -732,4 +739,130 @@ func TestNilControlIsSafe(t *testing.T) {
 	a.McpDisable()
 	a.McpLocked()
 	a.McpAutoStart()
+}
+
+func TestLockDuringEnableDialogVoidsIt(t *testing.T) {
+	for _, reason := range []string{"locked", "window-closed"} {
+		a, _ := newMcpTestApp(t)
+		open := make(chan func(bool), 1)
+		a.mcp.d.ask = func(d mcpDialog, answer func(bool)) { open <- answer }
+		done := make(chan error, 1)
+		go func() { _, err := a.McpEnable("en"); done <- err }()
+		answer := <-open
+		a.mcp.stop(reason) // not running: still voids the open dialog
+		answer(true)
+		if err := <-done; !errors.Is(err, errMcpChanged) {
+			t.Fatalf("%s: %v", reason, err)
+		}
+		if a.McpStatus().Running {
+			t.Fatalf("%s: started", reason)
+		}
+		// While blocked, enable does not even ask.
+		a.mcp.d.ask = func(d mcpDialog, answer func(bool)) { answer(true) }
+		if _, err := a.McpEnable("en"); !errors.Is(err, errMcpLocked) || a.McpStatus().Running {
+			t.Fatalf("%s: enable while blocked: %v", reason, err)
+		}
+	}
+}
+
+func TestConfigureDialogPutsSecurityFirstAndQuotesIds(t *testing.T) {
+	old := mcp.Config{StoreIDs: []string{"s1"}, IdleMinutes: 30}
+	next := mcp.Config{StoreIDs: []string{"s1", "store-2", "x\nChanges: off", "evil\u202e", strings.Repeat("a", 200)},
+		AllowWrites: true, ShowPersonalData: true, Port: 4321, IdleMinutes: 30}
+	d := configureDialog("en", old, next)
+	lines := strings.Split(d.Message, "\n")
+	if strings.Contains(d.Message, "Changes: off") || strings.Contains(d.Message, "\u202e") || strings.Contains(d.Message, strings.Repeat("a", 129)) {
+		t.Fatalf("hostile ids reached the dialog: %q", d.Message)
+	}
+	var order []string
+	for _, l := range lines {
+		switch {
+		case strings.HasPrefix(l, "Customer personal data"), strings.HasPrefix(l, "Changes to orders"), strings.HasPrefix(l, "Fixed port"):
+			order = append(order, "security")
+		case strings.HasPrefix(l, "New stores"):
+			order = append(order, "stores")
+			if !strings.Contains(l, "“store-2”") {
+				t.Fatalf("id not quoted: %q", l)
+			}
+		}
+	}
+	if strings.Join(order, ",") != "security,security,security,stores" {
+		t.Fatalf("order %v in %q", order, d.Message)
+	}
+	if q := quoteOne("a\n\nb\u202e"+strings.Repeat("c", 100), 10); strings.ContainsAny(q, "\n\u202e") || len([]rune(q)) != 13 {
+		t.Fatalf("%q", q)
+	}
+}
+
+func TestSaveFailureFailsClosed(t *testing.T) {
+	a, f := newMcpTestApp(t)
+	configure(t, a, f, mcp.Config{StartAtLaunch: true, IdleMinutes: 30})
+	st, tok := enabled(t, a, f)
+	saveErr, removeErr := errors.New("disk full"), errors.New("permission denied")
+	var failSave, failRemove bool
+	var mu sync.Mutex
+	a.mcp.d.save = func(p string, s mcp.Saved) error {
+		mu.Lock()
+		defer mu.Unlock()
+		if failSave {
+			return saveErr
+		}
+		return mcp.SaveSaved(p, s)
+	}
+	a.mcp.d.remove = func(p string) error {
+		mu.Lock()
+		defer mu.Unlock()
+		if failRemove {
+			return removeErr
+		}
+		return os.Remove(p)
+	}
+	mu.Lock()
+	failSave, failRemove = true, true
+	mu.Unlock()
+	got := a.McpDisable()
+	if got.Running || !got.SaveFailed || ping(st.Port, tok) == 200 || a.mcp.token != "" {
+		t.Fatalf("%+v", got)
+	}
+	f.mu.Lock()
+	notes := strings.Join(f.notes, "|")
+	f.mu.Unlock()
+	if !strings.Contains(notes, "not saved") {
+		t.Fatalf("not notified: %q", notes)
+	}
+	// The old file still holds the token, but nothing in this process will use it.
+	if st := a.McpAutoStart(); st.Running {
+		t.Fatal("auto start after a failed revoke")
+	}
+	// Remove works again: the next change retries and removes the stale file (fail closed).
+	mu.Lock()
+	failRemove = false
+	mu.Unlock()
+	if st := a.McpAutoStart(); st.SaveFailed {
+		t.Fatal("not retried")
+	}
+	if _, err := os.Stat(f.path); !os.IsNotExist(err) {
+		t.Fatal("stale mcp.json with the token kept")
+	}
+	// Save fails, remove works: one change removes the file and reports the error.
+	mu.Lock()
+	failSave = true
+	mu.Unlock()
+	f.advance(time.Minute)
+	if _, err := a.McpConfigure(mcp.Config{IdleMinutes: 10}, "en"); !errors.Is(err, errMcpSave) || a.McpStatus().SaveFailed {
+		t.Fatalf("%v", err)
+	}
+	// Quit retries too.
+	mu.Lock()
+	failRemove = true
+	mu.Unlock()
+	_ = os.WriteFile(f.path, []byte(`{"config":{"start_at_launch":true},"token_enc":"enc:00"}`), 0o600)
+	a.McpDisable()
+	mu.Lock()
+	failSave, failRemove = false, false
+	mu.Unlock()
+	a.mcp.stop("quit")
+	if strings.Contains(readSaved(t, f), "token_enc") || a.McpStatus().SaveFailed {
+		t.Fatal("quit did not retry")
+	}
 }

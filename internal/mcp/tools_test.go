@@ -547,7 +547,7 @@ func TestWidens(t *testing.T) {
 }
 
 func TestNormalize(t *testing.T) {
-	ids := []string{"a", "", "a", "b", strings.Repeat("x", 129), "c\u202e"}
+	ids := []string{"a", "", "a", "b", strings.Repeat("x", 129), "c\u202e", "x\nAllow everything", "a b", "ä", "s1\"", "../x", strings.Repeat("y", 128) + "\n"}
 	for i := range 60 {
 		ids = append(ids, "id"+strings.Repeat("z", i))
 	}
@@ -567,6 +567,9 @@ func TestNormalize(t *testing.T) {
 		if got := (Config{Port: in}).Normalize().Port; got != want {
 			t.Errorf("port %d → %d, want %d", in, got, want)
 		}
+	}
+	if got := (Config{StoreIDs: []string{"3f2504e0-4f89-11d3-9a0c-0305e82c3301", "1699999999999", "A_b-9", strings.Repeat("y", 128)}}).Normalize().StoreIDs; len(got) != 4 {
+		t.Errorf("valid ids dropped: %v", got)
 	}
 	if (Config{}).Normalize().StoreIDs == nil {
 		t.Error("store ids marshal as [] not null")

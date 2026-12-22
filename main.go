@@ -59,6 +59,7 @@ func main() {
 	app.Menu.SetApplicationMenu(buildMenu(app, func() { service.McpDisable() }))
 
 	newWindow := func() {
+		service.mcp.windowOpened()
 		w := app.Window.NewWithOptions(application.WebviewWindowOptions{
 			Title:  name,
 			Width:  1400,

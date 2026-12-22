@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -34,6 +35,9 @@ type McpStatus struct {
 	// FixedPort: a fixed port is weaker than a random one (another program can take it while
 	// StoreOS is off and wait for a client's token). The UI says so.
 	FixedPort bool `json:"fixedPort"`
+	// SaveFailed: mcp.json could neither be written nor removed, so an old saved token may still
+	// be on disk. StoreOS retries on every change and at quit; the user was notified.
+	SaveFailed bool `json:"saveFailed"`
 }
 
 type mcpDialog struct{ Title, Message, Allow, Cancel string }
@@ -53,6 +57,8 @@ type mcpDeps struct {
 	now      func() time.Time
 	execPath string
 	version  string
+	save     func(path string, s mcp.Saved) error // nil: mcp.SaveSaved
+	remove   func(path string) error              // nil: os.Remove
 }
 
 const (
@@ -68,6 +74,7 @@ var (
 	errMcpStart    = errors.New("AI access could not start (is the port in use?)")
 	errMcpToken    = errors.New("no access token could be made")
 	errMcpSave     = errors.New("the AI access settings could not be saved")
+	errMcpLocked   = errors.New("StoreOS is locked or its window is closed")
 )
 
 // autoStartAfter: the stops after which McpAutoStart may start again (StartAtLaunch only).
@@ -92,10 +99,20 @@ type mcpControl struct {
 	gen       uint64 // bumped by every change; a dialog's approval is void if it moved
 	asking    bool
 	denyUntil time.Time
+	// blocked: "locked" or "window-closed". No start while set; McpAutoStart (the renderer's
+	// unlock signal) clears "locked", a new window clears "window-closed".
+	blocked    string
+	saveFailed bool
 }
 
 func newMcpControl(d mcpDeps) *mcpControl {
 	saved := mcp.LoadSaved(d.path)
+	if d.save == nil {
+		d.save = mcp.SaveSaved
+	}
+	if d.remove == nil {
+		d.remove = os.Remove
+	}
 	c := &mcpControl{
 		d: d, dialogTimeout: mcpDialogTimeout, cooldown: mcpCooldown,
 		cfg: saved.Config.Normalize(), lastStop: "launch", lang: "en",
@@ -149,10 +166,10 @@ func (c *mcpControl) toolConfig() mcp.Config {
 func (c *mcpControl) status() McpStatus {
 	st := c.server.Status()
 	c.mu.Lock()
-	cfg, last := c.cfg, c.lastStop
+	cfg, last, failed := c.cfg, c.lastStop, c.saveFailed
 	c.mu.Unlock()
 	out := McpStatus{Status: st, Config: cfg, ExecPath: c.d.execPath,
-		WritesSuspended: c.tools.WritesSuspended(), FixedPort: cfg.Port != 0}
+		WritesSuspended: c.tools.WritesSuspended(), FixedPort: cfg.Port != 0, SaveFailed: failed}
 	if st.Running {
 		out.URL = "http://" + mcp.Host + ":" + strconv.Itoa(st.Port) + "/mcp"
 	} else {
@@ -173,8 +190,10 @@ func (c *mcpControl) onServerStatus(st mcp.Status) {
 	c.emitStatus()
 }
 
-// syncStop applies a stop the server made on its own, in case its callback has not run yet.
+// syncStop applies a stop the server made on its own, in case its callback has not run yet,
+// and retries a failed save.
 func (c *mcpControl) syncStop() {
+	c.retrySave()
 	if st := c.server.Status(); !st.Running && st.StopReason != "" {
 		c.noteStop(st.StopReason)
 	}
@@ -204,15 +223,36 @@ func (c *mcpControl) noteStop(reason string) bool {
 	return false
 }
 
+// saveLocked writes mcp.json. It fails closed: if the write fails the file is removed (no file
+// = MCP off, no saved token); if that fails too, saveFailed is set, the user is told once and
+// every later change and quit tries again.
 func (c *mcpControl) saveLocked() error {
 	s := mcp.Saved{Config: c.cfg}
 	if c.cfg.StartAtLaunch {
 		s.TokenEnc = c.tokenEnc
 	}
-	if err := mcp.SaveSaved(c.d.path, s); err != nil {
+	if c.d.save(c.d.path, s) == nil {
+		c.saveFailed = false
+		return nil
+	}
+	if err := c.d.remove(c.d.path); err == nil || errors.Is(err, fs.ErrNotExist) {
+		c.saveFailed = false
 		return errMcpSave
 	}
-	return nil
+	if !c.saveFailed {
+		t := mcpText[c.lang]
+		c.d.notify(t["saveTitle"], t["saveBody"])
+	}
+	c.saveFailed = true
+	return errMcpSave
+}
+
+func (c *mcpControl) retrySave() {
+	c.mu.Lock()
+	if c.saveFailed {
+		_ = c.saveLocked()
+	}
+	c.mu.Unlock()
 }
 
 // sealLocked stores tok for StartAtLaunch, bound to the current settings.
@@ -282,6 +322,9 @@ func (c *mcpControl) enable(lang string) (McpStatus, error) {
 	if c.server.Status().Running {
 		return c.status(), nil
 	}
+	if c.isBlocked() {
+		return c.status(), errMcpLocked
+	}
 	gen, err := c.confirm(enableDialog(lang, c.config()))
 	if err != nil {
 		return c.status(), err
@@ -290,7 +333,7 @@ func (c *mcpControl) enable(lang string) (McpStatus, error) {
 	defer c.op.Unlock()
 	c.syncStop()
 	c.mu.Lock()
-	if c.gen != gen {
+	if c.gen != gen || c.blocked != "" {
 		c.mu.Unlock()
 		return c.status(), errMcpChanged
 	}
@@ -439,7 +482,35 @@ func (c *mcpControl) stop(reason string) McpStatus {
 	c.op.Lock()
 	defer c.op.Unlock()
 	c.server.Stop(reason)
+	c.mu.Lock()
+	c.gen++ // voids any approval still on screen, running or not
+	if reason == "locked" || reason == "window-closed" {
+		c.blocked = reason
+	}
+	if !c.cfg.StartAtLaunch {
+		c.token = ""
+	}
+	if c.saveFailed {
+		_ = c.saveLocked()
+	}
+	c.mu.Unlock()
+	c.emitStatus()
 	return c.status()
+}
+
+func (c *mcpControl) isBlocked() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.blocked != ""
+}
+
+// windowOpened ends the window-closed block (the new page calls McpAutoStart).
+func (c *mcpControl) windowOpened() {
+	c.mu.Lock()
+	if c.blocked == "window-closed" {
+		c.blocked = ""
+	}
+	c.mu.Unlock()
 }
 
 func (c *mcpControl) autoStart() McpStatus {
@@ -450,6 +521,11 @@ func (c *mcpControl) autoStart() McpStatus {
 		return c.status()
 	}
 	c.mu.Lock()
+	if c.blocked == "window-closed" {
+		c.mu.Unlock()
+		return c.status()
+	}
+	c.blocked = "" // the renderer calls this once it is unlocked
 	cfg := c.cfg
 	if !cfg.StartAtLaunch || !autoStartAfter[c.lastStop] {
 		c.mu.Unlock()
@@ -622,6 +698,8 @@ var mcpText = map[string]map[string]string{
 		"writeAllow":   "Allow",
 		"authTitle":    "AI access stopped",
 		"authBody":     "Too many wrong access tokens were tried. Turn AI access on again in Settings: it gets a new token and a random port.",
+		"saveTitle":    "AI access settings not saved",
+		"saveBody":     "StoreOS could not update or remove its AI access file (mcp.json). A turned-off token may still be on disk; StoreOS keeps trying. Check the permissions of the StoreOS settings folder.",
 		"truncatedIDs": "%s and %d more",
 	},
 	"bg": {
@@ -652,6 +730,8 @@ var mcpText = map[string]map[string]string{
 		"writeAllow":   "Разреши",
 		"authTitle":    "AI достъпът е спрян",
 		"authBody":     "Опитани са твърде много грешни токени. Включи AI достъпа отново от Настройки: ще получи нов токен и случаен порт.",
+		"saveTitle":    "Настройките за AI достъп не са записани",
+		"saveBody":     "StoreOS не успя да обнови или изтрие файла за AI достъп (mcp.json). Изключен токен може още да е на диска; StoreOS ще опитва отново. Провери правата на папката с настройки на StoreOS.",
 		"truncatedIDs": "%s и още %d",
 	},
 }
@@ -689,23 +769,13 @@ func enableDialog(lang string, cfg mcp.Config) mcpDialog {
 	return d
 }
 
+// configureDialog shows the security-relevant lines first; page-supplied values (store ids)
+// come last, each quoted and shortened on one line.
 func configureDialog(lang string, old, next mcp.Config) mcpDialog {
 	d := mcpTextDialog(lang, "widen")
 	t := mcpText[mcpLang(lang)]
 	old, next = old.Normalize(), next.Normalize()
-	var lines, added []string
-	for _, id := range next.StoreIDs {
-		if !slices.Contains(old.StoreIDs, id) {
-			added = append(added, id)
-		}
-	}
-	if len(added) > 0 {
-		shown := strings.Join(added[:min(len(added), 5)], ", ")
-		if len(added) > 5 {
-			shown = fmt.Sprintf(t["truncatedIDs"], shown, len(added)-5)
-		}
-		lines = append(lines, fmt.Sprintf(t["newStores"], shown))
-	}
+	var lines []string
 	if next.ShowPersonalData && !old.ShowPersonalData {
 		lines = append(lines, t["pii"])
 	}
@@ -718,14 +788,36 @@ func configureDialog(lang string, old, next mcp.Config) mcpDialog {
 	if next.Port != 0 && next.Port != old.Port {
 		lines = append(lines, fmt.Sprintf(t["fixedPort"], next.Port))
 	}
+	var added []string
+	for _, id := range next.StoreIDs {
+		if !slices.Contains(old.StoreIDs, id) {
+			added = append(added, quoteOne(id, 40))
+		}
+	}
+	if len(added) > 0 {
+		shown := strings.Join(added[:min(len(added), 5)], ", ")
+		if len(added) > 5 {
+			shown = fmt.Sprintf(t["truncatedIDs"], shown, len(added)-5)
+		}
+		lines = append(lines, fmt.Sprintf(t["newStores"], shown))
+	}
 	d.Message += "\n\n" + strings.Join(lines, "\n")
 	return d
+}
+
+// quoteOne puts an outside value on one line, shortened and quoted.
+func quoteOne(s string, max int) string {
+	s = strings.Join(strings.Fields(mcp.CleanText(s, max*4)), " ")
+	if r := []rune(s); len(r) > max {
+		s = string(r[:max]) + "…"
+	}
+	return "“" + s + "”"
 }
 
 func writeDialog(lang string, ch mcp.Change) mcpDialog {
 	d := mcpTextDialog(lang, "write")
 	t := mcpText[mcpLang(lang)]
-	d.Message = fmt.Sprintf(t["writeBody"], ch.StoreName) + "\n\n" + ch.Target
+	d.Message = fmt.Sprintf(t["writeBody"], quoteOne(ch.StoreName, 80)) + "\n\n" + ch.Target
 	if len(ch.Lines) > 0 {
 		d.Message += "\n" + strings.Join(ch.Lines, "\n")
 	}

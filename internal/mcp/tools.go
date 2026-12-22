@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -26,12 +27,16 @@ const (
 	maxStoreIDLen = 128
 )
 
+// storeIDRe: the app's ids are UUIDs (older ones digits). Anything else is dropped, so a page
+// cannot put newlines or look-alike text into a native dialog through an id.
+var storeIDRe = regexp.MustCompile(`^[A-Za-z0-9_-]{1,128}$`)
+
 // Normalize clamps the numbers, drops empty/oversized/duplicate store ids and keeps at most 50.
 func (c Config) Normalize() Config {
 	out := c
 	out.StoreIDs = []string{}
 	for _, id := range c.StoreIDs {
-		if id == "" || len(id) > maxStoreIDLen || CleanText(id, maxStoreIDLen) != id || slices.Contains(out.StoreIDs, id) {
+		if !storeIDRe.MatchString(id) || slices.Contains(out.StoreIDs, id) {
 			continue
 		}
 		if len(out.StoreIDs) == maxStoreIDs {
