@@ -18,7 +18,8 @@ export type ActivityAction =
   | 'webhook_deleted'
   | 'gateway_toggled'
   | 'cache_cleared'
-  | 'settings_changed';
+  | 'settings_changed'
+  | 'customers_imported';
 
 export type ActivityEntityType = 'order' | 'product' | 'coupon' | 'store' | 'system';
 

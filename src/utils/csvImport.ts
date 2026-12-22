@@ -82,7 +82,7 @@ const STOCK_STATUSES = ['instock', 'outofstock', 'onbackorder'];
 const STATUSES = ['draft', 'pending', 'private', 'publish'];
 
 /** RFC-4180-ish parser: quotes, escaped quotes, commas/newlines in quotes, CRLF, BOM. */
-export function parseCSV(input: string): string[][] {
+export function parseCSV(input: string, delimiter: ',' | ';' = ','): string[][] {
   const text = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input;
   const rows: string[][] = [];
   let row: string[] = [];
@@ -98,7 +98,7 @@ export function parseCSV(input: string): string[][] {
         } else quoted = false;
       } else cell += c;
     } else if (c === '"') quoted = true;
-    else if (c === ',') {
+    else if (c === delimiter) {
       row.push(cell);
       cell = '';
     } else if (c === '\n' || c === '\r') {
@@ -117,10 +117,33 @@ export function parseCSV(input: string): string[][] {
   return rows.filter((r) => r.some((v) => v.trim() !== ''));
 }
 
-export function autoMapHeaders(headers: string[]): ColumnMapping {
+/** `;` when the header line (outside quotes) has more semicolons than commas (Excel with a Bulgarian/EU locale). */
+export function detectDelimiter(input: string): ',' | ';' {
+  let quoted = false;
+  let commas = 0;
+  let semis = 0;
+  for (let i = 0; i < input.length; i++) {
+    const c = input[i];
+    if (c === '"') quoted = !quoted;
+    else if (!quoted) {
+      if (c === '\n' || c === '\r') break;
+      if (c === ',') commas++;
+      else if (c === ';') semis++;
+    }
+  }
+  return semis > commas ? ';' : ',';
+}
+
+export function autoMapHeaders<F extends string = ImportField>(
+  headers: string[],
+  fields: { field: F; aliases: string[] }[] = IMPORT_FIELDS as unknown as {
+    field: F;
+    aliases: string[];
+  }[]
+): Record<F, number> {
   const norm = headers.map((h) => h.trim().toLowerCase());
-  const mapping = {} as ColumnMapping;
-  for (const { field, aliases } of IMPORT_FIELDS) {
+  const mapping = {} as Record<F, number>;
+  for (const { field, aliases } of fields) {
     mapping[field] = norm.findIndex((h) => aliases.includes(h));
   }
   return mapping;

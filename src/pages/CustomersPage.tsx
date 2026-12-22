@@ -14,6 +14,8 @@ import { useStoreConfig, useCache } from '../stores';
 import WooCommerceService from '../services/woocommerce';
 import { formatPrice } from '../utils/currency';
 import { exportToCSV } from '../utils/csvExport';
+import { CUSTOMER_EXPORT_COLUMNS } from '../utils/orderExport';
+import CustomerImportModal from '../components/CustomerImportModal';
 import { exportTableToPDF } from '../utils/pdfExport';
 import { useVirtualRows } from '../hooks/useVirtualRows';
 import ExportMenu from '../components/ExportMenu';
@@ -89,6 +91,7 @@ function CustomersPage(): React.ReactElement {
   const notesByStore = useCustomerNotes((s) => s.byStore);
   const [tagFilter, setTagFilter] = useState('');
   const [showDuplicates, setShowDuplicates] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [segmentFilter, setSegmentFilter] = useState<Segment | ''>('');
   const { toasts, showToast, removeToast } = useToast();
 
@@ -286,20 +289,7 @@ function CustomersPage(): React.ReactElement {
   const handleExportCSV = (): void => {
     if (!currentStore) return;
 
-    const columns = [
-      { key: 'id', label: tx('manage.customerId') },
-      { key: 'email', label: tx('orders.email') },
-      { key: 'first_name', label: tx('orders.firstName') },
-      { key: 'last_name', label: tx('orders.lastName') },
-      { key: 'billing.phone', label: tx('products.phone2') },
-      { key: 'orders_count', label: tx('pos.orders2') },
-      {
-        key: 'total_spent',
-        label: tx('products.totalSpent'),
-        format: (val: unknown) => formatPrice(val as string),
-      },
-      { key: 'date_created', label: tx('products.registered') },
-    ];
+    const columns = CUSTOMER_EXPORT_COLUMNS;
 
     const filename = `customers-${currentStore.name}-${new Date().toISOString().split('T')[0]}.csv`;
     exportToCSV(searchedCustomers, columns, filename);
@@ -469,6 +459,9 @@ function CustomersPage(): React.ReactElement {
             hidden={hiddenColumns}
             onChange={setHiddenColumns}
           />
+          <button type="button" onClick={() => setImportOpen(true)} className="btn btn-secondary">
+            {tx('manage.ciImport')}
+          </button>
           <ExportMenu onExportCSV={handleExportCSV} onExportPDF={handleExportPDF} />
           <button
             onClick={handleRefresh}
@@ -702,6 +695,13 @@ function CustomersPage(): React.ReactElement {
         </div>
       )}
 
+      {importOpen && (
+        <CustomerImportModal
+          onClose={() => setImportOpen(false)}
+          onImported={() => void handleRefresh()}
+          showToast={showToast}
+        />
+      )}
       {showDuplicates && (
         <DuplicateCustomersModal
           groups={duplicateGroups}
