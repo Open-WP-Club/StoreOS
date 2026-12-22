@@ -734,3 +734,15 @@ func writeDialog(lang string, ch mcp.Change) mcpDialog {
 	}
 	return d
 }
+
+// runMcpStdio is `--mcp-stdio`: a stdio bridge for clients that only start commands. It reads
+// STOREOS_MCP_URL and STOREOS_MCP_TOKEN; messages to stderr never include the token.
+func runMcpStdio() int {
+	err := mcp.RunStdio(context.Background(), os.Stdin, os.Stdout,
+		os.Getenv("STOREOS_MCP_URL"), os.Getenv("STOREOS_MCP_TOKEN"))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "storeos --mcp-stdio:", err)
+		return 1
+	}
+	return 0
+}

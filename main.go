@@ -3,6 +3,7 @@ package main
 import (
 	"embed"
 	"log"
+	"os"
 	"sync/atomic"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -34,6 +35,10 @@ const productNameValue = "StoreOS - Built for WooCommerce"
 func productName() string { return productNameValue }
 
 func main() {
+	// The stdio shim runs before Wails: no window, no app state.
+	if len(os.Args) == 2 && os.Args[1] == "--mcp-stdio" {
+		os.Exit(runMcpStdio())
+	}
 	name := productName()
 	service := &App{}
 	app := application.New(application.Options{
