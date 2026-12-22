@@ -4,6 +4,10 @@ import useAppSettings from '../stores/appSettingsStore';
 import appIcon from '../../assets/icon.svg';
 import { tx } from '../utils/i18n';
 
+// pinLength 0 = unknown (a PIN restored from a backup that did not record its length): nothing
+// auto-submits, the user submits with the check key or Enter, and the length is learned on success.
+const MAX_UNKNOWN_PIN = 12;
+
 export default function PinLockScreen(): ReactElement | null {
   const isLocked = useAppSettings((state) => state.isLocked);
   const pinEnabled = useAppSettings((state) => state.pinEnabled);
@@ -18,6 +22,29 @@ export default function PinLockScreen(): ReactElement | null {
 
   const shouldShow = isLocked && pinEnabled && pinCode;
 
+  const unknownLength = pinLength === 0;
+
+  const submit = (candidate: string): void => {
+    setTimeout(async () => {
+      if (await verifyPin(candidate)) {
+        if (unknownLength) useAppSettings.setState({ pinLength: candidate.length });
+        unlock();
+        setPin('');
+      } else {
+        const { pinLockedUntil } = useAppSettings.getState();
+        const secs = pinLockedUntil ? Math.ceil((pinLockedUntil - Date.now()) / 1000) : 0;
+        setError(
+          secs > 0 ? tx('common.tooManyAttemptsTryAgain', secs) : tx('common.incorrectPinCode')
+        );
+        setShake(true);
+        setTimeout(() => {
+          setShake(false);
+          setPin('');
+        }, 500);
+      }
+    }, 100);
+  };
+
   const handleKeyPress = (key: string): void => {
     if (!shouldShow) return;
 
@@ -26,29 +53,12 @@ export default function PinLockScreen(): ReactElement | null {
       setPin('');
     } else if (key === 'backspace') {
       setPin((prev) => prev.slice(0, -1));
-    } else if (pin.length < pinLength) {
+    } else if (key === 'submit') {
+      if (unknownLength && pin.length > 0) submit(pin);
+    } else if (pin.length < (unknownLength ? MAX_UNKNOWN_PIN : pinLength)) {
       const newPin = pin + key;
       setPin(newPin);
-
-      if (newPin.length === pinLength) {
-        setTimeout(async () => {
-          if (await verifyPin(newPin)) {
-            unlock();
-            setPin('');
-          } else {
-            const { pinLockedUntil } = useAppSettings.getState();
-            const secs = pinLockedUntil ? Math.ceil((pinLockedUntil - Date.now()) / 1000) : 0;
-            setError(
-              secs > 0 ? tx('common.tooManyAttemptsTryAgain', secs) : tx('common.incorrectPinCode')
-            );
-            setShake(true);
-            setTimeout(() => {
-              setShake(false);
-              setPin('');
-            }, 500);
-          }
-        }, 100);
-      }
+      if (!unknownLength && newPin.length === pinLength) submit(newPin);
     }
   };
 
@@ -61,6 +71,8 @@ export default function PinLockScreen(): ReactElement | null {
         handleKeyPress(e.key);
       } else if (e.key === 'Backspace') {
         handleKeyPress('backspace');
+      } else if (e.key === 'Enter') {
+        handleKeyPress('submit');
       } else if (e.key === 'Escape') {
         handleKeyPress('clear');
       }
@@ -76,6 +88,7 @@ export default function PinLockScreen(): ReactElement | null {
   }
 
   const numpadKeys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'backspace'];
+  const dots = unknownLength ? Math.max(pin.length, 4) : pinLength;
 
   return (
     <div className="fixed inset-0 bg-white dark:bg-gray-900 flex items-center justify-center z-[9999]">
@@ -97,7 +110,7 @@ export default function PinLockScreen(): ReactElement | null {
 
         {/* PIN Display */}
         <div className="flex justify-center gap-3 mb-8">
-          {Array.from({ length: pinLength }, (_, i) => (
+          {Array.from({ length: dots }, (_, i) => (
             <div
               key={i}
               className={`w-4 h-4 rounded-full border-2 transition-all duration-200 ${
@@ -141,6 +154,17 @@ export default function PinLockScreen(): ReactElement | null {
             </button>
           ))}
         </div>
+
+        {unknownLength && (
+          <button
+            type="button"
+            onClick={() => handleKeyPress('submit')}
+            disabled={pin.length === 0}
+            className="btn btn-primary mt-4 w-64"
+          >
+            {tx('common.unlock')}
+          </button>
+        )}
 
         {/* Hint */}
         <p className="text-gray-500 dark:text-gray-500 text-xs mt-6">

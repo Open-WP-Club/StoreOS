@@ -42,6 +42,8 @@ export interface BackupData {
       pinEnabled: boolean;
       pinCode: string | null;
       pinTimeout: number;
+      /** Digits in the PIN; absent in backups made before 1.3 (the lock screen then asks for a submit). */
+      pinLength?: number;
       lastActivity: number | null;
     };
     settings?: {
@@ -219,6 +221,7 @@ export function createBackup(options: { includeProducts: boolean }): BackupData 
         pinEnabled: appSettingsState.pinEnabled,
         pinCode: appSettingsState.pinCode,
         pinTimeout: appSettingsState.pinTimeout,
+        pinLength: appSettingsState.pinLength,
         lastActivity: appSettingsState.lastActivity,
       },
       settings: {
@@ -427,6 +430,9 @@ export function restoreBackup(backup: BackupData): RestoreResult {
         pinEnabled: data.appSettings.pinEnabled,
         pinCode: data.appSettings.pinCode,
         pinTimeout: data.appSettings.pinTimeout,
+        // Old backups did not record it: 0 = unknown, so the lock screen waits for an explicit submit
+        // instead of auto-submitting at 4 digits (which would make a longer PIN impossible to enter).
+        pinLength: data.appSettings.pinCode ? (data.appSettings.pinLength ?? 0) : 4,
         lastActivity: data.appSettings.lastActivity,
       });
       restored.push('appSettings');
