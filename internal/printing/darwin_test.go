@@ -69,7 +69,7 @@ func TestRenderLabelsToPDF(t *testing.T) {
 	html := `<!doctype html><meta charset="utf-8"><style>@page{size:50mm 30mm;margin:0}body{margin:0}</style><body>` +
 		strings.Repeat(label, 3)
 	info, _ := pdf(t, html)
-	// 50x30 mm, landscape; the page is 0.5 mm taller on purpose (see darwin.m).
+	// 50x30 mm, landscape; the page is 0.5 mm taller on purpose (see printing_darwin.m).
 	if !strings.Contains(info, "Pages:           3") || !strings.Contains(info, "141.732 x 86.4567") {
 		t.Errorf("labels: %s", info)
 	}

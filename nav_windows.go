@@ -57,18 +57,18 @@ func wailsWebView(w application.Window) (winwv2.Obj, error) {
 		return winwv2.Obj{}, nil
 	}
 	win := impl.Elem()
-	if win.Kind() != reflect.Pointer {
-		return winwv2.Obj{}, errors.New("Wails layout changed: impl is not a pointer")
+	if win.Kind() != reflect.Pointer || win.Type().String() != "*application.windowsWebviewWindow" {
+		return winwv2.Obj{}, errors.New("Wails layout changed: impl is " + win.Type().String())
 	}
 	chromium := win.Elem().FieldByName("chromium")
-	if !chromium.IsValid() || chromium.Kind() != reflect.Pointer {
+	if !chromium.IsValid() || chromium.Kind() != reflect.Pointer || chromium.Type().String() != "*edge.Chromium" {
 		return winwv2.Obj{}, errors.New("Wails layout changed: windowsWebviewWindow.chromium")
 	}
 	if chromium.IsNil() {
 		return winwv2.Obj{}, nil
 	}
 	webview := chromium.Elem().FieldByName("webview")
-	if !webview.IsValid() || webview.Kind() != reflect.Pointer {
+	if !webview.IsValid() || webview.Kind() != reflect.Pointer || webview.Type().String() != "*edge.ICoreWebView2" {
 		return winwv2.Obj{}, errors.New("Wails layout changed: Chromium.webview")
 	}
 	if webview.IsNil() {

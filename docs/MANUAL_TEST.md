@@ -135,7 +135,10 @@ Confirm command numbers 48/49/53/56/60/69, tab-separated params, and payment mod
 Code: `nav_windows.go`, `internal/winwv2`, `nav_linux.go`/`.c`, `internal/printing/render_windows.go`, `render_linux.go`/`.c`.
 Nobody has run any of it. On a real machine of each OS:
 
-1. **Navigation guard.** Start the app (it must start; "could not install the navigation guard" / "was not installed in time" means the
+0. **Debug build for the guard test** (release builds have no DevTools): macOS `WAILS_DEVTOOLS=1 pnpm run wails:build`;
+   Windows/Linux `pnpm exec vite build && go build -tags production,devtools -o storeos .` (Linux needs libgtk-4-dev + libwebkitgtk-6.0-dev;
+   `-tags gtk3` for the GTK3 stack). Do not ship that binary.
+1. **Navigation guard.** Start the app (it must start; "could not install the navigation guard" / "navigation guard missing" means the
    guard failed and the app stopped on purpose). In DevTools, run `location.href='https://example.com'`, `window.open('https://example.com')`,
    click a `target=_blank` link, run `location.href='http://localhost:1'`, `location.href='file:///etc/hosts'`.
    Expect: the app stays on its page; the https ones open the system browser, the others do nothing. Reload (F5) still works.
@@ -143,5 +146,6 @@ Nobody has run any of it. On a real machine of each OS:
 2. **Receipt print** (Settings > Printer): a named printer with the 80 mm roll: one page, Cyrillic correct, no script run, no network except
    the https logo; a long receipt; a label (e.g. 50x30 mm); an A4 sheet of labels. Windows: no printer chosen gives an error (no dialog yet);
    Linux: no printer chosen shows the GTK print dialog; Cancel gives "cancelled".
+   Linux: a printer name that is not in `lpstat -e` (e.g. one removed after the list was loaded) must give "unknown printer", not a print to the default.
 3. **Cash drawer** after a successful print to a named printer (Linux: `lp -o raw`; Windows: winspool RAW via PowerShell).
 4. Linux: if the printed page is blank, the hidden view must be mapped off screen (see the `ponytail:` note in `render_linux.c`).

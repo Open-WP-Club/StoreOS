@@ -9,10 +9,17 @@ on:
         description: Run go vet and go test
         type: boolean
         default: true
+      cache:
+        description: Restore dependency caches (off for release builds)
+        type: boolean
+        default: true
       check_tag:
         description: Fail unless package.json's version equals the pushed tag (release only)
         type: boolean
         default: false
+
+permissions:
+  contents: read
 
 env:
   WAILS_CLI: v3.1.0 # keep in step with go.mod
@@ -38,6 +45,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Enable corepack
         run: corepack enable
@@ -46,12 +55,13 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: "24"
-          cache: "pnpm"
+          cache: ${{ inputs.cache && 'pnpm' || '' }}
 
       - name: Setup Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: ${{ inputs.cache }}
 
       - name: Check version matches the tag
         if: inputs.check_tag

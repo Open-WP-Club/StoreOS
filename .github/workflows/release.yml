@@ -6,6 +6,9 @@ on:
       - '[0-9]*' # Triggers on version tags like 1.0.0, 1.0.1, etc.
       - 'v[0-9]*' # ...or v1.0.0
 
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Run Tests
@@ -14,6 +17,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Enable corepack
         run: corepack enable
@@ -22,7 +27,6 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24'
-          cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -50,6 +54,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Enable corepack
         run: corepack enable
@@ -58,7 +64,6 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24'
-          cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -117,7 +122,8 @@ jobs:
 
   create-release:
     name: Create GitHub Release
-    needs: release
+    # Also waits for the Wails build: a failed Wails job must not leave a half-published release.
+    needs: [release, wails-build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -125,6 +131,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Download all artifacts
         uses: actions/download-artifact@v8
@@ -159,6 +167,7 @@ jobs:
     with:
       test: true
       check_tag: true
+      cache: false # release builds do not restore caches (cache poisoning)
 
   wails-publish:
     name: Attach Wails assets + SHA256SUMS
@@ -169,19 +178,40 @@ jobs:
       contents: write
 
     steps:
-      - name: Download Wails artifacts
+      - name: Download Wails artifacts (one directory each)
         uses: actions/download-artifact@v8
         with:
           pattern: wails-*
-          merge-multiple: true
           path: wails-assets
 
-      - name: SHA256SUMS (sha256sum format, what updater.go expects) and upload
+      - name: Check names, SHA256SUMS (sha256sum format, what updater.go expects), upload
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
-          cd wails-assets
+          set -eu
+          V="${TAG#v}"
+          declare -A want=(
+            [wails-macos-arm64]="StoreOS-$V-darwin-arm64.zip StoreOS-$V-darwin-arm64-installer.dmg"
+            [wails-macos-amd64]="StoreOS-$V-darwin-amd64.zip StoreOS-$V-darwin-amd64-installer.dmg"
+            [wails-windows-amd64]="StoreOS-$V-windows-amd64.zip StoreOS-$V-windows-amd64-installer.exe"
+            [wails-linux-amd64]="StoreOS-$V-linux-amd64.tar.gz StoreOS-$V-linux-amd64-installer.deb"
+            [wails-linux-appimage]="StoreOS-$V-linux-amd64-installer.AppImage"
+          )
+          # Exactly these artifacts, each with exactly these files: anything else fails before anything is signed or published.
+          [ "$(ls wails-assets | wc -l)" = "${#want[@]}" ] || { echo "unexpected artifact set:"; ls wails-assets; exit 1; }
+          mkdir release-files
+          for a in "${!want[@]}"; do
+            [ -d "wails-assets/$a" ] || { echo "missing artifact $a"; exit 1; }
+            got=$(cd "wails-assets/$a" && ls -A | LC_ALL=C sort | tr '\n' ' ')
+            exp=$(printf '%s\n' ${want[$a]} | LC_ALL=C sort | tr '\n' ' ')
+            [ "$got" = "$exp" ] || { echo "$a: got [$got] want [$exp]"; exit 1; }
+            for f in ${want[$a]}; do
+              [ ! -e "release-files/$f" ] || { echo "duplicate $f"; exit 1; }
+              cp "wails-assets/$a/$f" "release-files/$f"
+            done
+          done
+          cd release-files
           ls -l
           # Signing placeholder: sign each asset here (Ed25519 key in a secret) and upload the .sig files
           # once updater.go has Config.PublicKey. See docs/WAILS_RELEASE.md.

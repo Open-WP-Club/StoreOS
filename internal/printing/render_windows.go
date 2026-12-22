@@ -264,6 +264,7 @@ func doPrint(wv, env winwv2.Obj, printer string, wMM, hMM float64, landscape boo
 			return fmt.Errorf("print failed: setting %d: %w", c.idx, e)
 		}
 	}
+	runtime.KeepAlive(name) // the printer name travels as a bare uintptr in the table above
 
 	var done atomic.Bool
 	var code, status uintptr

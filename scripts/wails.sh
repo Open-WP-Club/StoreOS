@@ -1,5 +1,6 @@
 #!/bin/sh
 # Wails build/dev for macOS (the .app). Release packaging for all OSes: scripts/package.sh.
+# Release builds are `production` only; WAILS_DEVTOOLS=1 adds the devtools tag (View > Developer Tools) for local debugging.
 # build honours GOARCH (arm64|amd64, default: this machine), APP_OUT (default bin) and SKIP_FRONTEND=1.
 set -eu
 cd "$(dirname "$0")/.."
@@ -24,7 +25,7 @@ case "${1:-build}" in
     rm -rf "$app"
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
     CGO_ENABLED=1 MACOSX_DEPLOYMENT_TARGET=12.0 CGO_CFLAGS=-mmacosx-version-min=12.0 CGO_LDFLAGS=-mmacosx-version-min=12.0 \
-      go build -tags production,devtools -trimpath -ldflags="-w -s" \
+      go build -tags "production${WAILS_DEVTOOLS:+,devtools}" -trimpath -ldflags="-w -s" \
       -o "$app/Contents/MacOS/storeos" .
     cp build/darwin/Info.plist "$app/Contents/Info.plist"
     plutil -replace CFBundleVersion -string "$version" "$app/Contents/Info.plist"

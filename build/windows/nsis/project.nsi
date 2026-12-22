@@ -109,7 +109,9 @@ Section "uninstall"
 
     # The WebView2 data folder ($AppData\${PRODUCT_EXECUTABLE}) holds the app's local data (cache, settings): kept on uninstall, like the Electron installer did.
 
-    RMDir /r $INSTDIR
+    # Only what the installer wrote: the user may have picked an existing folder, so nothing recursive.
+    Delete "$INSTDIR\${PRODUCT_EXECUTABLE}"
+    RMDir "$INSTDIR" # only if now empty
 
     Delete "$SMPROGRAMS\${INFO_PRODUCTNAME}.lnk"
     Delete "$DESKTOP\${INFO_PRODUCTNAME}.lnk"

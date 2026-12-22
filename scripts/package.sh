@@ -74,7 +74,7 @@ linux|linux-appimage)
     tar -czf "$out/StoreOS-$version-linux-amd64.tar.gz" -C "$stage" storeos
     # .deb: nfpm, built into wails3
     mkdir "$stage/deb"
-    VERSION=$version GOARCH=amd64 wails3 tool package -name storeos -format deb \
+    STOREOS_BIN="$(pwd)/$stage/storeos" VERSION=$version GOARCH=amd64 wails3 tool package -name storeos -format deb \
       -config build/linux/nfpm/nfpm.yaml -out "$stage/deb"
     mv "$stage"/deb/*.deb "$out/StoreOS-$version-linux-amd64-installer.deb"
   else
@@ -83,8 +83,14 @@ linux|linux-appimage)
     build="$stage/appimage-build"; mkdir -p "$build" "$stage/appimage"
     curl -fsSL --retry 3 -o "$build/linuxdeploy-x86_64.AppImage" \
       "https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20250213-2/linuxdeploy-x86_64.AppImage"
+    # The AppImage runtime (type2-runtime) is pinned the same way; linuxdeploy's appimage plugin would
+    # otherwise download "continuous" at build time. LDAI_RUNTIME_FILE is documented in linuxdeploy-plugin-appimage;
+    # that the plugin bundled in the pinned linuxdeploy honours it is NOT verified (needs a Linux run).
+    curl -fsSL --retry 3 -o "$build/runtime-x86_64" \
+      "https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64"
     (cd "$build" && sha256sum -c "$OLDPWD/build/linux/linuxdeploy.sha256")
     chmod +x "$build/linuxdeploy-x86_64.AppImage"
+    export LDAI_RUNTIME_FILE="$(pwd)/$build/runtime-x86_64"
     wails3 generate appimage -binary "$stage/storeos" -icon assets/icon.png -desktopfile build/linux/storeos.desktop \
       -outputdir "$stage/appimage" -builddir "$build"
     mv "$stage"/appimage/*.AppImage "$out/StoreOS-$version-linux-amd64-installer.AppImage"
