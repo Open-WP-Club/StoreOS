@@ -21,6 +21,25 @@ interface ExportResult {
 // Functions
 // ============================================
 
+const MAX_EXPORT_CELL = 32767; // spreadsheet cell limit; also bounds the scan below
+const TRIGGER = /[=+\-@]/;
+const SKIPPABLE = /[\s"]/;
+
+/** Single linear pass: after ; \t \r \n (through whitespace/quotes) a =,+,-,@ gets a leading apostrophe. */
+function neutralizeInner(text: string): string {
+  let out = '';
+  let after = false;
+  for (const c of text) {
+    if (after && TRIGGER.test(c)) {
+      out += "'";
+      after = false;
+    } else if (c === ';' || c === '\t' || c === '\r' || c === '\n') after = true;
+    else if (!SKIPPABLE.test(c)) after = false;
+    out += c;
+  }
+  return out;
+}
+
 /**
  * Escape CSV value (handle quotes, commas, newlines)
  */
@@ -42,9 +61,8 @@ function escapeCSVValue(value: unknown): string {
 
   // Composite text cells ("x;=1+1", "a\n=cmd"): also neutralize a trigger after an internal separator.
   // The importer undoes this (customerImport `cell()`), so round trips keep the original text.
-  if (typeof value === 'string') {
-    stringValue = stringValue.replace(/([;\t\r\n][\s"]*)(?=[=+\-@])/g, "$1'");
-  }
+  if (typeof value === 'string')
+    stringValue = neutralizeInner(stringValue.slice(0, MAX_EXPORT_CELL));
 
   // If value contains comma, quote, or newline, wrap in quotes and escape quotes
   if (

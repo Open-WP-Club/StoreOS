@@ -65,6 +65,23 @@ function validate(field: CustomerField, v: string): string | null {
   return null;
 }
 
+/** Inverse of the export's internal-separator neutralizer (single linear pass). */
+function undoInner(text: string): string {
+  let out = '';
+  let after = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i] as string;
+    if (after && c === "'" && /[=+\-@]/.test(text[i + 1] ?? '')) {
+      after = false;
+      continue;
+    }
+    if (c === ';' || c === '\t' || c === '\r' || c === '\n') after = true;
+    else if (!/[\s"]/.test(c)) after = false;
+    out += c;
+  }
+  return out;
+}
+
 const NAMES: CustomerField[] = ['first_name', 'last_name'];
 
 function currentValue(c: WooCommerceCustomer, field: CustomerField): string {
@@ -88,10 +105,11 @@ export function computeCustomerImportDiff(
   for (const c of existing) if (c.email) byEmail.set(c.email.toLowerCase(), c);
   const seen = new Map<string, number>();
   const cell = (r: string[], f: CustomerField): string => {
-    let v = mapping[f] >= 0 ? (r[mapping[f]] ?? '').trim() : '';
+    // cap before any processing: over-long cells fail validation anyway
+    let v = mapping[f] >= 0 ? (r[mapping[f]] ?? '').slice(0, MAX_CELL + 1).trim() : '';
     // undo the leading apostrophe our own export adds in front of =,+,-,@
     if (/^'[=+\-@]/.test(v)) v = v.slice(1);
-    v = v.replace(/([;\t\r\n][\s"]*)'(?=[=+\-@])/g, '$1');
+    v = undoInner(v);
     return v;
   };
 

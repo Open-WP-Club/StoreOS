@@ -35,4 +35,11 @@ describe('convertToCSV formula injection', () => {
     expect(convertToCSV([{ v: 'a-b=c' }], columns).split('\n')[1]).toBe('a-b=c');
     expect(convertToCSV([{ v: -5.5 }], columns).split('\n')[1]).toBe('-5.5');
   });
+
+  it('processes a 1 MB hostile cell in linear time', () => {
+    const v = ';' + ' "'.repeat(500_000);
+    const t = performance.now();
+    convertToCSV([{ v }], columns);
+    expect(performance.now() - t).toBeLessThan(500);
+  });
 });
