@@ -45,9 +45,16 @@ settings), `src/platform/mcpRelay.ts` + `src/components/McpRelay.tsx` (the page 
 5. With a random port (the default) the port changes on every start, so the snippet changes too. A fixed port keeps
    the snippet stable but is weaker (see the threat model).
 
-Changing settings later: narrowing (fewer stores, personal data off, changes off) applies at once; any widening
-(new store, personal data on, changes on, start at launch on, a new fixed port) asks again in a native dialog. Port
-and idle time apply at the next start.
+Changing settings later: narrowing (fewer stores, personal data off, changes off, a shorter idle time) applies at
+once; any widening (new store, personal data on, changes on, start at launch on, a new fixed port, a longer idle
+time) asks again in a native dialog. Port and idle time apply at the next start.
+
+Each allowed store is bound to its **id and URL** (`Config.Grants`: a hash of the canonical URL, filled by Go from the
+page's store list, never from the page's settings). The widen dialog names each new store with its full origin and
+path, e.g. `“Shop One” (https://shop.example.com/wp)`; the host is never shortened. A store whose URL changed is
+refused until you allow it again (saving the MCP settings asks). Stores whose URL is not plain `http(s)://host[:port]
+[/path]` (user info, query, fragment, backslashes, non-ASCII host: use punycode), or two stores with one id, cannot
+be allowed. Every store call carries the granted URL, and the page checks it on the store object it uses.
 
 ## Turn it off
 
@@ -57,6 +64,8 @@ and idle time apply at the next start.
 - It also stops by itself (the token stays only with *start at launch*): PIN lock, closing the window, quitting,
   N idle minutes (default 30, 5–240). After a lock or window close with *start at launch*, it starts again when you
   unlock / reopen the window.
+- If `mcp.json` can be neither written nor removed when you turn it off, the saved token gets a revocation mark in the
+  OS keychain, so it is not used at the next launch either (StoreOS also tells you and keeps retrying the file).
 - **20 wrong tokens** since it started: it stops, the token is revoked, a fixed port is reset to random, and you get
   a notification. Turning it on again needs the dialog and gives a new token on a new port. Update the AI app.
 - **New token** (rotate) in Settings: the old token stops working at once.
@@ -97,9 +106,15 @@ generic "call this endpoint" path.
 ### How a change is approved
 
 The AI's request is validated, StoreOS reads the current state of the order/product, and a native dialog (shown by
-Go, not the page) names the store, the order or product and the exact change. **Cancel** is the default button.
-Anything but **Allow** is a refusal: Cancel, closing the dialog, or 60 s without an answer. A click after the timeout
-is ignored. Only one change can wait at a time. After you allow it, StoreOS reads the state again; if it changed while
+Go, not the page) names the store, the order or product and the exact change; its button is **Allow this change**.
+**Allow** is never the default button: on Windows/Linux Return and Escape choose Cancel; on macOS Escape chooses
+Cancel and Return does nothing (Wails gives a button one key only). Anything but Allow is a refusal: Cancel, Escape,
+or 60 s without an answer. A click after the timeout is ignored.
+
+**One dialog at a time, for everything** (settings, token, changes): while one is on screen no other opens, not even
+after its timeout: a timed-out dialog stays inert until you click it, and you get a notification *"Request XXXXXX
+was not answered in time. Nothing was changed."* Each dialog shows its own request code, so the notification can be
+matched to it. After a refusal there is a 10 s pause before any new dialog. After you allow it, StoreOS reads the state again; if it changed while
 the dialog was open, nothing is written and the AI is told to ask again. Then it writes once, without retries and
 without the offline queue. Three refusals in a row turn changes off until you turn AI access off and on again.
 
@@ -109,14 +124,15 @@ What protects what, and what is not covered.
 
 - **Network.** The server binds only `127.0.0.1` (a constant, not a setting), so other machines cannot reach it.
   There is no TLS: loopback traffic does not leave the machine.
-- **Web pages in your browser** (DNS rebinding, CSRF): the `Host` header must be `127.0.0.1:<port>` or
-  `localhost:<port>`; any request with `Origin`, `Sec-Fetch-Site` or `Sec-Fetch-Mode` is refused (browsers always
+- **Web pages in your browser** (DNS rebinding, CSRF): the `Host` header must be exactly `127.0.0.1:<port>`
+  (`localhost` is refused); any request with `Origin`, `Sec-Fetch-Site` or `Sec-Fetch-Mode` is refused (browsers always
   send them, MCP clients do not); only `POST /mcp` with `Content-Type: application/json`; no CORS headers are ever
   sent; plus the bearer token. A page cannot read or call the server.
 - **Other local programs without the token**: bearer token (32 random bytes, compared in constant time), 5 wrong
   tokens in 60 s lock everyone out for 60 s, 20 stop the server and revoke the token. A 256-bit token cannot be
   guessed; the limits are a signal that something is trying. Any local program can trigger the lockout or the stop
-  (fails closed).
+  (fails closed). Refused requests close their connection; headers must arrive within 2 s, idle connections close
+  after 5 s, a connection serves at most 100 requests, and pre-auth junk (wrong path/method/host) is rate-limited.
 - **Same-user local processes: residual risk, not covered.** A program running as your user can read the token
   from the AI app's config file (or shell history for the Claude Code command), and could read StoreOS's own data
   anyway. MCP does not add a defence against malware already running as you. Another local user with
@@ -146,6 +162,12 @@ What protects what, and what is not covered.
   (more stores, changes on) drops it. Without *start at launch* it is never written to disk.
 - **Clipboard.** **Copy** puts the token or snippet on the system clipboard; it stays there after the 60 s UI hide.
   Clipboard managers may keep it. Clear the clipboard after pasting.
+- **Key-like text in store data** (`ck_…`, `cs_…` and similar) is replaced with `[redacted]` in answers; it does not
+  make the whole answer fail, so a customer cannot blank a tool by writing one into a note. The page still refuses an
+  answer that contains this app's own keys. The audit log records a tool name only if it is a known tool
+  (`unknown` otherwise).
+- **Logs.** Wails' log level is set to Info explicitly: at Debug it would log every bound call with its arguments and
+  result (including `McpToken`). Release builds discard Wails logs anyway.
 - **Settings location.** MCP settings and the token live in Go, in `<UserConfigDir>/com.storeos.desktop/mcp.json`
   (`0600`, directory `0700`). They are never in the page's stores, **never in backups or exports**, and a restore or
   upgrade never turns MCP on (a missing or corrupt file means off). The activity log records tool names, store ids
@@ -156,5 +178,11 @@ What protects what, and what is not covered.
 - The relay runs through the open page, so a call while the window is locked or closed fails; on macOS reads can time
   out while a native dialog is open (the dialog blocks the main thread). This fails closed.
 - A change that times out on the page side may still have reached the store; the AI is told to check it in StoreOS.
-- Windows/Linux, the Windows dialog fallback and `--mcp-stdio` from a real client are not verified yet: see
-  `docs/MANUAL_TEST.md` → *AI access (MCP)*.
+- **Windows dialogs.** Wails shows custom buttons with a TaskDialog (comctl32 v6). Without it, it would fall back to a
+  Yes/No MessageBox whose default is Yes, so StoreOS refuses every MCP request instead and says so. Residual: if
+  `TaskDialogIndirect` exists but fails at run time, Wails still falls back to that MessageBox (in Wails, not
+  fixable here); the request code line still shows which request it is.
+- **Residual: revocation mark.** If `mcp.json` cannot be written or removed **and** the keychain refuses the
+  revocation mark, an old saved token could start MCP at the next launch. StoreOS notifies you about the file.
+- Windows/Linux, the Windows dialog fallback, macOS Escape in the dialogs and `--mcp-stdio` from a real client are not
+  verified yet: see `docs/MANUAL_TEST.md` → *AI access (MCP)*.

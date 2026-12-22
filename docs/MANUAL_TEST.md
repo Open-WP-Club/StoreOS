@@ -171,15 +171,21 @@ Code: `mcp.go`, `internal/mcp/`, `src/components/settings/SettingsMcp.tsx`, `Mcp
 Use a staging store and a packaged build. Nothing here has been run in the real Wails app yet.
 
 1. **Enable dialog.** Settings → AI access (MCP): tick one store, Turn on AI access. Expect a native, app-modal dialog listing
-   the access; Cancel is the default (Enter = Cancel). Cancel → stays off, UI shows our "not confirmed" text; a second click within
+   the access and a "Request code: XXXXXX" line; Allow is never the default (Windows/Linux: Enter = Cancel; macOS: Enter does
+   nothing). Cancel → stays off, UI shows our "not confirmed" text; a second click within
    10 s is refused without a dialog (cooldown). Allow → badge "AI access · 0" in the title bar and in the POS header.
-2. **macOS Escape.** With any MCP dialog open, press Escape. Wails binds `\r` only to the default button, so Escape may do nothing:
-   leaving the dialog open must end as a refusal at the timeout (enable/token 2 min, write 60 s); clicking Allow after that changes nothing.
-3. **Windows dialog fallback.** Wails uses a TaskDialog for custom buttons and falls back to MessageBox if comctl32 v6 is missing.
-   Check on Windows that "Allow" and "Cancel" (or the fallback's OK/Cancel/Yes/No) map to allow/refuse correctly and that closing the
-   dialog with X is a refusal. A wrong mapping is a security bug.
-4. **Widening vs narrowing.** Tick a second store / personal data / changes / start at launch / a fixed port: each asks in a native
-   dialog whose first lines are the security-relevant ones; Cancel reverts the checkbox. Unticking applies at once with no dialog.
+2. **Escape and timeouts.** macOS: Cancel is only the Escape button (no default), so Escape must refuse and Return must do nothing.
+   Windows/Linux: Escape and Return refuse. Leave a dialog open past its timeout (enable/token 2 min, write 60 s): a notification
+   "Request XXXXXX was not answered in time. Nothing was changed." appears with the dialog's code; no other MCP dialog opens while it
+   is still on screen; clicking Allow on it changes nothing and frees the next dialog.
+3. **Windows dialog.** With comctl32 v6 (normal packaged build): "Allow"/"Cancel" map correctly and closing with X refuses. Without
+   TaskDialog (hard to reproduce: a build without the manifest) every MCP request is refused with a notification, no MessageBox.
+   A wrong mapping is a security bug.
+4. **Widening vs narrowing.** Tick a second store / personal data / changes / start at launch / a fixed port / a longer idle time:
+   each asks in a native dialog whose first lines are the security-relevant ones; a new store shows as `“Name” (https://host/path)`.
+   Cancel reverts the checkbox. Unticking or a shorter idle time applies at once with no dialog. Then edit an allowed store's URL in
+   Setup: MCP calls for it fail ("store not allowed") until saving the MCP settings asks again with the new URL. If the UI shows
+   "Not changed. Try again." when the store list cannot be read, that is the generic fallback for `errMcpStores`.
 5. **Token + snippets.** Show token → native dialog; token and snippets appear, hide after 60 s and on stop/rotate/disable.
    Copy works; note the clipboard keeps it.
 6. **`--mcp-stdio` against the built binary.** Put the Claude Desktop snippet into `claude_desktop_config.json` (macOS:
@@ -190,7 +196,7 @@ Use a staging store and a packaged build. Nothing here has been run in the real 
 7. **Claude Code command.** macOS/Linux shell and PowerShell: the copied command works as is. Windows `cmd.exe`: single quotes do not
    quote; replace them with double quotes (documented in `docs/MCP.md`).
 8. **Writes.** Turn changes on; ask the AI to set an order's status. Dialog names store, order and change, says the customer may be
-   emailed. Cancel → nothing on the store; Allow → exactly one change; three Cancels in a row → "changes are off", the write tools
+   emailed, and its button reads "Allow this change". Cancel → nothing on the store; Allow → exactly one change; three Cancels in a row → "changes are off", the write tools
    disappear, Settings shows the suspended alert; turn off + on again → they work.
 9. **Stops.** Each of: PIN lock, closing the window, quit, idle (set 5 min), File → Stop AI Access (MCP) / `Cmd/Ctrl+Shift+M`,
    the badge's Stop button: badge gone, client calls fail. With start at launch: unlock / reopen restarts it; after the kill switch it
@@ -202,4 +208,6 @@ Use a staging store and a packaged build. Nothing here has been run in the real 
     raw Go message. The UI matches Go's English `errMcp*` strings by substring (`mcp.go`); check that Wails v3 passes the error message
     through to the rejected promise (if not, every case falls back to "Not changed. Try again.").
 14. **20 wrong tokens** (`curl` with a bad bearer): server stops, notification, Settings says the token was revoked; a fixed port is reset.
-15. **Backup.** Create a backup while MCP is on, restore it in a fresh profile: MCP is off and Settings shows nothing configured.
+15. **Failed revoke.** Make the settings folder read-only (`chmod 500 ".../com.storeos.desktop"`) with start at launch on, then
+    File → Stop AI Access: notification "settings not saved"; quit and relaunch: MCP must not start. Restore the permissions.
+16. **Backup.** Create a backup while MCP is on, restore it in a fresh profile: MCP is off and Settings shows nothing configured.
