@@ -14,7 +14,7 @@ import {
   decryptCredentials,
 } from '../../utils/backup';
 import type { BackupData } from '../../utils/backup';
-import { settled } from '../../utils/secureStorage';
+import { settled, secureStorageFailed } from '../../utils/secureStorage';
 import useOffline from '../../stores/offlineStore';
 import useStoreConfig from '../../stores/storeConfigStore';
 import type { ToastType } from '../../types/ui';
@@ -27,8 +27,16 @@ interface SettingsBackupProps {
 }
 
 /** Reload after a pause for the toast, but only once the (async) secure-storage writes have landed. */
-export const reloadWhenSaved = (ms: number): void => {
-  setTimeout(() => void settled().then(() => window.location.reload()), ms);
+export const reloadWhenSaved = (ms: number, onFailed?: () => void): void => {
+  setTimeout(
+    () =>
+      void settled().then(() => {
+        // A failed write means the restored state is not on disk: reloading would lose it silently.
+        if (secureStorageFailed()) onFailed?.();
+        else window.location.reload();
+      }),
+    ms
+  );
 };
 
 const SettingsBackup = memo(function SettingsBackup({
@@ -51,6 +59,14 @@ const SettingsBackup = memo(function SettingsBackup({
   const [passphrase, setPassphrase] = useState('');
   const [restorePassphrase, setRestorePassphrase] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const saveFailed = (): void =>
+    showToast(
+      bg
+        ? 'Данните не можаха да се запишат сигурно (ключодържател). Не презареждам: опитай отново.'
+        : 'The restored data could not be saved securely (keychain). Not reloading: try again.',
+      'error'
+    );
 
   const handleCreateBackup = async (): Promise<void> => {
     setIsBackingUp(true);
@@ -120,16 +136,16 @@ const SettingsBackup = memo(function SettingsBackup({
             : `${keyless} store(s) have no API keys (backup made without a passphrase). Enter them again under Stores.`,
           'warning'
         );
-        reloadWhenSaved(4000);
+        reloadWhenSaved(4000, saveFailed);
       } else if (result.success) {
         showToast(t('restoreSuccess', language), 'success');
-        reloadWhenSaved(1500);
+        reloadWhenSaved(1500, saveFailed);
       } else if (result.restored.length > 0) {
         showToast(
           `${t('restorePartialSuccess', language)}: ${result.errors.join(', ')}`,
           'warning'
         );
-        reloadWhenSaved(2500);
+        reloadWhenSaved(2500, saveFailed);
       } else {
         showToast(t('restoreError', language), 'error');
       }

@@ -78,4 +78,23 @@ describe('reload after a restore', () => {
     expect(localStorage.getItem('woocommerce-stores')).toBe('enc:v1:cipher');
     expect(reload).toHaveBeenCalledTimes(1);
   });
+
+  it('does not reload, and reports an error, when a secure-storage write failed', async () => {
+    vi.useFakeTimers();
+    (window as unknown as { electronAPI: unknown }).electronAPI = {
+      secureStorageAsync: {
+        encrypt: vi.fn().mockRejectedValue(new Error('keychain')),
+        decrypt: vi.fn(),
+      },
+    };
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...window.location, reload });
+    const onFailed = vi.fn();
+    createSecureStorage().setItem('woocommerce-stores', '{}');
+    reloadWhenSaved(100, onFailed);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(onFailed).toHaveBeenCalledTimes(1);
+    expect(reload).not.toHaveBeenCalled();
+  });
 });

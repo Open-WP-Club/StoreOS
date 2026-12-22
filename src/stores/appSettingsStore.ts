@@ -57,7 +57,7 @@ export interface AppSettingsState {
   // PIN Lock
   pinEnabled: boolean;
   pinCode: string | null; // Stored as hashed value
-  pinLength: number; // Digits in the PIN; the lock screen auto-submits at this length
+  pinLength: number; // Digits in the PIN (4-6); the lock screen auto-submits at this length. 0 = unknown (restored from an old backup): explicit Unlock
   pinTimeout: number; // Minutes of inactivity before lock (default 30)
   lastActivity: number | null; // Timestamp of last activity
   isLocked: boolean;

@@ -131,3 +131,77 @@ describe('POS and receipt settings in the backup', () => {
     expect(useAppSettings.getState().receiptVatRate).toBe(20);
   });
 });
+
+describe('hostile backup file: new app-settings fields', () => {
+  const restoreWith = (patch: Record<string, unknown>) => {
+    const backup = createBackup({ includeProducts: false });
+    Object.assign(backup.data.appSettings as object, { pinCode: 'h', ...patch });
+    restoreBackup(JSON.parse(JSON.stringify(backup)));
+    return useAppSettings.getState();
+  };
+  beforeEach(() => {
+    useAppSettings.setState({
+      receiptVatRate: 20,
+      maxDiscountPercent: 30,
+      autoPrintReceipt: false,
+      openCashDrawer: false,
+      noteTemplates: [],
+      pinLength: 4,
+    });
+  });
+
+  it.each([['6'], [1e10], [-4], [2], [3], [7], [12], [4.5], [null], [NaN], [{}]])(
+    'pinLength %j becomes unknown (0), never a lockout or a short PIN',
+    (bad) => {
+      expect(restoreWith({ pinLength: bad }).pinLength).toBe(0);
+    }
+  );
+
+  it.each([4, 5, 6])('pinLength %i is kept', (ok) => {
+    expect(restoreWith({ pinLength: ok }).pinLength).toBe(ok);
+  });
+
+  it('numbers: non-numbers and non-finite are ignored, the rest clamped to 0-100', () => {
+    expect(restoreWith({ maxDiscountPercent: 1e9, receiptVatRate: -5 })).toMatchObject({
+      maxDiscountPercent: 100,
+      receiptVatRate: 0,
+    });
+    expect(restoreWith({ maxDiscountPercent: '50', receiptVatRate: null })).toMatchObject({
+      maxDiscountPercent: 100, // unchanged from the previous restore
+      receiptVatRate: 0,
+    });
+    useAppSettings.setState({ maxDiscountPercent: 30, receiptVatRate: 20 });
+    expect(restoreWith({ maxDiscountPercent: Infinity, receiptVatRate: 'x' })).toMatchObject({
+      maxDiscountPercent: 30,
+      receiptVatRate: 20,
+    });
+  });
+
+  it('booleans: only real booleans change anything (null, strings, numbers are ignored)', () => {
+    const s = restoreWith({ autoPrintReceipt: 'true', openCashDrawer: 1, receiptShowLogo: null });
+    expect(s.autoPrintReceipt).toBe(false);
+    expect(s.openCashDrawer).toBe(false);
+    expect(restoreWith({ autoPrintReceipt: true }).autoPrintReceipt).toBe(true);
+  });
+
+  it('noteTemplates: arrays of well-formed entries only, bounded', () => {
+    expect(restoreWith({ noteTemplates: 'x' }).noteTemplates).toEqual([]);
+    const s = restoreWith({
+      noteTemplates: [
+        { id: 'a', text: '  ok  ' },
+        { id: 1, text: 'bad id' },
+        { id: 'b', text: 5 },
+        { id: 'c', text: '   ' },
+        null,
+        'str',
+        { id: 'd', text: 'x'.repeat(5000) },
+        { id: 'e'.repeat(100), text: 'long id' },
+      ],
+    });
+    expect(s.noteTemplates.map((n) => n.id)).toEqual(['a', 'd']);
+    expect(s.noteTemplates[0]?.text).toBe('ok');
+    expect(s.noteTemplates[1]?.text).toHaveLength(500);
+    const many = Array.from({ length: 500 }, (_, i) => ({ id: `i${i}`, text: 't' }));
+    expect(restoreWith({ noteTemplates: many }).noteTemplates).toHaveLength(100);
+  });
+});

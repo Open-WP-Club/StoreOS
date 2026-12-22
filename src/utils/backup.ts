@@ -168,6 +168,25 @@ export async function decryptCredentials(
   };
 }
 
+// A backup file is untrusted input: these accept only values the settings UI itself could produce.
+const bool = (v: unknown): boolean | undefined => (typeof v === 'boolean' ? v : undefined);
+const percent = (v: unknown): number | undefined =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : undefined;
+/** PIN lengths the UI allows are 4-6; anything else is "unknown" (0): explicit unlock, never a lockout. */
+const pinLengthOf = (v: unknown): number =>
+  Number.isInteger(v) && (v as number) >= 4 && (v as number) <= 6 ? (v as number) : 0;
+const noteTemplatesOf = (v: unknown): Array<{ id: string; text: string }> | undefined => {
+  if (!Array.isArray(v)) return undefined;
+  return v
+    .filter(
+      (n): n is { id: string; text: string } =>
+        !!n && typeof n.id === 'string' && typeof n.text === 'string' && n.id.length <= 64
+    )
+    .map((n) => ({ id: n.id, text: n.text.trim().slice(0, 500) }))
+    .filter((n) => n.text)
+    .slice(0, 100);
+};
+
 /** Drop undefined values so a field missing from an older backup keeps its current value. */
 const definedOnly = <T extends object>(o: T): Partial<T> =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
@@ -451,18 +470,17 @@ export function restoreBackup(backup: BackupData): RestoreResult {
         pinTimeout: data.appSettings.pinTimeout,
         // Old backups did not record it: 0 = unknown, so the lock screen waits for an explicit submit
         // instead of auto-submitting at 4 digits (which would make a longer PIN impossible to enter).
-        pinLength: data.appSettings.pinCode ? (data.appSettings.pinLength ?? 0) : 4,
+        pinLength: data.appSettings.pinCode ? pinLengthOf(data.appSettings.pinLength) : 4,
         lastActivity: data.appSettings.lastActivity,
         // Fiscal device settings (they hold a password) are deliberately never in a backup.
         ...definedOnly({
-          autoPrintReceipt: data.appSettings.autoPrintReceipt,
-          receiptShowLogo: data.appSettings.receiptShowLogo,
-          receiptVatRate: data.appSettings.receiptVatRate,
-          maxDiscountPercent: data.appSettings.maxDiscountPercent,
-          openCashDrawer: data.appSettings.openCashDrawer,
-          syncCustomerProfile: data.appSettings.syncCustomerProfile,
-          noteTemplates: data.appSettings.noteTemplates as
-            ReturnType<typeof useAppSettings.getState>['noteTemplates'] | undefined,
+          autoPrintReceipt: bool(data.appSettings.autoPrintReceipt),
+          receiptShowLogo: bool(data.appSettings.receiptShowLogo),
+          receiptVatRate: percent(data.appSettings.receiptVatRate),
+          maxDiscountPercent: percent(data.appSettings.maxDiscountPercent),
+          openCashDrawer: bool(data.appSettings.openCashDrawer),
+          syncCustomerProfile: bool(data.appSettings.syncCustomerProfile),
+          noteTemplates: noteTemplatesOf(data.appSettings.noteTemplates),
         }),
       });
       restored.push('appSettings');
