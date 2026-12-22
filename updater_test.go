@@ -33,7 +33,14 @@ func (f *fakeEngine) DownloadAndInstall(ctx context.Context) error {
 	}
 	return f.dlErr
 }
-func (f *fakeEngine) Restart(context.Context) error { f.restarts++; return f.restartErr }
+func (f *fakeEngine) Restart(ctx context.Context) error {
+	f.restarts++
+	if f.hang {
+		<-ctx.Done()
+		return ctx.Err()
+	}
+	return f.restartErr
+}
 
 func newTestService(e updateEngine) (*updateService, *[]UpdateState) {
 	var seen []UpdateState
@@ -195,5 +202,25 @@ func TestLateProgressAfterDownloadedIsDropped(t *testing.T) {
 	s.progress(updater.Progress{Written: 9, Total: 10})
 	if len(*seen) != n || s.get().Status != "downloaded" {
 		t.Fatalf("%v", s.get())
+	}
+}
+
+func TestHungRestartEndsInErrorAndCanBeRetried(t *testing.T) {
+	f := &fakeEngine{release: withDigest("1.1.0")}
+	s, _ := newTestService(f)
+	s.restartTimeout = 10 * time.Millisecond
+	s.check()
+	s.download()
+	f.hang = true
+	s.install()
+	if s.get().Status != "error" {
+		t.Fatalf("%v", s.get())
+	}
+	f.hang = false
+	s.check()
+	s.download()
+	s.install()
+	if f.restarts != 2 {
+		t.Fatalf("restarts %d", f.restarts)
 	}
 }

@@ -89,6 +89,29 @@ func TestSaleCancelsWhenLineRejected(t *testing.T) {
 	}
 }
 
+func TestFailedCancelIsAmbiguous(t *testing.T) {
+	failing := func(cancelCode string) *fakePort {
+		return newFake(func(f []byte, _ int) []byte {
+			switch f[3] {
+			case CmdSale:
+				return reply(f[2], f[3], "-111001\t")
+			case CmdCancel:
+				return reply(f[2], f[3], cancelCode)
+			}
+			return reply(f[2], f[3], "0\t")
+		})
+	}
+	err := NewDriver(failing("-2\t"), Options{}).Sale(sale.lines, sale.pays)
+	var amb *AmbiguousError
+	if !errors.As(err, &amb) || !strings.Contains(err.Error(), "-111001") || !strings.Contains(err.Error(), "-2") {
+		t.Fatalf("line+cancel failure must be ambiguous and name both: %v", err)
+	}
+	err = NewDriver(failing("0\t"), Options{}).Sale(sale.lines, sale.pays)
+	if err == nil || errors.As(err, &amb) {
+		t.Fatalf("clean cancel must stay plain: %v", err)
+	}
+}
+
 func TestFailedCloseIsAmbiguousAndNotRetried(t *testing.T) {
 	p := newFake(func(f []byte, _ int) []byte {
 		if f[3] == CmdClose {

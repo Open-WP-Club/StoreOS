@@ -49,7 +49,7 @@ type updateService struct {
 	run     func(func()) // go func(){...}() in production; synchronous in tests
 
 	// A hung request must end in an error state the user can retry from.
-	checkTimeout, downloadTimeout time.Duration
+	checkTimeout, downloadTimeout, restartTimeout time.Duration
 
 	mu         sync.Mutex
 	state      UpdateState
@@ -58,7 +58,7 @@ type updateService struct {
 
 func newUpdateService(engine updateEngine, current string, emit func(UpdateState)) *updateService {
 	s := &updateService{engine: engine, current: current, emit: emit, run: func(f func()) { go f() },
-		checkTimeout: 30 * time.Second, downloadTimeout: 30 * time.Minute}
+		checkTimeout: 30 * time.Second, downloadTimeout: 30 * time.Minute, restartTimeout: time.Minute}
 	s.state = UpdateState{Status: "idle", CurrentVersion: current}
 	if engine == nil {
 		s.state.Status = "disabled"
@@ -150,7 +150,9 @@ func (s *updateService) install() {
 	if !ok {
 		return
 	}
-	if err := s.engine.Restart(context.Background()); err != nil {
+	ctx, cancel := context.WithTimeout(context.Background(), s.restartTimeout)
+	defer cancel()
+	if err := s.engine.Restart(ctx); err != nil {
 		s.mu.Lock()
 		s.restarting = false
 		s.mu.Unlock()

@@ -161,7 +161,10 @@ func (d *Driver) Sale(lines []Line, payments []Payment) error {
 		return nil
 	}
 	if err := step(); err != nil {
-		_ = d.call(CmdCancel, "")
+		if cerr := d.call(CmdCancel, ""); cerr != nil {
+			// The receipt may still be open on the device: not safe to retry blindly.
+			return &AmbiguousError{errors.Join(err, cerr)}
+		}
 		return err
 	}
 	if err := d.call(CmdClose, ""); err != nil {
