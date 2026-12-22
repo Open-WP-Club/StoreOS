@@ -15,13 +15,15 @@ import (
 // navigation hook and creates (and on Windows may rebuild) the web view itself, so each window is
 // re-checked on its events and once a second: probe reports the identity of the current web view
 // (0 = none), install guards it. A view that is not the one already guarded is guarded again; a
-// failed install, or no guarded view for guardDeadline, stops the app (never run unguarded).
-// Both run on the UI thread (application.InvokeSync).
+// reference is held on the guarded view so a rebuilt view can never reuse its address; a failed install, or no guarded view for guardDeadline, stops the app (never run unguarded).
+// Residual gap: a view rebuilt between two checks is unguarded for at most one second (WebView2
+// has no "view replaced" event reachable from here). probe, install, retain and release run on the UI thread (application.InvokeSync).
 //
 // UNTESTED on Windows and Linux (no way to run them from the macOS dev machine); the decision logic
 // is guardTracker (tested).
 func guardEachWindow(triggers []events.WindowEventType,
-	probe func(w application.Window) (uintptr, error), install func(w application.Window) error) {
+	probe func(w application.Window) (uintptr, error), install func(w application.Window) error,
+	retain, release func(id uintptr)) {
 	const guardDeadline = 15 * time.Second
 	app := application.Get()
 	app.Window.OnCreate(func(w application.Window) {
@@ -35,12 +37,19 @@ func guardEachWindow(triggers []events.WindowEventType,
 				if err != nil {
 					log.Fatalf("StoreOS: navigation guard: %v", err)
 				}
-				switch tracker.step(id, time.Now(), guardDeadline) {
+				act, drop := tracker.step(id, time.Now(), guardDeadline)
+				if drop != 0 {
+					release(drop)
+				}
+				switch act {
 				case guardInstall:
 					if err := install(w); err != nil {
 						log.Fatalf("StoreOS: could not install the navigation guard: %v", err)
 					}
-					tracker.installed(id)
+					retain(id) // keep the view alive: its address cannot be reused while we hold it
+					if old := tracker.installed(id); old != 0 {
+						release(old)
+					}
 				case guardFatal:
 					log.Fatal("StoreOS: navigation guard missing; refusing to run unguarded")
 				}

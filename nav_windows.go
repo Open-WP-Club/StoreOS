@@ -37,7 +37,9 @@ func installNavigationGuard() {
 			return winwv2.Guard(p, func(uri string, newWindow bool) bool {
 				return navDecide(uri, windowsAppScheme, windowsAppHost) && !newWindow
 			})
-		})
+		},
+		func(id uintptr) { winwv2.FromID(id).Call(1) }, // AddRef
+		func(id uintptr) { winwv2.FromID(id).Release() })
 }
 
 // wailsWebView returns the window's ICoreWebView2, or a zero Obj while it does not exist yet.

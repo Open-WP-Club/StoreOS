@@ -69,3 +69,6 @@ int storeosGuardWindow(void *gtkWindow) {
 void *storeosWebView(void *gtkWindow) {
   return GTK_IS_WIDGET(gtkWindow) ? find_webview(GTK_WIDGET(gtkWindow)) : NULL;
 }
+
+void storeosRef(uintptr_t obj) { g_object_ref((gpointer)obj); }
+void storeosUnref(uintptr_t obj) { g_object_unref((gpointer)obj); }

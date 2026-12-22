@@ -28,6 +28,9 @@ func (o Obj) Call(idx int, args ...uintptr) uintptr {
 	return r
 }
 
+// FromID rebuilds an Obj from the address it had (kept by a caller that holds a reference).
+func FromID(id uintptr) Obj { return Obj{at(id)} }
+
 // HR turns an HRESULT into an error.
 func HR(r uintptr) error {
 	if int32(r) < 0 {

@@ -4,10 +4,13 @@ package main
 
 /*
 #include <stdlib.h>
+#include <stdint.h>
 // 0 = guard installed on this window's web view; 1 = no web view found; 2 = error.
 int storeosGuardWindow(void *gtkWindow);
 // The window's WebKitWebView (its identity), or NULL.
 void *storeosWebView(void *gtkWindow);
+void storeosRef(uintptr_t obj);
+void storeosUnref(uintptr_t obj);
 */
 import "C"
 
@@ -39,7 +42,9 @@ func installNavigationGuard() {
 				return nil
 			}
 			return errors.New("WebKit signal handlers could not be connected")
-		})
+		},
+		func(id uintptr) { C.storeosRef(C.uintptr_t(id)) },
+		func(id uintptr) { C.storeosUnref(C.uintptr_t(id)) })
 }
 
 //export storeosNavDecide
