@@ -21,7 +21,20 @@ interface ReorderRow {
   suggestedQty: number;
 }
 
-type OrderLike = Pick<Order, 'status' | 'date_created' | 'line_items'>;
+type OrderLike = Pick<Order, 'status' | 'date_created' | 'line_items'> &
+  Partial<Pick<Order, 'date_created_gmt'>>;
+
+/** GMT timestamp when present (store-local `date_created` has no offset), else the local one. */
+export const orderTime = (
+  o: Pick<Order, 'date_created'> & Partial<Pick<Order, 'date_created_gmt'>>
+): number => {
+  const g = o.date_created_gmt;
+  if (typeof g === 'string' && g) {
+    const t = Date.parse(/(Z|[+-]\d\d:?\d\d)$/.test(g) ? g : `${g}Z`);
+    if (Number.isFinite(t)) return t;
+  }
+  return Date.parse(o.date_created);
+};
 
 /** Units sold per product id (parent) and per variation id within the window. */
 export function salesByProduct(
@@ -33,7 +46,7 @@ export function salesByProduct(
   const sold = new Map<number, number>();
   for (const o of orders) {
     if (!COUNTED_STATUSES.has(o.status)) continue;
-    const t = Date.parse(o.date_created);
+    const t = orderTime(o);
     if (!(t >= since && t <= now)) continue;
     for (const li of o.line_items ?? []) {
       const qty = li.quantity > 0 ? li.quantity : 0;
