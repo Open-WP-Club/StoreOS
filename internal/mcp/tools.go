@@ -98,10 +98,13 @@ type Relay interface {
 
 // Audit is one tools/call outcome. It never holds tool arguments or store data.
 type Audit struct {
-	Tool, StoreID       string
-	Write, Approved, OK bool
-	Millis              int64
-	Error               string
+	Tool     string `json:"tool"`
+	StoreID  string `json:"storeId"`
+	Write    bool   `json:"write"`
+	Approved bool   `json:"approved"`
+	OK       bool   `json:"ok"`
+	Millis   int64  `json:"millis"`
+	Error    string `json:"error"`
 }
 
 const (

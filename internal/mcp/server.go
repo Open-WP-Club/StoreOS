@@ -50,11 +50,11 @@ type Options struct {
 }
 
 type Status struct {
-	Running      bool
-	Port         int
-	Connections  int
-	StopReason   string
-	AuthFailures int
+	Running      bool   `json:"running"`
+	Port         int    `json:"port"`
+	Connections  int    `json:"connections"`
+	StopReason   string `json:"stopReason"`
+	AuthFailures int    `json:"authFailures"`
 }
 
 // lifetime is one Start…Stop lifetime.
