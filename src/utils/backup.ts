@@ -441,7 +441,7 @@ export function restoreBackup(backup: BackupData): RestoreResult {
     try {
       // Backups without credentials must not wipe credentials already on this machine.
       const existing = useStoreConfig.getState().stores;
-      // One store per id: a duplicate id would make "which store" ambiguous (MCP grants).
+      // One store per id: a duplicate id would make "which store" ambiguous for anything keyed by store id.
       const seen = new Set<string>();
       const stores = (
         data.storeConfig.stores as ReturnType<typeof useStoreConfig.getState>['stores']
