@@ -32,6 +32,7 @@ const DashboardInsights = React.memo(function DashboardInsights({ products, orde
   const dismissed = useAppSettings((s) => s.dismissedInsights) ?? {};
   const dismiss = useAppSettings((s) => s.dismissInsight);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const lowStockThreshold = useSettings((s) => s.lowStockThreshold);
 
   const insights = useMemo(
@@ -43,7 +44,7 @@ const DashboardInsights = React.memo(function DashboardInsights({ products, orde
   if (visible.length === 0) return null;
 
   return (
-    <section aria-labelledby="insights-heading" className="mb-6">
+    <section ref={sectionRef} aria-labelledby="insights-heading" className="mb-6">
       <div className="flex items-center gap-2 mb-1">
         <Lightbulb className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
         <h2
@@ -84,8 +85,18 @@ const DashboardInsights = React.memo(function DashboardInsights({ products, orde
                   aria-label={tx('analytics.insightDismissLabel', title)}
                   onClick={() => {
                     dismiss(storeId, ins.kind);
-                    // The button unmounts with its card; keep keyboard focus inside the section.
-                    headingRef.current?.focus();
+                    // The button unmounts with its card; keep keyboard focus inside the section, or, when this
+                    // was the last card (the section unmounts too), on the next heading on the page.
+                    const next =
+                      visible.length === 1
+                        ? sectionRef.current?.nextElementSibling?.querySelector<HTMLElement>(
+                            'h2, h3'
+                          )
+                        : headingRef.current;
+                    if (next) {
+                      next.tabIndex = -1;
+                      next.focus();
+                    }
                   }}
                 >
                   <X className="w-4 h-4" />

@@ -82,4 +82,21 @@ describe('DashboardInsights', () => {
     renderWithRouter(<DashboardInsights products={lowProducts(1)} orders={[]} />);
     expect(screen.getByRole('article', { name: 'Low stock' })).toBeInTheDocument();
   });
+
+  it('moves focus to the next heading when the last card is dismissed', () => {
+    renderWithRouter(
+      <>
+        <DashboardInsights products={lowProducts(2)} orders={[]} />
+        <section>
+          <h2>Next section</h2>
+        </section>
+      </>
+    );
+    // dismiss every card; the focus ends on the next heading when the section goes away
+    while (screen.queryAllByRole('button', { name: /^Hide / }).length > 0) {
+      fireEvent.click(screen.getAllByRole('button', { name: /^Hide / })[0]!);
+    }
+    expect(screen.queryByRole('region', { name: 'Insights' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Next section' })).toHaveFocus();
+  });
 });
