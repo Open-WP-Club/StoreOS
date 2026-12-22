@@ -23,7 +23,7 @@ StoreOS - Built for WooCommerce is a Wails v3 (Go) desktop application for manag
 ### Core Technologies
 
 - **Wails v3 (Go)** - Desktop shell: window, menu, keychain, files, printing, fiscal device, updater, store proxy (`*.go`, `internal/`)
-- **React 19.x** - UI library with hooks (React Compiler enabled via `babel-plugin-react-compiler`)
+- **React 19.x** - UI library with hooks (React Compiler via `@rolldown/plugin-babel` + `reactCompilerPreset` in `config/vite.config.ts`)
 - **TypeScript 7.x** (`tsc`; TS 6 API kept for tooling) - Strict mode (see `tsconfig.json` gotchas below)
 - **Vite 8** - Build tool/dev server (`config/vite.config.ts`; always via the package.json scripts or `-c config/vite.config.ts`); `vite build` writes `dist/`, which `main.go` embeds
 - **Zustand 5.x** - Lightweight state management with persistence, split into domain stores

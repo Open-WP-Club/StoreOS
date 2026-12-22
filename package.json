@@ -54,9 +54,11 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@babel/core": "^8.1.9",
     "@eslint/compat": "^2.1.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
+    "@rolldown/plugin-babel": "^0.3.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",

@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
+import babel from '@rolldown/plugin-babel';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { nodePolyfills } from 'vite-plugin-node-polyfills';
 import tailwindcss from '@tailwindcss/postcss';
 import { resolve } from 'path';
@@ -47,11 +48,9 @@ export default defineConfig(({ command }) => ({
   base: './',
   plugins: [
     cspPlugin(),
-    react({
-      babel: {
-        plugins: [['babel-plugin-react-compiler', { target: '19' }]],
-      },
-    }),
+    react(),
+    // React Compiler (plugin-react 6 no longer runs Babel itself).
+    babel({ presets: [reactCompilerPreset({ target: '19' })] }),
     // Node.js polyfills for packages like @woocommerce/woocommerce-rest-api.
     // The package accesses these globals when creating authenticated requests.
     nodePolyfills({
