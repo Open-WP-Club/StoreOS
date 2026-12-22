@@ -9,6 +9,9 @@ cd "$(dirname "$0")/.."
 version=$(node -p 'require("./package.json").version')
 out=release-wails
 mkdir -p "$out"
+# makensis is a native Windows program: its File command does not find "D:/a/..." (forward slashes) and Git Bash
+# would also rewrite -D... arguments. On the Windows runner pass real Windows paths and switch the rewriting off.
+native() { if command -v cygpath >/dev/null 2>&1; then cygpath -w "$1"; else printf '%s\n' "$1"; fi; }
 frontend() { [ "${SKIP_FRONTEND:-}" = 1 ] || pnpm exec vite build; }
 zipdir() { # zipdir <zip> <dir> <entry>: a zip whose only top-level entry is <entry>
   python3 -c 'import sys,zipfile,os
@@ -53,11 +56,11 @@ windows)
     # The WebView2 bootstrapper (Microsoft's evergreen setup) is embedded; the installer runs it only if the runtime is missing.
     [ -f build/windows/nsis/MicrosoftEdgeWebview2Setup.exe ] || wails3 generate webview2bootstrapper -dir build/windows/nsis
     # Per-user install (no UAC), so the in-app updater can replace the .exe.
-    makensis -V2 -DARG_WAILS_AMD64_BINARY="$(pwd)/$stage/storeos.exe" \
-      -DARG_OUTFILE="$(pwd)/$out/StoreOS-$version-windows-amd64-installer.exe" \
+    MSYS2_ARG_CONV_EXCL='*' makensis -V2 -DARG_WAILS_AMD64_BINARY="$(native "$(pwd)/$stage/storeos.exe")" \
+      -DARG_OUTFILE="$(native "$(pwd)/$out/StoreOS-$version-windows-amd64-installer.exe")" \
       -DWAILS_INSTALL_SCOPE=user -DINFO_PROJECTNAME=storeos -DINFO_PRODUCTVERSION="$version" \
       -DINFO_PRODUCTNAME="StoreOS - Built for WooCommerce" -DINFO_COMPANYNAME="Open-WP-Club" \
-      -DINFO_COPYRIGHT="OpenWPClub.com" build/windows/nsis/project.nsi
+      -DINFO_COPYRIGHT="OpenWPClub.com" "$(native build/windows/nsis/project.nsi)"
   elif [ "${REQUIRE_INSTALLER:-}" = 1 ]; then
     echo "makensis not found" >&2; exit 1
   else
