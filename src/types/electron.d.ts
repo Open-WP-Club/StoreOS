@@ -48,6 +48,8 @@ export interface McpCall {
   id: string;
   op: string;
   storeId: string;
+  /** The store's URL as Go granted it; a store with another URL is refused. */
+  storeUrl?: string;
   args: Record<string, unknown>;
 }
 

@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -514,17 +513,21 @@ func (c *mcpControl) configure(next mcp.Config, lang string) (McpStatus, error) 
 	return c.status(), err
 }
 
-// grantStores keeps the ids the renderer lists with a URL and binds each to that URL.
+// grantStores keeps the ids the renderer lists exactly once with a usable URL (mcp.StoreURL)
+// and binds each to that URL. Anything else cannot be allowed.
 func grantStores(cfg mcp.Config, refs []mcp.StoreRef) mcp.Config {
 	ids := []string{}
 	cfg.Grants = map[string]string{}
 	for _, id := range cfg.StoreIDs {
+		var match []mcp.StoreRef
 		for _, r := range refs {
-			if r.ID == id && strings.TrimSpace(r.URL) != "" {
-				ids = append(ids, id)
-				cfg.Grants[id] = mcp.StoreGrant(r.URL)
-				break
+			if r.ID == id {
+				match = append(match, r)
 			}
+		}
+		if len(match) == 1 && mcp.StoreGrant(match[0].URL) != "" {
+			ids = append(ids, id)
+			cfg.Grants[id] = mcp.StoreGrant(match[0].URL)
 		}
 	}
 	cfg.StoreIDs = ids
@@ -966,17 +969,27 @@ func configureDialog(lang string, old, next mcp.Config, refs []mcp.StoreRef) mcp
 	return d
 }
 
-// storeLabel is “name” (host) for a store the renderer listed, else the quoted id.
+// storeLabel is “name” (scheme://host:port/path) for a store the renderer listed, else the
+// quoted id. The host is shown in full (mcp.StoreURL allows ASCII hosts of at most 253
+// characters); only a long path is shortened.
 func storeLabel(id string, refs []mcp.StoreRef) string {
 	for _, r := range refs {
 		if r.ID != id {
 			continue
 		}
-		host := ""
-		if u, err := url.Parse(strings.TrimSpace(r.URL)); err == nil {
-			host = strings.ToLower(u.Hostname())
+		u, err := mcp.StoreURL(r.URL)
+		if err != nil {
+			break
 		}
-		return quoteOne(r.Name, 40) + " (" + strings.Trim(quoteOne(host, 60), "“”") + ")"
+		origin, path := u, ""
+		if i := strings.Index(u[strings.Index(u, "//")+2:], "/"); i >= 0 {
+			cut := strings.Index(u, "//") + 2 + i
+			origin, path = u[:cut], u[cut:]
+		}
+		if len(path) > 60 {
+			path = path[:60] + "…"
+		}
+		return quoteOne(r.Name, 40) + " (" + origin + path + ")"
 	}
 	return quoteOne(id, 40)
 }

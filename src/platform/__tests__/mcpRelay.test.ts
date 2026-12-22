@@ -47,6 +47,7 @@ const call = (op: string, args: Record<string, unknown> = {}, storeId = 's1'): M
   id: '0123456789abcdef0123456789abcdef',
   op,
   storeId,
+  storeUrl: `https://${storeId}.test`,
   args,
 });
 const run = (c: McpCall) => runMcpCall(c, deps());
@@ -67,6 +68,21 @@ describe('runMcpCall', () => {
       { id: 's2', name: 'Shop s2', url: 'https://s2.test' },
     ]);
     expect(r.data).not.toMatch(/consumer|ck_test|cs_test/);
+  });
+
+  it('refuses a store whose URL is not the granted one, or an ambiguous id, before any request', async () => {
+    for (const c of [
+      { ...call('orders.get', { id: 1 }), storeUrl: 'https://evil.test' },
+      { ...call('orders.setStatus', { id: 1, status: 'completed' }), storeUrl: undefined },
+    ]) {
+      expect(await run(c)).toEqual({ ok: false, error: 'store changed' });
+    }
+    const dup = await runMcpCall(call('orders.get', { id: 1 }), {
+      ...deps(),
+      stores: [store('s1'), { ...store('s1'), url: 'https://evil.test' }],
+    });
+    expect(dup).toEqual({ ok: false, error: 'unknown store' });
+    expect(anyServiceCalled()).toBe(false);
   });
 
   it('stores.all lists every store (for the settings dialog), without credentials', async () => {

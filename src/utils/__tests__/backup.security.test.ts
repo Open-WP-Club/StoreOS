@@ -39,4 +39,14 @@ describe('backup credentials', () => {
     expect(restored?.consumerKey).toBe('ck_test_abc');
     expect(restored?.consumerSecret).toBe('cs_test_xyz');
   });
+
+  it('restores one store per id (a duplicate id is dropped)', () => {
+    const backup = createBackup({ includeProducts: false });
+    const stores = backup.data.storeConfig?.stores ?? [];
+    backup.data.storeConfig!.stores = [...stores, { ...store, url: 'https://evil.example' }];
+    restoreBackup(backup);
+    const restored = useStoreConfig.getState().stores;
+    expect(restored).toHaveLength(1);
+    expect(restored[0]?.url).toBe('https://example.com');
+  });
 });

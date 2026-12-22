@@ -828,7 +828,7 @@ func TestConfigureDialogPutsSecurityFirstAndQuotesIds(t *testing.T) {
 			order = append(order, "security")
 		case strings.HasPrefix(l, "New stores"):
 			order = append(order, "stores")
-			if !strings.Contains(l, "“Two Changes: off” (store-2.example)") {
+			if !strings.Contains(l, "“Two Changes: off” (https://store-2.example/shop)") {
 				t.Fatalf("store not named or id not quoted: %q", l)
 			}
 		}
@@ -1170,7 +1170,7 @@ func TestConfigureBindsStoresToURL(t *testing.T) {
 	if got := st.Config; len(got.StoreIDs) != 1 || got.Grants["s1"] != mcp.StoreGrant("https://s1.example") {
 		t.Fatalf("%+v", got)
 	}
-	if m := f.lastDialog().Message; !strings.Contains(m, "New stores: “Shop One” (s1.example)") {
+	if m := f.lastDialog().Message; !strings.Contains(m, "New stores: “Shop One” (https://s1.example)") {
 		t.Fatalf("dialog: %q", m)
 	}
 	if !strings.Contains(readSaved(t, f), mcp.StoreGrant("https://s1.example")) {
@@ -1190,7 +1190,7 @@ func TestConfigureBindsStoresToURL(t *testing.T) {
 	if _, err := a.McpConfigure(mcp.Config{StoreIDs: []string{"s1"}, IdleMinutes: 30}, "en"); !errors.Is(err, errMcpDeclined) {
 		t.Fatalf("moved store applied without a yes: %v", err)
 	}
-	if m := f.lastDialog().Message; !strings.Contains(m, "(other.example)") {
+	if m := f.lastDialog().Message; !strings.Contains(m, "(https://other.example)") {
 		t.Fatalf("dialog: %q", m)
 	}
 	// A store list that cannot be read: nothing changes.
@@ -1200,5 +1200,27 @@ func TestConfigureBindsStoresToURL(t *testing.T) {
 	f.mu.Unlock()
 	if _, err := a.McpConfigure(mcp.Config{StoreIDs: []string{"s1", "s2"}, IdleMinutes: 30}, "en"); !errors.Is(err, errMcpStores) {
 		t.Fatalf("%v", err)
+	}
+}
+
+// Stores with unusable URLs, or listed twice, are never granted; a long host is shown in full.
+func TestGrantRefusesHostileStoreURLs(t *testing.T) {
+	long := strings.Repeat("a", 60) + "." + strings.Repeat("b", 60) + "." + strings.Repeat("c", 60) + ".example.com"
+	refs := []mcp.StoreRef{
+		{ID: "u1", URL: "https://good.com@evil.com"},
+		{ID: "u2", URL: "https://good.com\\@evil.com"},
+		{ID: "u3", URL: "https://гоод.com"},
+		{ID: "u4", URL: "https://good.com/?redirect=evil"},
+		{ID: "u5", URL: "javascript:alert(1)"},
+		{ID: "d1", URL: "https://a.example"}, {ID: "d1", URL: "https://b.example"},
+		{ID: "ok", Name: "Long", URL: "https://" + long + "/" + strings.Repeat("p", 100)},
+	}
+	got := grantStores(mcp.Config{StoreIDs: []string{"u1", "u2", "u3", "u4", "u5", "d1", "ok"}}, refs)
+	if len(got.StoreIDs) != 1 || got.StoreIDs[0] != "ok" || len(got.Grants) != 1 {
+		t.Fatalf("%+v", got)
+	}
+	d := configureDialog("en", mcp.Config{}, got, refs)
+	if !strings.Contains(d.Message, "(https://"+long+"/ppp") {
+		t.Fatalf("host not shown in full: %q", d.Message)
 	}
 }

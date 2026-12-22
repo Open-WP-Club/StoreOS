@@ -7,8 +7,10 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"net/url"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -30,9 +32,45 @@ type Config struct {
 
 var grantRe = regexp.MustCompile(`^[0-9a-f]{32}$`)
 
-// StoreGrant is the hash a grant binds an allowed store to.
+// hostRe: ASCII host names and IP literals only (IDN hosts must be given in punycode), so a
+// dialog never shows look-alike characters.
+var hostRe = regexp.MustCompile(`^[a-z0-9.:-]{1,253}$`)
+
+// StoreURL is the canonical form of a store URL: absolute http(s) with a host, no user info,
+// query or fragment; scheme and host lowercased, a default port dropped, the path kept as
+// it is minus a trailing slash. Anything else is an error, and such a store cannot be allowed.
+func StoreURL(raw string) (string, error) {
+	raw = strings.TrimSpace(raw)
+	bad := errors.New("store URL not usable")
+	if strings.ContainsFunc(raw, func(r rune) bool { return r <= ' ' || r == 0x7f || r == '\\' }) {
+		return "", bad
+	}
+	u, err := url.Parse(raw)
+	if err != nil || u.Opaque != "" || u.User != nil || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || u.RawFragment != "" {
+		return "", bad
+	}
+	scheme, host, port := strings.ToLower(u.Scheme), strings.ToLower(u.Hostname()), u.Port()
+	if (scheme != "https" && scheme != "http") || !hostRe.MatchString(host) {
+		return "", bad
+	}
+	if n, err := strconv.Atoi(port); port != "" && (err != nil || n < 1 || n > 65535) {
+		return "", bad
+	}
+	if strings.Contains(host, ":") {
+		host = "[" + host + "]"
+	}
+	if port != "" && !(scheme == "https" && port == "443") && !(scheme == "http" && port == "80") {
+		host += ":" + port
+	}
+	return scheme + "://" + host + strings.TrimRight(u.EscapedPath(), "/"), nil
+}
+
+// StoreGrant is the hash a grant binds an allowed store to ("" for a URL StoreURL refuses).
 func StoreGrant(storeURL string) string {
-	u := strings.ToLower(strings.TrimRight(strings.TrimSpace(storeURL), "/"))
+	u, err := StoreURL(storeURL)
+	if err != nil {
+		return ""
+	}
 	sum := sha256.Sum256([]byte(u))
 	return hex.EncodeToString(sum[:16])
 }
@@ -126,10 +164,12 @@ const (
 )
 
 type RelayRequest struct {
-	ID      string         `json:"id"`
-	Op      Op             `json:"op"`
-	StoreID string         `json:"storeId"`
-	Args    map[string]any `json:"args"`
+	ID      string `json:"id"`
+	Op      Op     `json:"op"`
+	StoreID string `json:"storeId"`
+	// StoreURL is the store's URL as granted; the renderer refuses if its store differs.
+	StoreURL string         `json:"storeUrl,omitempty"`
+	Args     map[string]any `json:"args"`
 }
 
 // Relay sends one operation to the renderer and returns the raw store JSON.
@@ -339,23 +379,29 @@ func (t *Tools) storeRefs(ctx context.Context, op Op) ([]StoreRef, error) {
 	return all, nil
 }
 
-// granted checks that the store still has the URL it was allowed at.
-func (t *Tools) granted(ctx context.Context, id string) *toolError {
+// granted checks that exactly one store has the id and still has the URL it was allowed at,
+// and returns that URL as the renderer wrote it; the renderer checks it again on the store
+// object it then uses.
+func (t *Tools) granted(ctx context.Context, id string) (string, *toolError) {
 	cfg := t.cfg().Normalize()
 	want := cfg.Grants[id]
 	if !storeAllowed(cfg, id) || want == "" {
-		return toolErr(errStoreNotAllow)
+		return "", toolErr(errStoreNotAllow)
 	}
 	all, err := t.storeRefs(ctx, OpStores)
 	if err != nil {
-		return toolErr(err.Error())
+		return "", toolErr(err.Error())
 	}
+	var match []StoreRef
 	for _, s := range all {
-		if s.ID == id && StoreGrant(s.URL) == want {
-			return nil
+		if s.ID == id {
+			match = append(match, s)
 		}
 	}
-	return toolErr(errStoreNotAllow)
+	if len(match) != 1 || StoreGrant(match[0].URL) != want {
+		return "", toolErr(errStoreNotAllow)
+	}
+	return match[0].URL, nil
 }
 
 // fetch runs one relay call with a timeout and checks size and key-like content. A call for a
@@ -365,9 +411,11 @@ func (t *Tools) fetch(ctx context.Context, timeout time.Duration, req RelayReque
 		return nil, toolErr(errInternal)
 	}
 	if req.StoreID != "" {
-		if e := t.granted(ctx, req.StoreID); e != nil {
+		u, e := t.granted(ctx, req.StoreID)
+		if e != nil {
 			return nil, e
 		}
+		req.StoreURL = u
 	}
 	cctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()

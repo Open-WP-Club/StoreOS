@@ -218,8 +218,14 @@ export async function runMcpCall(call: McpCall, deps: McpDeps): Promise<McpResul
     const list = op === 'stores' ? deps.stores : (deps.allStores ?? deps.stores);
     result = list.map((st) => ({ id: st.id, name: st.name, url: st.url }));
   } else {
-    const store = deps.stores.find((st) => st.id === call.storeId);
-    if (!store) return fail('unknown store');
+    const matches = deps.stores.filter((st) => st.id === call.storeId);
+    const store = matches[0];
+    // Exactly one store with the id, at the URL Go checked: checked on the very object the
+    // service is built from, before anything (read or write) is sent.
+    if (!store || matches.length !== 1) return fail('unknown store');
+    if (typeof call.storeUrl !== 'string' || store.url !== call.storeUrl) {
+      return fail('store changed');
+    }
     const svc = (deps.makeService ?? ((st: Store) => new WooCommerceService(st)))(store);
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_, reject) => {

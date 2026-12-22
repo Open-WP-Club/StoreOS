@@ -441,19 +441,23 @@ export function restoreBackup(backup: BackupData): RestoreResult {
     try {
       // Backups without credentials must not wipe credentials already on this machine.
       const existing = useStoreConfig.getState().stores;
+      // One store per id: a duplicate id would make "which store" ambiguous (MCP grants).
+      const seen = new Set<string>();
       const stores = (
         data.storeConfig.stores as ReturnType<typeof useStoreConfig.getState>['stores']
-      ).map((st) => {
-        const prev = existing.find((e) => e.id === st.id);
-        // Only reuse local credentials for the same origin, so a crafted backup can't redirect them.
-        return prev && sameOrigin(prev.url, st.url)
-          ? {
-              ...st,
-              consumerKey: st.consumerKey || prev.consumerKey,
-              consumerSecret: st.consumerSecret || prev.consumerSecret,
-            }
-          : st;
-      });
+      )
+        .filter((st) => !seen.has(st.id) && Boolean(seen.add(st.id)))
+        .map((st) => {
+          const prev = existing.find((e) => e.id === st.id);
+          // Only reuse local credentials for the same origin, so a crafted backup can't redirect them.
+          return prev && sameOrigin(prev.url, st.url)
+            ? {
+                ...st,
+                consumerKey: st.consumerKey || prev.consumerKey,
+                consumerSecret: st.consumerSecret || prev.consumerSecret,
+              }
+            : st;
+        });
       useStoreConfig.setState({
         stores,
         currentStoreId: data.storeConfig.currentStoreId,

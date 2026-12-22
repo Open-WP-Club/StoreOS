@@ -780,3 +780,54 @@ func TestGrantsNormalizeAndWiden(t *testing.T) {
 		t.Fatal("unchanged widens")
 	}
 }
+
+func TestStoreURLCanonicalForm(t *testing.T) {
+	for raw, want := range map[string]string{
+		"https://Shop.Example.COM/":        "https://shop.example.com",
+		"HTTPS://shop.example.com:443/Wp":  "https://shop.example.com/Wp", // path case kept
+		"http://shop.example.com:80":       "http://shop.example.com",
+		"https://shop.example.com:8443/a":  "https://shop.example.com:8443/a",
+		"http://localhost:8080":            "http://localhost:8080",
+		"https://[::1]:8443/":              "https://[::1]:8443",
+		"https://shop.example.com/магазин": "https://shop.example.com/%D0%BC%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD",
+	} {
+		if got, err := StoreURL(raw); err != nil || got != want {
+			t.Errorf("%q → %q %v, want %q", raw, got, err, want)
+		}
+	}
+	for _, raw := range []string{
+		"", "shop.example.com", "/relative", "ftp://shop.example.com", "javascript:alert(1)",
+		"https://good.com@evil.com", "https://user:pw@shop.example.com", "https://shop.example.com/?a=1",
+		"https://shop.example.com/#x", "https://shop.example.com?", "https://shop.example.com\\@evil.com",
+		"https://shop.example.com/a b", "https://шоп.example.com", "https://xn--e1aybc\u202e.example",
+		"https://" + strings.Repeat("a", 254), "https:///path", "https://shop.example.com:99999",
+	} {
+		if got, err := StoreURL(raw); err == nil {
+			t.Errorf("%q accepted as %q", raw, got)
+		}
+		if StoreGrant(raw) != "" {
+			t.Errorf("%q has a grant", raw)
+		}
+	}
+}
+
+// Two stores with one id: refused (which one would the renderer use?). The granted URL goes
+// with the call so the renderer can check the store object it uses.
+func TestGrantedStoreDuplicatesAndURLInRequest(t *testing.T) {
+	h := newHarness(t, Config{StoreIDs: []string{"s1"}})
+	h.relay.answers[OpStores] = `[{"id":"s1","name":"A","url":"https://s1.example"},{"id":"s1","name":"B","url":"https://evil.example"}]`
+	_, text := h.call(t, "get_order", `{"store_id":"s1","order_id":4242}`)
+	if !strings.Contains(text, errStoreNotAllow) {
+		t.Fatalf("duplicate id allowed: %s", text)
+	}
+	h = newHarness(t, Config{StoreIDs: []string{"s1"}})
+	h.relay.answers[OpStores] = `[{"id":"s1","name":"A","url":"https://S1.example/"}]`
+	h.ok(t, "get_order", `{"store_id":"s1","order_id":4242}`)
+	h.relay.mu.Lock()
+	defer h.relay.mu.Unlock()
+	for _, r := range h.relay.reqs {
+		if r.Op == OpOrdersGet && r.StoreURL != "https://S1.example/" {
+			t.Fatalf("store URL in request: %q", r.StoreURL)
+		}
+	}
+}
