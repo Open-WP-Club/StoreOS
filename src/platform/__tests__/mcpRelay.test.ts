@@ -246,10 +246,11 @@ describe('runMcpCall', () => {
       ok: false,
       error: 'response refused',
     });
-    // A key of a store that is not allowed (not in deps.stores) still looks like a key.
+    // Key-like text that is not one of our keys passes through: Go redacts it, and refusing it
+    // here would let a customer note blank the tool.
     const otherKey = 'ck_' + '0123456789'.repeat(4);
-    svc.getOrder.mockImplementationOnce(() => ok({ id: 1, leak: otherKey }));
-    expect(await run(call('orders.get', { id: 1 }))).toMatchObject({ ok: false });
+    svc.getOrder.mockImplementationOnce(() => ok({ id: 1, note: otherKey }));
+    expect(await run(call('orders.get', { id: 1 }))).toMatchObject({ ok: true });
     svc.getOrders.mockImplementationOnce(() =>
       ok([{ id: 1, blob: 'x'.repeat(MAX_RESPONSE_BYTES) }])
     );

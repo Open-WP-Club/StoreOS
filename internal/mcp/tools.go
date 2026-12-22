@@ -191,11 +191,12 @@ func (t *Tools) List() []ToolInfo {
 func (t *Tools) Call(ctx context.Context, name string, args json.RawMessage) ToolResult {
 	start := t.now()
 	cfg := t.cfg().Normalize()
-	a := Audit{Tool: CleanText(name, 64)}
+	a := Audit{Tool: "unknown"} // a client-chosen name never reaches the activity log
 	var tl *tool
 	for i := range toolTable {
 		if toolTable[i].name == name {
 			tl = &toolTable[i]
+			a.Tool = tl.name
 		}
 	}
 	var (
@@ -247,7 +248,13 @@ func finish(res any) (ToolResult, error) {
 		return ToolResult{}, err
 	}
 	if keyLike.Match(raw) {
-		return ToolResult{}, errors.New("key-like")
+		// Escaped or zero-width-split keys only show after decoding and cleaning: redact here too,
+		// and rebuild structuredContent from the redacted text so both stay identical.
+		raw = redactKeys(raw)
+		obj = nil
+		if err := json.Unmarshal(raw, &obj); err != nil || keyLike.Match(raw) {
+			return ToolResult{}, errors.New("key-like")
+		}
 	}
 	return ToolResult{Content: []TextContent{{Type: "text", Text: string(raw)}}, Structured: obj}, nil
 }
@@ -306,9 +313,12 @@ func (t *Tools) fetch(ctx context.Context, timeout time.Duration, req RelayReque
 		}
 		return nil, toolErr(errStoreFailed)
 	}
-	if len(r.raw) > MaxRelayResponse || keyLike.Match(r.raw) || !json.Valid(r.raw) {
+	if len(r.raw) > MaxRelayResponse || !json.Valid(r.raw) {
 		return nil, toolErr(errInternal)
 	}
+	// A key-like string is redacted where it is, never a reason to refuse the whole answer: a
+	// customer could otherwise blank a tool by writing one into a note.
+	r.raw = redactKeys(r.raw)
 	return r.raw, nil
 }
 

@@ -28,7 +28,6 @@ export const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 const READ_TIMEOUT_MS = 14_000;
 const WRITE_TIMEOUT_MS = 19_000;
 const LOW_STOCK_PAGES = 10;
-const KEY_LIKE = /(ck|cs)_[0-9a-f]{40}/;
 
 type Check = (v: unknown) => boolean;
 const int =
@@ -237,7 +236,9 @@ export async function runMcpCall(call: McpCall, deps: McpDeps): Promise<McpResul
   const data = JSON.stringify(result ?? null);
   if (new TextEncoder().encode(data).length > MAX_RESPONSE_BYTES) return fail('response too large');
   const keys = deps.stores.flatMap((st) => [st.consumerKey, st.consumerSecret]);
-  if (KEY_LIKE.test(data) || keys.some((k) => k && k.length >= 8 && data.includes(k))) {
+  // Tripwire for this app's own keys only. Key-like text written by customers is redacted in Go;
+  // refusing it here would let one note blank a tool for the whole store.
+  if (keys.some((k) => k && k.length >= 8 && data.includes(k))) {
     return fail('response refused');
   }
   return { ok: true, data };

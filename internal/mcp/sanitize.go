@@ -59,8 +59,12 @@ func plainText(s string, max int) string {
 	return CleanText(strings.Join(strings.Fields(s), " "), max)
 }
 
-// keyLike matches WooCommerce REST API keys. A store response that carries one is refused whole.
+// keyLike matches WooCommerce REST API keys. They are redacted from store data (raw and final).
 var keyLike = regexp.MustCompile(`(ck|cs)_[0-9a-f]{40}`)
+
+// redactKeys replaces key-like strings. The pattern has no quotes or backslashes, so the JSON
+// stays valid.
+func redactKeys(b []byte) []byte { return keyLike.ReplaceAll(b, []byte("[redacted]")) }
 
 var numRe = regexp.MustCompile(`^-?[0-9]{1,15}(\.[0-9]{1,8})?$`)
 
