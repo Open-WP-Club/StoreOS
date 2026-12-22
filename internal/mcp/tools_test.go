@@ -79,7 +79,7 @@ func fixture(t *testing.T, name string) string {
 func newFakeRelay(t *testing.T) *fakeRelay {
 	order, prod, cust := fixture(t, "order.json"), fixture(t, "product.json"), fixture(t, "customer.json")
 	return &fakeRelay{answers: map[Op]string{
-		OpStores:        `[{"id":"s1","name":"Shop \u202eOne","consumerKey":"ck_test_x","consumerSecret":"cs_test_x"},{"id":"s2","name":"Two"},{"id":"s3","name":"Three"}]`,
+		OpStores:        `[{"id":"s1","name":"Shop \u202eOne","url":"https://s1.example","consumerKey":"ck_test_x","consumerSecret":"cs_test_x"},{"id":"s2","name":"Two","url":"https://s2.example"},{"id":"s3","name":"Three","url":"https://s3.example"}]`,
 		OpOrdersList:    "[" + order + "," + order + "]",
 		OpOrdersGet:     order,
 		OpProductsList:  "[" + prod + "]",
@@ -106,7 +106,7 @@ func newHarness(t *testing.T, cfg Config) *harness {
 	h.tools = NewTools(h.relay, nil, func() Config {
 		h.mu.Lock()
 		defer h.mu.Unlock()
-		return h.cfg
+		return withTestGrants(h.cfg)
 	}, func(a Audit) {
 		h.mu.Lock()
 		h.audits = append(h.audits, a)
@@ -549,7 +549,7 @@ func TestInjectionStringsAreData(t *testing.T) {
 		t.Fatal("bidi/control characters reached the client")
 	}
 	for _, op := range h.relay.ops() {
-		if op != OpProductsGet && op != OpOrdersGet {
+		if op != OpProductsGet && op != OpOrdersGet && op != OpStores {
 			t.Fatalf("a read sent %s", op)
 		}
 	}
@@ -713,5 +713,70 @@ func TestCustomerSearchNeedsPersonalData(t *testing.T) {
 	h.ok(t, "get_customers", `{"store_id":"s1","search":"jane"}`)
 	if h.relay.last(t).Args["search"] != "jane" {
 		t.Fatal("search not passed on")
+	}
+}
+
+// withTestGrants grants every allowed store at https://<id>.example unless the test set grants.
+func withTestGrants(c Config) Config {
+	if c.Grants != nil {
+		return c
+	}
+	c.Grants = map[string]string{}
+	for _, id := range c.StoreIDs {
+		c.Grants[id] = StoreGrant("https://" + id + ".example")
+	}
+	return c
+}
+
+// A store is allowed at the URL it had when the user allowed it. Another URL under the same id,
+// a missing grant, or a store the renderer no longer lists: not allowed, nothing is fetched.
+func TestStoreBoundToURL(t *testing.T) {
+	for name, tc := range map[string]struct {
+		grants map[string]string
+		stores string
+	}{
+		"url changed":    {nil, `[{"id":"s1","name":"Shop","url":"https://evil.example"}]`},
+		"no grant":       {map[string]string{}, ""},
+		"store gone":     {nil, `[{"id":"s2","name":"Two","url":"https://s2.example"}]`},
+		"trailing slash": {map[string]string{"s1": StoreGrant("https://S1.example/")}, ""}, // same store: allowed
+	} {
+		h := newHarness(t, Config{StoreIDs: []string{"s1"}, Grants: tc.grants})
+		if tc.stores != "" {
+			h.relay.answers[OpStores] = tc.stores
+		}
+		_, text := h.call(t, "get_order", `{"store_id":"s1","order_id":4242}`)
+		got := 0
+		for _, op := range h.relay.ops() {
+			if op == OpOrdersGet {
+				got++
+			}
+		}
+		if name == "trailing slash" {
+			if got != 1 || strings.Contains(text, "error") {
+				t.Fatalf("%s: %s", name, text)
+			}
+			continue
+		}
+		if got != 0 || !strings.Contains(text, errStoreNotAllow) {
+			t.Fatalf("%s: fetched %d, %s", name, got, text)
+		}
+	}
+}
+
+func TestGrantsNormalizeAndWiden(t *testing.T) {
+	g := StoreGrant("https://a.example")
+	c := Config{StoreIDs: []string{"a"}, Grants: map[string]string{"a": g, "b": g}}.Normalize()
+	if len(c.Grants) != 1 || c.Grants["a"] != g {
+		t.Fatalf("grants for ids not allowed kept: %v", c.Grants)
+	}
+	if bad := (Config{StoreIDs: []string{"a"}, Grants: map[string]string{"a": "x\nOK"}}).Normalize(); bad.Grants != nil {
+		t.Fatal("malformed grant kept")
+	}
+	moved := Config{StoreIDs: []string{"a"}, Grants: map[string]string{"a": StoreGrant("https://b.example")}}
+	if !Widens(c, moved) || len(NewStores(c, moved)) != 1 {
+		t.Fatal("same id at another URL is not a widening")
+	}
+	if Widens(c, c) {
+		t.Fatal("unchanged widens")
 	}
 }

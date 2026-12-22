@@ -63,10 +63,23 @@ describe('runMcpCall', () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(JSON.parse(r.data)).toEqual([
-      { id: 's1', name: 'Shop s1' },
-      { id: 's2', name: 'Shop s2' },
+      { id: 's1', name: 'Shop s1', url: 'https://s1.test' },
+      { id: 's2', name: 'Shop s2', url: 'https://s2.test' },
     ]);
-    expect(r.data).not.toMatch(/consumer|ck_test|cs_test|https:/);
+    expect(r.data).not.toMatch(/consumer|ck_test|cs_test/);
+  });
+
+  it('stores.all lists every store (for the settings dialog), without credentials', async () => {
+    const r = await runMcpCall(call('stores.all', {}, ''), {
+      ...deps(),
+      stores: [store('s1')],
+      allStores: [store('s1'), store('s9')],
+    });
+    expect(r.ok && JSON.parse(r.data)).toEqual([
+      { id: 's1', name: 'Shop s1', url: 'https://s1.test' },
+      { id: 's9', name: 'Shop s9', url: 'https://s9.test' },
+    ]);
+    expect(r.ok && r.data).not.toMatch(/consumer|ck_test|cs_test/);
   });
 
   it('unknown op and prototype names are rejected', async () => {

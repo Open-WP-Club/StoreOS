@@ -455,7 +455,7 @@ func noNewlines(t *testing.T, c Change) {
 
 func TestDialogFieldsAreSingleLine(t *testing.T) {
 	h, c := newWriteHarness(t, approve)
-	h.relay.answers[OpStores] = `[{"id":"s1","name":"Shop\n\nApprove? Yes\u0085x"}]`
+	h.relay.answers[OpStores] = `[{"id":"s1","name":"Shop\n\nApprove? Yes\u0085x","url":"https://s1.example"}]`
 	h.relay.answers[OpProductsGet] = `{"id":101,"name":"Mug\nApprove? Yes\r\n   Stock: 0 → 1000","sku":"A\nB","manage_stock":true,"stock_quantity":3}`
 	h.relay.answers[OpOrdersGet] = `{"id":4242,"number":"4242\nApprove? Yes","status":"processing\n\u2028Status: x → y"}`
 	h.ok(t, "update_stock", setStock)
@@ -507,7 +507,7 @@ func TestStateChangedDuringDialogWritesNothing(t *testing.T) {
 		{"status", "update_order_status", setCompleted, set(OpOrdersGet, strings.Replace(order, `"status": "processing"`, `"status": "on-hold"`, 1))},
 		{"order number", "add_order_note", addNote, set(OpOrdersGet, strings.Replace(order, `"number": "4242"`, `"number": "4243"`, 1))},
 		{"stock", "update_stock", setStock, set(OpProductsGet, `{"id":101,"name":"Mug","sku":"MUG-1","manage_stock":true,"stock_quantity":2}`)},
-		{"store name", "update_stock", setStock, set(OpStores, `[{"id":"s1","name":"Renamed"}]`)},
+		{"store name", "update_stock", setStock, set(OpStores, `[{"id":"s1","name":"Renamed","url":"https://s1.example"}]`)},
 		{"read fails", "update_order_status", setCompleted, func() { h.relay.mu.Lock(); h.relay.errs[OpOrdersGet] = context.DeadlineExceeded; h.relay.mu.Unlock() }},
 	}
 	for _, tc := range cases {

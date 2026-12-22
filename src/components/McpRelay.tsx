@@ -40,8 +40,9 @@ export default function McpRelay(): null {
 
     const offCall = mcp.onCall((call) => {
       if (typeof call?.id !== 'string') return;
-      const stores = useStoreConfig.getState().stores.filter((s) => allowed.includes(s.id));
-      void runMcpCall(call, { stores, isLocked: isAppLocked }).then((r) =>
+      const allStores = useStoreConfig.getState().stores;
+      const stores = allStores.filter((s) => allowed.includes(s.id));
+      void runMcpCall(call, { stores, allStores, isLocked: isAppLocked }).then((r) =>
         quiet(mcp.respond(call.id, r.ok, r.ok ? r.data : '', r.ok ? '' : r.error))
       );
     });

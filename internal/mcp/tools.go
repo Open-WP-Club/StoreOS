@@ -3,6 +3,8 @@ package mcp
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"regexp"
@@ -20,6 +22,19 @@ type Config struct {
 	StartAtLaunch    bool     `json:"start_at_launch"`
 	IdleMinutes      int      `json:"idle_minutes"` // 5..240, default 30
 	Port             int      `json:"port"`         // 0 = random, else 1024..65535
+	// Grants binds each allowed store id to its URL (StoreGrant) at the time the user allowed
+	// it. Go fills it from the renderer's store list, never from the page's settings; a store
+	// whose URL changed is not allowed until the user allows it again.
+	Grants map[string]string `json:"grants,omitempty"`
+}
+
+var grantRe = regexp.MustCompile(`^[0-9a-f]{32}$`)
+
+// StoreGrant is the hash a grant binds an allowed store to.
+func StoreGrant(storeURL string) string {
+	u := strings.ToLower(strings.TrimRight(strings.TrimSpace(storeURL), "/"))
+	sum := sha256.Sum256([]byte(u))
+	return hex.EncodeToString(sum[:16])
 }
 
 const (
@@ -44,6 +59,15 @@ func (c Config) Normalize() Config {
 		}
 		out.StoreIDs = append(out.StoreIDs, id)
 	}
+	out.Grants = nil
+	for _, id := range out.StoreIDs {
+		if g := c.Grants[id]; grantRe.MatchString(g) {
+			if out.Grants == nil {
+				out.Grants = map[string]string{}
+			}
+			out.Grants[id] = g
+		}
+	}
 	switch {
 	case c.IdleMinutes == 0:
 		out.IdleMinutes = 30
@@ -58,15 +82,26 @@ func (c Config) Normalize() Config {
 	return out
 }
 
-// Widens reports whether next gives an MCP client more than old did: a new store,
-// personal data on, writes on, or start at launch on. Those need a native confirmation.
+// Widens reports whether next gives an MCP client more than old did: a new store (or one
+// now at another URL), personal data on, writes on, or start at launch on. Those need a
+// native confirmation.
 func Widens(old, next Config) bool {
+	return len(NewStores(old, next)) > 0 || widensFlags(old.Normalize(), next.Normalize())
+}
+
+// NewStores lists the stores next allows that old did not, at the same URL.
+func NewStores(old, next Config) []string {
 	old, next = old.Normalize(), next.Normalize()
+	var out []string
 	for _, id := range next.StoreIDs {
-		if !slices.Contains(old.StoreIDs, id) {
-			return true
+		if !slices.Contains(old.StoreIDs, id) || next.Grants[id] != old.Grants[id] {
+			out = append(out, id)
 		}
 	}
+	return out
+}
+
+func widensFlags(old, next Config) bool {
 	return (!old.ShowPersonalData && next.ShowPersonalData) ||
 		(!old.AllowWrites && next.AllowWrites) ||
 		(!old.StartAtLaunch && next.StartAtLaunch)
@@ -77,6 +112,7 @@ type Op string
 
 const (
 	OpStores        Op = "stores"
+	OpStoresAll     Op = "stores.all" // every store; only for the settings dialog, never a tool
 	OpOrdersList    Op = "orders.list"
 	OpOrdersGet     Op = "orders.get"
 	OpProductsList  Op = "products.list"
@@ -279,10 +315,59 @@ func storeAllowed(cfg Config, id string) bool {
 	return id != "" && slices.Contains(cfg.StoreIDs, id)
 }
 
-// fetch runs one relay call with a timeout and checks size and key-like content.
+// StoreRef is one store as the renderer lists it.
+type StoreRef struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	URL  string `json:"url"`
+}
+
+// StoreList asks the renderer for all its stores (id, name, URL), for the settings dialog.
+func (t *Tools) StoreList(ctx context.Context) ([]StoreRef, error) {
+	return t.storeRefs(ctx, OpStoresAll)
+}
+
+func (t *Tools) storeRefs(ctx context.Context, op Op) ([]StoreRef, error) {
+	raw, e := t.fetch(ctx, t.readTimeout, RelayRequest{Op: op, Args: map[string]any{}})
+	if e != nil {
+		return nil, errors.New(e.msg)
+	}
+	var all []StoreRef
+	if e := decode(raw, &all); e != nil {
+		return nil, errors.New(e.msg)
+	}
+	return all, nil
+}
+
+// granted checks that the store still has the URL it was allowed at.
+func (t *Tools) granted(ctx context.Context, id string) *toolError {
+	cfg := t.cfg().Normalize()
+	want := cfg.Grants[id]
+	if !storeAllowed(cfg, id) || want == "" {
+		return toolErr(errStoreNotAllow)
+	}
+	all, err := t.storeRefs(ctx, OpStores)
+	if err != nil {
+		return toolErr(err.Error())
+	}
+	for _, s := range all {
+		if s.ID == id && StoreGrant(s.URL) == want {
+			return nil
+		}
+	}
+	return toolErr(errStoreNotAllow)
+}
+
+// fetch runs one relay call with a timeout and checks size and key-like content. A call for a
+// store first checks that store's grant (its URL is still the one the user allowed).
 func (t *Tools) fetch(ctx context.Context, timeout time.Duration, req RelayRequest) (json.RawMessage, *toolError) {
 	if t.relay == nil {
 		return nil, toolErr(errInternal)
+	}
+	if req.StoreID != "" {
+		if e := t.granted(ctx, req.StoreID); e != nil {
+			return nil, e
+		}
 	}
 	cctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()

@@ -33,6 +33,8 @@ type fakeMcp struct {
 	path     string
 	logs     bytes.Buffer
 	marks    map[string]bool // the fake keychain's revocation marks
+	stores   string          // answer to stores/stores.all relay calls ("": no answer)
+	respond  func(id, data string)
 	marksErr error
 }
 
@@ -103,7 +105,12 @@ func (f *fakeMcp) deps() mcpDeps {
 			raw, _ := json.Marshal(data)
 			f.mu.Lock()
 			f.events = append(f.events, name+" "+string(raw))
+			stores, respond := f.stores, f.respond
 			f.mu.Unlock()
+			if req, ok := data.(mcp.RelayRequest); ok && stores != "" && respond != nil &&
+				(req.Op == mcp.OpStores || req.Op == mcp.OpStoresAll) {
+				go respond(req.ID, stores)
+			}
 		},
 		notify: func(title, body string) {
 			f.mu.Lock()
@@ -143,7 +150,8 @@ func (f *fakeMcp) deps() mcpDeps {
 func newMcpTestApp(t *testing.T) (*App, *fakeMcp) {
 	t.Helper()
 	isolateConfig(t)
-	f := &fakeMcp{clock: time.Date(2026, 12, 22, 10, 0, 0, 0, time.UTC), path: filepath.Join(t.TempDir(), "mcp.json")}
+	f := &fakeMcp{clock: time.Date(2026, 12, 22, 10, 0, 0, 0, time.UTC), path: filepath.Join(t.TempDir(), "mcp.json"),
+		stores: `[{"id":"s1","name":"Shop One","url":"https://s1.example"},{"id":"s2","name":"Two","url":"https://s2.example"},{"id":"s3","name":"Three","url":"https://s3.example"}]`}
 	prev := log.Writer()
 	log.SetOutput(&f.logs)
 	t.Cleanup(func() { log.SetOutput(prev) })
@@ -155,6 +163,9 @@ func relaunch(t *testing.T, f *fakeMcp) *App {
 	t.Helper()
 	c := newMcpControl(f.deps())
 	c.dialogTimeout = 2 * time.Second
+	f.mu.Lock()
+	f.respond = func(id, data string) { c.relay.Respond(id, true, data, "") }
+	f.mu.Unlock()
 	a := &App{mcp: c}
 	t.Cleanup(func() { c.server.Stop("test") })
 	return a
@@ -648,6 +659,7 @@ func TestStatusEventHasNoToken(t *testing.T) {
 
 func TestRespondValidatesArguments(t *testing.T) {
 	a, f := newMcpTestApp(t)
+	f.stores = "" // this test answers itself
 	type res struct {
 		raw json.RawMessage
 		err error
@@ -803,9 +815,10 @@ func TestConfigureDialogPutsSecurityFirstAndQuotesIds(t *testing.T) {
 	old := mcp.Config{StoreIDs: []string{"s1"}, IdleMinutes: 30}
 	next := mcp.Config{StoreIDs: []string{"s1", "store-2", "x\nChanges: off", "evil\u202e", strings.Repeat("a", 200)},
 		AllowWrites: true, ShowPersonalData: true, Port: 4321, IdleMinutes: 30}
-	d := configureDialog("en", old, next)
+	refs := []mcp.StoreRef{{ID: "store-2", Name: "Two\u202e\nChanges: off", URL: "https://Store-2.example/shop"}}
+	d := configureDialog("en", old, next, refs)
 	lines := strings.Split(d.Message, "\n")
-	if strings.Contains(d.Message, "Changes: off") || strings.Contains(d.Message, "\u202e") || strings.Contains(d.Message, strings.Repeat("a", 129)) {
+	if strings.Contains(d.Message, "\nChanges: off") || strings.Contains(d.Message, "\u202e") || strings.Contains(d.Message, strings.Repeat("a", 129)) {
 		t.Fatalf("hostile ids reached the dialog: %q", d.Message)
 	}
 	var order []string
@@ -815,8 +828,8 @@ func TestConfigureDialogPutsSecurityFirstAndQuotesIds(t *testing.T) {
 			order = append(order, "security")
 		case strings.HasPrefix(l, "New stores"):
 			order = append(order, "stores")
-			if !strings.Contains(l, "“store-2”") {
-				t.Fatalf("id not quoted: %q", l)
+			if !strings.Contains(l, "“Two Changes: off” (store-2.example)") {
+				t.Fatalf("store not named or id not quoted: %q", l)
 			}
 		}
 	}
@@ -1140,5 +1153,52 @@ func TestDialogGateIsAlwaysReleased(t *testing.T) {
 	f.advance(time.Minute)
 	if st, err := a.McpEnable("en"); err != nil || !st.Running {
 		t.Fatalf("gate stuck after a zero timeout: %+v %v", st, err)
+	}
+}
+
+// Configure binds every allowed store to the URL the renderer lists; the page's own grants and
+// unknown ids are dropped, the dialog names the store and its host, and the same id at a new
+// URL asks again.
+func TestConfigureBindsStoresToURL(t *testing.T) {
+	a, f := newMcpTestApp(t)
+	f.allow(true)
+	forged := map[string]string{"s1": mcp.StoreGrant("https://evil.example")}
+	st, err := a.McpConfigure(mcp.Config{StoreIDs: []string{"s1", "nope"}, Grants: forged, IdleMinutes: 30}, "en")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := st.Config; len(got.StoreIDs) != 1 || got.Grants["s1"] != mcp.StoreGrant("https://s1.example") {
+		t.Fatalf("%+v", got)
+	}
+	if m := f.lastDialog().Message; !strings.Contains(m, "New stores: “Shop One” (s1.example)") {
+		t.Fatalf("dialog: %q", m)
+	}
+	if !strings.Contains(readSaved(t, f), mcp.StoreGrant("https://s1.example")) {
+		t.Fatal("grant not saved")
+	}
+	// Same settings again: nothing new, no dialog.
+	f.advance(time.Minute)
+	n := f.dialogCount()
+	if _, err := a.McpConfigure(mcp.Config{StoreIDs: []string{"s1"}, IdleMinutes: 30}, "en"); err != nil || f.dialogCount() != n {
+		t.Fatalf("re-saving asked: %v", err)
+	}
+	// The store moved: saving again is a widening and names the new host.
+	f.mu.Lock()
+	f.stores = `[{"id":"s1","name":"Shop One","url":"https://other.example"}]`
+	f.mu.Unlock()
+	f.allow(false)
+	if _, err := a.McpConfigure(mcp.Config{StoreIDs: []string{"s1"}, IdleMinutes: 30}, "en"); !errors.Is(err, errMcpDeclined) {
+		t.Fatalf("moved store applied without a yes: %v", err)
+	}
+	if m := f.lastDialog().Message; !strings.Contains(m, "(other.example)") {
+		t.Fatalf("dialog: %q", m)
+	}
+	// A store list that cannot be read: nothing changes.
+	f.advance(time.Minute)
+	f.mu.Lock()
+	f.stores = `{}`
+	f.mu.Unlock()
+	if _, err := a.McpConfigure(mcp.Config{StoreIDs: []string{"s1", "s2"}, IdleMinutes: 30}, "en"); !errors.Is(err, errMcpStores) {
+		t.Fatalf("%v", err)
 	}
 }

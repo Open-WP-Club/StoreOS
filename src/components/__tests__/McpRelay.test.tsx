@@ -39,7 +39,12 @@ describe('McpRelay', () => {
     await act(async () => {});
     fake.pushCall({ id: ID, op: 'stores', storeId: '', args: {} });
     await waitFor(() =>
-      expect(fake.mcp.respond).toHaveBeenCalledWith(ID, true, '[{"id":"s2","name":"Shop s2"}]', '')
+      expect(fake.mcp.respond).toHaveBeenCalledWith(
+        ID,
+        true,
+        '[{"id":"s2","name":"Shop s2","url":"https://s2.test"}]',
+        ''
+      )
     );
     fake.pushCall({ id: ID, op: 'orders.get', storeId: 's1', args: { id: 1 } });
     await waitFor(() =>

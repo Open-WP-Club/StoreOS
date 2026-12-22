@@ -9,10 +9,10 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
-	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -85,6 +85,7 @@ var (
 	errMcpToken    = errors.New("no access token could be made")
 	errMcpSave     = errors.New("the AI access settings could not be saved")
 	errMcpLocked   = errors.New("StoreOS is locked or its window is closed")
+	errMcpStores   = errors.New("the store list could not be read; try again")
 )
 
 // autoStartAfter: the stops after which McpAutoStart may start again (StartAtLaunch only).
@@ -477,8 +478,17 @@ func (c *mcpControl) enable(lang string) (McpStatus, error) {
 func (c *mcpControl) configure(next mcp.Config, lang string) (McpStatus, error) {
 	lang = c.setLang(lang)
 	next = next.Normalize()
+	next.Grants = nil // Go binds stores to URLs; the page's values are ignored
+	var refs []mcp.StoreRef
+	if len(next.StoreIDs) > 0 {
+		var err error
+		if refs, err = c.tools.StoreList(context.Background()); err != nil {
+			return c.status(), errMcpStores
+		}
+		next = grantStores(next, refs)
+	}
 	gen, err := c.confirm(func(cur mcp.Config) (mcpDialog, bool) {
-		return configureDialog(lang, cur, next), mcpWidens(cur, next)
+		return configureDialog(lang, cur, next, refs), mcpWidens(cur, next)
 	})
 	if err != nil {
 		return c.status(), err
@@ -502,6 +512,23 @@ func (c *mcpControl) configure(next mcp.Config, lang string) (McpStatus, error) 
 	c.mu.Unlock()
 	c.emitStatus()
 	return c.status(), err
+}
+
+// grantStores keeps the ids the renderer lists with a URL and binds each to that URL.
+func grantStores(cfg mcp.Config, refs []mcp.StoreRef) mcp.Config {
+	ids := []string{}
+	cfg.Grants = map[string]string{}
+	for _, id := range cfg.StoreIDs {
+		for _, r := range refs {
+			if r.ID == id && strings.TrimSpace(r.URL) != "" {
+				ids = append(ids, id)
+				cfg.Grants[id] = mcp.StoreGrant(r.URL)
+				break
+			}
+		}
+	}
+	cfg.StoreIDs = ids
+	return cfg.Normalize()
 }
 
 // disable is the kill switch: stop and revoke the token in memory and in the file.
@@ -904,7 +931,7 @@ func enableDialog(lang string, cfg mcp.Config) mcpDialog {
 
 // configureDialog shows the security-relevant lines first; page-supplied values (store ids)
 // come last, each quoted and shortened on one line.
-func configureDialog(lang string, old, next mcp.Config) mcpDialog {
+func configureDialog(lang string, old, next mcp.Config, refs []mcp.StoreRef) mcpDialog {
 	d := mcpTextDialog(lang, "widen")
 	t := mcpText[mcpLang(lang)]
 	old, next = old.Normalize(), next.Normalize()
@@ -925,10 +952,8 @@ func configureDialog(lang string, old, next mcp.Config) mcpDialog {
 		lines = append(lines, fmt.Sprintf(t["idleLonger"], next.IdleMinutes, old.IdleMinutes))
 	}
 	var added []string
-	for _, id := range next.StoreIDs {
-		if !slices.Contains(old.StoreIDs, id) {
-			added = append(added, quoteOne(id, 40))
-		}
+	for _, id := range mcp.NewStores(old, next) {
+		added = append(added, storeLabel(id, refs))
 	}
 	if len(added) > 0 {
 		shown := strings.Join(added[:min(len(added), 5)], ", ")
@@ -939,6 +964,21 @@ func configureDialog(lang string, old, next mcp.Config) mcpDialog {
 	}
 	d.Message += "\n\n" + strings.Join(lines, "\n")
 	return d
+}
+
+// storeLabel is “name” (host) for a store the renderer listed, else the quoted id.
+func storeLabel(id string, refs []mcp.StoreRef) string {
+	for _, r := range refs {
+		if r.ID != id {
+			continue
+		}
+		host := ""
+		if u, err := url.Parse(strings.TrimSpace(r.URL)); err == nil {
+			host = strings.ToLower(u.Hostname())
+		}
+		return quoteOne(r.Name, 40) + " (" + strings.Trim(quoteOne(host, 60), "“”") + ")"
+	}
+	return quoteOne(id, 40)
 }
 
 // quoteOne puts an outside value on one line, shortened and quoted.

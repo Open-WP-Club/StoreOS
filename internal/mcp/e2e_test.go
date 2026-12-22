@@ -14,7 +14,7 @@ func startFullPath(t *testing.T, answer func(RelayRequest, *EventRelay)) (*testS
 	t.Helper()
 	var relay *EventRelay
 	relay = NewEventRelay(func(r RelayRequest) { go answer(r, relay) })
-	tools := NewTools(relay, nil, func() Config { return Config{StoreIDs: []string{"s1"}} }, nil)
+	tools := NewTools(relay, nil, func() Config { return withTestGrants(Config{StoreIDs: []string{"s1"}}) }, nil)
 	return startServer(t, tools), tools
 }
 
@@ -33,7 +33,13 @@ func TestFullPathRendererGone(t *testing.T) {
 
 func TestFullPathIdleStopsSession(t *testing.T) {
 	order := fixture(t, "order.json")
-	ts, _ := startFullPath(t, func(r RelayRequest, relay *EventRelay) { relay.Respond(r.ID, true, order, "") })
+	ts, _ := startFullPath(t, func(r RelayRequest, relay *EventRelay) {
+		if r.Op == OpStores {
+			relay.Respond(r.ID, true, `[{"id":"s1","name":"S","url":"https://s1.example"}]`, "")
+			return
+		}
+		relay.Respond(r.ID, true, order, "")
+	})
 	call := `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_order","arguments":{"store_id":"s1","order_id":4242}}}`
 	if _, body := ts.do(ts.req("POST", "/mcp", call, nil)); !strings.Contains(body, `\"total\":\"65.00\"`) {
 		t.Fatalf("read: %s", body)

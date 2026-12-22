@@ -18,6 +18,8 @@ export type McpResult = { ok: true; data: string } | { ok: false; error: string 
 export interface McpDeps {
   /** Only the stores the user allowed for MCP. */
   stores: Store[];
+  /** Every store, for Go's settings dialog only (`stores.all`: id, name, url). */
+  allStores?: Store[];
   isLocked: () => boolean;
   makeService?: (s: Store) => WooCommerceService;
 }
@@ -74,6 +76,7 @@ const SCHEMAS = new Map<
   { required: Record<string, Check>; optional?: Record<string, Check>; write?: true }
 >([
   ['stores', { required: {} }],
+  ['stores.all', { required: {} }],
   [
     'orders.list',
     {
@@ -209,9 +212,11 @@ export async function runMcpCall(call: McpCall, deps: McpDeps): Promise<McpResul
   if (!validArgs(op, call.args)) return fail('invalid arguments');
 
   let result: unknown;
-  if (op === 'stores') {
-    // The store objects hold the keys: project in TS, never pass them on.
-    result = deps.stores.map((st) => ({ id: st.id, name: st.name }));
+  if (op === 'stores' || op === 'stores.all') {
+    // The store objects hold the keys: project in TS, never pass them on. Go binds each allowed
+    // store to its URL, so a changed URL needs a new approval.
+    const list = op === 'stores' ? deps.stores : (deps.allStores ?? deps.stores);
+    result = list.map((st) => ({ id: st.id, name: st.name, url: st.url }));
   } else {
     const store = deps.stores.find((st) => st.id === call.storeId);
     if (!store) return fail('unknown store');

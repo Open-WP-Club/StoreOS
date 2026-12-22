@@ -62,9 +62,11 @@ func e2eFixture(t *testing.T, name string) string {
 func newE2EApp(t *testing.T) (*App, *fakeMcp, *fakeRenderer) {
 	t.Helper()
 	a, f := newMcpTestApp(t)
+	f.stores = "" // the renderer below answers
 	order, prod := e2eFixture(t, "order.json"), e2eFixture(t, "product.json")
 	r := &fakeRenderer{app: a, answers: map[mcp.Op]string{
-		mcp.OpStores:      `[{"id":"s1","name":"Shop One"}]`,
+		mcp.OpStores:      `[{"id":"s1","name":"Shop One","url":"https://s1.example"}]`,
+		mcp.OpStoresAll:   `[{"id":"s1","name":"Shop One","url":"https://s1.example"}]`,
 		mcp.OpOrdersGet:   order,
 		mcp.OpSetStatus:   order,
 		mcp.OpProductsGet: prod,
