@@ -7,20 +7,36 @@ import type { Language } from '../../utils/i18n';
 import {
   createBackup,
   downloadBackup,
+  unsyncedWork,
   readBackupFile,
   restoreBackup,
   encryptCredentials,
   decryptCredentials,
 } from '../../utils/backup';
 import type { BackupData } from '../../utils/backup';
+import useOffline from '../../stores/offlineStore';
+import useStoreConfig from '../../stores/storeConfigStore';
 import type { ToastType } from '../../types/ui';
 
 interface SettingsBackupProps {
   language: Language;
   showToast: (msg: string, type?: ToastType) => void;
+  /** First run: only restore, with the note for users coming from the old Electron app. */
+  restoreOnly?: boolean;
 }
 
-const SettingsBackup = memo(function SettingsBackup({ language, showToast }: SettingsBackupProps) {
+const SettingsBackup = memo(function SettingsBackup({
+  language,
+  showToast,
+  restoreOnly = false,
+}: SettingsBackupProps) {
+  const bg = language === 'bg';
+  // Queued operations include POS sales; this also re-reads the POS list when the queue changes.
+  const queued = useOffline((st) => st.pendingOperations.length);
+  const unsynced = queued > 0 ? unsyncedWork() : { operations: 0, posSales: 0 };
+  const unsyncedText = bg
+    ? `${unsynced.operations} несинхронизирани операции (${unsynced.posSales} POS продажби). Синхронизирай ги преди преминаване към друг компютър или версия.`
+    : `${unsynced.operations} operations are not synced yet (${unsynced.posSales} POS sales). Sync them before moving to another computer or version.`;
   const [includeProducts, setIncludeProducts] = useState(false);
   const [isBackingUp, setIsBackingUp] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
@@ -36,7 +52,19 @@ const SettingsBackup = memo(function SettingsBackup({ language, showToast }: Set
       let backup = createBackup({ includeProducts });
       if (passphrase) backup = await encryptCredentials(backup, passphrase);
       downloadBackup(backup);
-      showToast(t('backupSuccess', language), 'success');
+      const left = unsyncedWork();
+      if (left.operations > 0) {
+        showToast(
+          `${t('backupSuccess', language)} ${
+            bg
+              ? `Внимание: ${left.operations} операции (${left.posSales} POS продажби) още не са синхронизирани.`
+              : `Warning: ${left.operations} operations (${left.posSales} POS sales) are not synced yet.`
+          }`,
+          'warning'
+        );
+      } else {
+        showToast(t('backupSuccess', language), 'success');
+      }
     } catch {
       showToast(t('error', language), 'error');
     } finally {
@@ -76,8 +104,18 @@ const SettingsBackup = memo(function SettingsBackup({ language, showToast }: Set
 
     try {
       const result = restoreBackup(toRestore);
+      const keyless = useStoreConfig.getState().stores.filter((st) => !st.consumerKey).length;
 
-      if (result.success) {
+      if (result.success && keyless > 0) {
+        // The file had no API keys (made without a passphrase): never leave the stores silently broken.
+        showToast(
+          bg
+            ? `${keyless} магазина нямат API ключове (backup без парола). Въведи ги отново в Магазини.`
+            : `${keyless} store(s) have no API keys (backup made without a passphrase). Enter them again under Stores.`,
+          'warning'
+        );
+        setTimeout(() => window.location.reload(), 4000);
+      } else if (result.success) {
         showToast(t('restoreSuccess', language), 'success');
         setTimeout(() => window.location.reload(), 1500);
       } else if (result.restored.length > 0) {
@@ -113,65 +151,87 @@ const SettingsBackup = memo(function SettingsBackup({ language, showToast }: Set
         <div className="flex items-start gap-2 p-3 mb-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
           <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
           <p className="text-sm text-amber-700 dark:text-amber-300">
-            {t('backupWarningCredentials', language)}
+            {restoreOnly
+              ? bg
+                ? 'Идваш от старата (Electron) версия? Запазените магазини и API ключове не могат да се прочетат от това приложение: пазени са криптирани с ключ на старото. Възстанови ги от backup, направен със старата версия (с парола, за да включва API ключовете).'
+                : "Coming from the old (Electron) version? Its saved stores and API keys cannot be read by this app: they were encrypted with the old app's own key. Restore them from a backup made with the old version (with a passphrase, so it includes the API keys)."
+              : t('backupWarningCredentials', language)}
           </p>
         </div>
 
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="font-medium text-gray-900 dark:text-white">
-                {t('createBackup', language)}
-              </p>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                {t('createBackupDescription', language)}
-              </p>
-            </div>
-            <button onClick={handleCreateBackup} disabled={isBackingUp} className="btn btn-primary">
-              <Download className="w-4 h-4" />
-              {t('createBackup', language)}
-            </button>
-          </div>
-
-          <label htmlFor="settings-backup-passphrase" className="flex flex-col gap-1 ml-4">
-            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              {language === 'bg'
-                ? 'Парола за криптиране на API ключовете (по избор)'
-                : 'Passphrase to encrypt API keys (optional)'}
-            </span>
-            <input
-              id="settings-backup-passphrase"
-              type="password"
-              autoComplete="new-password"
-              value={passphrase}
-              onChange={(e) => setPassphrase(e.target.value)}
-              className="input"
-            />
-          </label>
-
-          <label
-            htmlFor="settings-include-products"
-            className="flex items-center gap-3 ml-4 cursor-pointer"
+        {unsynced.operations > 0 && !restoreOnly && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 p-3 mb-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg"
           >
-            <input
-              id="settings-include-products"
-              type="checkbox"
-              aria-label={t('includeProducts', language)}
-              checked={includeProducts}
-              onChange={(e) => setIncludeProducts(e.target.checked)}
-              className="w-4 h-4 rounded-lg border-gray-300 text-blue-600 focus:ring-blue-500"
-            />
-            <div>
-              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                {t('includeProducts', language)}
-              </span>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                {t('includeProductsDescription', language)}
-              </p>
-            </div>
-          </label>
+            <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
+            <p className="text-sm text-amber-700 dark:text-amber-300">{unsyncedText}</p>
+          </div>
+        )}
 
-          <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
+        <div className="space-y-4">
+          {!restoreOnly && (
+            <>
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-medium text-gray-900 dark:text-white">
+                    {t('createBackup', language)}
+                  </p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    {t('createBackupDescription', language)}
+                  </p>
+                </div>
+                <button
+                  onClick={handleCreateBackup}
+                  disabled={isBackingUp}
+                  className="btn btn-primary"
+                >
+                  <Download className="w-4 h-4" />
+                  {t('createBackup', language)}
+                </button>
+              </div>
+
+              <label htmlFor="settings-backup-passphrase" className="flex flex-col gap-1 ml-4">
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  {language === 'bg'
+                    ? 'Парола за криптиране на API ключовете (по избор)'
+                    : 'Passphrase to encrypt API keys (optional)'}
+                </span>
+                <input
+                  id="settings-backup-passphrase"
+                  type="password"
+                  autoComplete="new-password"
+                  value={passphrase}
+                  onChange={(e) => setPassphrase(e.target.value)}
+                  className="input"
+                />
+              </label>
+
+              <label
+                htmlFor="settings-include-products"
+                className="flex items-center gap-3 ml-4 cursor-pointer"
+              >
+                <input
+                  id="settings-include-products"
+                  type="checkbox"
+                  aria-label={t('includeProducts', language)}
+                  checked={includeProducts}
+                  onChange={(e) => setIncludeProducts(e.target.checked)}
+                  className="w-4 h-4 rounded-lg border-gray-300 text-blue-600 focus:ring-blue-500"
+                />
+                <div>
+                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    {t('includeProducts', language)}
+                  </span>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    {t('includeProductsDescription', language)}
+                  </p>
+                </div>
+              </label>
+            </>
+          )}
+
+          <div className={restoreOnly ? '' : 'border-t border-gray-200 dark:border-gray-700 pt-4'}>
             <div className="flex items-center justify-between">
               <div>
                 <p className="font-medium text-gray-900 dark:text-white">

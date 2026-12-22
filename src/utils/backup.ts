@@ -22,6 +22,7 @@ import useSearch from '../stores/searchStore';
 import useOffline from '../stores/offlineStore';
 import useCache from '../stores/cacheStore';
 import { tx } from './i18n';
+import { RECENT_TRANSACTIONS_KEY } from './posOfflineSale';
 
 // ============================================
 // Types
@@ -162,6 +163,23 @@ interface RestoreResult {
   restored: string[];
   failed: string[];
   errors: string[];
+}
+
+/**
+ * Work that has not reached the store yet: queued operations (POS sales queued offline are among
+ * them) and POS sales still marked pending in the recent-transactions list.
+ */
+export function unsyncedWork(): { operations: number; posSales: number } {
+  let posSales = 0;
+  try {
+    const list = JSON.parse(localStorage.getItem(RECENT_TRANSACTIONS_KEY) ?? '[]') as Array<{
+      pending?: boolean;
+    }>;
+    posSales = list.filter((t) => t.pending).length;
+  } catch {
+    // an unreadable list counts as none
+  }
+  return { operations: useOffline.getState().pendingOperations.length, posSales };
 }
 
 // ============================================

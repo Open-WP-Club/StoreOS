@@ -132,6 +132,14 @@ For Orders, Products and Customers:
    `document.head.appendChild` of an inline `<script>` is blocked (securitypolicyviolation).
 3. **Keychain**: add a store, quit, relaunch: the store loads and the API keys work. `localStorage.getItem('woocommerce-stores')` in DevTools starts with `enc:v1:` and has no key text.
 
+## Upgrade from the Electron app
+1. Old app with a store, a PIN, an offline POS sale left queued (go offline, sell, stay offline). Settings > Backup shows the amber
+   "not synced yet" note; Create Backup (with a passphrase) ends in a warning toast naming the counts.
+2. Go online, let it sync: the note disappears, Create Backup ends in the plain success toast.
+3. New app, first run: the screen says the old Electron data cannot be read and offers "Restore from Backup".
+   Restore the file with the passphrase: store, keys (store loads), PIN and language are back. With a wrong passphrase: "Wrong passphrase", nothing changes.
+4. Restore a file made without a passphrase: a warning says the stores have no API keys; Stores lets you enter them.
+
 ## Fiscal device (Datecs FP) - HARDWARE UNVERIFIED
 Code: `electron/fiscalProtocol.js`, `electron/fiscal.js`, `src/utils/fiscal/`. Only the fake-port unit tests exist.
 With a real device, check: port/baud open (Settings > Fiscal), X report, a cash sale, a card sale, a split cash+card sale,
