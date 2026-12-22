@@ -27,7 +27,7 @@ Windows is amd64 only (the Electron builds also had ia32 and a portable exe); Li
   (integrity, not authenticity). To close that: generate an Ed25519 key pair yourself (`wails3 updater genkey`), keep the private
   key in a CI secret, sign each asset in the release job, upload the `.sig` files and set `PublicKey` in `updater.go`. No key was
   generated or committed; this is your decision.
-- Build-time downloads (third-party code): the WebView2 bootstrapper (Microsoft), linuxdeploy (for the AppImage, via `wails3 generate appimage`), `wails3` itself (pinned `v3.1.0`), NSIS from the runner image.
+- Build-time downloads (third-party code): the WebView2 bootstrapper (Microsoft, via `wails3 generate webview2bootstrapper`, not hash-checked), `wails3` itself (`go install ...@v3.1.0`), NSIS from the runner image / chocolatey, and linuxdeploy for the AppImage: pinned to release `1-alpha-20250213-2` and checked with `sha256sum -c build/linux/linuxdeploy.sha256` (hash computed by downloading that release asset over HTTPS; GitHub publishes no digest for it), built in its own job (`linux-appimage`). linuxdeploy may fetch more at run time (its appimage plugin); not pinned. `actions/setup-go` is pinned to a commit SHA; the other actions use the repo's existing version tags.
 
 ## Untested
 Everything Windows and Linux in this pipeline has only been cross-compiled or built in CI, never run on a machine; see `docs/MANUAL_TEST.md`.

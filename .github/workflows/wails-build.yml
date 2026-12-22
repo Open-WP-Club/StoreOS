@@ -29,6 +29,8 @@ jobs:
           - { name: macos-amd64, os: macos-latest, target: "darwin amd64", vet: false }
           - { name: windows-amd64, os: windows-latest, target: "windows", vet: true }
           - { name: linux-amd64, os: ubuntu-24.04, target: "linux", vet: true }
+          # Own job: the AppImage tooling (linuxdeploy, pinned + checksummed in package.sh) never shares a runner with the rest.
+          - { name: linux-appimage, os: ubuntu-24.04, target: "linux-appimage", vet: false }
     defaults:
       run:
         shell: bash
@@ -47,7 +49,7 @@ jobs:
           cache: "pnpm"
 
       - name: Setup Go
-        uses: actions/setup-go@v6
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
 

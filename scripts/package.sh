@@ -1,5 +1,5 @@
 #!/bin/sh
-# Release packaging of the Wails app. Usage: scripts/package.sh darwin <arm64|amd64> | windows | linux
+# Release packaging of the Wails app. Usage: scripts/package.sh darwin <arm64|amd64> | windows | linux (tar.gz, deb) | linux-appimage
 # Output (release-wails/), names are what pkg/updater's GitHub asset matcher needs (see docs/WAILS_RELEASE.md):
 #   StoreOS-<v>-<os>-<arch>.zip|.tar.gz            update payload: one top-level entry (.app / .exe / binary)
 #   StoreOS-<v>-<os>-<arch>-installer.<dmg|exe|AppImage|deb>   first-install packages ("-installer." is skipped by the matcher)
@@ -65,27 +65,34 @@ windows)
   fi
   rm -rf "$stage"
   ;;
-linux)
+linux|linux-appimage)
   frontend
-  stage="$out/stage-linux"; rm -rf "$stage"; mkdir -p "$stage" bin
+  stage="$out/stage-linux"; rm -rf "$stage"; mkdir -p "$stage"
   CGO_ENABLED=1 GOOS=linux GOARCH=amd64 go build -tags production -trimpath -buildvcs=false \
     -ldflags="-w -s" -o "$stage/storeos" .
-  cp "$stage/storeos" bin/storeos
-  tar -czf "$out/StoreOS-$version-linux-amd64.tar.gz" -C "$stage" storeos
-  # .deb: nfpm, built into wails3
-  mkdir "$stage/deb"
-  VERSION=$version GOARCH=amd64 wails3 tool package -name storeos -format deb \
-    -config build/linux/nfpm/nfpm.yaml -out "$stage/deb"
-  mv "$stage"/deb/*.deb "$out/StoreOS-$version-linux-amd64-installer.deb"
-  # AppImage: wails3 downloads linuxdeploy (third-party tool) at build time
-  mkdir "$stage/appimage"
-  wails3 generate appimage -binary "$stage/storeos" -icon assets/icon.png -desktopfile build/linux/storeos.desktop \
-    -outputdir "$stage/appimage" -builddir "$stage/appimage-build"
-  mv "$stage"/appimage/*.AppImage "$out/StoreOS-$version-linux-amd64-installer.AppImage"
-  rm -rf "$stage" bin/storeos
+  if [ "$1" = linux ]; then
+    tar -czf "$out/StoreOS-$version-linux-amd64.tar.gz" -C "$stage" storeos
+    # .deb: nfpm, built into wails3
+    mkdir "$stage/deb"
+    VERSION=$version GOARCH=amd64 wails3 tool package -name storeos -format deb \
+      -config build/linux/nfpm/nfpm.yaml -out "$stage/deb"
+    mv "$stage"/deb/*.deb "$out/StoreOS-$version-linux-amd64-installer.deb"
+  else
+    # wails3 downloads linuxdeploy ("continuous", unverified) unless it is already in the build dir:
+    # put a pinned release there first and check it against the hash committed in build/linux/linuxdeploy.sha256.
+    build="$stage/appimage-build"; mkdir -p "$build" "$stage/appimage"
+    curl -fsSL --retry 3 -o "$build/linuxdeploy-x86_64.AppImage" \
+      "https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20250213-2/linuxdeploy-x86_64.AppImage"
+    (cd "$build" && sha256sum -c "$OLDPWD/build/linux/linuxdeploy.sha256")
+    chmod +x "$build/linuxdeploy-x86_64.AppImage"
+    wails3 generate appimage -binary "$stage/storeos" -icon assets/icon.png -desktopfile build/linux/storeos.desktop \
+      -outputdir "$stage/appimage" -builddir "$build"
+    mv "$stage"/appimage/*.AppImage "$out/StoreOS-$version-linux-amd64-installer.AppImage"
+  fi
+  rm -rf "$stage"
   ;;
 *)
-  echo "usage: $0 darwin <arm64|amd64> | windows | linux" >&2
+  echo "usage: $0 darwin <arm64|amd64> | windows | linux | linux-appimage" >&2
   exit 2
   ;;
 esac
