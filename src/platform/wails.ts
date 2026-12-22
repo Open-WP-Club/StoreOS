@@ -58,6 +58,7 @@ export function installWailsBridge(): void {
     | 'backups'
     | 'saveFile'
     | 'fiscal'
+    | 'updater'
   > = {
     reports: {
       getDir: chooseDir('ReportsDir'),
@@ -73,6 +74,13 @@ export function installWailsBridge(): void {
     fiscal: {
       sale: (payload) => call('FiscalSale', payload),
       report: (payload) => call('FiscalReport', payload),
+    },
+    updater: {
+      getState: () => call('UpdaterGetState'),
+      check: () => call<void>('UpdaterCheck'),
+      download: () => call<void>('UpdaterDownload'),
+      install: () => call<void>('UpdaterInstall'),
+      onStatus: (callback) => subscribe('updater:status', callback),
     },
     saveFile: async (filename, data) => call('SaveFile', filename, await base64(data)),
     secureStorageAsync: {

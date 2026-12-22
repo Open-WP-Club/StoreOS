@@ -23,6 +23,7 @@ var packageJSON []byte
 // Every exported method is callable from the page: validate the arguments.
 type App struct {
 	notifier atomic.Pointer[notifications.NotificationService]
+	updates  *updateService
 }
 
 func productName() string {
@@ -50,6 +51,7 @@ func main() {
 	})
 
 	startNotifications(app, service)
+	startUpdater(app, service)
 	installNavigationGuard()
 	app.Menu.SetApplicationMenu(buildMenu(app))
 

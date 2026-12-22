@@ -87,6 +87,7 @@ describe('installWailsBridge', () => {
     await expect(api.openWpAdmin('https://shop.test')).resolves.toBe(false);
     expect(Object.keys(api).sort()).toEqual([
       'backups',
+      'fiscal',
       'onClearCache',
       'onNotificationClicked',
       'openWpAdmin',
@@ -94,6 +95,22 @@ describe('installWailsBridge', () => {
       'saveFile',
       'secureStorageAsync',
       'showNotification',
+      'updater',
+    ]);
+  });
+
+  it('maps the updater to the Go service', async () => {
+    const api = underWails();
+    runtime.byName.mockResolvedValue(null);
+    await api.updater.check();
+    await api.updater.download();
+    await api.updater.install();
+    await api.updater.getState();
+    expect(runtime.byName.mock.calls.map((c) => c[0])).toEqual([
+      'main.App.UpdaterCheck',
+      'main.App.UpdaterDownload',
+      'main.App.UpdaterInstall',
+      'main.App.UpdaterGetState',
     ]);
   });
 
