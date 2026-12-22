@@ -114,3 +114,33 @@ jobs:
 
       - name: Build application
         run: pnpm run build
+
+  # The web build in Chromium with a fake bridge (e2e/fakeBridge.ts); needs no Go and no display.
+  e2e:
+    name: E2E (Chromium)
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run e2e
+        run: pnpm run test:e2e

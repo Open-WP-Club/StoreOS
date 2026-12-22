@@ -1,45 +1,28 @@
-import { chromium, test as base, type Browser, type Page } from '@playwright/test';
-import { spawn, type ChildProcess } from 'node:child_process';
+import { chromium, test as base, type BrowserContext, type Page } from '@playwright/test';
 import fs from 'node:fs';
-import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import { installFakeBridge, newFakeBridge, type FakeBridge } from './fakeBridge';
 
-// Packaged-style build (electron-builder --dir): file:// load, production CSP, real fuses.
-// Override with STOREOS_APP_BIN. The fuses disable --inspect, so Playwright's _electron
-// launcher cannot attach; we use Chromium's --remote-debugging-port + connectOverCDP instead.
-const ROOT = path.resolve(import.meta.dirname, '..');
-const APP_NAME = 'StoreOS - Built for WooCommerce';
-export const APP_BIN =
-  process.env.STOREOS_APP_BIN ??
-  path.join(ROOT, `release/mac-arm64/${APP_NAME}.app/Contents/MacOS/${APP_NAME}`);
+// The web build served by `vite preview` (see playwright.config.ts), run in Chromium with a fake
+// bridge in place of the Wails one (fakeBridge.ts). The real WKWebView/WebView2 shells cannot be
+// driven by Playwright; what only exists there is covered by Go tests and docs/MANUAL_TEST.md.
+export const APP_URL = process.env.STOREOS_E2E_URL ?? 'http://localhost:4173/';
 
 export const ARTIFACTS = path.join(import.meta.dirname, 'artifacts');
 
-const freePort = () =>
-  new Promise<number>((resolve) => {
-    const s = net.createServer().listen(0, () => {
-      const { port } = s.address() as net.AddressInfo;
-      s.close(() => resolve(port));
-    });
-  });
-
-// Every launched app is tracked and force-killed after each test (even when it failed).
+// Every launched context is closed after each test (even when it failed).
 // Spec files must import `test` from here: a top-level test.afterEach in a helper module is only
 // attached to the first spec file that imports it.
-const running = new Set<ChildProcess>();
-const killRunning = () => {
-  for (const p of running) p.kill('SIGKILL');
-  running.clear();
-};
-process.once('exit', killRunning);
+const running = new Set<BrowserContext>();
 
 export const test = base.extend<{ killApps: void }>({
   killApps: [
     // eslint-disable-next-line no-empty-pattern -- Playwright requires the destructuring form
     async ({}, use) => {
       await use();
-      killRunning();
+      await Promise.all([...running].map((c) => c.close().catch(() => {})));
+      running.clear();
     },
     { auto: true },
   ],
@@ -47,48 +30,26 @@ export const test = base.extend<{ killApps: void }>({
 
 export const newProfile = () => fs.mkdtempSync(path.join(os.tmpdir(), 'storeos-e2e-'));
 
+// One "device" per profile dir: the fake keychain/folders outlive an app restart on the same dir.
+const bridges = new Map<string, FakeBridge>();
+
 export interface RunningApp {
   page: Page;
-  browser: Browser;
-  proc: ChildProcess;
+  context: BrowserContext;
+  /** Recorders of everything the app sent through the bridge. */
+  bridge: FakeBridge;
   consoleErrors: string[];
   close: () => Promise<void>;
 }
 
-/** Launch the packaged app on a given userData dir (reuse the dir to simulate a restart). */
+/** Open the app on a given profile dir (reuse the dir to simulate a restart). */
 export async function launchApp(userData: string): Promise<RunningApp> {
-  if (!fs.existsSync(APP_BIN)) {
-    throw new Error(`App binary not found: ${APP_BIN} (run pnpm run e2e:build)`);
-  }
-  const port = await freePort();
-  const proc = spawn(
-    APP_BIN,
-    [`--user-data-dir=${userData}`, `--remote-debugging-port=${port}`, '--use-mock-keychain'],
-    {
-      stdio: 'ignore',
-      // Hidden window by default so tests don't steal focus; STOREOS_E2E_SHOW=1 to watch them.
-      env: {
-        ...process.env,
-        STOREOS_DISABLE_UPDATER: '1',
-        STOREOS_E2E_HIDDEN: process.env.STOREOS_E2E_SHOW ? '0' : '1',
-      },
-    }
-  );
-  running.add(proc);
-  let browser: Browser | undefined;
-  for (let i = 0; i < 60 && !browser; i++) {
-    try {
-      browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
-    } catch {
-      await new Promise((r) => setTimeout(r, 500));
-    }
-  }
-  if (!browser) {
-    proc.kill();
-    throw new Error('Could not attach to app over CDP');
-  }
-  const ctx = browser.contexts()[0]!;
-  const page = ctx.pages()[0] ?? (await ctx.waitForEvent('page'));
+  const bridge = bridges.get(userData) ?? newFakeBridge();
+  bridges.set(userData, bridge);
+  const context = await chromium.launchPersistentContext(userData, { headless: true });
+  running.add(context);
+  await installFakeBridge(context, bridge);
+  const page = context.pages()[0] ?? (await context.newPage());
   const consoleErrors: string[] = [];
   page.on('console', (m) => {
     if (m.type() === 'error' || m.type() === 'warning') {
@@ -96,16 +57,16 @@ export async function launchApp(userData: string): Promise<RunningApp> {
     }
   });
   page.on('pageerror', (e) => consoleErrors.push(`[pageerror] ${e.message}`));
+  await page.goto(APP_URL);
   await page.waitForLoadState('domcontentloaded');
   return {
     page,
-    browser,
-    proc,
+    context,
+    bridge,
     consoleErrors,
     close: async () => {
-      await browser.close().catch(() => {});
-      proc.kill('SIGTERM');
-      await new Promise((r) => (proc.exitCode !== null ? r(null) : proc.once('exit', r)));
+      running.delete(context);
+      await context.close();
     },
   };
 }

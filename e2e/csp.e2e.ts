@@ -2,13 +2,13 @@ import { expect } from '@playwright/test';
 import { test, launchApp, newProfile, seedStore } from './app';
 import { startMockWoo, CK, CS } from './mockWoo';
 
-// 5. Production CSP on the packaged file:// load: policy is enforced (inline/eval blocked),
+// 5. Production CSP (the <meta> of the web build, which is what Wails serves): policy is enforced (inline/eval blocked),
 // nothing the app itself needs is blocked, and WooCommerce requests still go through.
 test('production CSP: enforced, no violations, WooCommerce requests work', async () => {
   const mock = await startMockWoo();
   const app = await launchApp(newProfile());
   const { page } = app;
-  expect(page.url().startsWith('file://')).toBe(true);
+  expect(page.url().startsWith('http://localhost:4173/')).toBe(true);
 
   const csp = await page
     .locator('meta[http-equiv="Content-Security-Policy"]')

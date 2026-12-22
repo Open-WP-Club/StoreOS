@@ -1,7 +1,7 @@
 # Manual Test Checklist
 
 Features that unit tests cannot fully prove (OS dialogs, printers, real WooCommerce behaviour). Use a
-**staging** WooCommerce store (never production) and a packaged build (`pnpm run build:electron`).
+**staging** WooCommerce store (never production) and a packaged build (`pnpm run wails:build`).
 Automated coverage of a few of these flows lives in `e2e/` (offline POS sale, offline product
 placeholder, refund, CSV import, cross-store copy) against a mock server; real stores still need this list.
 
@@ -123,6 +123,14 @@ For Orders, Products and Customers:
    Expect: lists low-stock items with suggested quantities; totals correct.
 2. Export it (CSV/PDF).
    Expect: file downloads and opens; formula-like text cells are neutralized in CSV.
+
+## Checks that used to be Electron e2e (now manual: Playwright cannot drive WKWebView/WebView2)
+1. **WP Admin window** (the WP Admin button): opens in its own window without the app's storage or bridge
+   (DevTools there: `typeof window.electronAPI` is `undefined`); `location.href` to another origin and `window.open` to another origin do nothing.
+   Rejected inputs (`http://` non-local, `file://`, `javascript:`) are unit-tested in Go (`TestAllowedExternal`, `TestNavAllowed`).
+2. **Production CSP in the real shell**: in a `WAILS_DEVTOOLS=1` build, the console shows no CSP violation while visiting every page;
+   `document.head.appendChild` of an inline `<script>` is blocked (securitypolicyviolation).
+3. **Keychain**: add a store, quit, relaunch: the store loads and the API keys work. `localStorage.getItem('woocommerce-stores')` in DevTools starts with `enc:v1:` and has no key text.
 
 ## Fiscal device (Datecs FP) - HARDWARE UNVERIFIED
 Code: `electron/fiscalProtocol.js`, `electron/fiscal.js`, `src/utils/fiscal/`. Only the fake-port unit tests exist.

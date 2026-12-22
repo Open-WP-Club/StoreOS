@@ -10,7 +10,7 @@ pnpm run test:watch       # watch mode
 pnpm run test:coverage    # v8 coverage (text + html + lcov in coverage/)
 pnpm exec vitest run src/utils/__tests__/currency.test.js   # one file
 pnpm exec vitest run -t "should render"                      # by test name
-pnpm run test:e2e         # Playwright against the packaged app (macOS arm64; run `pnpm run e2e:build` first)
+pnpm run test:e2e         # Playwright: the web build in Chromium with a fake bridge (builds into dist-e2e itself)
 ```
 
 Vitest does not type-check. Run `pnpm run typecheck` and `pnpm run lint` separately.
@@ -37,9 +37,11 @@ Over plain http WooCommerce expects OAuth 1.0a instead of basic auth, and the RE
 
 ## End-to-end
 
-`e2e/*.e2e.ts` drive the packaged app against `e2e/mockWoo.ts`, a stateful in-memory wc/v3 server (`seed`, `calls`, `queries`, `find`, `fail` for injected HTTP errors). Rebuild with `pnpm run e2e:build` after changing app code.
+`e2e/*.e2e.ts` run the web build (`vite preview` of `dist-e2e`) in headless Chromium, against `e2e/mockWoo.ts`, a stateful in-memory wc/v3 server (`seed`, `calls`, `queries`, `find`, `fail` for injected HTTP errors; it sends CORS headers, so the app talks to it directly, without the Go store proxy). `window.electronAPI` is replaced by `e2e/fakeBridge.ts`: secure storage (a reversible fake, not a keychain), report/backup/download files, receipt prints, fiscal calls, notifications and WP Admin opens are recorded in memory and reachable as `app.bridge` (`app.bridge.files.downloads`, `.dirs.reports = '/x'`, `.decryptWorks = false`, ...). The first run needs `pnpm exec playwright install chromium`.
 
-- Import `test` from `./app` so launched apps are killed; `./journey` has `open`, `goto`, `body`.
+What Chromium cannot show (WKWebView/WebView2 behaviour, the navigation guard, WP Admin window, native dialogs, the real keychain, printers) is covered by Go tests (`go test ./...`) and [MANUAL_TEST.md](MANUAL_TEST.md).
+
+- Import `test` from `./app` so launched browsers are closed (`launchApp(profile)` again on the same profile = an app restart); `./journey` has `open`, `goto`, `body`.
 - Journeys: `stores`, `catalog`, `orderJourneys`, `pos`, `operations`; the other files cover infrastructure (security, CSP, IndexedDB, offline, virtualization).
 - Assert on both the UI and the request bodies. Select by role, label or text, not CSS classes; no fixed sleeps or retries.
 - `test.fixme` marks a known app bug; the comment above it explains it.

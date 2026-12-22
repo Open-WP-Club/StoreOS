@@ -17,7 +17,6 @@
     "restart": "node restart-app.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e:build": "electron-vite build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --dir --mac --arm64 -c.mac.identity=null -c.publish=null",
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
     "test:coverage": "vitest run --coverage",
     "woo:up": "docker compose -f docker/woocommerce/compose.yml up -d --wait wordpress && docker compose -f docker/woocommerce/compose.yml run --rm setup",

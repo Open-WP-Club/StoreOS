@@ -15,6 +15,7 @@ lerna-debug.log*
 
 # Application builds and Electron packages
 dist/
+dist-e2e/
 dist-electron/
 dist_electron/
 build/*

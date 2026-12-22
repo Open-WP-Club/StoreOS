@@ -3,7 +3,7 @@ import { test, launchApp, newProfile, seedStore, ARTIFACTS } from './app';
 import { startMockWoo, CK, CS } from './mockWoo';
 
 // 4. List virtualization with 6k rows loaded + 200 rows per page; also 5. production CSP
-// (all routes visited under the packaged file:// build; no CSP violations, WC requests work).
+// (all routes visited under the web build; no CSP violations, WC requests work).
 const TOTAL = 6000;
 
 const rowInfo = (page: Page) =>

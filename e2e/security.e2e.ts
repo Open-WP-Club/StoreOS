@@ -2,23 +2,26 @@ import { expect } from '@playwright/test';
 import { test, launchApp, newProfile, seedStore, ARTIFACTS } from './app';
 import { startMockWoo, CK, CS } from './mockWoo';
 
-// 1. safeStorage: credentials encrypted at rest, survive restart, legacy plaintext migrated.
-test('safeStorage encrypts credentials, survives restart, migrates plaintext', async () => {
+// 1. Secure storage: credentials encrypted at rest through the bridge, survive restart, legacy
+// plaintext migrated. (The real keychain is covered by the Go tests in internal/secure.)
+test('secure storage encrypts credentials, survives restart, migrates plaintext', async () => {
   const mock = await startMockWoo();
   const profile = newProfile();
   let app = await launchApp(profile);
 
-  expect(await app.page.evaluate(() => typeof window.electronAPI?.secureStorage?.encrypt)).toBe(
-    'function'
-  );
+  expect(
+    await app.page.evaluate(() => typeof window.electronAPI?.secureStorageAsync?.encrypt)
+  ).toBe('function');
   await seedStore(app.page, mock.url, CK, CS); // legacy plaintext shape + reload
   await expect.poll(() => mock.log.length, { timeout: 30_000 }).toBeGreaterThan(0);
 
-  const raw = await app.page.evaluate(() => localStorage.getItem('woocommerce-stores'));
-  console.log('stored value (truncated):', raw?.slice(0, 60));
-  expect(raw).toMatch(/^enc:v1:/); // plaintext legacy value was re-written encrypted
+  await expect
+    .poll(() => app.page.evaluate(() => localStorage.getItem('woocommerce-stores')))
+    .toMatch(/^enc:v1:/); // plaintext legacy value was re-written encrypted
+  const raw = (await app.page.evaluate(() => localStorage.getItem('woocommerce-stores')))!;
   expect(raw).not.toContain(CK);
   expect(raw).not.toContain(CS);
+  expect(app.bridge.encryptCalls).toBeGreaterThan(0);
   expect(mock.denied()).toBe(0);
   await app.page.screenshot({ path: `${ARTIFACTS}/1-safestorage-first-run.png` });
   await app.close();
@@ -40,82 +43,23 @@ test('safeStorage encrypts credentials, survives restart, migrates plaintext', a
   await mock.close();
 });
 
-// 2. WP Admin isolated window; navigation outside the store origin is blocked.
-test('WP Admin opens isolated; cross-origin navigation blocked; https-only external', async () => {
+// 2. The keychain refusing to decrypt must keep the app closed (locked screen), not start empty.
+test('undecryptable stored values show the locked screen and are left untouched', async () => {
   const mock = await startMockWoo();
-  const other = mock.url.replace('localhost', '127.0.0.1'); // different origin, same server
-  const app = await launchApp(newProfile());
-  const { page, browser } = app;
+  const profile = newProfile();
+  let app = await launchApp(profile);
+  await seedStore(app.page, mock.url, CK, CS);
+  await expect
+    .poll(() => app.page.evaluate(() => localStorage.getItem('woocommerce-stores')))
+    .toMatch(/^enc:v1:/);
+  const stored = await app.page.evaluate(() => localStorage.getItem('woocommerce-stores'));
+  await app.close();
 
-  // Rejected inputs (not https, not localhost / not a string).
-  const open = (u: unknown) =>
-    page.evaluate((x) => window.electronAPI!.openWpAdmin(x as string), u);
-  expect(await open('http://example.com/wp-admin/')).toBe(false);
-  expect(await open('file:///etc/passwd')).toBe(false);
-  expect(await open('javascript:alert(1)')).toBe(false);
-  expect(await open(42)).toBe(false);
-
-  // Accepted: store origin (http://localhost allowed for local dev stores).
-  expect(await open(`${mock.url}/wp-admin/`)).toBe(true);
-  const admin = await expect
-    .poll(
-      () =>
-        browser
-          .contexts()
-          .flatMap((c) => c.pages())
-          .find((p) => p.url().startsWith(mock.url)),
-      {
-        timeout: 15_000,
-      }
-    )
-    .toBeTruthy()
-    .then(() =>
-      browser
-        .contexts()
-        .flatMap((c) => c.pages())
-        .find((p) => p.url().startsWith(mock.url))!
-    );
-  // Isolated: own session partition => the app's localStorage/origin is not shared.
-  expect(
-    await admin.evaluate(() => typeof (window as unknown as { electronAPI?: unknown }).electronAPI)
-  ).toBe('undefined');
-  await admin.screenshot({ path: `${ARTIFACTS}/2-wpadmin-window.png` });
-
-  // Navigation to another origin is blocked (page stays put).
-  const before = admin.url();
-  await admin
-    .evaluate((u) => {
-      location.href = u;
-    }, `${other}/wp-admin/`)
-    .catch(() => {});
-  await admin.waitForTimeout(1500);
-  expect(admin.url()).toBe(before);
-  // window.open to another origin: denied, no new page.
-  const pagesBefore = browser.contexts().flatMap((c) => c.pages()).length;
-  await admin
-    .evaluate((u) => {
-      window.open(u);
-    }, `${other}/`)
-    .catch(() => {});
-  await admin.waitForTimeout(1500);
-  expect(browser.contexts().flatMap((c) => c.pages()).length).toBe(pagesBefore);
-
-  // Main window cannot be navigated away from file:// nor spawn windows.
-  await page
-    .evaluate((u) => {
-      location.href = u;
-    }, `${mock.url}/wp-admin/`)
-    .catch(() => {});
-  await page.waitForTimeout(1500);
-  expect(page.url().startsWith('file:')).toBe(true);
-  await page
-    .evaluate((u) => {
-      window.open(u);
-    }, `${mock.url}/`)
-    .catch(() => {});
-  await page.waitForTimeout(1500);
-  expect(browser.contexts().flatMap((c) => c.pages()).length).toBe(pagesBefore);
-
+  app = await launchApp(profile);
+  app.bridge.decryptWorks = false;
+  await app.page.reload();
+  await expect(app.page.getByRole('alert')).toBeVisible({ timeout: 15_000 });
+  expect(await app.page.evaluate(() => localStorage.getItem('woocommerce-stores'))).toBe(stored);
   await app.close();
   await mock.close();
 });
@@ -156,15 +100,12 @@ test('PIN lockout persists across restart', async () => {
     await app.page.waitForTimeout(600);
   }
   await expect(app.page.getByText(/Твърде много опити/)).toBeVisible({ timeout: 5000 });
-  const st = () =>
-    app.page.evaluate(() => {
-      // Settings are stored encrypted (enc:v1:) with the OS keychain; read them like the app does.
-      const raw = localStorage.getItem('woocommerce-app-settings')!;
-      const json = raw.startsWith('enc:v1:')
-        ? window.electronAPI!.secureStorage.decrypt(raw.slice('enc:v1:'.length))!
-        : raw;
-      return JSON.parse(json).state;
-    });
+  const st = async () => {
+    // Settings are stored encrypted (enc:v1:); read them the way the fake keychain decrypts.
+    const raw = await app.page.evaluate(() => localStorage.getItem('woocommerce-app-settings')!);
+    const json = raw.startsWith('enc:v1:') ? app.bridge.decrypt(raw.slice('enc:v1:'.length)) : raw;
+    return JSON.parse(json).state;
+  };
   const s1 = await st();
   console.log(
     'after 5 failures:',

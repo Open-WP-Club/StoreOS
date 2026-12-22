@@ -58,17 +58,11 @@ test('backup: Create Backup -> wipe the view -> Restore from Backup brings it ba
   await saveOrdersView(page, 'Backed-up view');
 
   await goto(page, 'settings');
-  // The click triggers a real <a download>; let Chromium save it to a temp folder via CDP
-  // instead of the native save dialog.
-  const dlDir = fs.mkdtempSync(path.join(os.tmpdir(), 'storeos-dl-'));
-  const cdp = await app.browser.newBrowserCDPSession();
-  await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dlDir });
+  // Under Wails the blob goes to the native "Save as" (bridge.saveFile); the fake records it.
   await page.locator('#settings-backup-passphrase').fill('e2e-passphrase');
   await page.getByRole('button', { name: /^(Create Backup|Създай Backup)$/ }).click();
-  await expect
-    .poll(() => fs.readdirSync(dlDir).filter((f) => !f.endsWith('.crdownload')))
-    .toHaveLength(1);
-  const json = fs.readFileSync(path.join(dlDir, fs.readdirSync(dlDir)[0]!), 'utf8');
+  await expect.poll(() => app.bridge.files.downloads.length).toBe(1);
+  const json = app.bridge.files.downloads[0]!.data.toString('utf8');
   expect(json).not.toContain(CK);
   expect(json).not.toContain(CS);
   expect(JSON.parse(json).data.encryptedCredentials).toBeTruthy();
@@ -137,11 +131,9 @@ test('scheduled reports: settings persist across restart; enabling is blocked wi
 test('scheduled reports: a due report is written to the chosen folder', async () => {
   const mock = await startMockWoo({ orders: 5, products: 5, customers: 5 });
   const profile = newProfile();
-  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'storeos-reports-'));
-  // reports:save only writes to the folder persisted by reports:choose-dir; the native dialog
-  // can't be driven over CDP, so write the file that handler would have written.
-  fs.writeFileSync(path.join(profile, 'report-dir.json'), JSON.stringify({ dir: outDir }));
+  const outDir = '/fake/reports'; // the folder the fake "native dialog" hands out
   const app = await launchApp(profile);
+  app.bridge.dirs.reports = outDir;
   await seedStore(app.page, mock.url, CK, CS);
   // Daily slot at 00:00 is always in the past today; a lastRun before it makes the report due.
   await app.page.evaluate((dir) => {
@@ -166,10 +158,11 @@ test('scheduled reports: a due report is written to the chosen folder', async ()
   }, outDir);
   await app.page.reload();
   await expect
-    .poll(() => fs.readdirSync(outDir).filter((f) => /^sales-summary-.*\.csv$/.test(f)), {
-      timeout: 30_000,
-    })
-    .toHaveLength(1);
+    .poll(
+      () => app.bridge.files.reports.filter((f) => /^sales-summary-.*\.csv$/.test(f.name)).length,
+      { timeout: 30_000 }
+    )
+    .toBe(1);
   await app.close();
   await mock.close();
 });

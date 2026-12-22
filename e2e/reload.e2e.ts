@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
 import { test, launchApp, newProfile, ARTIFACTS } from './app';
 
-// Packaged app loads from file://; in-app routing must survive a reload (View > Reload,
-// "clear cache" actions and ErrorBoundary all call location.reload()).
+// HashRouter: in-app routing must survive a reload (View > Reload, "clear cache" actions and
+// ErrorBoundary all call location.reload()).
 test('reload after in-app navigation keeps the app rendered', async () => {
   const app = await launchApp(newProfile());
   const { page } = app;
