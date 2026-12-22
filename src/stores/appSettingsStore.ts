@@ -6,6 +6,15 @@ import { MAX_DISCOUNT_PERCENT } from '../utils/posPricing';
 import { hashPin, verifyPinHash, isLegacyHash } from '../utils/pinHash';
 import { SCAN_MAX_GAP_MS, clampScanGap } from '../utils/barcodeScanner';
 import { DEFAULT_VAT_MAP } from '../utils/fiscal';
+import {
+  DEFAULT_INSIGHT_THRESHOLDS,
+  clampThresholds,
+  type InsightKind,
+  type InsightThresholds,
+} from '../utils/insights';
+
+const DISMISS_MS = 7 * 86_400_000;
+const MAX_DISMISSALS = 100;
 
 /** Serializes verifyPin calls. */
 let pinQueue: Promise<void> = Promise.resolve();
@@ -54,6 +63,9 @@ export interface AppSettingsState {
   openCashDrawer: boolean; // POS: ESC/POS kick with the receipt (needs a named printer)
   fiscal: FiscalSettings; // Bulgarian fiscal device (Datecs FP, serial); untested on hardware
 
+  insightThresholds: InsightThresholds; // Dashboard insights limits
+  dismissedInsights: Record<string, number>; // `${storeId}:${kind}` -> hidden until (epoch ms); never backed up
+
   // Customers
   syncCustomerProfile: boolean; // Push/pull local tags+notes via WooCommerce customer meta_data (default OFF)
 
@@ -87,6 +99,9 @@ interface AppSettingsActions {
   setFiscal: (patch: Partial<FiscalSettings>) => void;
 
   setSyncCustomerProfile: (v: boolean) => void;
+  setInsightThresholds: (patch: Partial<InsightThresholds>) => void;
+  dismissInsight: (storeId: string, kind: InsightKind, now?: number) => void;
+  isInsightDismissed: (storeId: string, kind: InsightKind, now?: number) => boolean;
 
   // PIN Lock
   setPinEnabled: (enabled: boolean) => void;
@@ -147,6 +162,26 @@ const useAppSettings = create<AppSettingsStore>()(
       fiscal: DEFAULT_FISCAL,
       setFiscal: (patch) => set((s) => ({ fiscal: { ...s.fiscal, ...patch } })),
       syncCustomerProfile: false,
+      insightThresholds: DEFAULT_INSIGHT_THRESHOLDS,
+      dismissedInsights: {},
+      setInsightThresholds: (patch) =>
+        set((s) => ({ insightThresholds: { ...s.insightThresholds, ...clampThresholds(patch) } })),
+      dismissInsight: (storeId, kind, now = Date.now()) =>
+        set((s) => {
+          const live = Object.entries(s.dismissedInsights).filter(
+            ([, until]) => typeof until === 'number' && until > now
+          );
+          live.push([`${storeId}:${kind}`, now + DISMISS_MS]);
+          // Newest expiry last; keep only the most recent entries so the map cannot grow without bound.
+          const kept = Object.fromEntries(
+            [...new Map(live).entries()].sort((a, b) => a[1] - b[1]).slice(-MAX_DISMISSALS)
+          );
+          return { dismissedInsights: kept };
+        }),
+      isInsightDismissed: (storeId, kind, now = Date.now()) => {
+        const until = get().dismissedInsights?.[`${storeId}:${kind}`];
+        return typeof until === 'number' && until > now;
+      },
       pinEnabled: false,
       pinCode: null,
       pinLength: 4,
@@ -289,6 +324,8 @@ const useAppSettings = create<AppSettingsStore>()(
           openCashDrawer: false,
           fiscal: DEFAULT_FISCAL,
           syncCustomerProfile: false,
+          insightThresholds: DEFAULT_INSIGHT_THRESHOLDS,
+          dismissedInsights: {},
           pinEnabled: false,
           pinCode: null,
           pinLength: 4,
@@ -322,6 +359,8 @@ const useAppSettings = create<AppSettingsStore>()(
         openCashDrawer: state.openCashDrawer,
         fiscal: state.fiscal,
         syncCustomerProfile: state.syncCustomerProfile,
+        insightThresholds: state.insightThresholds,
+        dismissedInsights: state.dismissedInsights,
         pinEnabled: state.pinEnabled,
         pinCode: state.pinCode,
         pinLength: state.pinLength,

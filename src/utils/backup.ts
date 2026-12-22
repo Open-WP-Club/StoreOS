@@ -23,6 +23,7 @@ import useOffline from '../stores/offlineStore';
 import useCache from '../stores/cacheStore';
 import { tx } from './i18n';
 import { clampScanGap } from './barcodeScanner';
+import { clampThresholds } from './insights';
 import { RECENT_TRANSACTIONS_KEY } from './posOfflineSale';
 
 // ============================================
@@ -54,6 +55,7 @@ export interface BackupData {
       scannerMaxGapMs?: number;
       openCashDrawer?: boolean;
       syncCustomerProfile?: boolean;
+      insightThresholds?: unknown;
       noteTemplates?: unknown[];
       lastActivity: number | null;
     };
@@ -264,6 +266,7 @@ export function createBackup(options: { includeProducts: boolean }): BackupData 
         scannerMaxGapMs: appSettingsState.scannerMaxGapMs,
         openCashDrawer: appSettingsState.openCashDrawer,
         syncCustomerProfile: appSettingsState.syncCustomerProfile,
+        insightThresholds: appSettingsState.insightThresholds,
         noteTemplates: appSettingsState.noteTemplates,
         lastActivity: appSettingsState.lastActivity,
       },
@@ -491,6 +494,10 @@ export function restoreBackup(backup: BackupData): RestoreResult {
           openCashDrawer: bool(data.appSettings.openCashDrawer),
           syncCustomerProfile: bool(data.appSettings.syncCustomerProfile),
           noteTemplates: noteTemplatesOf(data.appSettings.noteTemplates),
+          insightThresholds: {
+            ...useAppSettings.getState().insightThresholds,
+            ...clampThresholds(data.appSettings.insightThresholds),
+          },
         }),
       });
       restored.push('appSettings');
