@@ -1098,3 +1098,47 @@ func TestFailedRevokeSurvivesRelaunch(t *testing.T) {
 		t.Fatal("a valid saved token did not start")
 	}
 }
+
+// The dialog gate is freed on every path where no dialog stays on screen: a request that was
+// already cancelled, a dialog callback that panics, and a timed-out dialog once it is clicked.
+func TestDialogGateIsAlwaysReleased(t *testing.T) {
+	a, f := newMcpTestApp(t)
+	write := mcp.Change{Tool: "update_stock", StoreName: "Shop", Target: "Product #1"}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if (mcpConfirmer{a.mcp}).Confirm(ctx, write) {
+		t.Fatal("cancelled request approved")
+	}
+	if f.dialogCount() != 0 || strings.Contains(f.visible(), "expired") {
+		t.Fatal("dialog or expiry notice for a cancelled request")
+	}
+	f.advance(time.Minute)
+	f.allow(true)
+	if st, err := a.McpEnable("en"); err != nil || !st.Running {
+		t.Fatalf("gate stuck after a cancelled request: %+v %v", st, err)
+	}
+	a.McpDisable()
+
+	f.advance(time.Minute)
+	a.mcp.d.ask = func(mcpDialog, func(bool)) { panic("dialog failed") }
+	if _, err := a.McpEnable("en"); !errors.Is(err, errMcpDeclined) {
+		t.Fatalf("panicking dialog: %v", err)
+	}
+	f.advance(time.Minute)
+	a.mcp.d.ask = f.deps().ask
+	if st, err := a.McpEnable("en"); err != nil || !st.Running {
+		t.Fatalf("gate stuck after a panic: %+v %v", st, err)
+	}
+	a.McpDisable()
+
+	f.advance(time.Minute)
+	a.mcp.dialogTimeout = 0 // WaitDecision returns at once without showing
+	if _, err := a.McpEnable("en"); !errors.Is(err, errMcpDeclined) {
+		t.Fatalf("zero timeout: %v", err)
+	}
+	a.mcp.dialogTimeout = 2 * time.Second
+	f.advance(time.Minute)
+	if st, err := a.McpEnable("en"); err != nil || !st.Running {
+		t.Fatalf("gate stuck after a zero timeout: %+v %v", st, err)
+	}
+}

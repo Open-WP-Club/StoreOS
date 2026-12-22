@@ -376,7 +376,14 @@ func (c *mcpControl) ask(ctx context.Context, timeout time.Duration, d mcpDialog
 		})
 	}
 	var refused atomic.Bool
+	// owned: whoever sets it first owns the gate. The dialog callback takes it before showing;
+	// if WaitDecision returns first (cancelled, timed out before the callback ran), ask takes
+	// it, frees the gate, and a late callback shows nothing.
+	var owned atomic.Bool
 	ok := mcp.WaitDecision(ctx, timeout, func(answer func(bool)) {
+		if !owned.CompareAndSwap(false, true) {
+			return
+		}
 		defer func() {
 			if r := recover(); r != nil {
 				release()
@@ -389,13 +396,17 @@ func (c *mcpControl) ask(ctx context.Context, timeout time.Duration, d mcpDialog
 			answer(v)
 		})
 	})
+	noDialog := owned.CompareAndSwap(false, true)
+	if noDialog {
+		release() // no dialog was shown and none will be
+	}
 	if ok {
 		return nil
 	}
 	c.mu.Lock()
 	c.denyUntil = c.d.now().Add(c.cooldown)
 	c.mu.Unlock()
-	if !refused.Load() {
+	if !refused.Load() && !noDialog {
 		c.d.notify(t["expiredTitle"], fmt.Sprintf(t["expiredBody"], code))
 	}
 	return errMcpDeclined
