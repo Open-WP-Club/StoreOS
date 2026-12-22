@@ -1,6 +1,7 @@
 package printing
 
 import (
+	"math"
 	"regexp"
 	"strconv"
 	"strings"
@@ -72,4 +73,20 @@ func ParsePage(html string) Page {
 		return defaultPage
 	}
 	return p
+}
+
+// Paper is the sheet to print on (mm), as darwin.m works it out: an auto-height roll is as long as
+// the content (contentPx, CSS px) plus 2 mm, never shorter than it is wide + 1 mm (a portrait
+// roll; the driver would otherwise swap it); a fixed page gets pad(). Like NSPrintInfo, the
+// paper is always upright (w, h) and landscape is a separate flag, set only for an explicit
+// page that is wider than tall.
+func (p Page) Paper(contentPx float64) (w, h float64, landscape bool) {
+	h = p.H + p.pad()
+	if p.H <= 0 {
+		h = math.Max(p.W+1, math.Ceil(contentPx*25.4/96)+2)
+	}
+	if p.H > 0 && p.W > h {
+		return h, p.W, true
+	}
+	return p.W, h, false
 }

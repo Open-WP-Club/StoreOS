@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/base64"
 	"errors"
+	"math"
 	"os"
 	"regexp"
 	"slices"
@@ -200,5 +201,45 @@ func TestWinRawScriptMatchesElectron(t *testing.T) {
 	m := regexp.MustCompile("(?s)PS_SCRIPT = `(.*?)`;").FindSubmatch(js)
 	if m == nil || string(m[1]) != winRawScript {
 		t.Error("winrawprint.ps1 differs from electron/winRawPrint.js")
+	}
+}
+
+func TestPaper(t *testing.T) {
+	for _, c := range []struct {
+		name      string
+		page      Page
+		px        float64
+		w, h      float64
+		landscape bool
+	}{
+		{"short receipt is a portrait roll", Page{W: 80}, 100, 80, 81, false},
+		{"long receipt follows the content", Page{W: 80}, 960, 80, 254 + 2, false},
+		{"roll label gets the pad", Page{W: 50, H: 30}, 0, 30.5, 50, true},
+		{"tall roll label", Page{W: 30, H: 50}, 0, 30, 50.5, false},
+		{"A4 sheet, no pad", Page{W: 210, H: 297, Named: true}, 0, 210, 297, false},
+		{"A4 landscape", Page{W: 297, H: 210, Named: true}, 0, 210, 297, true},
+	} {
+		w, h, l := c.page.Paper(c.px)
+		if math.Abs(w-c.w) > 0.01 || math.Abs(h-c.h) > 0.01 || l != c.landscape {
+			t.Errorf("%s: got %.2f x %.2f landscape=%v, want %.2f x %.2f landscape=%v", c.name, w, h, l, c.w, c.h, c.landscape)
+		}
+	}
+}
+
+func TestPrintNavAllowed(t *testing.T) {
+	for uri, want := range map[string]bool{
+		"about:blank":                           true,
+		"data:text/html;charset=utf-8,<p>x</p>": true,
+		"DATA:text/html;base64,AAAA":            true,
+		"https://example.com/":                  false,
+		"http://wails.localhost/":               false,
+		"file:///C:/Windows/win.ini":            false,
+		"javascript:alert(1)":                   false,
+		"data:application/pdf;base64,AAAA":      false,
+		"":                                      false,
+	} {
+		if got := printNavAllowed(uri); got != want {
+			t.Errorf("printNavAllowed(%q) = %v, want %v", uri, got, want)
+		}
 	}
 }

@@ -1,6 +1,6 @@
 // Package printing prints receipts and labels (HTML from the page) and kicks the cash drawer.
 // Port of the `receipt:` handlers in electron/main.js. The HTML is rendered by a native,
-// script-less, hidden web view per OS (see render_*.go); only macOS is implemented.
+// script-less, hidden web view per OS (darwin.m, render_windows.go, render_linux.c); Windows and Linux are UNTESTED.
 package printing
 
 import (

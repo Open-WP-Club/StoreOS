@@ -4,15 +4,12 @@ package printing
 
 import (
 	"context"
-	"errors"
 	"os/exec"
 	"strings"
 )
 
-// UNTESTED and incomplete: the printer list and the drawer (winspool RAW via PowerShell) are done,
-// the page render is not.
-// ponytail: Windows needs a hidden WebView2 + ICoreWebView2_16.Print (plan task 19; the app
-// refuses to start on Windows until then). github.com/wailsapp/go-webview2 is not a dependency yet.
+// UNTESTED: the printer list (Get-Printer), the drawer (winspool RAW via PowerShell) and the page
+// render (render_windows.go) were written on macOS and never run on Windows.
 func platformBackend() Backend {
 	return Backend{
 		Printers: func(ctx context.Context) ([]string, error) {
@@ -29,7 +26,7 @@ func platformBackend() Backend {
 			}
 			return names, nil
 		},
-		Render: func(string, string, Page) error { return errors.New("printing is not supported on this platform yet") },
+		Render: renderWindows,
 		Kick:   winKick,
 	}
 }

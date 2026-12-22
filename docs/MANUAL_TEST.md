@@ -130,3 +130,18 @@ With a real device, check: port/baud open (Settings > Fiscal), X report, a cash 
 a sale with line + sale discount (device total must equal the paid total), VAT letters (`20=Б,9=В,0=А` must match the
 device programming), error behaviour (unplug mid-sale -> sale kept, entry in the pending list), Z report.
 Confirm command numbers 48/49/53/56/60/69, tab-separated params, and payment mode codes against your model's manual.
+
+## Wails app on Windows and Linux - UNVERIFIED (written on macOS, only cross-compiled / built in CI)
+Code: `nav_windows.go`, `internal/winwv2`, `nav_linux.go`/`.c`, `internal/printing/render_windows.go`, `render_linux.go`/`.c`.
+Nobody has run any of it. On a real machine of each OS:
+
+1. **Navigation guard.** Start the app (it must start; "could not install the navigation guard" / "was not installed in time" means the
+   guard failed and the app stopped on purpose). In DevTools, run `location.href='https://example.com'`, `window.open('https://example.com')`,
+   click a `target=_blank` link, run `location.href='http://localhost:1'`, `location.href='file:///etc/hosts'`.
+   Expect: the app stays on its page; the https ones open the system browser, the others do nothing. Reload (F5) still works.
+   Windows: after a Wails upgrade the guard reads Wails' private fields by reflection; a startup error naming "Wails layout changed" means it needs updating.
+2. **Receipt print** (Settings > Printer): a named printer with the 80 mm roll: one page, Cyrillic correct, no script run, no network except
+   the https logo; a long receipt; a label (e.g. 50x30 mm); an A4 sheet of labels. Windows: no printer chosen gives an error (no dialog yet);
+   Linux: no printer chosen shows the GTK print dialog; Cancel gives "cancelled".
+3. **Cash drawer** after a successful print to a named printer (Linux: `lp -o raw`; Windows: winspool RAW via PowerShell).
+4. Linux: if the printed page is blank, the hidden view must be mapped off screen (see the `ponytail:` note in `render_linux.c`).
