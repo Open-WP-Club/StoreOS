@@ -99,3 +99,26 @@ func loadKey(create bool) ([]byte, error) {
 	cachedKey = key
 	return key, nil
 }
+
+// Mark stores a named flag next to the key (MCP's revocation marks). Marks are only added.
+func Mark(name string) error {
+	if name == account {
+		return errors.New("reserved name")
+	}
+	if ok, err := Marked(name); err != nil || ok {
+		return err
+	}
+	return keySet(service, name, "1")
+}
+
+// Marked reports whether Mark stored name. A keychain error is returned, never read as "no".
+func Marked(name string) (bool, error) {
+	if name == account {
+		return false, errors.New("reserved name")
+	}
+	_, err := keyGet(service, name)
+	if errors.Is(err, keyring.ErrNotFound) {
+		return false, nil
+	}
+	return err == nil, err
+}

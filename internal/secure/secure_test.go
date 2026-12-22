@@ -195,3 +195,26 @@ func TestWrongKeyCannotDecrypt(t *testing.T) {
 		t.Fatalf("decrypted with the wrong key: %q", got)
 	}
 }
+
+func TestMarks(t *testing.T) {
+	mockKeychain()
+	if ok, err := Marked("mcp-revoked-x"); ok || err != nil {
+		t.Fatal(ok, err)
+	}
+	for range 2 { // idempotent
+		if err := Mark("mcp-revoked-x"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if ok, err := Marked("mcp-revoked-x"); !ok || err != nil {
+		t.Fatal(ok, err)
+	}
+	if Mark(account) == nil {
+		t.Fatal("the key's account can be overwritten")
+	}
+	broken := errors.New("locked")
+	keyring.MockInitWithError(broken)
+	if ok, err := Marked("mcp-revoked-y"); ok || !errors.Is(err, broken) {
+		t.Fatal(ok, err)
+	}
+}

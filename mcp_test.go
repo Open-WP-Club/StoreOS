@@ -24,14 +24,16 @@ import (
 // fakeMcp is every outside dependency of mcpControl: dialogs, events, notifications, the
 // keychain and the clock. No real dialog, keychain or network beyond loopback.
 type fakeMcp struct {
-	mu      sync.Mutex
-	answer  func(d mcpDialog) (bool, bool) // (answer, answered); answered=false: dialog left open
-	dialogs []mcpDialog
-	events  []string // name + " " + JSON
-	notes   []string
-	clock   time.Time
-	path    string
-	logs    bytes.Buffer
+	mu       sync.Mutex
+	answer   func(d mcpDialog) (bool, bool) // (answer, answered); answered=false: dialog left open
+	dialogs  []mcpDialog
+	events   []string // name + " " + JSON
+	notes    []string
+	clock    time.Time
+	path     string
+	logs     bytes.Buffer
+	marks    map[string]bool // the fake keychain's revocation marks
+	marksErr error
 }
 
 func (f *fakeMcp) setAnswer(fn func(mcpDialog) (bool, bool)) {
@@ -115,6 +117,23 @@ func (f *fakeMcp) deps() mcpDeps {
 			f.mu.Lock()
 			defer f.mu.Unlock()
 			return f.clock
+		},
+		revoke: func(name string) error {
+			f.mu.Lock()
+			defer f.mu.Unlock()
+			if f.marks == nil {
+				f.marks = map[string]bool{}
+			}
+			f.marks[name] = true
+			return nil
+		},
+		revoked: func(name string) (bool, error) {
+			f.mu.Lock()
+			defer f.mu.Unlock()
+			if f.marksErr != nil {
+				return false, f.marksErr
+			}
+			return f.marks[name], nil
 		},
 		execPath: "/Applications/StoreOS.app/Contents/MacOS/StoreOS",
 		version:  "test",
@@ -1035,5 +1054,47 @@ func TestWailsLogLevelIsNotDebug(t *testing.T) {
 	o := appOptions("x", &App{})
 	if o.LogLevel < slog.LevelInfo || o.Logger != nil {
 		t.Fatalf("log level %v, custom logger %v", o.LogLevel, o.Logger != nil)
+	}
+}
+
+// Disable while mcp.json can be neither written nor removed: the next launch must not start
+// with the old saved token. The keychain keeps a revocation mark for that ciphertext.
+func TestFailedRevokeSurvivesRelaunch(t *testing.T) {
+	a, f := newMcpTestApp(t)
+	configure(t, a, f, mcp.Config{StartAtLaunch: true, IdleMinutes: 30})
+	enabled(t, a, f)
+	if !strings.Contains(readSaved(t, f), "token_enc") {
+		t.Fatal("no saved token to revoke")
+	}
+	a.mcp.d.save = func(string, mcp.Saved) error { return errors.New("disk full") }
+	a.mcp.d.remove = func(string) error { return errors.New("permission denied") }
+	if !a.McpDisable().SaveFailed {
+		t.Fatal("save did not fail")
+	}
+	a.mcp.server.Stop("quit")
+	// Relaunch: the stale file is still there, with the token.
+	b := relaunch(t, f)
+	if st := b.McpAutoStart(); st.Running {
+		t.Fatal("auto start with a revoked token")
+	}
+	// A keychain that cannot answer is not a yes either.
+	f.mu.Lock()
+	f.marksErr = errors.New("keychain locked")
+	f.mu.Unlock()
+	c := relaunch(t, f)
+	if st := c.McpAutoStart(); st.Running {
+		t.Fatal("auto start while the revocation mark cannot be read")
+	}
+	// A normal launch with a fresh saved token still starts.
+	f.mu.Lock()
+	f.marksErr = nil
+	f.mu.Unlock()
+	d := relaunch(t, f)
+	f.advance(time.Minute)
+	configure(t, d, f, mcp.Config{StartAtLaunch: true, IdleMinutes: 30})
+	enabled(t, d, f)
+	d.mcp.server.Stop("quit")
+	if st := relaunch(t, f).McpAutoStart(); !st.Running {
+		t.Fatal("a valid saved token did not start")
 	}
 }

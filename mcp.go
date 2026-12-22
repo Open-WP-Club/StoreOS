@@ -63,8 +63,12 @@ type mcpDeps struct {
 	// dialogSafe reports whether the native dialog keeps Allow off the default button (nil:
 	// yes). Windows without TaskDialog falls back to a Yes/No MessageBox whose default is Yes.
 	dialogSafe func() bool
-	save       func(path string, s mcp.Saved) error // nil: mcp.SaveSaved
-	remove     func(path string) error              // nil: os.Remove
+	// revoke and revoked keep revocation marks in the keychain, for a saved token that could
+	// not be taken out of mcp.json (nil: no marks).
+	revoke  func(name string) error
+	revoked func(name string) (bool, error)
+	save    func(path string, s mcp.Saved) error // nil: mcp.SaveSaved
+	remove  func(path string) error              // nil: os.Remove
 }
 
 const (
@@ -101,6 +105,7 @@ type mcpControl struct {
 	cfg       mcp.Config
 	token     string // plaintext, memory only
 	tokenEnc  string // as in mcp.json; only with StartAtLaunch
+	diskEnc   string // the token_enc mcp.json holds as far as we know
 	lastStop  string // "launch" until this process stops MCP for the first time
 	lang      string
 	gen       uint64 // bumped by every change; a dialog's approval is void if it moved
@@ -125,6 +130,7 @@ func newMcpControl(d mcpDeps) *mcpControl {
 		d: d, dialogTimeout: mcpDialogTimeout, cooldown: mcpCooldown,
 		cfg: saved.Config.Normalize(), lastStop: "launch", lang: "en",
 	}
+	c.diskEnc = saved.TokenEnc
 	if saved.Config.StartAtLaunch {
 		c.tokenEnc = saved.TokenEnc
 	}
@@ -241,12 +247,19 @@ func (c *mcpControl) saveLocked() error {
 		s.TokenEnc = c.tokenEnc
 	}
 	if c.d.save(c.d.path, s) == nil {
-		c.saveFailed = false
+		c.saveFailed, c.diskEnc = false, s.TokenEnc
 		return nil
 	}
 	if err := c.d.remove(c.d.path); err == nil || errors.Is(err, fs.ErrNotExist) {
-		c.saveFailed = false
+		c.saveFailed, c.diskEnc = false, ""
 		return errMcpSave
+	}
+	// The old file stays. Its saved token must not start MCP at a later launch: mark it as
+	// revoked in the keychain (if that fails too, see docs/MCP.md, residual risks).
+	if c.diskEnc != "" && c.d.revoke != nil && c.d.revoke(mcpRevokedName(c.diskEnc)) == nil {
+		if c.tokenEnc == c.diskEnc {
+			c.tokenEnc = ""
+		}
 	}
 	if !c.saveFailed {
 		t := mcpText[c.lang]
@@ -265,6 +278,12 @@ func (c *mcpControl) retrySave() {
 }
 
 // sealLocked stores tok for StartAtLaunch, bound to the current settings.
+// mcpRevokedName is the keychain account of a revocation mark for one saved ciphertext.
+func mcpRevokedName(enc string) string {
+	sum := sha256.Sum256([]byte(enc))
+	return "mcp-revoked-" + hex.EncodeToString(sum[:16])
+}
+
 func (c *mcpControl) sealLocked(tok string) {
 	c.tokenEnc = ""
 	if !c.cfg.StartAtLaunch || tok == "" {
@@ -280,6 +299,16 @@ func (c *mcpControl) sealLocked(tok string) {
 func (c *mcpControl) unsealLocked(cfg mcp.Config) string {
 	if c.tokenEnc == "" || !cfg.StartAtLaunch {
 		return ""
+	}
+	if c.d.revoked != nil {
+		gone, err := c.d.revoked(mcpRevokedName(c.tokenEnc))
+		if err != nil {
+			return "" // keychain unavailable: no start, keep it for a later try
+		}
+		if gone {
+			c.tokenEnc = ""
+			return ""
+		}
 	}
 	plain, err := c.d.decrypt(c.tokenEnc)
 	if err != nil {
@@ -714,6 +743,8 @@ func startMcp(app *application.App, a *App, version string) {
 		notify:     func(title, body string) { go a.ShowNotification(map[string]any{"title": title, "body": body}) },
 		encrypt:    secure.Encrypt,
 		decrypt:    secure.Decrypt,
+		revoke:     secure.Mark,
+		revoked:    secure.Marked,
 		newToken:   mcp.NewToken,
 		now:        time.Now,
 		execPath:   exe,
