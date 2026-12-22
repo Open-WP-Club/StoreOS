@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -10,10 +11,12 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/Open-WP-Club/StoreOS/internal/mcp"
@@ -57,8 +60,11 @@ type mcpDeps struct {
 	now      func() time.Time
 	execPath string
 	version  string
-	save     func(path string, s mcp.Saved) error // nil: mcp.SaveSaved
-	remove   func(path string) error              // nil: os.Remove
+	// dialogSafe reports whether the native dialog keeps Allow off the default button (nil:
+	// yes). Windows without TaskDialog falls back to a Yes/No MessageBox whose default is Yes.
+	dialogSafe func() bool
+	save       func(path string, s mcp.Saved) error // nil: mcp.SaveSaved
+	remove     func(path string) error              // nil: os.Remove
 }
 
 const (
@@ -87,6 +93,7 @@ type mcpControl struct {
 	relay         *mcp.EventRelay
 	dialogTimeout time.Duration
 	cooldown      time.Duration
+	afterConfirm  func() // tests only: runs between a confirmation and applying it
 
 	op sync.Mutex // serializes changes and server Start/Stop; never held while a dialog is open
 	mu sync.Mutex // guards the fields below; never held while calling the server, a dialog or emit
@@ -97,7 +104,7 @@ type mcpControl struct {
 	lastStop  string // "launch" until this process stops MCP for the first time
 	lang      string
 	gen       uint64 // bumped by every change; a dialog's approval is void if it moved
-	asking    bool
+	asking    bool   // a native dialog is on screen (even one that timed out)
 	denyUntil time.Time
 	// No start while locked or windowClosed. McpAutoStart (the renderer's unlock signal) clears
 	// only locked; a new window clears only windowClosed.
@@ -136,7 +143,8 @@ func mcpLang(lang string) string {
 
 func mcpWidens(old, next mcp.Config) bool {
 	old, next = old.Normalize(), next.Normalize()
-	return mcp.Widens(old, next) || (next.Port != 0 && next.Port != old.Port)
+	return mcp.Widens(old, next) || (next.Port != 0 && next.Port != old.Port) ||
+		next.IdleMinutes > old.IdleMinutes
 }
 
 func idleOf(cfg mcp.Config) time.Duration { return time.Duration(cfg.IdleMinutes) * time.Minute }
@@ -286,27 +294,89 @@ func (c *mcpControl) unsealLocked(cfg mcp.Config) string {
 	return tok
 }
 
-// confirm shows one native dialog at a time and returns the change counter it was shown at.
-func (c *mcpControl) confirm(d mcpDialog) (uint64, error) {
+// confirm reads the settings and the change counter together, builds the dialog from that
+// same snapshot and shows it (build returns false when no dialog is needed). The returned
+// counter voids the approval if anything changed before the caller applies it.
+func (c *mcpControl) confirm(build func(cfg mcp.Config) (mcpDialog, bool)) (uint64, error) {
+	c.mu.Lock()
+	cfg, gen := c.cfg, c.gen
+	c.mu.Unlock()
+	if d, need := build(cfg); need {
+		if err := c.ask(context.Background(), c.dialogTimeout, d); err != nil {
+			return 0, err
+		}
+	}
+	if c.afterConfirm != nil {
+		c.afterConfirm()
+	}
+	return gen, nil
+}
+
+// always is a confirm builder for a dialog that does not depend on the settings.
+func always(d mcpDialog) func(mcp.Config) (mcpDialog, bool) {
+	return func(mcp.Config) (mcpDialog, bool) { return d, true }
+}
+
+// ask is the one gate for every native dialog (settings, token and writes): one at a time,
+// a pause after a refusal, and a request code in the text. A dialog that times out stays inert
+// and keeps the gate until it is actually answered, so dialogs never stack; the user is told
+// the request expired and nothing changed.
+func (c *mcpControl) ask(ctx context.Context, timeout time.Duration, d mcpDialog) error {
 	c.mu.Lock()
 	if c.asking || c.d.now().Before(c.denyUntil) {
 		c.mu.Unlock()
-		return 0, errMcpBusy
+		return errMcpBusy
+	}
+	t := mcpText[c.lang]
+	if c.d.dialogSafe != nil && !c.d.dialogSafe() {
+		c.denyUntil = c.d.now().Add(c.cooldown)
+		c.mu.Unlock()
+		c.d.notify(t["unsafeTitle"], t["unsafeBody"])
+		return errMcpDeclined
 	}
 	c.asking = true
-	gen := c.gen
 	c.mu.Unlock()
-	ok := mcp.WaitDecision(context.Background(), c.dialogTimeout, func(answer func(bool)) { c.d.ask(d, answer) })
+	code := mcpRequestCode()
+	d.Message += "\n\n" + fmt.Sprintf(t["code"], code)
+	var once sync.Once
+	release := func() {
+		once.Do(func() {
+			c.mu.Lock()
+			c.asking = false
+			c.mu.Unlock()
+		})
+	}
+	var refused atomic.Bool
+	ok := mcp.WaitDecision(ctx, timeout, func(answer func(bool)) {
+		defer func() {
+			if r := recover(); r != nil {
+				release()
+				panic(r)
+			}
+		}()
+		c.d.ask(d, func(v bool) {
+			refused.Store(!v)
+			release()
+			answer(v)
+		})
+	})
+	if ok {
+		return nil
+	}
 	c.mu.Lock()
-	c.asking = false
-	if !ok {
-		c.denyUntil = c.d.now().Add(c.cooldown)
-	}
+	c.denyUntil = c.d.now().Add(c.cooldown)
 	c.mu.Unlock()
-	if !ok {
-		return 0, errMcpDeclined
+	if !refused.Load() {
+		c.d.notify(t["expiredTitle"], fmt.Sprintf(t["expiredBody"], code))
 	}
-	return gen, nil
+	return errMcpDeclined
+}
+
+// mcpRequestCode is a short random code shown in a dialog and in its expiry notice.
+func mcpRequestCode() string {
+	b := make([]byte, 3)
+	_, _ = rand.Read(b)
+	return strings.ToUpper(hex.EncodeToString(b))
 }
 
 func (c *mcpControl) setLang(lang string) string {
@@ -326,7 +396,7 @@ func (c *mcpControl) enable(lang string) (McpStatus, error) {
 	if c.isBlocked() {
 		return c.status(), errMcpLocked
 	}
-	gen, err := c.confirm(enableDialog(lang, c.config()))
+	gen, err := c.confirm(func(cfg mcp.Config) (mcpDialog, bool) { return enableDialog(lang, cfg), true })
 	if err != nil {
 		return c.status(), err
 	}
@@ -367,20 +437,17 @@ func (c *mcpControl) enable(lang string) (McpStatus, error) {
 func (c *mcpControl) configure(next mcp.Config, lang string) (McpStatus, error) {
 	lang = c.setLang(lang)
 	next = next.Normalize()
-	cur := c.config()
-	var gen uint64
-	asked := mcpWidens(cur, next)
-	if asked {
-		var err error
-		if gen, err = c.confirm(configureDialog(lang, cur, next)); err != nil {
-			return c.status(), err
-		}
+	gen, err := c.confirm(func(cur mcp.Config) (mcpDialog, bool) {
+		return configureDialog(lang, cur, next), mcpWidens(cur, next)
+	})
+	if err != nil {
+		return c.status(), err
 	}
 	c.op.Lock()
 	defer c.op.Unlock()
 	c.syncStop()
 	c.mu.Lock()
-	if (asked && c.gen != gen) || (!asked && mcpWidens(c.cfg, next)) {
+	if c.gen != gen {
 		c.mu.Unlock()
 		return c.status(), errMcpChanged
 	}
@@ -391,7 +458,7 @@ func (c *mcpControl) configure(next mcp.Config, lang string) (McpStatus, error) 
 	c.cfg = next
 	c.gen++
 	c.sealLocked(tok)
-	err := c.saveLocked()
+	err = c.saveLocked()
 	c.mu.Unlock()
 	c.emitStatus()
 	return c.status(), err
@@ -413,7 +480,7 @@ func (c *mcpControl) disable() McpStatus {
 
 func (c *mcpControl) rotate(lang string) (McpStatus, error) {
 	lang = c.setLang(lang)
-	gen, err := c.confirm(mcpTextDialog(lang, "rotate"))
+	gen, err := c.confirm(always(mcpTextDialog(lang, "rotate")))
 	if err != nil {
 		return c.status(), err
 	}
@@ -465,7 +532,7 @@ func (c *mcpControl) revealToken(lang string) (string, error) {
 	if !c.server.Status().Running {
 		return "", nil
 	}
-	gen, err := c.confirm(mcpTextDialog(lang, "token"))
+	gen, err := c.confirm(always(mcpTextDialog(lang, "token")))
 	if err != nil {
 		return "", err
 	}
@@ -558,8 +625,7 @@ func (m mcpConfirmer) Confirm(ctx context.Context, ch mcp.Change) bool {
 	m.c.mu.Lock()
 	lang := m.c.lang
 	m.c.mu.Unlock()
-	d := writeDialog(lang, ch)
-	return mcp.WaitDecision(ctx, mcp.ConfirmTimeout, func(answer func(bool)) { m.c.d.ask(d, answer) })
+	return m.c.ask(ctx, mcp.ConfirmTimeout, writeDialog(lang, ch)) == nil
 }
 
 // --- bound methods (callable by the page: they only ask, Go decides) ---
@@ -641,20 +707,26 @@ func mcpConfigPath() string {
 func startMcp(app *application.App, a *App, version string) {
 	exe, _ := os.Executable()
 	a.mcp = newMcpControl(mcpDeps{
-		path:     mcpConfigPath(),
-		ask:      nativeAsk,
-		emit:     func(name string, data any) { app.Event.Emit(name, data) },
-		notify:   func(title, body string) { go a.ShowNotification(map[string]any{"title": title, "body": body}) },
-		encrypt:  secure.Encrypt,
-		decrypt:  secure.Decrypt,
-		newToken: mcp.NewToken,
-		now:      time.Now,
-		execPath: exe,
-		version:  version,
+		path:       mcpConfigPath(),
+		ask:        nativeAsk,
+		dialogSafe: nativeDialogSafe,
+		emit:       func(name string, data any) { app.Event.Emit(name, data) },
+		notify:     func(title, body string) { go a.ShowNotification(map[string]any{"title": title, "body": body}) },
+		encrypt:    secure.Encrypt,
+		decrypt:    secure.Decrypt,
+		newToken:   mcp.NewToken,
+		now:        time.Now,
+		execPath:   exe,
+		version:    version,
 	})
 }
 
-// nativeAsk is app-modal (not a sheet on the page's window). Cancel is the default button.
+// nativeDialogSafe is replaced on Windows (nativeask_windows.go).
+var nativeDialogSafe = func() bool { return true }
+
+// nativeAsk is app-modal (not a sheet on the page's window). Allow is never the default. On
+// macOS Cancel is only the Escape button: Wails gives the default button Return, and a button
+// gets one key only, so a default Cancel would not get Escape. Elsewhere Cancel is both.
 func nativeAsk(d mcpDialog, answer func(bool)) {
 	app := application.Get()
 	if app == nil {
@@ -664,7 +736,9 @@ func nativeAsk(d mcpDialog, answer func(bool)) {
 	dlg := app.Dialog.Question().SetTitle(d.Title).SetMessage(d.Message)
 	cancel := dlg.AddButton(d.Cancel).OnClick(func() { answer(false) })
 	dlg.AddButton(d.Allow).OnClick(func() { answer(true) })
-	dlg.SetDefaultButton(cancel)
+	if runtime.GOOS != "darwin" {
+		dlg.SetDefaultButton(cancel)
+	}
 	dlg.SetCancelButton(cancel)
 	dlg.Show()
 }
@@ -697,7 +771,14 @@ var mcpText = map[string]map[string]string{
 		"writeTitle":   "Allow this change?",
 		"writeBody":    "An AI app asks to change data in %s:",
 		"writeEmail":   "WooCommerce may email the customer about a status change.",
-		"writeAllow":   "Allow",
+		"writeAllow":   "Allow this change",
+		"code":         "Request code: %s",
+		"expiredTitle": "AI access request expired",
+		"expiredBody":  "Request %s was not answered in time. Nothing was changed.",
+		"idle":         "Stops after %d minutes without use",
+		"idleLonger":   "Stops after %d minutes without use (was %d)",
+		"unsafeTitle":  "AI access request refused",
+		"unsafeBody":   "This system cannot show StoreOS's confirmation dialog safely (Windows common controls 6 are missing), so the request was refused.",
 		"authTitle":    "AI access stopped",
 		"authBody":     "Too many wrong access tokens were tried. Turn AI access on again in Settings: it gets a new token and a random port.",
 		"saveTitle":    "AI access settings not saved",
@@ -729,7 +810,14 @@ var mcpText = map[string]map[string]string{
 		"writeTitle":   "Да се разреши ли тази промяна?",
 		"writeBody":    "AI приложение иска да промени данни в %s:",
 		"writeEmail":   "WooCommerce може да прати имейл на клиента при смяна на статуса.",
-		"writeAllow":   "Разреши",
+		"writeAllow":   "Разреши промяната",
+		"code":         "Код на заявката: %s",
+		"expiredTitle": "Заявката за AI достъп изтече",
+		"expiredBody":  "Заявка %s не получи отговор навреме. Нищо не е променено.",
+		"idle":         "Спира след %d минути без използване",
+		"idleLonger":   "Спира след %d минути без използване (беше %d)",
+		"unsafeTitle":  "Заявката за AI достъп е отказана",
+		"unsafeBody":   "Тази система не може да покаже безопасно прозореца за потвърждение на StoreOS (липсват Windows common controls 6), затова заявката е отказана.",
 		"authTitle":    "AI достъпът е спрян",
 		"authBody":     "Опитани са твърде много грешни токени. Включи AI достъпа отново от Настройки: ще получи нов токен и случаен порт.",
 		"saveTitle":    "Настройките за AI достъп не са записани",
@@ -761,6 +849,7 @@ func accessLines(t map[string]string, cfg mcp.Config) []string {
 	if cfg.Port != 0 {
 		lines = append(lines, fmt.Sprintf(t["fixedPort"], cfg.Port))
 	}
+	lines = append(lines, fmt.Sprintf(t["idle"], cfg.IdleMinutes))
 	return lines
 }
 
@@ -789,6 +878,9 @@ func configureDialog(lang string, old, next mcp.Config) mcpDialog {
 	}
 	if next.Port != 0 && next.Port != old.Port {
 		lines = append(lines, fmt.Sprintf(t["fixedPort"], next.Port))
+	}
+	if next.IdleMinutes > old.IdleMinutes {
+		lines = append(lines, fmt.Sprintf(t["idleLonger"], next.IdleMinutes, old.IdleMinutes))
 	}
 	var added []string
 	for _, id := range next.StoreIDs {

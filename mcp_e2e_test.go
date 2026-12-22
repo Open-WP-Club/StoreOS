@@ -173,6 +173,7 @@ func TestFullPathWriteDeniedThenApproved(t *testing.T) {
 		t.Fatalf("dialog: %q", d.Message)
 	}
 
+	f.advance(mcpCooldown) // a refusal pauses new dialogs
 	f.allow(true)
 	if body := callTool(t, st.Port, tok, "update_order_status", setStatusArgs); !strings.Contains(body, `"changed":true`) {
 		t.Fatalf("approved: %s", body)

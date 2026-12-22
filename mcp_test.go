@@ -284,6 +284,7 @@ func TestConfigureWideningAsksNarrowingDoesNot(t *testing.T) {
 		"writes": {StoreIDs: []string{"s1"}, AllowWrites: true, IdleMinutes: 30},
 		"launch": {StoreIDs: []string{"s1"}, StartAtLaunch: true, IdleMinutes: 30},
 		"port":   {StoreIDs: []string{"s1"}, Port: freePort, IdleMinutes: 30},
+		"idle":   {StoreIDs: []string{"s1"}, IdleMinutes: 31},
 	}
 	for name, cfg := range widen {
 		before := f.dialogCount()
@@ -295,7 +296,7 @@ func TestConfigureWideningAsksNarrowingDoesNot(t *testing.T) {
 			t.Errorf("%s: no dialog", name)
 		}
 		got := a.McpStatus().Config
-		if len(got.StoreIDs) != 1 || got.ShowPersonalData || got.AllowWrites || got.StartAtLaunch || got.Port != 0 {
+		if len(got.StoreIDs) != 1 || got.ShowPersonalData || got.AllowWrites || got.StartAtLaunch || got.Port != 0 || got.IdleMinutes != 30 {
 			t.Errorf("%s: config changed after Cancel: %+v", name, got)
 		}
 		if saved := mcp.LoadSaved(f.path).Config; len(saved.StoreIDs) != 1 || saved.AllowWrites {
@@ -303,6 +304,9 @@ func TestConfigureWideningAsksNarrowingDoesNot(t *testing.T) {
 		}
 		if d := f.lastDialog(); name == "port" && !strings.Contains(d.Message, "weaker") {
 			t.Errorf("fixed port dialog does not warn: %q", d.Message)
+		}
+		if d := f.lastDialog(); name == "idle" && !strings.Contains(d.Message, "31 minutes without use (was 30)") {
+			t.Errorf("idle dialog: %q", d.Message)
 		}
 		f.advance(time.Minute)
 	}
@@ -329,9 +333,14 @@ func TestConfigureWideningAsksNarrowingDoesNot(t *testing.T) {
 	if f.dialogCount() != before {
 		t.Fatal("narrowing asked")
 	}
-	// The page's values are normalized: bad port and idle never reach the file.
+	// The page's values are normalized: bad port and idle never reach the file. A longer idle
+	// time is wider access, so it asks.
+	f.allow(true)
 	if st, _ := a.McpConfigure(mcp.Config{Port: 80, IdleMinutes: 100000}, "en"); st.Config.Port != 0 || st.Config.IdleMinutes != 240 {
 		t.Fatalf("%+v", st.Config)
+	}
+	if f.dialogCount() != before+1 || !strings.Contains(f.lastDialog().Message, "240 minutes without use (was 10)") {
+		t.Fatalf("longer idle did not ask: %q", f.lastDialog().Message)
 	}
 }
 
@@ -690,6 +699,7 @@ func TestWriteDialogIsNative(t *testing.T) {
 	if conf.Confirm(context.Background(), c) {
 		t.Fatal("refusal approved")
 	}
+	f.advance(mcpCooldown)
 	f.allow(true)
 	if !conf.Confirm(context.Background(), c) {
 		t.Fatal("approval refused")
@@ -700,7 +710,7 @@ func TestWriteDialogIsNative(t *testing.T) {
 			t.Errorf("dialog lacks %q: %q", want, d.Message)
 		}
 	}
-	if d.Cancel != "Cancel" || d.Allow != "Allow" {
+	if d.Cancel != "Cancel" || d.Allow != "Allow this change" || !strings.Contains(d.Message, "Request code: ") {
 		t.Fatalf("%+v", d)
 	}
 	// A cancelled request closes the wait even if the dialog stays open.
@@ -913,5 +923,108 @@ func TestServerStopEndsSessionToken(t *testing.T) {
 	}
 	if st := a.McpStatus(); st.Running || st.StopReason != "idle" {
 		t.Fatalf("%+v", st)
+	}
+}
+
+// One gate for every native dialog: a write cannot stack on a settings dialog, a timed-out
+// dialog keeps the gate until it is clicked (the click changes nothing), the user is told the
+// request expired, and every dialog carries its own request code.
+func TestOneDialogGateForSettingsAndWrites(t *testing.T) {
+	a, f := newMcpTestApp(t)
+	a.mcp.dialogTimeout = 20 * time.Millisecond
+	open := make(chan func(bool), 1)
+	var shown []mcpDialog
+	var mu sync.Mutex
+	a.mcp.d.ask = func(d mcpDialog, answer func(bool)) {
+		mu.Lock()
+		shown = append(shown, d)
+		mu.Unlock()
+		open <- answer
+	}
+	if _, err := a.McpEnable("en"); !errors.Is(err, errMcpDeclined) {
+		t.Fatalf("timed out enable: %v", err)
+	}
+	late := <-open
+	f.advance(mcpCooldown + time.Second)
+	// The expired dialog is still on screen: no second dialog of any kind.
+	write := mcp.Change{Tool: "update_stock", StoreName: "Shop", Target: "Product #1"}
+	if (mcpConfirmer{a.mcp}).Confirm(context.Background(), write) {
+		t.Fatal("write approved while another dialog is open")
+	}
+	if _, err := a.McpEnable("en"); !errors.Is(err, errMcpBusy) {
+		t.Fatalf("stacked: %v", err)
+	}
+	mu.Lock()
+	n := len(shown)
+	first := shown[0]
+	mu.Unlock()
+	if n != 1 {
+		t.Fatalf("dialogs shown %d", n)
+	}
+	_, code, _ := strings.Cut(first.Message, "Request code: ")
+	if len(code) != 6 || !strings.Contains(f.visible(), "Request "+code+" was not answered in time. Nothing was changed.") {
+		t.Fatalf("code %q, notes %q", code, f.visible())
+	}
+	late(true) // inert, frees the gate
+	if a.McpStatus().Running {
+		t.Fatal("late click enabled MCP")
+	}
+	a.mcp.dialogTimeout = 2 * time.Second
+	go func() { (<-open)(true) }()
+	if st, err := a.McpEnable("en"); err != nil || !st.Running {
+		t.Fatalf("after the late click: %+v %v", st, err)
+	}
+	mu.Lock()
+	second := shown[1]
+	mu.Unlock()
+	if strings.Contains(second.Message, code) {
+		t.Fatal("request code reused")
+	}
+	// An explicit Cancel is not an expiry: no notice.
+	notes := len(f.notes)
+	f.advance(time.Minute)
+	go func() { (<-open)(false) }()
+	if (mcpConfirmer{a.mcp}).Confirm(context.Background(), write) {
+		t.Fatal("refusal approved")
+	}
+	if len(f.notes) != notes {
+		t.Fatalf("notice after Cancel: %v", f.notes)
+	}
+}
+
+// A change between the confirmation (or the decision that none is needed) and applying it
+// voids the configure, narrowing included.
+func TestConfigureRechecksAfterConfirm(t *testing.T) {
+	a, f := newMcpTestApp(t)
+	configure(t, a, f, mcp.Config{StoreIDs: []string{"s1", "s2"}, IdleMinutes: 30})
+	for name, next := range map[string]mcp.Config{
+		"narrowing": {StoreIDs: []string{"s1"}, IdleMinutes: 30},
+		"widening":  {StoreIDs: []string{"s1", "s2", "s3"}, IdleMinutes: 30},
+	} {
+		f.allow(true)
+		a.mcp.afterConfirm = func() { a.mcp.disable() }
+		if _, err := a.McpConfigure(next, "en"); !errors.Is(err, errMcpChanged) {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if got := a.McpStatus().Config.StoreIDs; len(got) != 2 {
+			t.Fatalf("%s applied: %v", name, got)
+		}
+		f.advance(time.Minute)
+	}
+}
+
+// Where the native dialog could make Allow the default, nothing is shown and the user is told.
+func TestUnsafeDialogRefuses(t *testing.T) {
+	a, f := newMcpTestApp(t)
+	f.allow(true)
+	a.mcp.d.dialogSafe = func() bool { return false }
+	if st, err := a.McpEnable("en"); !errors.Is(err, errMcpDeclined) || st.Running {
+		t.Fatalf("%+v %v", st, err)
+	}
+	if (mcpConfirmer{a.mcp}).Confirm(context.Background(), mcp.Change{Tool: "update_stock"}) {
+		t.Fatal("write approved")
+	}
+	if f.dialogCount() != 0 || !strings.Contains(f.visible(), "cannot show StoreOS's confirmation dialog safely") {
+		t.Fatalf("dialogs %d, %q", f.dialogCount(), f.visible())
 	}
 }

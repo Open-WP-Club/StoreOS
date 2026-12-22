@@ -20,7 +20,7 @@ type fakeRelay struct {
 	reqs    []RelayRequest
 	answers map[Op]string
 	errs    map[Op]error
-	block   bool // never answer, ignore ctx (a broken renderer)
+	block   bool                          // never answer, ignore ctx (a broken renderer)
 	after   func(req RelayRequest, n int) // called after recording; n counts requests with this op
 }
 
