@@ -73,8 +73,9 @@ linux|linux-appimage)
   if [ "$1" = linux ]; then
     tar -czf "$out/StoreOS-$version-linux-amd64.tar.gz" -C "$stage" storeos
     # .deb: nfpm, built into wails3
-    mkdir "$stage/deb"
-    STOREOS_BIN="$(pwd)/$stage/storeos" VERSION=$version GOARCH=amd64 wails3 tool package -name storeos -format deb \
+    mkdir -p "$stage/deb" bin
+    cp "$stage/storeos" bin/storeos # nfpm.yaml's fixed source path (it does not expand env vars in contents)
+    VERSION=$version GOARCH=amd64 wails3 tool package -name storeos -format deb \
       -config build/linux/nfpm/nfpm.yaml -out "$stage/deb"
     mv "$stage"/deb/*.deb "$out/StoreOS-$version-linux-amd64-installer.deb"
   else
@@ -91,11 +92,12 @@ linux|linux-appimage)
     (cd "$build" && sha256sum -c "$OLDPWD/build/linux/linuxdeploy.sha256")
     chmod +x "$build/linuxdeploy-x86_64.AppImage"
     export LDAI_RUNTIME_FILE="$(pwd)/$build/runtime-x86_64"
-    wails3 generate appimage -binary "$stage/storeos" -icon assets/icon.png -desktopfile build/linux/storeos.desktop \
+    cp assets/icon.png "$build/storeos.png" # linuxdeploy needs the file named like Icon= in the .desktop
+    wails3 generate appimage -binary "$stage/storeos" -icon "$build/storeos.png" -desktopfile build/linux/storeos.desktop \
       -outputdir "$stage/appimage" -builddir "$build"
     mv "$stage"/appimage/*.AppImage "$out/StoreOS-$version-linux-amd64-installer.AppImage"
   fi
-  rm -rf "$stage"
+  rm -rf "$stage" bin/storeos
   ;;
 *)
   echo "usage: $0 darwin <arm64|amd64> | windows | linux | linux-appimage" >&2

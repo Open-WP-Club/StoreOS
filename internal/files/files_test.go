@@ -3,6 +3,7 @@ package files
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -119,7 +120,8 @@ func TestSaveBackup(t *testing.T) {
 		t.Fatal(err)
 	}
 	info, err := os.Stat(path)
-	if err != nil || info.Mode().Perm() != 0o600 {
+	// Windows has no POSIX modes (Go reports 0666 there; access follows the folder's ACL): only check the mode elsewhere.
+	if err != nil || (runtime.GOOS != "windows" && info.Mode().Perm() != 0o600) {
 		t.Fatal(info.Mode(), err)
 	}
 	if got := names(t, dir); !slices.Equal(got, []string{"notes.txt", good}) {
@@ -155,16 +157,19 @@ func TestWriteAtomic(t *testing.T) {
 	if err := os.WriteFile(path, []byte("old"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	// The file is writable but no temp file can be created: writing in place would truncate it.
-	if err := os.Chmod(dir, 0o500); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = os.Chmod(dir, 0o700) })
-	if err := WriteAtomic(path, []byte("new")); err == nil {
-		t.Fatal("write succeeded")
-	}
-	if got, _ := os.ReadFile(path); string(got) != "old" {
-		t.Errorf("content %q", got)
+	// POSIX only: Windows ignores the directory mode, so no failure can be provoked this way there.
+	if runtime.GOOS != "windows" {
+		// The file is writable but no temp file can be created: writing in place would truncate it.
+		if err := os.Chmod(dir, 0o500); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = os.Chmod(dir, 0o700) })
+		if err := WriteAtomic(path, []byte("new")); err == nil {
+			t.Fatal("write succeeded")
+		}
+		if got, _ := os.ReadFile(path); string(got) != "old" {
+			t.Errorf("content %q", got)
+		}
 	}
 	_ = os.Chmod(dir, 0o700)
 	if err := WriteAtomic(path, []byte("new")); err != nil {

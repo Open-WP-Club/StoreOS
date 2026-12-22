@@ -1,5 +1,5 @@
 # Built by scripts/package.sh linux: `wails3 tool package -format deb -config build/linux/nfpm/nfpm.yaml`.
-# ${VERSION}, ${GOARCH} and ${STOREOS_BIN} (the built binary) come from the environment (nfpm expands them).
+# ${VERSION} and ${GOARCH} come from the environment; ./bin/storeos is copied there by package.sh (nfpm expands them).
 name: "storeos"
 arch: ${GOARCH}
 platform: "linux"
@@ -14,7 +14,7 @@ license: "MIT"
 release: "1"
 
 contents:
-  - src: "${STOREOS_BIN}"
+  - src: "./bin/storeos"
     dst: "/usr/bin/storeos"
   - src: "./assets/icon.png"
     dst: "/usr/share/icons/hicolor/256x256/apps/storeos.png"
