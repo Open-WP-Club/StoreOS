@@ -209,8 +209,8 @@ export function computeInsights(input: {
         label: `#${o.number ?? o.id}`,
         detail: tx(
           'analytics.insightDetailOrder',
-          o.status,
-          String(o.date_created ?? '').slice(0, 10)
+          statusLabel(String(o.status)),
+          formatDate(o.date_created)
         ),
         route: `/orders/${o.id}`,
       })),
