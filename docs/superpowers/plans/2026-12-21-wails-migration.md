@@ -212,3 +212,4 @@
 - [ ] **Step 1:** WebView2 `NavigationStarting` + `NewWindowRequested`; WebKitGTK `decide-policy`. Позволен е само app origin-ът; `https:` линкове отиват в системния браузър през `allowedExternal`; всичко друго се отказва.
 - [ ] **Step 2:** Ако пазачът не може да се инсталира, app-ът спира с грешка (не тръгва незащитен).
 - [ ] **Step 3:** Каквото не може да се компилира или пусне тук, се проверява в CI и се описва в `docs/MANUAL_TEST.md`. Commit.
+- [ ] **Step 4:** Печат на Linux и Windows: рендерирането на HTML бележки и етикети (Task 10 го остави като `printing is not supported on this platform yet`). Windows: провери `go-webview2` `ICoreWebView2_16.Print` преди COM на ръка; Linux: WebKitGTK `webkit_print_operation_print`. Принтерните списъци и командите за чекмеджето са вече написани, но непроверени.
