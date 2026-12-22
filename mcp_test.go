@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log"
+	"log/slog"
 	"net"
 	"net/http"
 	"os"
@@ -1026,5 +1027,13 @@ func TestUnsafeDialogRefuses(t *testing.T) {
 	}
 	if f.dialogCount() != 0 || !strings.Contains(f.visible(), "cannot show StoreOS's confirmation dialog safely") {
 		t.Fatalf("dialogs %d, %q", f.dialogCount(), f.visible())
+	}
+}
+
+// At Debug, Wails logs bound calls with arguments and results (the token, store data).
+func TestWailsLogLevelIsNotDebug(t *testing.T) {
+	o := appOptions("x", &App{})
+	if o.LogLevel < slog.LevelInfo || o.Logger != nil {
+		t.Fatalf("log level %v, custom logger %v", o.LogLevel, o.Logger != nil)
 	}
 }

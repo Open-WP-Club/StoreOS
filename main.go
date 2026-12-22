@@ -3,6 +3,7 @@ package main
 import (
 	"embed"
 	"log"
+	"log/slog"
 	"os"
 	"sync/atomic"
 
@@ -34,6 +35,22 @@ const productNameValue = "StoreOS - Built for WooCommerce"
 
 func productName() string { return productNameValue }
 
+func appOptions(name string, service *App) application.Options {
+	return application.Options{
+		Name:     name,
+		Services: []application.Service{application.NewService(service)},
+		// Never Debug: at Debug Wails logs every bound call with its arguments and result
+		// (store data, the MCP token from McpToken). Release builds discard Wails logs anyway.
+		LogLevel: slog.LevelInfo,
+		// Quitting stops MCP; with StartAtLaunch the saved token stays for the next launch.
+		OnShutdown: func() { service.mcp.stop("quit") },
+		Assets: application.AssetOptions{
+			Handler:    application.AssetFileServerFS(assets),
+			Middleware: application.ChainMiddleware(blockBrowserCalls, storeProxy(nil)),
+		},
+	}
+}
+
 func main() {
 	// The stdio shim runs before Wails: no window, no app state.
 	if len(os.Args) == 2 && os.Args[1] == "--mcp-stdio" {
@@ -41,16 +58,7 @@ func main() {
 	}
 	name := productName()
 	service := &App{}
-	app := application.New(application.Options{
-		Name:     name,
-		Services: []application.Service{application.NewService(service)},
-		// Quitting stops MCP; with StartAtLaunch the saved token stays for the next launch.
-		OnShutdown: func() { service.mcp.stop("quit") },
-		Assets: application.AssetOptions{
-			Handler:    application.AssetFileServerFS(assets),
-			Middleware: application.ChainMiddleware(blockBrowserCalls, storeProxy(nil)),
-		},
-	})
+	app := application.New(appOptions(name, service))
 
 	startNotifications(app, service)
 	startUpdater(app, service)
