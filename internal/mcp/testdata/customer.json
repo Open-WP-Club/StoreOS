@@ -1,0 +1,25 @@
+{
+  "id": 17,
+  "date_created": "2025-01-02T03:04:05",
+  "email": "jane.secret@example.com",
+  "first_name": "Jane",
+  "last_name": "Secretson",
+  "role": "customer",
+  "username": "SECRETUSERNAME",
+  "orders_count": 3,
+  "total_spent": "195.00",
+  "avatar_url": "https://secure.gravatar.com/avatar/SECRETAVATAR",
+  "billing": {
+    "first_name": "Jane",
+    "last_name": "Secretson",
+    "address_1": "1 Hidden Street",
+    "city": "Plovdiv",
+    "postcode": "4000",
+    "country": "BG",
+    "email": "jane.secret@example.com",
+    "phone": "+359888123456"
+  },
+  "shipping": { "address_1": "1 Hidden Street", "country": "BG" },
+  "meta_data": [{ "id": 1, "key": "session_tokens", "value": "SECRETSESSION" }],
+  "_links": { "self": [{ "href": "https://shop.example/SECRETLINK" }] }
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "total_sales": "1200.00",
+    "net_sales": "1000.00",
+    "average_sales": "171.43",
+    "total_orders": 14,
+    "total_items": 30,
+    "total_tax": "200.00",
+    "total_shipping": "50.00",
+    "total_refunds": 5,
+    "total_discount": "10.00",
+    "totals_grouped_by": "day",
+    "totals": {
+      "2026-12-15": { "sales": "100.00", "orders": 2, "items": 3, "tax": "16.67", "shipping": "5.00", "discount": "0.00", "customers": 1 },
+      "2026-12-14": { "sales": "50.00", "orders": 1, "items": 1, "tax": "8.33", "shipping": "5.00", "discount": "0.00", "customers": 0 }
+    },
+    "total_customers": 3,
+    "_links": { "about": [{ "href": "https://shop.example/SECRETLINK" }] }
+  }
+]
