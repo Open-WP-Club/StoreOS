@@ -131,8 +131,9 @@ func TestHappyPath(t *testing.T) {
 	if resp.StatusCode != 200 || resp.Header.Get("Content-Type") != "application/json" || !strings.Contains(body, `"result":{}`) {
 		t.Fatalf("%d %v %s", resp.StatusCode, resp.Header, body)
 	}
-	if ts.ping(func(r *http.Request) { r.Host = "localhost:" + strconv.Itoa(ts.port) }) != 200 {
-		t.Fatal("localhost:<port> must be accepted")
+	// Only the literal address: localhost may resolve to [::1], which another user can hold.
+	if c := ts.ping(func(r *http.Request) { r.Host = "localhost:" + strconv.Itoa(ts.port) }); c != 403 {
+		t.Fatalf("localhost:<port> → %d", c)
 	}
 	if ts.ping(func(r *http.Request) { r.Header.Set("MCP-Protocol-Version", "2025-06-18") }) != 200 {
 		t.Fatal("supported protocol header")
@@ -559,8 +560,8 @@ func TestServerTimeoutsAndLimits(t *testing.T) {
 	ts.s.mu.Lock()
 	srv := ts.s.cur.srv
 	ts.s.mu.Unlock()
-	if srv.ReadHeaderTimeout != 5*time.Second || srv.ReadTimeout != 10*time.Second || srv.WriteTimeout != 120*time.Second ||
-		srv.IdleTimeout != 30*time.Second || srv.MaxHeaderBytes != 16<<10 || srv.ErrorLog == nil || !srv.DisableGeneralOptionsHandler {
+	if srv.ReadHeaderTimeout != 2*time.Second || srv.ReadTimeout != 10*time.Second || srv.WriteTimeout != 120*time.Second ||
+		srv.IdleTimeout != 5*time.Second || srv.MaxHeaderBytes != 16<<10 || srv.ErrorLog == nil || !srv.DisableGeneralOptionsHandler {
 		t.Fatalf("%+v", srv)
 	}
 	// Oversized headers are refused by net/http itself (its own 431, before the handler).
@@ -749,5 +750,113 @@ func TestStoppedServerRefusesInFlightRun(t *testing.T) {
 	ts.s.handle(old, rec, r)
 	if rec.Code != 503 {
 		t.Fatalf("%d", rec.Code)
+	}
+}
+
+// rawRequest sends one HTTP/1.1 request on c and returns the status line.
+func rawRequest(t *testing.T, c net.Conn, r *bufio.Reader, req string) string {
+	t.Helper()
+	_ = c.SetDeadline(time.Now().Add(3 * time.Second))
+	if _, err := io.WriteString(c, req); err != nil {
+		return ""
+	}
+	resp, err := http.ReadResponse(r, nil)
+	if err != nil {
+		return ""
+	}
+	io.Copy(io.Discard, resp.Body)
+	resp.Body.Close()
+	return resp.Status
+}
+
+func connClosed(c net.Conn, r *bufio.Reader) bool {
+	_ = c.SetReadDeadline(time.Now().Add(2 * time.Second))
+	_, err := r.ReadByte()
+	return err == io.EOF
+}
+
+// A refused request closes its connection, so keep-alive connections cannot hold every slot.
+func TestRefusedConnectionsAreClosed(t *testing.T) {
+	ts := startServer(t, nil)
+	addr := "127.0.0.1:" + strconv.Itoa(ts.port)
+	for i := range 8 {
+		c, err := net.Dial("tcp", addr)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer c.Close()
+		r := bufio.NewReader(c)
+		if st := rawRequest(t, c, r, "GET /mcp HTTP/1.1\r\nHost: "+addr+"\r\n\r\n"); !strings.HasPrefix(st, "405") {
+			t.Fatalf("conn %d: %q", i, st)
+		}
+		if !connClosed(c, r) {
+			t.Fatalf("conn %d kept open after a 405", i)
+		}
+	}
+	start := time.Now()
+	if c := ts.ping(nil); c != 200 || time.Since(start) > 2*time.Second {
+		t.Fatalf("legit client starved: %d after %v", c, time.Since(start))
+	}
+	if st := ts.s.Status(); st.AuthFailures != 0 || !st.Running {
+		t.Fatalf("%+v", st)
+	}
+}
+
+func TestRequestsPerConnectionAreCapped(t *testing.T) {
+	ts := startServer(t, nil)
+	addr := "127.0.0.1:" + strconv.Itoa(ts.port)
+	c, err := net.Dial("tcp", addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	r := bufio.NewReader(c)
+	req := "POST /mcp HTTP/1.1\r\nHost: " + addr + "\r\nAuthorization: Bearer " + testToken +
+		"\r\nContent-Type: application/json\r\nContent-Length: " + strconv.Itoa(len(pingBody)) + "\r\n\r\n" + pingBody
+	for i := range maxRequestsPerConn {
+		ts.clock.Add(time.Second) // keep the rate limit out of the way
+		if st := rawRequest(t, c, r, req); !strings.HasPrefix(st, "200") {
+			t.Fatalf("request %d: %q", i+1, st)
+		}
+	}
+	if !connClosed(c, r) {
+		t.Fatal("connection kept open past the per-connection cap")
+	}
+}
+
+// Floods of pre-auth refusals abort connections without an answer but never count as auth
+// failures and never lock out the real client.
+func TestPreAuthAbuseLimiter(t *testing.T) {
+	ts := startServer(t, nil)
+	addr := "127.0.0.1:" + strconv.Itoa(ts.port)
+	aborted := 0
+	for range abuseBurst + 10 {
+		c, err := net.Dial("tcp", addr)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if rawRequest(t, c, bufio.NewReader(c), "GET /nope HTTP/1.1\r\nHost: "+addr+"\r\n\r\n") == "" {
+			aborted++
+		}
+		c.Close()
+	}
+	if aborted < 10 {
+		t.Fatalf("only %d aborted", aborted)
+	}
+	if c := ts.ping(nil); c != 200 {
+		t.Fatalf("real client locked out: %d", c)
+	}
+	if st := ts.s.Status(); st.AuthFailures != 0 || !st.Running {
+		t.Fatalf("%+v", st)
+	}
+}
+
+func TestSecretsZeroedOnStop(t *testing.T) {
+	ts := startServer(t, nil)
+	ts.s.Stop("test")
+	ts.s.mu.Lock()
+	defer ts.s.mu.Unlock()
+	if ts.s.authHash != ([32]byte{}) || ts.s.identityKey != ([32]byte{}) {
+		t.Fatal("token digest or identity key kept after Stop")
 	}
 }

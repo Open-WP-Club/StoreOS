@@ -2,6 +2,7 @@ package mcp
 
 import (
 	"bytes"
+	"context"
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
@@ -18,6 +19,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -38,11 +40,17 @@ const (
 	idleCheckEvery  = 30 * time.Second
 	minTokenLen     = 32
 
-	readHeaderTimeout = 5 * time.Second
+	readHeaderTimeout = 2 * time.Second
 	readTimeout       = 10 * time.Second
 	writeTimeout      = 120 * time.Second // a write waits for a confirmation dialog of up to 60 s
-	idleConnTimeout   = 30 * time.Second
-	maxHeaderBytes    = 16 << 10
+	idleConnTimeout   = 5 * time.Second
+	// maxRequestsPerConn: a connection is closed after this many requests.
+	maxRequestsPerConn = 100
+	// abuseBurst: pre-auth refusals (404, 403, 400, 405) beyond this (refilled like the rate
+	// limit) abort the connection without an answer. They never count as auth failures, so they
+	// cannot stop the server or lock out the real client.
+	abuseBurst     = rateBurst
+	maxHeaderBytes = 16 << 10
 )
 
 type Options struct {
@@ -86,6 +94,7 @@ type Server struct {
 	lockedUntil  time.Time
 	rate         bucket // authenticated requests
 	identityRate bucket // /mcp/identity: unauthenticated, so it must not drain the client's quota
+	abuse        bucket // pre-auth refusals
 }
 
 func NewServer(tools ToolCaller, opts Options) *Server {
@@ -143,6 +152,9 @@ func (s *Server) Start(port int, token string, idle time.Duration) (int, error) 
 		ErrorLog:          log.New(io.Discard, "", 0), // the package logs nothing
 		// "OPTIONS *" would otherwise be answered by net/http itself, past every check.
 		DisableGeneralOptionsHandler: true,
+		ConnContext: func(ctx context.Context, _ net.Conn) context.Context {
+			return context.WithValue(ctx, connRequestsKey{}, new(atomic.Int32))
+		},
 		ConnState: func(_ net.Conn, st http.ConnState) {
 			s.mu.Lock()
 			defer s.mu.Unlock()
@@ -167,7 +179,7 @@ func (s *Server) Start(port int, token string, idle time.Duration) (int, error) 
 	s.identityKey = IdentityKey(token)
 	s.idle, s.lastActive = idle, now
 	s.recentFails, s.totalFails, s.lockedUntil = nil, 0, time.Time{}
-	s.rate, s.identityRate = bucket{rateBurst, now}, bucket{rateBurst, now}
+	s.rate, s.identityRate, s.abuse = bucket{rateBurst, now}, bucket{rateBurst, now}, bucket{abuseBurst, now}
 	started := s.statusLocked()
 	s.mu.Unlock()
 
@@ -250,9 +262,23 @@ func (s *Server) checkIdle() {
 	}
 }
 
+type connRequestsKey struct{}
+
+// writeError answers a refusal and closes the connection, so a refused client cannot keep a
+// connection slot with keep-alive.
 func writeError(w http.ResponseWriter, code int, msg string) {
+	w.Header().Set("Connection", "close")
 	w.WriteHeader(code)
 	_, _ = w.Write([]byte(`{"error":"` + msg + `"}`))
+}
+
+// refuse is writeError for refusals before the token check. Past the abuse limit the connection
+// is aborted without an answer.
+func (s *Server) refuse(w http.ResponseWriter, code int, msg string) {
+	if !s.takeRateToken(&s.abuse, s.opts.Now()) {
+		panic(http.ErrAbortHandler)
+	}
+	writeError(w, code, msg)
 }
 
 func retryAfter(d time.Duration) string {
@@ -265,10 +291,16 @@ func (s *Server) handle(rn *lifetime, w http.ResponseWriter, r *http.Request) {
 	h.Set("Cache-Control", "no-store")
 	h.Set("X-Content-Type-Options", "nosniff")
 	defer func() {
-		if recover() != nil {
+		if v := recover(); v != nil {
+			if v == http.ErrAbortHandler {
+				panic(v) // abort the connection without an answer
+			}
 			writeError(w, http.StatusInternalServerError, "internal error")
 		}
 	}()
+	if n, ok := r.Context().Value(connRequestsKey{}).(*atomic.Int32); ok && n.Add(1) >= maxRequestsPerConn {
+		h.Set("Connection", "close")
+	}
 
 	s.mu.Lock()
 	live := s.running && s.cur == rn
@@ -279,28 +311,29 @@ func (s *Server) handle(rn *lifetime, w http.ResponseWriter, r *http.Request) {
 	}
 	identity := r.URL.Path == IdentityPath
 	if (r.URL.Path != "/mcp" && !identity) || r.URL.RawPath != "" {
-		writeError(w, http.StatusNotFound, "not found")
+		s.refuse(w, http.StatusNotFound, "not found")
 		return
 	}
 	port := strconv.Itoa(rn.port)
-	if r.Host != Host+":"+port && r.Host != "localhost:"+port {
-		writeError(w, http.StatusForbidden, "forbidden host")
+	// Only the literal address: localhost may resolve to [::1], which another user can hold.
+	if r.Host != Host+":"+port {
+		s.refuse(w, http.StatusForbidden, "forbidden host")
 		return
 	}
 	// MCP clients never send these; browsers always do. Presence alone is enough, even "null".
 	for _, name := range []string{"Origin", "Sec-Fetch-Site", "Sec-Fetch-Mode"} {
 		if _, has := r.Header[name]; has {
-			writeError(w, http.StatusForbidden, "browser requests are not allowed")
+			s.refuse(w, http.StatusForbidden, "browser requests are not allowed")
 			return
 		}
 	}
 	if r.URL.RawQuery != "" || r.URL.ForceQuery {
-		writeError(w, http.StatusBadRequest, "query strings are not allowed")
+		s.refuse(w, http.StatusBadRequest, "query strings are not allowed")
 		return
 	}
 	if r.Method != http.MethodPost {
 		h.Set("Allow", http.MethodPost)
-		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		s.refuse(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
 
