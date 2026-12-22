@@ -51,3 +51,32 @@ describe('PIN after restoring a backup', () => {
     expect(useAppSettings.getState().isLocked).toBe(true);
   });
 });
+
+describe('PIN throttle under rapid input', () => {
+  it('concurrent wrong verifications each count, and the lock trips at the right attempt', async () => {
+    await useAppSettings.getState().setPinCode('1234');
+    useAppSettings.setState({ failedPinAttempts: 0, pinLockedUntil: null });
+    const results = await Promise.all(
+      Array.from({ length: 8 }, () => useAppSettings.getState().verifyPin('0000'))
+    );
+    expect(results.every((r) => r === false)).toBe(true);
+    const s = useAppSettings.getState();
+    expect(s.failedPinAttempts).toBe(5); // lockout starts at the 5th failure; the rest are refused uncounted
+    expect(s.pinLockedUntil).toBeGreaterThan(Date.now());
+    // Correct PIN is refused during the window, accepted after it.
+    expect(await useAppSettings.getState().verifyPin('1234')).toBe(false);
+    useAppSettings.setState({ pinLockedUntil: Date.now() - 1 });
+    expect(await useAppSettings.getState().verifyPin('1234')).toBe(true);
+    expect(useAppSettings.getState().failedPinAttempts).toBe(0);
+  });
+
+  it('the lock screen ignores repeated Enter while a check runs', async () => {
+    await restoreFrom(true);
+    render(<PinLockScreen />);
+    press('1111');
+    for (let i = 0; i < 6; i++) fireEvent.keyDown(window, { key: 'Enter' });
+    await waitFor(() => expect(useAppSettings.getState().failedPinAttempts).toBe(1));
+    await new Promise((r) => setTimeout(r, 300));
+    expect(useAppSettings.getState().failedPinAttempts).toBe(1);
+  });
+});

@@ -1,4 +1,4 @@
-import { ReactElement, useState, useEffect } from 'react';
+import { ReactElement, useState, useEffect, useRef } from 'react';
 import { Lock, X, AlertCircle } from 'lucide-react';
 import useAppSettings from '../stores/appSettingsStore';
 import appIcon from '../../assets/icon.svg';
@@ -19,14 +19,21 @@ export default function PinLockScreen(): ReactElement | null {
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [shake, setShake] = useState(false);
+  // Set synchronously when a check starts, cleared when it and the error display are done: rapid
+  // Enter/clicks cannot start overlapping checks.
+  const checking = useRef(false);
 
   const shouldShow = isLocked && pinEnabled && pinCode;
 
   const unknownLength = pinLength === 0;
 
   const submit = (candidate: string): void => {
+    if (checking.current) return;
+    checking.current = true;
     setTimeout(async () => {
-      if (await verifyPin(candidate)) {
+      const ok = await verifyPin(candidate).catch(() => false);
+      if (ok) {
+        checking.current = false;
         if (unknownLength) useAppSettings.setState({ pinLength: candidate.length });
         unlock();
         setPin('');
@@ -40,13 +47,14 @@ export default function PinLockScreen(): ReactElement | null {
         setTimeout(() => {
           setShake(false);
           setPin('');
+          checking.current = false;
         }, 500);
       }
     }, 100);
   };
 
   const handleKeyPress = (key: string): void => {
-    if (!shouldShow) return;
+    if (!shouldShow || checking.current) return;
 
     setError('');
     if (key === 'clear') {
@@ -67,6 +75,7 @@ export default function PinLockScreen(): ReactElement | null {
     if (!shouldShow) return;
 
     const handleKeyDown = (e: KeyboardEvent): void => {
+      if (e.repeat && e.key === 'Enter') return;
       if (e.key >= '0' && e.key <= '9') {
         handleKeyPress(e.key);
       } else if (e.key === 'Backspace') {

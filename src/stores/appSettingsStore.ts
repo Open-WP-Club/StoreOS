@@ -6,6 +6,9 @@ import { MAX_DISCOUNT_PERCENT } from '../utils/posPricing';
 import { hashPin, verifyPinHash, isLegacyHash } from '../utils/pinHash';
 import { DEFAULT_VAT_MAP } from '../utils/fiscal';
 
+/** Serializes verifyPin calls. */
+let pinQueue: Promise<void> = Promise.resolve();
+
 export interface FiscalSettings {
   enabled: boolean;
   port: string;
@@ -232,21 +235,30 @@ const useAppSettings = create<AppSettingsStore>()(
         set({ isLocked: false, lastActivity: Date.now() });
       },
 
-      verifyPin: async (code: string): Promise<boolean> => {
-        const { pinCode, pinLockedUntil, failedPinAttempts } = get();
-        if (!pinCode) return true;
-        if (pinLockedUntil && Date.now() < pinLockedUntil) return false;
+      verifyPin: (code: string): Promise<boolean> => {
+        // One check at a time, each reading the counters when its turn starts: overlapping calls
+        // (rapid submits) cannot all read the same failedPinAttempts and dodge the lockout.
+        const run = pinQueue.then(async (): Promise<boolean> => {
+          const { pinCode, pinLockedUntil, failedPinAttempts } = get();
+          if (!pinCode) return true;
+          if (pinLockedUntil && Date.now() < pinLockedUntil) return false;
 
-        if (await verifyPinHash(code, pinCode)) {
-          set({ failedPinAttempts: 0, pinLockedUntil: null });
-          // Migrate legacy 32-bit hash to salted PBKDF2 on successful unlock.
-          if (isLegacyHash(pinCode)) set({ pinCode: await hashPin(code) });
-          return true;
-        }
-        const failures = failedPinAttempts + 1;
-        const wait = lockoutMs(failures);
-        set({ failedPinAttempts: failures, pinLockedUntil: wait ? Date.now() + wait : null });
-        return false;
+          if (await verifyPinHash(code, pinCode)) {
+            set({ failedPinAttempts: 0, pinLockedUntil: null });
+            // Migrate legacy 32-bit hash to salted PBKDF2 on successful unlock.
+            if (isLegacyHash(pinCode)) set({ pinCode: await hashPin(code) });
+            return true;
+          }
+          const failures = failedPinAttempts + 1;
+          const wait = lockoutMs(failures);
+          set({ failedPinAttempts: failures, pinLockedUntil: wait ? Date.now() + wait : null });
+          return false;
+        });
+        pinQueue = run.then(
+          () => undefined,
+          () => undefined
+        );
+        return run;
       },
 
       // App initialization
