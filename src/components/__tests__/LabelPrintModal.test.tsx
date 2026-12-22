@@ -20,6 +20,23 @@ describe('LabelPrintModal', () => {
     delete (window as unknown as { electronAPI?: unknown }).electronAPI;
   });
 
+  it('keeps the modal open, with no error toast, when the print dialog is cancelled', async () => {
+    const print = vi.fn().mockResolvedValue({ success: false, error: 'cancelled' });
+    (window as unknown as { electronAPI: unknown }).electronAPI = { receipt: { print } };
+    const onClose = vi.fn();
+    const showToast = vi.fn();
+    const p = { id: 1, name: 'Tee', sku: 'TEE1', price: '9.5' } as Product;
+    render(
+      <LabelPrintModal products={[p]} currencySymbol="$" onClose={onClose} showToast={showToast} />
+    );
+    fireEvent.click(screen.getByText('Print'));
+    await waitFor(() => expect(print).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByText('Print')).not.toBeDisabled());
+    expect(onClose).not.toHaveBeenCalled();
+    expect(showToast).not.toHaveBeenCalled();
+    delete (window as unknown as { electronAPI?: unknown }).electronAPI;
+  });
+
   it('warns about a SKU Code128 cannot encode (non-ASCII) but not about a normal one', () => {
     const mk = (sku: string) => ({ id: 1, name: 'Tee', sku, price: '1' }) as Product;
     const { unmount } = render(

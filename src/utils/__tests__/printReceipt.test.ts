@@ -39,9 +39,11 @@ describe('printReceipt logo', () => {
   it('does not report a cancelled print dialog as a failure, but real errors are', async () => {
     print.mockResolvedValue({ success: false, error: 'cancelled' });
     await expect(printReceipt(receipt, opts)).resolves.toBe(true);
-    await expect(printHtml('<p>x</p>', null)).resolves.toBe(true);
+    await expect(printHtml('<p>x</p>', null)).resolves.toBe('cancelled');
     print.mockResolvedValue({ success: false, error: 'print failed' });
     await expect(printReceipt(receipt, opts)).resolves.toBe(false);
-    await expect(printHtml('<p>x</p>', null)).resolves.toBe(false);
+    await expect(printHtml('<p>x</p>', null)).resolves.toBe('failed');
+    print.mockResolvedValue({ success: true });
+    await expect(printHtml('<p>x</p>', null)).resolves.toBe('ok');
   });
 });

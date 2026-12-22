@@ -30,7 +30,7 @@ func pdf(t *testing.T, html string) (info, text string) {
 	}
 	out := filepath.Join(t.TempDir(), "out.pdf")
 	// Always to a file: nothing here reaches a real printer.
-	if err := renderDarwin(html, "", out, ParsePage(html)); err != nil {
+	if err := renderDarwin(InjectCSP(html), "", out, ParsePage(html)); err != nil {
 		t.Fatal(err)
 	}
 	i, err := exec.Command("pdfinfo", out).Output()

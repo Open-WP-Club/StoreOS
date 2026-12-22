@@ -53,10 +53,11 @@ const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
       return;
     }
     setBusy(true);
-    const ok = await printHtml(html, defaultPrinter);
+    const result = await printHtml(html, defaultPrinter);
     setBusy(false);
-    if (ok) onClose();
-    else showToast(tx('products.printingFailedOrIsUnavailable'), 'error');
+    // A cancelled print dialog keeps the modal open, without an error.
+    if (result === 'ok') onClose();
+    else if (result === 'failed') showToast(tx('products.printingFailedOrIsUnavailable'), 'error');
   };
 
   const handlePdf = async (): Promise<void> => {

@@ -36,13 +36,16 @@ export async function printReceipt(
 }
 
 /** Print arbitrary prepared (escaped) HTML, e.g. product labels, through the same IPC. */
-export async function printHtml(html: string, printer: string | null): Promise<boolean> {
+export async function printHtml(
+  html: string,
+  printer: string | null
+): Promise<'ok' | 'cancelled' | 'failed'> {
   const api = window.electronAPI?.receipt;
-  if (!api) return false;
+  if (!api) return 'failed';
   try {
     const res = await api.print({ html, printer, openDrawer: false });
-    return res.success || res.error === 'cancelled';
+    return res.success ? 'ok' : res.error === 'cancelled' ? 'cancelled' : 'failed';
   } catch {
-    return false;
+    return 'failed';
   }
 }

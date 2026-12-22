@@ -9,7 +9,6 @@ import (
 	"encoding/base64"
 	"os"
 	"os/exec"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -105,24 +104,12 @@ func (s *Service) Print(payload any) Result {
 // the page's own: no scripts, no network except https images (the store logo), inline styles.
 const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https:; style-src 'unsafe-inline'">`
 
-var (
-	headTag = regexp.MustCompile(`(?i)<head(\s[^>]*)?>`)
-	htmlTag = regexp.MustCompile(`(?i)<html(\s[^>]*)?>`)
-	doctype = regexp.MustCompile(`(?i)^\s*<!doctype[^>]*>`)
-)
-
-// InjectCSP puts the policy first in <head> (adding one when missing, never before the doctype).
+// InjectCSP puts the policy in front of the page. The untrusted HTML is not parsed: a fixed
+// prefix opens html and head, so the policy is always the first thing in the head, whatever
+// comments, attributes or quotes the page contains. The page's own doctype/html/head tags that
+// follow are ignored by the parser; its head content (meta, style) still lands in the head.
 func InjectCSP(html string) string {
-	if m := headTag.FindStringIndex(html); m != nil {
-		return html[:m[1]] + csp + html[m[1]:]
-	}
-	if m := htmlTag.FindStringIndex(html); m != nil {
-		return html[:m[1]] + "<head>" + csp + "</head>" + html[m[1]:]
-	}
-	if m := doctype.FindStringIndex(html); m != nil {
-		return html[:m[1]] + "<head>" + csp + "</head>" + html[m[1]:]
-	}
-	return "<head>" + csp + "</head>" + html
+	return "<!doctype html><html><head>" + csp + html
 }
 
 func contains(list []string, s string) bool {

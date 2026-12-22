@@ -14,9 +14,9 @@ type Page struct {
 }
 
 // pad is extra paper height for roll labels: a label box exactly as tall as the page spills a blank
-// page after it in WebKit. Sheets and receipts (auto height) get none.
+// page after it in WebKit. Sheets (named, or anything A5-sized and up) and receipts get none.
 func (p Page) pad() float64 {
-	if p.H > 0 && !p.Named {
+	if p.H > 0 && !p.Named && p.W < 148 && p.H < 148 {
 		return 0.5
 	}
 	return 0

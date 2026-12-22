@@ -8,6 +8,8 @@
 @property(copy) void (^done)(NSString *err);
 @property(copy) void (^loaded)(void);
 @property BOOL navigated, finished;
+// Set on the print thread the moment the operation ends; wins over a watchdog that fires after it.
+@property(atomic, copy) NSString *outcome;  // @"" = printed
 @property(weak) NSWindow *host;  // the visible window a print dialog is attached to
 @end
 
@@ -38,6 +40,7 @@
 - (void)finish:(NSString *)err {
   if (self.finished) return;
   self.finished = YES;
+  if (self.outcome) err = self.outcome.length ? self.outcome : nil;
   self.web.navigationDelegate = nil;
   self.web.UIDelegate = nil;
   [self.web stopLoading];
@@ -54,6 +57,7 @@
 - (void)printOperationDidRun:(NSPrintOperation *)op success:(BOOL)ok contextInfo:(void *)ctx {
   // Not successful with the dialog shown: the user pressed Cancel.
   BOOL dialog = op.showsPrintPanel;
+  self.outcome = ok ? @"" : (dialog ? @"cancelled" : @"print failed");
   dispatch_async(dispatch_get_main_queue(), ^{
     [self finish:ok ? nil : (dialog ? @"cancelled" : @"print failed")];
   });
@@ -74,7 +78,7 @@ static void runJob(NSString *html, NSString *printer, NSString *savePath, double
     NSPrintInfo *info = [[NSPrintInfo sharedPrintInfo] copy];
     if (printer) {
       NSPrinter *p = [NSPrinter printerWithName:printer];
-      if (!p) { done(@"unknown printer"); return; }
+      if (!p) { [job finish:@"unknown printer"]; return; }
       info.printer = p;
     }
     WKWebViewConfiguration *cfg = [WKWebViewConfiguration new];
