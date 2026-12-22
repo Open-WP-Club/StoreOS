@@ -453,3 +453,13 @@ func TestStdioHTTPErrorBecomesJSONRPCError(t *testing.T) {
 		t.Fatalf("%v %q", err, raw)
 	}
 }
+
+// Loopback is never proxied by Go anyway, so this is checked on the transport itself.
+func TestShimTransportHasNoProxy(t *testing.T) {
+	t.Setenv("HTTP_PROXY", "http://127.0.0.1:9")
+	t.Setenv("http_proxy", "http://127.0.0.1:9")
+	tr := shimTransport(nil)
+	if tr.Proxy != nil {
+		t.Fatal("shim transport uses a proxy")
+	}
+}

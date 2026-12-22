@@ -547,3 +547,22 @@ func TestOrderReadMustMatchId(t *testing.T) {
 		t.Fatal("a mismatched order reached the dialog")
 	}
 }
+
+// Settings narrowed during the re-read after approval: nothing is written.
+func TestSettingsNarrowedDuringReReadBlocksWrite(t *testing.T) {
+	for name, narrowed := range map[string]Config{
+		"writes off":    {StoreIDs: []string{"s1", "s2"}},
+		"store removed": {StoreIDs: []string{"s2"}, AllowWrites: true},
+	} {
+		h, _ := newWriteHarness(t, approve)
+		h.relay.after = func(req RelayRequest, n int) {
+			if req.Op == OpOrdersGet && n == 2 { // the re-read after the dialog
+				h.setCfg(narrowed)
+			}
+		}
+		_, text := h.call(t, "update_order_status", setCompleted)
+		if len(writeOps(h.relay)) != 0 || !strings.Contains(text, "error") {
+			t.Fatalf("%s: wrote after narrowing: %s", name, text)
+		}
+	}
+}

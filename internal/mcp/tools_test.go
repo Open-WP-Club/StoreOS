@@ -21,13 +21,23 @@ type fakeRelay struct {
 	answers map[Op]string
 	errs    map[Op]error
 	block   bool // never answer, ignore ctx (a broken renderer)
+	after   func(req RelayRequest, n int) // called after recording; n counts requests with this op
 }
 
 func (f *fakeRelay) Call(ctx context.Context, req RelayRequest) (json.RawMessage, error) {
 	f.mu.Lock()
 	f.reqs = append(f.reqs, req)
-	ans, err, block := f.answers[req.Op], f.errs[req.Op], f.block
+	ans, err, block, after := f.answers[req.Op], f.errs[req.Op], f.block, f.after
+	n := 0
+	for _, r := range f.reqs {
+		if r.Op == req.Op {
+			n++
+		}
+	}
 	f.mu.Unlock()
+	if after != nil {
+		after(req, n)
+	}
 	if block {
 		select {} // ponytail: leaks one goroutine per test that uses it; fine in tests
 	}

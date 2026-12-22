@@ -151,6 +151,16 @@ func (o *oneConn) dial(context.Context, string, string) (net.Conn, error) {
 	return c, nil
 }
 
+// shimTransport never uses a proxy from the environment and only dials through dial.
+func shimTransport(dial func(context.Context, string, string) (net.Conn, error)) *http.Transport {
+	return &http.Transport{
+		Proxy:               nil,
+		DialContext:         dial,
+		MaxConnsPerHost:     1,
+		MaxIdleConnsPerHost: 1,
+	}
+}
+
 // verify asks the server to prove, over this client's single connection and with a fresh
 // nonce, that it knows the token and is bound to the port we dialled.
 func (sh *shim) verify(ctx context.Context, client *http.Client) error {
@@ -219,12 +229,7 @@ func (sh *shim) forward(ctx context.Context, line []byte) ([]byte, error) {
 		return fail(unreachable)
 	}
 	one := &oneConn{c: conn}
-	tr := &http.Transport{
-		Proxy:               nil, // never through a proxy from the environment
-		DialContext:         one.dial,
-		MaxConnsPerHost:     1,
-		MaxIdleConnsPerHost: 1,
-	}
+	tr := shimTransport(one.dial)
 	defer func() {
 		tr.CloseIdleConnections()
 		one.mu.Lock()
