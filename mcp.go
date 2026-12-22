@@ -1,0 +1,736 @@
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/Open-WP-Club/StoreOS/internal/mcp"
+	"github.com/Open-WP-Club/StoreOS/internal/secure"
+	"github.com/wailsapp/wails/v3/pkg/application"
+)
+
+// MCP lives here in Go: settings and token never pass through the page's stores, backups or
+// exports. The page can only ask; every widening of access and every token reveal is a native
+// dialog that the page cannot answer, and nothing is logged.
+
+// McpStatus is what the page sees. It never carries the token.
+type McpStatus struct {
+	mcp.Status
+	Config          mcp.Config `json:"config"`
+	URL             string     `json:"url"`
+	ExecPath        string     `json:"execPath"`
+	WritesSuspended bool       `json:"writesSuspended"`
+	// FixedPort: a fixed port is weaker than a random one (another program can take it while
+	// StoreOS is off and wait for a client's token). The UI says so.
+	FixedPort bool `json:"fixedPort"`
+}
+
+type mcpDialog struct{ Title, Message, Allow, Cancel string }
+
+// mcpAsk shows a native dialog. It calls answer(true) only when the user picks Allow; any other
+// outcome (Cancel, Escape, closed, nothing) is a refusal.
+type mcpAsk func(d mcpDialog, answer func(bool))
+
+type mcpDeps struct {
+	path     string
+	ask      mcpAsk
+	emit     func(name string, data any)
+	notify   func(title, body string)
+	encrypt  func(string) (string, error)
+	decrypt  func(string) (string, error)
+	newToken func() (string, error)
+	now      func() time.Time
+	execPath string
+	version  string
+}
+
+const (
+	mcpDialogTimeout = 2 * time.Minute
+	mcpCooldown      = 10 * time.Second // after a refusal no new dialog, so the page cannot nag
+)
+
+var (
+	errMcpOff      = errors.New("AI access is not available")
+	errMcpBusy     = errors.New("another StoreOS confirmation is open or was just declined; wait a moment")
+	errMcpDeclined = errors.New("not confirmed")
+	errMcpChanged  = errors.New("AI access changed while the confirmation was open; try again")
+	errMcpStart    = errors.New("AI access could not start (is the port in use?)")
+	errMcpToken    = errors.New("no access token could be made")
+	errMcpSave     = errors.New("the AI access settings could not be saved")
+)
+
+// autoStartAfter: the stops after which McpAutoStart may start again (StartAtLaunch only).
+var autoStartAfter = map[string]bool{"launch": true, "locked": true, "window-closed": true}
+
+type mcpControl struct {
+	d             mcpDeps
+	server        *mcp.Server
+	tools         *mcp.Tools
+	relay         *mcp.EventRelay
+	dialogTimeout time.Duration
+	cooldown      time.Duration
+
+	op sync.Mutex // serializes changes and server Start/Stop; never held while a dialog is open
+	mu sync.Mutex // guards the fields below; never held while calling the server, a dialog or emit
+
+	cfg       mcp.Config
+	token     string // plaintext, memory only
+	tokenEnc  string // as in mcp.json; only with StartAtLaunch
+	lastStop  string // "launch" until this process stops MCP for the first time
+	lang      string
+	gen       uint64 // bumped by every change; a dialog's approval is void if it moved
+	asking    bool
+	denyUntil time.Time
+}
+
+func newMcpControl(d mcpDeps) *mcpControl {
+	saved := mcp.LoadSaved(d.path)
+	c := &mcpControl{
+		d: d, dialogTimeout: mcpDialogTimeout, cooldown: mcpCooldown,
+		cfg: saved.Config.Normalize(), lastStop: "launch", lang: "en",
+	}
+	if saved.Config.StartAtLaunch {
+		c.tokenEnc = saved.TokenEnc
+	}
+	c.relay = mcp.NewEventRelay(func(r mcp.RelayRequest) { d.emit("mcp:call", r) })
+	c.tools = mcp.NewTools(c.relay, mcpConfirmer{c}, c.toolConfig, func(a mcp.Audit) { d.emit("mcp:audit", a) })
+	c.server = mcp.NewServer(c.tools, mcp.Options{Version: d.version, Now: d.now, OnStatus: c.onServerStatus})
+	return c
+}
+
+func mcpLang(lang string) string {
+	if lang == "bg" {
+		return "bg"
+	}
+	return "en"
+}
+
+func mcpWidens(old, next mcp.Config) bool {
+	old, next = old.Normalize(), next.Normalize()
+	return mcp.Widens(old, next) || (next.Port != 0 && next.Port != old.Port)
+}
+
+func idleOf(cfg mcp.Config) time.Duration { return time.Duration(cfg.IdleMinutes) * time.Minute }
+
+// cfgDigest binds a saved token to the settings it was saved with: an edited mcp.json (more
+// stores, personal data, writes) makes the saved token unusable instead of widening access.
+func cfgDigest(cfg mcp.Config) string {
+	raw, _ := json.Marshal(cfg.Normalize())
+	sum := sha256.Sum256(raw)
+	return hex.EncodeToString(sum[:])
+}
+
+func (c *mcpControl) config() mcp.Config {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.cfg
+}
+
+// toolConfig is what the tools see: nothing at all while the server is not running.
+func (c *mcpControl) toolConfig() mcp.Config {
+	cfg := c.config()
+	if !c.server.Status().Running {
+		cfg.StoreIDs, cfg.AllowWrites, cfg.ShowPersonalData = nil, false, false
+	}
+	return cfg
+}
+
+func (c *mcpControl) status() McpStatus {
+	st := c.server.Status()
+	c.mu.Lock()
+	cfg, last := c.cfg, c.lastStop
+	c.mu.Unlock()
+	out := McpStatus{Status: st, Config: cfg, ExecPath: c.d.execPath,
+		WritesSuspended: c.tools.WritesSuspended(), FixedPort: cfg.Port != 0}
+	if st.Running {
+		out.URL = "http://" + mcp.Host + ":" + strconv.Itoa(st.Port) + "/mcp"
+	} else {
+		out.StopReason = last
+	}
+	return out
+}
+
+func (c *mcpControl) emitStatus() { c.d.emit("mcp:status", c.status()) }
+
+func (c *mcpControl) onServerStatus(st mcp.Status) {
+	if !st.Running && c.noteStop(st.StopReason) {
+		c.mu.Lock()
+		t := mcpText[c.lang]
+		c.mu.Unlock()
+		c.d.notify(t["authTitle"], t["authBody"])
+	}
+	c.emitStatus()
+}
+
+// syncStop applies a stop the server made on its own, in case its callback has not run yet.
+func (c *mcpControl) syncStop() {
+	if st := c.server.Status(); !st.Running && st.StopReason != "" {
+		c.noteStop(st.StopReason)
+	}
+}
+
+// noteStop records a stop. After "auth-failures" the token is revoked (memory and file) and a
+// fixed port is dropped, so the next start needs an explicit enable, a new token and a random
+// port: something else may be waiting on the released port for a client's token. It reports
+// whether this call revoked. Every start clears lastStop, so each stop is noted once.
+func (c *mcpControl) noteStop(reason string) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if reason == "" || c.lastStop == reason {
+		return false
+	}
+	c.lastStop = reason
+	c.gen++
+	if reason == "auth-failures" {
+		c.token, c.tokenEnc = "", ""
+		c.cfg.Port = 0
+		_ = c.saveLocked()
+		return true
+	}
+	if !c.cfg.StartAtLaunch {
+		c.token = "" // a session token ends with the session
+	}
+	return false
+}
+
+func (c *mcpControl) saveLocked() error {
+	s := mcp.Saved{Config: c.cfg}
+	if c.cfg.StartAtLaunch {
+		s.TokenEnc = c.tokenEnc
+	}
+	if err := mcp.SaveSaved(c.d.path, s); err != nil {
+		return errMcpSave
+	}
+	return nil
+}
+
+// sealLocked stores tok for StartAtLaunch, bound to the current settings.
+func (c *mcpControl) sealLocked(tok string) {
+	c.tokenEnc = ""
+	if !c.cfg.StartAtLaunch || tok == "" {
+		return
+	}
+	if enc, err := c.d.encrypt(tok + "\n" + cfgDigest(c.cfg)); err == nil {
+		c.tokenEnc = enc
+	}
+}
+
+// unsealLocked returns the saved token if it decrypts and belongs to cfg. A token saved with
+// other settings is dropped.
+func (c *mcpControl) unsealLocked(cfg mcp.Config) string {
+	if c.tokenEnc == "" || !cfg.StartAtLaunch {
+		return ""
+	}
+	plain, err := c.d.decrypt(c.tokenEnc)
+	if err != nil {
+		return "" // keychain unavailable: keep it for a later try
+	}
+	tok, digest, ok := strings.Cut(plain, "\n")
+	if !ok || digest != cfgDigest(cfg) || len(tok) < 32 {
+		c.tokenEnc = ""
+		_ = c.saveLocked()
+		return ""
+	}
+	return tok
+}
+
+// confirm shows one native dialog at a time and returns the change counter it was shown at.
+func (c *mcpControl) confirm(d mcpDialog) (uint64, error) {
+	c.mu.Lock()
+	if c.asking || c.d.now().Before(c.denyUntil) {
+		c.mu.Unlock()
+		return 0, errMcpBusy
+	}
+	c.asking = true
+	gen := c.gen
+	c.mu.Unlock()
+	ok := mcp.WaitDecision(context.Background(), c.dialogTimeout, func(answer func(bool)) { c.d.ask(d, answer) })
+	c.mu.Lock()
+	c.asking = false
+	if !ok {
+		c.denyUntil = c.d.now().Add(c.cooldown)
+	}
+	c.mu.Unlock()
+	if !ok {
+		return 0, errMcpDeclined
+	}
+	return gen, nil
+}
+
+func (c *mcpControl) setLang(lang string) string {
+	lang = mcpLang(lang)
+	c.mu.Lock()
+	c.lang = lang
+	c.mu.Unlock()
+	return lang
+}
+
+func (c *mcpControl) enable(lang string) (McpStatus, error) {
+	lang = c.setLang(lang)
+	c.syncStop()
+	if c.server.Status().Running {
+		return c.status(), nil
+	}
+	gen, err := c.confirm(enableDialog(lang, c.config()))
+	if err != nil {
+		return c.status(), err
+	}
+	c.op.Lock()
+	defer c.op.Unlock()
+	c.syncStop()
+	c.mu.Lock()
+	if c.gen != gen {
+		c.mu.Unlock()
+		return c.status(), errMcpChanged
+	}
+	cfg := c.cfg
+	tok := c.token
+	if !cfg.StartAtLaunch {
+		tok = ""
+	} else if tok == "" {
+		tok = c.unsealLocked(cfg)
+	}
+	c.mu.Unlock()
+	if tok == "" {
+		if tok, err = c.d.newToken(); err != nil {
+			return c.status(), errMcpToken
+		}
+	}
+	c.tools.ResumeWrites()
+	if _, err := c.server.Start(cfg.Port, tok, idleOf(cfg)); err != nil {
+		return c.status(), errMcpStart
+	}
+	c.mu.Lock()
+	c.token, c.lastStop = tok, ""
+	c.gen++
+	c.sealLocked(tok)
+	err = c.saveLocked()
+	c.mu.Unlock()
+	return c.status(), err
+}
+
+func (c *mcpControl) configure(next mcp.Config, lang string) (McpStatus, error) {
+	lang = c.setLang(lang)
+	next = next.Normalize()
+	cur := c.config()
+	var gen uint64
+	asked := mcpWidens(cur, next)
+	if asked {
+		var err error
+		if gen, err = c.confirm(configureDialog(lang, cur, next)); err != nil {
+			return c.status(), err
+		}
+	}
+	c.op.Lock()
+	defer c.op.Unlock()
+	c.syncStop()
+	c.mu.Lock()
+	if (asked && c.gen != gen) || (!asked && mcpWidens(c.cfg, next)) {
+		c.mu.Unlock()
+		return c.status(), errMcpChanged
+	}
+	tok := c.token
+	if tok == "" {
+		tok = c.unsealLocked(c.cfg)
+	}
+	c.cfg = next
+	c.gen++
+	c.sealLocked(tok)
+	err := c.saveLocked()
+	c.mu.Unlock()
+	c.emitStatus()
+	return c.status(), err
+}
+
+// disable is the kill switch: stop and revoke the token in memory and in the file.
+func (c *mcpControl) disable() McpStatus {
+	c.op.Lock()
+	defer c.op.Unlock()
+	c.server.Stop("disabled")
+	c.mu.Lock()
+	c.token, c.tokenEnc, c.lastStop = "", "", "disabled"
+	c.gen++
+	_ = c.saveLocked()
+	c.mu.Unlock()
+	c.emitStatus()
+	return c.status()
+}
+
+func (c *mcpControl) rotate(lang string) (McpStatus, error) {
+	lang = c.setLang(lang)
+	gen, err := c.confirm(mcpTextDialog(lang, "rotate"))
+	if err != nil {
+		return c.status(), err
+	}
+	c.op.Lock()
+	defer c.op.Unlock()
+	c.syncStop()
+	c.mu.Lock()
+	changed := c.gen != gen
+	c.mu.Unlock()
+	if changed {
+		return c.status(), errMcpChanged
+	}
+	st := c.server.Status()
+	if !st.Running {
+		// Nothing to hand out: drop the saved token; the next enable makes a new one.
+		c.mu.Lock()
+		c.token, c.tokenEnc = "", ""
+		c.gen++
+		err := c.saveLocked()
+		c.mu.Unlock()
+		c.emitStatus()
+		return c.status(), err
+	}
+	tok, err := c.d.newToken()
+	if err != nil {
+		return c.status(), errMcpToken
+	}
+	c.server.Stop("rotated") // the old token fails from here on
+	cfg := c.config()
+	if _, err := c.server.Start(st.Port, tok, idleOf(cfg)); err != nil {
+		c.mu.Lock()
+		c.token, c.tokenEnc = "", ""
+		_ = c.saveLocked()
+		c.mu.Unlock()
+		return c.status(), errMcpStart
+	}
+	c.mu.Lock()
+	c.token, c.lastStop = tok, ""
+	c.gen++
+	c.sealLocked(tok)
+	err = c.saveLocked()
+	c.mu.Unlock()
+	return c.status(), err
+}
+
+// revealToken hands the token to the page only after a native confirmation.
+func (c *mcpControl) revealToken(lang string) (string, error) {
+	lang = c.setLang(lang)
+	if !c.server.Status().Running {
+		return "", nil
+	}
+	gen, err := c.confirm(mcpTextDialog(lang, "token"))
+	if err != nil {
+		return "", err
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.gen != gen || !c.server.Status().Running {
+		return "", errMcpChanged
+	}
+	return c.token, nil
+}
+
+// stop is for lock, window close and quit: the server stops, the token stays only with
+// StartAtLaunch.
+func (c *mcpControl) stop(reason string) McpStatus {
+	c.op.Lock()
+	defer c.op.Unlock()
+	c.server.Stop(reason)
+	return c.status()
+}
+
+func (c *mcpControl) autoStart() McpStatus {
+	c.op.Lock()
+	defer c.op.Unlock()
+	c.syncStop()
+	if c.server.Status().Running {
+		return c.status()
+	}
+	c.mu.Lock()
+	cfg := c.cfg
+	if !cfg.StartAtLaunch || !autoStartAfter[c.lastStop] {
+		c.mu.Unlock()
+		return c.status()
+	}
+	tok := c.token
+	if tok == "" {
+		tok = c.unsealLocked(cfg)
+	}
+	c.mu.Unlock()
+	if tok == "" {
+		return c.status()
+	}
+	if _, err := c.server.Start(cfg.Port, tok, idleOf(cfg)); err != nil {
+		return c.status()
+	}
+	c.mu.Lock()
+	c.token, c.lastStop = tok, ""
+	c.gen++
+	c.mu.Unlock()
+	return c.status()
+}
+
+// mcpConfirmer shows the native dialog for one write.
+type mcpConfirmer struct{ c *mcpControl }
+
+func (m mcpConfirmer) Confirm(ctx context.Context, ch mcp.Change) bool {
+	m.c.mu.Lock()
+	lang := m.c.lang
+	m.c.mu.Unlock()
+	d := writeDialog(lang, ch)
+	return mcp.WaitDecision(ctx, mcp.ConfirmTimeout, func(answer func(bool)) { m.c.d.ask(d, answer) })
+}
+
+// --- bound methods (callable by the page: they only ask, Go decides) ---
+
+func (a *App) McpStatus() McpStatus {
+	if a.mcp == nil {
+		return McpStatus{}
+	}
+	return a.mcp.status()
+}
+
+func (a *App) McpEnable(lang string) (McpStatus, error) {
+	if a.mcp == nil {
+		return McpStatus{}, errMcpOff
+	}
+	return a.mcp.enable(lang)
+}
+
+func (a *App) McpConfigure(cfg mcp.Config, lang string) (McpStatus, error) {
+	if a.mcp == nil {
+		return McpStatus{}, errMcpOff
+	}
+	return a.mcp.configure(cfg, lang)
+}
+
+func (a *App) McpDisable() McpStatus {
+	if a.mcp == nil {
+		return McpStatus{}
+	}
+	return a.mcp.disable()
+}
+
+func (a *App) McpRotate(lang string) (McpStatus, error) {
+	if a.mcp == nil {
+		return McpStatus{}, errMcpOff
+	}
+	return a.mcp.rotate(lang)
+}
+
+// McpToken returns "" while stopped; otherwise the user confirms in a native dialog first.
+func (a *App) McpToken(lang string) (string, error) {
+	if a.mcp == nil {
+		return "", errMcpOff
+	}
+	return a.mcp.revealToken(lang)
+}
+
+func (a *App) McpLocked() McpStatus {
+	if a.mcp == nil {
+		return McpStatus{}
+	}
+	return a.mcp.stop("locked")
+}
+
+func (a *App) McpAutoStart() McpStatus {
+	if a.mcp == nil {
+		return McpStatus{}
+	}
+	return a.mcp.autoStart()
+}
+
+func (a *App) McpRespond(id string, ok bool, data string, errMsg string) bool {
+	if a.mcp == nil {
+		return false
+	}
+	return a.mcp.relay.Respond(id, ok, data, errMsg)
+}
+
+// --- wiring ---
+
+func mcpConfigPath() string {
+	base, err := os.UserConfigDir()
+	if err != nil {
+		return "" // no file: settings do not persist, MCP starts off
+	}
+	return filepath.Join(base, "com.storeos.desktop", "mcp.json")
+}
+
+func startMcp(app *application.App, a *App, version string) {
+	exe, _ := os.Executable()
+	a.mcp = newMcpControl(mcpDeps{
+		path:     mcpConfigPath(),
+		ask:      nativeAsk,
+		emit:     func(name string, data any) { app.Event.Emit(name, data) },
+		notify:   func(title, body string) { go a.ShowNotification(map[string]any{"title": title, "body": body}) },
+		encrypt:  secure.Encrypt,
+		decrypt:  secure.Decrypt,
+		newToken: mcp.NewToken,
+		now:      time.Now,
+		execPath: exe,
+		version:  version,
+	})
+}
+
+// nativeAsk is app-modal (not a sheet on the page's window). Cancel is the default button.
+func nativeAsk(d mcpDialog, answer func(bool)) {
+	app := application.Get()
+	if app == nil {
+		answer(false)
+		return
+	}
+	dlg := app.Dialog.Question().SetTitle(d.Title).SetMessage(d.Message)
+	cancel := dlg.AddButton(d.Cancel).OnClick(func() { answer(false) })
+	dlg.AddButton(d.Allow).OnClick(func() { answer(true) })
+	dlg.SetDefaultButton(cancel)
+	dlg.SetCancelButton(cancel)
+	dlg.Show()
+}
+
+// --- dialog texts ---
+
+var mcpText = map[string]map[string]string{
+	"en": {
+		"cancel":       "Cancel",
+		"enableTitle":  "Turn on AI access (MCP)?",
+		"enableBody":   "AI apps on this computer that have the access token will be able to read data from the stores you allowed. Store data can contain text written by others; an AI app may follow it.",
+		"enableAllow":  "Turn on",
+		"stores":       "Allowed stores: %d",
+		"pii":          "Customer personal data: shown",
+		"noPii":        "Customer personal data: hidden",
+		"writes":       "Changes to orders and stock: allowed, each one needs your approval",
+		"noWrites":     "Changes: off",
+		"launch":       "Starts with StoreOS: yes (the token is saved, encrypted)",
+		"fixedPort":    "Fixed port %d: weaker than a random port, another program could take it while StoreOS is off",
+		"widenTitle":   "Give AI apps more access?",
+		"widenBody":    "These settings give AI apps more access:",
+		"newStores":    "New stores: %s",
+		"widenAllow":   "Allow",
+		"tokenTitle":   "Show the AI access token?",
+		"tokenBody":    "Anyone with this token can use AI access while it is on. Show it only to copy it into your AI app.",
+		"tokenAllow":   "Show",
+		"rotateTitle":  "Make a new AI access token?",
+		"rotateBody":   "The current token stops working at once. AI apps will need the new one.",
+		"rotateAllow":  "New token",
+		"writeTitle":   "Allow this change?",
+		"writeBody":    "An AI app asks to change data in %s:",
+		"writeEmail":   "WooCommerce may email the customer about a status change.",
+		"writeAllow":   "Allow",
+		"authTitle":    "AI access stopped",
+		"authBody":     "Too many wrong access tokens were tried. Turn AI access on again in Settings: it gets a new token and a random port.",
+		"truncatedIDs": "%s and %d more",
+	},
+	"bg": {
+		"cancel":       "Откажи",
+		"enableTitle":  "Да се включи ли AI достъпът (MCP)?",
+		"enableBody":   "AI приложения на този компютър, които имат токена за достъп, ще могат да четат данни от разрешените магазини. Данните може да съдържат текст, писан от други; AI приложението може да го последва.",
+		"enableAllow":  "Включи",
+		"stores":       "Разрешени магазини: %d",
+		"pii":          "Лични данни на клиенти: показват се",
+		"noPii":        "Лични данни на клиенти: скрити",
+		"writes":       "Промени в поръчки и наличности: разрешени, всяка с твое одобрение",
+		"noWrites":     "Промени: изключени",
+		"launch":       "Старт със StoreOS: да (токенът се пази криптиран)",
+		"fixedPort":    "Фиксиран порт %d: по-слабо от случаен порт, друга програма може да го заеме, докато StoreOS е спрян",
+		"widenTitle":   "Да се даде ли повече достъп на AI приложенията?",
+		"widenBody":    "Тези настройки дават повече достъп:",
+		"newStores":    "Нови магазини: %s",
+		"widenAllow":   "Разреши",
+		"tokenTitle":   "Да се покаже ли токенът за AI достъп?",
+		"tokenBody":    "Всеки с този токен може да ползва AI достъпа, докато е включен. Покажи го само за да го копираш в AI приложението.",
+		"tokenAllow":   "Покажи",
+		"rotateTitle":  "Нов токен за AI достъп?",
+		"rotateBody":   "Сегашният токен спира да работи веднага. AI приложенията ще имат нужда от новия.",
+		"rotateAllow":  "Нов токен",
+		"writeTitle":   "Да се разреши ли тази промяна?",
+		"writeBody":    "AI приложение иска да промени данни в %s:",
+		"writeEmail":   "WooCommerce може да прати имейл на клиента при смяна на статуса.",
+		"writeAllow":   "Разреши",
+		"authTitle":    "AI достъпът е спрян",
+		"authBody":     "Опитани са твърде много грешни токени. Включи AI достъпа отново от Настройки: ще получи нов токен и случаен порт.",
+		"truncatedIDs": "%s и още %d",
+	},
+}
+
+func mcpTextDialog(lang, key string) mcpDialog {
+	t := mcpText[mcpLang(lang)]
+	return mcpDialog{Title: t[key+"Title"], Message: t[key+"Body"], Allow: t[key+"Allow"], Cancel: t["cancel"]}
+}
+
+func accessLines(t map[string]string, cfg mcp.Config) []string {
+	lines := []string{fmt.Sprintf(t["stores"], len(cfg.StoreIDs))}
+	if cfg.ShowPersonalData {
+		lines = append(lines, t["pii"])
+	} else {
+		lines = append(lines, t["noPii"])
+	}
+	if cfg.AllowWrites {
+		lines = append(lines, t["writes"])
+	} else {
+		lines = append(lines, t["noWrites"])
+	}
+	if cfg.StartAtLaunch {
+		lines = append(lines, t["launch"])
+	}
+	if cfg.Port != 0 {
+		lines = append(lines, fmt.Sprintf(t["fixedPort"], cfg.Port))
+	}
+	return lines
+}
+
+func enableDialog(lang string, cfg mcp.Config) mcpDialog {
+	d := mcpTextDialog(lang, "enable")
+	t := mcpText[mcpLang(lang)]
+	d.Message += "\n\n" + strings.Join(accessLines(t, cfg.Normalize()), "\n")
+	return d
+}
+
+func configureDialog(lang string, old, next mcp.Config) mcpDialog {
+	d := mcpTextDialog(lang, "widen")
+	t := mcpText[mcpLang(lang)]
+	old, next = old.Normalize(), next.Normalize()
+	var lines, added []string
+	for _, id := range next.StoreIDs {
+		if !slices.Contains(old.StoreIDs, id) {
+			added = append(added, id)
+		}
+	}
+	if len(added) > 0 {
+		shown := strings.Join(added[:min(len(added), 5)], ", ")
+		if len(added) > 5 {
+			shown = fmt.Sprintf(t["truncatedIDs"], shown, len(added)-5)
+		}
+		lines = append(lines, fmt.Sprintf(t["newStores"], shown))
+	}
+	if next.ShowPersonalData && !old.ShowPersonalData {
+		lines = append(lines, t["pii"])
+	}
+	if next.AllowWrites && !old.AllowWrites {
+		lines = append(lines, t["writes"])
+	}
+	if next.StartAtLaunch && !old.StartAtLaunch {
+		lines = append(lines, t["launch"])
+	}
+	if next.Port != 0 && next.Port != old.Port {
+		lines = append(lines, fmt.Sprintf(t["fixedPort"], next.Port))
+	}
+	d.Message += "\n\n" + strings.Join(lines, "\n")
+	return d
+}
+
+func writeDialog(lang string, ch mcp.Change) mcpDialog {
+	d := mcpTextDialog(lang, "write")
+	t := mcpText[mcpLang(lang)]
+	d.Message = fmt.Sprintf(t["writeBody"], ch.StoreName) + "\n\n" + ch.Target
+	if len(ch.Lines) > 0 {
+		d.Message += "\n" + strings.Join(ch.Lines, "\n")
+	}
+	if ch.Tool == "update_order_status" {
+		d.Message += "\n\n" + t["writeEmail"]
+	}
+	return d
+}

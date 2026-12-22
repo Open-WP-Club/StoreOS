@@ -40,6 +40,8 @@ func TestBlockBrowserCalls(t *testing.T) {
 		"key case":        send("/wails/runtime", `{"object":0,"OBJECT":9,"method":0}`),
 		"query":           send("/wails/runtime?object=9&method=0", ""),
 		"chunked":         chunked("a", `{"obj`, `ect":9,"method":0}`),
+		"dialog":          send("/wails/runtime", `{"object":5,"method":3,"args":{"Title":"Allow?"}}`),
+		"dialog query":    send("/wails/runtime?object=5&method=3", ""),
 		"chunked + query": send("/wails/runtime?object=9", "", "x-wails-chunk-id", "b", "x-wails-chunk-index", "0", "x-wails-chunk-total", "1"),
 	} {
 		if code != http.StatusForbidden {

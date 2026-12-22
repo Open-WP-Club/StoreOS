@@ -7,7 +7,8 @@ import (
 )
 
 // buildMenu is the app menu (the Electron app's createMenu(), ported).
-func buildMenu(app *application.App) *application.Menu {
+// stopMcp is the MCP kill switch: stop and revoke the token.
+func buildMenu(app *application.App, stopMcp func()) *application.Menu {
 	menu := app.Menu.New()
 	clearCache := func(*application.Context) { app.Event.Emit("clear-cache") }
 
@@ -28,6 +29,8 @@ func buildMenu(app *application.App) *application.Menu {
 
 	file := menu.AddSubmenu("File")
 	file.Add("Clear Cache").OnClick(clearCache)
+	file.AddSeparator()
+	file.Add("Stop AI Access (MCP)").SetAccelerator("CmdOrCtrl+Shift+M").OnClick(func(*application.Context) { stopMcp() })
 	file.AddSeparator()
 	file.Add("Quit").SetAccelerator("CmdOrCtrl+Q").OnClick(func(*application.Context) { app.Quit() })
 

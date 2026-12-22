@@ -23,6 +23,7 @@ var packageJSON []byte
 type App struct {
 	notifier atomic.Pointer[notifications.NotificationService]
 	updates  *updateService
+	mcp      *mcpControl
 }
 
 // productName is the one place the product name lives in Go. Packaging files repeat it as plain
@@ -38,6 +39,8 @@ func main() {
 	app := application.New(application.Options{
 		Name:     name,
 		Services: []application.Service{application.NewService(service)},
+		// Quitting stops MCP; with StartAtLaunch the saved token stays for the next launch.
+		OnShutdown: func() { service.mcp.stop("quit") },
 		Assets: application.AssetOptions{
 			Handler:    application.AssetFileServerFS(assets),
 			Middleware: application.ChainMiddleware(blockBrowserCalls, storeProxy(nil)),
@@ -46,15 +49,20 @@ func main() {
 
 	startNotifications(app, service)
 	startUpdater(app, service)
+	startMcp(app, service, appVersion())
 	installNavigationGuard()
-	app.Menu.SetApplicationMenu(buildMenu(app))
+	app.Menu.SetApplicationMenu(buildMenu(app, func() { service.McpDisable() }))
 
 	newWindow := func() {
-		app.Window.NewWithOptions(application.WebviewWindowOptions{
+		w := app.Window.NewWithOptions(application.WebviewWindowOptions{
 			Title:  name,
 			Width:  1400,
 			Height: 900,
 			URL:    "/",
+		})
+		// MCP answers through the page: with the window gone it stops (any window, fail closed).
+		w.OnWindowEvent(events.Common.WindowClosing, func(*application.WindowEvent) {
+			service.mcp.stop("window-closed")
 		})
 	}
 	newWindow()

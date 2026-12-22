@@ -603,9 +603,16 @@ func TestStopClosesListener(t *testing.T) {
 	if st := ts.s.Status(); st.Running || st.StopReason != "disabled" {
 		t.Fatalf("%+v", st)
 	}
+	// The freed port may already belong to a server of another test package running in
+	// parallel, so a successful dial alone proves nothing: this server must not answer.
 	if c, err := net.DialTimeout("tcp", addr, time.Second); err == nil {
 		c.Close()
-		t.Fatal("dial after Stop")
+		if resp, err := ts.client.Do(ts.req("POST", "/mcp", pingBody, nil)); err == nil {
+			resp.Body.Close()
+			if resp.StatusCode == 200 {
+				t.Fatal("still serving after Stop")
+			}
+		}
 	}
 	ts.mu.Lock()
 	n := len(ts.status)

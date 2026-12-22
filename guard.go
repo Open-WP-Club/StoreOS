@@ -15,6 +15,9 @@ import (
 // against pkg/application/transport_http.go, whose request parsing this mirrors.
 const (
 	browserObject = 9
+	// The page shows no native dialogs of its own; blocking them means it cannot fake one of
+	// the MCP confirmations that only Go shows.
+	dialogObject = 5
 	// Same limits as Wails.
 	maxRuntimeBody = 64 << 20
 	maxChunks      = 1024
@@ -103,8 +106,8 @@ func blockBrowserCalls(next http.Handler) http.Handler {
 		} else if object, err := strconv.Atoi(r.URL.Query().Get("object")); err == nil {
 			call.Object = &object
 		}
-		if call.Object != nil && *call.Object == browserObject {
-			http.Error(rw, "browser calls are disabled", http.StatusForbidden)
+		if call.Object != nil && (*call.Object == browserObject || *call.Object == dialogObject) {
+			http.Error(rw, "this runtime call is disabled", http.StatusForbidden)
 			return
 		}
 
