@@ -405,7 +405,7 @@ func TestAutoStartRules(t *testing.T) {
 		if a.McpStatus().Running {
 			t.Fatal("still running after stop")
 		}
-		if a.mcp.isBlocked() && a.mcp.blocked == "window-closed" {
+		if a.mcp.windowClosed {
 			// The old page cannot restart MCP: only a new window can.
 			if st := a.McpAutoStart(); st.Running {
 				t.Fatal("auto start with the window gone")
@@ -864,5 +864,38 @@ func TestSaveFailureFailsClosed(t *testing.T) {
 	a.mcp.stop("quit")
 	if strings.Contains(readSaved(t, f), "token_enc") || a.McpStatus().SaveFailed {
 		t.Fatal("quit did not retry")
+	}
+}
+
+func TestLockAndWindowFlagsAreSeparate(t *testing.T) {
+	a, f := newMcpTestApp(t)
+	f.allow(true)
+	// locked → window closed → window opened: still locked, enable refused without a dialog.
+	a.McpLocked()
+	a.mcp.stop("window-closed")
+	a.mcp.windowOpened()
+	before := f.dialogCount()
+	if _, err := a.McpEnable("en"); !errors.Is(err, errMcpLocked) || f.dialogCount() != before {
+		t.Fatalf("enable while locked: %v", err)
+	}
+	// The real unlock clears the lock: enable works.
+	a.McpAutoStart()
+	if st, err := a.McpEnable("en"); err != nil || !st.Running {
+		t.Fatalf("%+v %v", st, err)
+	}
+
+	// StartAtLaunch: window closed → locked → unlock alone does not start.
+	b, g := newMcpTestApp(t)
+	configure(t, b, g, mcp.Config{StartAtLaunch: true, IdleMinutes: 30})
+	enabled(t, b, g)
+	b.mcp.stop("window-closed")
+	b.McpLocked()
+	if st := b.McpAutoStart(); st.Running {
+		t.Fatal("auto start with the window closed")
+	}
+	// Unlock + window open: starts.
+	b.mcp.windowOpened()
+	if st := b.McpAutoStart(); !st.Running {
+		t.Fatal("no auto start after unlock and window open")
 	}
 }

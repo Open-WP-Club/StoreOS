@@ -99,10 +99,11 @@ type mcpControl struct {
 	gen       uint64 // bumped by every change; a dialog's approval is void if it moved
 	asking    bool
 	denyUntil time.Time
-	// blocked: "locked" or "window-closed". No start while set; McpAutoStart (the renderer's
-	// unlock signal) clears "locked", a new window clears "window-closed".
-	blocked    string
-	saveFailed bool
+	// No start while locked or windowClosed. McpAutoStart (the renderer's unlock signal) clears
+	// only locked; a new window clears only windowClosed.
+	locked       bool
+	windowClosed bool
+	saveFailed   bool
 }
 
 func newMcpControl(d mcpDeps) *mcpControl {
@@ -333,7 +334,7 @@ func (c *mcpControl) enable(lang string) (McpStatus, error) {
 	defer c.op.Unlock()
 	c.syncStop()
 	c.mu.Lock()
-	if c.gen != gen || c.blocked != "" {
+	if c.gen != gen || c.locked || c.windowClosed {
 		c.mu.Unlock()
 		return c.status(), errMcpChanged
 	}
@@ -484,8 +485,11 @@ func (c *mcpControl) stop(reason string) McpStatus {
 	c.server.Stop(reason)
 	c.mu.Lock()
 	c.gen++ // voids any approval still on screen, running or not
-	if reason == "locked" || reason == "window-closed" {
-		c.blocked = reason
+	switch reason {
+	case "locked":
+		c.locked = true
+	case "window-closed":
+		c.windowClosed = true
 	}
 	if !c.cfg.StartAtLaunch {
 		c.token = ""
@@ -501,15 +505,13 @@ func (c *mcpControl) stop(reason string) McpStatus {
 func (c *mcpControl) isBlocked() bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.blocked != ""
+	return c.locked || c.windowClosed
 }
 
 // windowOpened ends the window-closed block (the new page calls McpAutoStart).
 func (c *mcpControl) windowOpened() {
 	c.mu.Lock()
-	if c.blocked == "window-closed" {
-		c.blocked = ""
-	}
+	c.windowClosed = false
 	c.mu.Unlock()
 }
 
@@ -521,11 +523,11 @@ func (c *mcpControl) autoStart() McpStatus {
 		return c.status()
 	}
 	c.mu.Lock()
-	if c.blocked == "window-closed" {
+	c.locked = false // the renderer calls this once it is unlocked
+	if c.windowClosed {
 		c.mu.Unlock()
 		return c.status()
 	}
-	c.blocked = "" // the renderer calls this once it is unlocked
 	cfg := c.cfg
 	if !cfg.StartAtLaunch || !autoStartAfter[c.lastStop] {
 		c.mu.Unlock()
