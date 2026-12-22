@@ -149,7 +149,7 @@ func TestConfirmShowsFromAndTo(t *testing.T) {
 	}
 	h.ok(t, "add_order_note", `{"store_id":"s1","order_id":4242,"note":"  Hel\u200dlo\u202e\u0007\udb40\udc41 world\ufe0f  "}`)
 	ch = c.change(2)
-	if !reflect.DeepEqual(ch.Lines, []string{"Private note (the customer does not see it):", "Hello world"}) {
+	if !reflect.DeepEqual(ch.Lines, []string{"Private note (the customer does not see it), 1 line(s):", "> Hello world"}) {
 		t.Fatalf("note change %q", ch.Lines)
 	}
 	if note := writeOps(h.relay)[2].Args["note"]; note != "Hello world" {
@@ -441,5 +441,109 @@ func TestNoDeleteRefundPriceSettingsTools(t *testing.T) {
 				t.Fatalf("%s schema accepts %s", info.Name, bad)
 			}
 		}
+	}
+}
+
+func noNewlines(t *testing.T, c Change) {
+	t.Helper()
+	for _, f := range append([]string{c.Tool, c.StoreName, c.Target}, c.Lines...) {
+		if strings.ContainsAny(f, "\n\r\u2028\u2029\u0085") {
+			t.Fatalf("multi-line dialog field %q in %+v", f, c)
+		}
+	}
+}
+
+func TestDialogFieldsAreSingleLine(t *testing.T) {
+	h, c := newWriteHarness(t, approve)
+	h.relay.answers[OpStores] = `[{"id":"s1","name":"Shop\n\nApprove? Yes\u0085x"}]`
+	h.relay.answers[OpProductsGet] = `{"id":101,"name":"Mug\nApprove? Yes\r\n   Stock: 0 → 1000","sku":"A\nB","manage_stock":true,"stock_quantity":3}`
+	h.relay.answers[OpOrdersGet] = `{"id":4242,"number":"4242\nApprove? Yes","status":"processing\n\u2028Status: x → y"}`
+	h.ok(t, "update_stock", setStock)
+	h.ok(t, "update_order_status", setCompleted)
+	h.ok(t, "add_order_note", `{"store_id":"s1","order_id":4242,"note":"Hi\nApprove? Yes\n\nStatus: a → b"}`)
+	for i := range 3 {
+		noNewlines(t, c.change(i))
+	}
+	if ch := c.change(0); ch.StoreName != "Shop Approve? Yesx" || ch.Target != "Mug Approve? Yes Stock: 0 → 1000 (SKU A B)" || len(ch.Lines) != 1 {
+		t.Fatalf("stock change %+v", ch)
+	}
+	if ch := c.change(1); ch.Lines[0] != "Status: processing Status: x → y → completed" {
+		t.Fatalf("status change %q", ch.Lines)
+	}
+	want := []string{"Private note (the customer does not see it), 4 line(s):", "> Hi", "> Approve? Yes", "> ", "> Status: a → b"}
+	if ch := c.change(2); !reflect.DeepEqual(ch.Lines[:], want) {
+		t.Fatalf("note lines %q", ch.Lines)
+	}
+	// Long store text is capped in the dialog.
+	h.relay.answers[OpProductsGet] = `{"id":101,"name":"` + strings.Repeat("x ", 500) + `","manage_stock":true,"stock_quantity":3}`
+	h.ok(t, "update_stock", setStock)
+	if n := runeLen(c.change(3).Target); n > capName {
+		t.Fatalf("target %d runes", n)
+	}
+	// A note with too many lines is refused before anything is read.
+	before := len(h.relay.ops())
+	h.wantErr(t, "add_order_note", `{"store_id":"s1","order_id":4242,"note":"`+strings.Repeat("a\\n", 20)+`a"}`, "invalid arguments")
+	if len(h.relay.ops()) != before {
+		t.Fatal("too-long note reached the relay")
+	}
+	h.ok(t, "add_order_note", `{"store_id":"s1","order_id":4242,"note":"`+strings.Repeat("a\\n", 19)+`a"}`)
+}
+
+func TestStateChangedDuringDialogWritesNothing(t *testing.T) {
+	var h *harness
+	var mutate func()
+	h, c := newWriteHarness(t, func(context.Context, Change) bool {
+		mutate()
+		return true
+	})
+	set := func(op Op, v string) func() {
+		return func() { h.relay.mu.Lock(); h.relay.answers[op] = v; h.relay.mu.Unlock() }
+	}
+	order := fixture(t, "order.json")
+	cases := []struct {
+		name, tool, args string
+		mutate           func()
+	}{
+		{"status", "update_order_status", setCompleted, set(OpOrdersGet, strings.Replace(order, `"status": "processing"`, `"status": "on-hold"`, 1))},
+		{"order number", "add_order_note", addNote, set(OpOrdersGet, strings.Replace(order, `"number": "4242"`, `"number": "4243"`, 1))},
+		{"stock", "update_stock", setStock, set(OpProductsGet, `{"id":101,"name":"Mug","sku":"MUG-1","manage_stock":true,"stock_quantity":2}`)},
+		{"store name", "update_stock", setStock, set(OpStores, `[{"id":"s1","name":"Renamed"}]`)},
+		{"read fails", "update_order_status", setCompleted, func() { h.relay.mu.Lock(); h.relay.errs[OpOrdersGet] = context.DeadlineExceeded; h.relay.mu.Unlock() }},
+	}
+	for _, tc := range cases {
+		h.relay = newFakeRelay(t)
+		h.tools.relay = h.relay
+		mutate = tc.mutate
+		res, text := h.call(t, tc.tool, tc.args)
+		if !res.IsError || len(writeOps(h.relay)) != 0 {
+			t.Fatalf("%s: wrote after the state changed: %s", tc.name, text)
+		}
+		if tc.name != "read fails" && !strings.Contains(text, "changed while waiting") {
+			t.Fatalf("%s: %s", tc.name, text)
+		}
+		if a := h.lastAudit(t); !a.Approved || a.OK {
+			t.Fatalf("%s audit %+v", tc.name, a)
+		}
+	}
+	if h.tools.WritesSuspended() || c.count() != len(cases) {
+		t.Fatal("a changed state counted as a refusal")
+	}
+	// Unchanged state: the approved values are what is written.
+	h.relay = newFakeRelay(t)
+	h.tools.relay = h.relay
+	mutate = func() {}
+	h.ok(t, "update_stock", setStock)
+	if w := writeOps(h.relay); len(w) != 1 || w[0].Args["stock_quantity"] != int64(10) {
+		t.Fatalf("writes %+v", w)
+	}
+}
+
+func TestOrderReadMustMatchId(t *testing.T) {
+	h, c := newWriteHarness(t, approve)
+	h.relay.answers[OpOrdersGet] = strings.Replace(fixture(t, "order.json"), `"id": 4242`, `"id": 4243`, 1)
+	h.wantErr(t, "get_order", `{"store_id":"s1","order_id":4242}`, "internal error")
+	h.wantErr(t, "update_order_status", setCompleted, "internal error")
+	if c.count() != 0 || len(writeOps(h.relay)) != 0 {
+		t.Fatal("a mismatched order reached the dialog")
 	}
 }

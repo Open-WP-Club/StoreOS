@@ -3,6 +3,7 @@ package mcp
 import (
 	"context"
 	"encoding/json"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -59,6 +60,7 @@ const (
 	errDeclined     = "declined by the user"
 	errSuspended    = "declined by the user; changes are now off until MCP is turned on again in StoreOS"
 	errUnchanged    = "nothing to change"
+	errStateChanged = "the order or product changed while waiting for approval; nothing was written, ask again"
 	errWriteUnknown = "the store did not confirm the change; check it in StoreOS before trying again"
 )
 
@@ -94,6 +96,8 @@ func (t *Tools) decide(ctx context.Context, c Change) bool {
 // the user approves this exact change, and only then the relay writes, once.
 func (t *Tools) write(ctx context.Context, cfg Config, a *Audit, storeID string,
 	prepare func() (Change, *toolError), op Op, args map[string]any) *toolError {
+	// args are built from the validated tool arguments before the dialog and never touched
+	// again: exactly the approved values are written.
 	t.mu.Lock()
 	switch {
 	case t.suspended:
@@ -111,21 +115,28 @@ func (t *Tools) write(ctx context.Context, cfg Config, a *Audit, storeID string,
 		t.mu.Unlock()
 	}()
 
-	change, e := prepare()
-	if e != nil {
-		return e
-	}
-	stores, e := t.stores(ctx, cfg)
-	if e != nil {
-		return e
-	}
-	change.StoreName = storeID
-	for _, s := range stores {
-		if s.ID == storeID && s.Name != "" {
-			change.StoreName = s.Name
+	// snapshot reads the current state and builds what the dialog shows.
+	snapshot := func(cfg Config) (Change, *toolError) {
+		change, e := prepare()
+		if e != nil {
+			return Change{}, e
 		}
+		stores, e := t.stores(ctx, cfg)
+		if e != nil {
+			return Change{}, e
+		}
+		change.StoreName = oneLine(storeID, capName)
+		for _, s := range stores {
+			if s.ID == storeID && s.Name != "" {
+				change.StoreName = oneLine(s.Name, capName)
+			}
+		}
+		return change, nil
 	}
-
+	change, e := snapshot(cfg)
+	if e != nil {
+		return e
+	}
 	if !t.decide(ctx, change) {
 		t.mu.Lock()
 		t.denials++
@@ -145,12 +156,19 @@ func (t *Tools) write(ctx context.Context, cfg Config, a *Audit, storeID string,
 	t.mu.Unlock()
 
 	// Settings may have narrowed while the dialog was open.
-	now := t.cfg().Normalize()
-	if !t.writesOn(now) {
-		return toolErr(errWritesOff)
+	if e := t.stillAllowed(storeID); e != nil {
+		return e
 	}
-	if !storeAllowed(now, storeID) {
-		return toolErr(errStoreNotAllow)
+	// The store may have changed while the dialog was open: the user approved what they saw.
+	again, e := snapshot(t.cfg().Normalize())
+	if e != nil {
+		return e
+	}
+	if !reflect.DeepEqual(again, change) {
+		return toolErr(errStateChanged)
+	}
+	if e := t.stillAllowed(storeID); e != nil {
+		return e
 	}
 	if ctx.Err() != nil {
 		return toolErr(errNoAnswer)
@@ -161,8 +179,37 @@ func (t *Tools) write(ctx context.Context, cfg Config, a *Audit, storeID string,
 	return nil
 }
 
+func (t *Tools) stillAllowed(storeID string) *toolError {
+	now := t.cfg().Normalize()
+	if !t.writesOn(now) {
+		return toolErr(errWritesOff)
+	}
+	if !storeAllowed(now, storeID) {
+		return toolErr(errStoreNotAllow)
+	}
+	return nil
+}
+
+// oneLine is how store text appears in the approval dialog: cleaned, all whitespace (newlines
+// included) collapsed to single spaces and capped, so it cannot fake the dialog's own lines.
+func oneLine(s string, max int) string {
+	return CleanText(strings.Join(strings.Fields(CleanText(s, 4*max)), " "), max)
+}
+
+const maxNoteLines = 20
+
+// noteLines shows a note with every line quoted, so note text never looks like dialog text.
+func noteLines(note string) []string {
+	parts := strings.Split(note, "\n")
+	out := []string{"Private note (the customer does not see it), " + strconv.Itoa(len(parts)) + " line(s):"}
+	for _, l := range parts {
+		out = append(out, "> "+l)
+	}
+	return out
+}
+
 func orderTarget(o order) string {
-	return "Order #" + CleanText(o.Number, capShort) + " (id " + strconv.FormatInt(o.ID, 10) + ")"
+	return "Order #" + oneLine(o.Number, capShort) + " (id " + strconv.FormatInt(o.ID, 10) + ")"
 }
 
 func updateOrderStatus(t *Tools, ctx context.Context, cfg Config, args json.RawMessage, a *Audit) (any, string, *toolError) {
@@ -185,7 +232,7 @@ func updateOrderStatus(t *Tools, ctx context.Context, cfg Config, args json.RawM
 		if e != nil {
 			return Change{}, e
 		}
-		from := CleanText(o.Status, capShort)
+		from := oneLine(o.Status, capShort)
 		if from == p.Status {
 			return Change{}, toolErr(errUnchanged)
 		}
@@ -229,8 +276,8 @@ func updateStock(t *Tools, ctx context.Context, cfg Config, args json.RawMessage
 		if from == to {
 			return Change{}, toolErr(errUnchanged)
 		}
-		target := CleanText(pr.Name, capName)
-		if sku := CleanText(pr.SKU, capShort); sku != "" {
+		target := oneLine(pr.Name, capName)
+		if sku := oneLine(pr.SKU, capShort); sku != "" {
 			target += " (SKU " + sku + ")"
 		}
 		if parent > 0 {
@@ -277,7 +324,7 @@ func addOrderNote(t *Tools, ctx context.Context, cfg Config, args json.RawMessag
 		return nil, "", toolErr(errStoreNotAllow)
 	}
 	note := strings.TrimSpace(CleanText(p.Note, maxNote+1))
-	if !okID(p.OrderID) || note == "" || runeLen(note) > maxNote || len(p.Note) > 8*maxNote {
+	if !okID(p.OrderID) || note == "" || runeLen(note) > maxNote || strings.Count(note, "\n") >= maxNoteLines || len(p.Note) > 8*maxNote {
 		return nil, p.StoreID, toolErr(errBadArgs)
 	}
 	e := t.write(ctx, cfg, a, p.StoreID, func() (Change, *toolError) {
@@ -285,9 +332,7 @@ func addOrderNote(t *Tools, ctx context.Context, cfg Config, args json.RawMessag
 		if e != nil {
 			return Change{}, e
 		}
-		return Change{Tool: "add_order_note", Target: orderTarget(o), Lines: []string{
-			"Private note (the customer does not see it):", note,
-		}}, nil
+		return Change{Tool: "add_order_note", Target: orderTarget(o), Lines: noteLines(note)}, nil
 	}, OpAddNote, map[string]any{"id": p.OrderID, "note": note, "customer_note": false})
 	if e != nil {
 		return nil, p.StoreID, e
