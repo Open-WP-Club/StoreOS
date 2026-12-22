@@ -473,7 +473,11 @@ func TestTamperedConfigDropsSavedToken(t *testing.T) {
 
 func TestLockStopsServer(t *testing.T) {
 	a, f := newMcpTestApp(t)
+	configure(t, a, f, mcp.Config{StoreIDs: []string{"s1"}, AllowWrites: true, ShowPersonalData: true, IdleMinutes: 30})
 	st, tok := enabled(t, a, f)
+	if cfg := a.mcp.toolConfig(); len(cfg.StoreIDs) != 1 || !cfg.AllowWrites {
+		t.Fatalf("running: %+v", cfg)
+	}
 	if s := a.McpLocked(); s.Running || s.StopReason != "locked" {
 		t.Fatalf("%+v", s)
 	}
@@ -484,7 +488,7 @@ func TestLockStopsServer(t *testing.T) {
 		t.Fatalf("token while stopped: %q %v", tok2, err)
 	}
 	// While stopped the tools see no store and no writes.
-	if cfg := a.mcp.toolConfig(); len(cfg.StoreIDs) != 0 || cfg.AllowWrites {
+	if cfg := a.mcp.toolConfig(); len(cfg.StoreIDs) != 0 || cfg.AllowWrites || cfg.ShowPersonalData {
 		t.Fatalf("%+v", cfg)
 	}
 }
@@ -897,5 +901,17 @@ func TestLockAndWindowFlagsAreSeparate(t *testing.T) {
 	b.mcp.windowOpened()
 	if st := b.McpAutoStart(); !st.Running {
 		t.Fatal("no auto start after unlock and window open")
+	}
+}
+
+func TestServerStopEndsSessionToken(t *testing.T) {
+	a, f := newMcpTestApp(t)
+	enabled(t, a, f)
+	a.mcp.server.Stop("idle") // the server's own stop, not one of ours
+	if a.mcp.token != "" {
+		t.Fatal("session token kept after an idle stop")
+	}
+	if st := a.McpStatus(); st.Running || st.StopReason != "idle" {
+		t.Fatalf("%+v", st)
 	}
 }

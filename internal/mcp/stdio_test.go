@@ -433,3 +433,23 @@ func TestStdioIdentityTimeoutIsShort(t *testing.T) {
 		t.Fatalf("%v %q after %v", err, raw, time.Since(start))
 	}
 }
+
+func TestStdioHTTPErrorBecomesJSONRPCError(t *testing.T) {
+	port, _ := fakePort(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == IdentityPath {
+			proveFor(testToken, w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusTooManyRequests)
+		w.Write([]byte(`{"error":"rate limited"}`))
+	})
+	lines, raw, err := runStdio(t, stdioURL(port), testToken, `{"jsonrpc":"2.0","id":4,"method":"ping"}`)
+	if len(lines) != 1 {
+		t.Fatalf("%v %q", err, raw)
+	}
+	e, _ := lines[0]["error"].(map[string]any)
+	if err != nil || lines[0]["id"] != float64(4) || e == nil || !strings.Contains(raw, "429") || lines[0]["jsonrpc"] != "2.0" {
+		t.Fatalf("%v %q", err, raw)
+	}
+}
