@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/updater"
 )
@@ -13,14 +14,26 @@ type fakeEngine struct {
 	release                     *updater.Release
 	checkErr, dlErr, restartErr error
 	checks, downloads, restarts int
+	hang                        bool
 }
 
-func (f *fakeEngine) Check(context.Context) (*updater.Release, error) {
+func (f *fakeEngine) Check(ctx context.Context) (*updater.Release, error) {
 	f.checks++
+	if f.hang {
+		<-ctx.Done()
+		return nil, ctx.Err()
+	}
 	return f.release, f.checkErr
 }
-func (f *fakeEngine) DownloadAndInstall(context.Context) error { f.downloads++; return f.dlErr }
-func (f *fakeEngine) Restart(context.Context) error            { f.restarts++; return f.restartErr }
+func (f *fakeEngine) DownloadAndInstall(ctx context.Context) error {
+	f.downloads++
+	if f.hang {
+		<-ctx.Done()
+		return ctx.Err()
+	}
+	return f.dlErr
+}
+func (f *fakeEngine) Restart(context.Context) error { f.restarts++; return f.restartErr }
 
 func newTestService(e updateEngine) (*updateService, *[]UpdateState) {
 	var seen []UpdateState
@@ -145,6 +158,42 @@ func TestProgressOnlyWhileDownloading(t *testing.T) {
 	s.state.Status = "downloading"
 	s.progress(updater.Progress{Written: 5, Total: 10})
 	if s.get().Percent != 50 {
+		t.Fatalf("%v", s.get())
+	}
+}
+
+func TestHungRequestsTimeOutAndCanBeRetried(t *testing.T) {
+	f := &fakeEngine{hang: true}
+	s, _ := newTestService(f)
+	s.checkTimeout, s.downloadTimeout = 10*time.Millisecond, 10*time.Millisecond
+	s.check()
+	if s.get().Status != "error" {
+		t.Fatalf("hung check: %v", s.get())
+	}
+	f.hang, f.release = false, withDigest("1.1.0")
+	s.check() // retry from the error state
+	if s.get().Status != "available" {
+		t.Fatalf("retry: %v", s.get())
+	}
+	f.hang = true
+	s.download()
+	if s.get().Status != "error" {
+		t.Fatalf("hung download: %v", s.get())
+	}
+	f.hang = false
+	s.check()
+	if s.get().Status != "available" {
+		t.Fatalf("retry after download: %v", s.get())
+	}
+}
+
+func TestLateProgressAfterDownloadedIsDropped(t *testing.T) {
+	s, seen := newTestService(&fakeEngine{release: withDigest("1.1.0")})
+	s.check()
+	s.download()
+	n := len(*seen)
+	s.progress(updater.Progress{Written: 9, Total: 10})
+	if len(*seen) != n || s.get().Status != "downloaded" {
 		t.Fatalf("%v", s.get())
 	}
 }

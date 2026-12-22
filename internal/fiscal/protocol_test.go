@@ -98,3 +98,57 @@ func TestControlCharsInText(t *testing.T) {
 		t.Fatalf("frame bytes leaked: %q", payload)
 	}
 }
+
+func TestNextSeqWraps(t *testing.T) {
+	for _, c := range [][2]byte{{0x1f, 0x20}, {0x20, 0x21}, {0xfe, 0xff}, {0xff, 0x20}} {
+		if got := NextSeq(c[0]); got != c[1] {
+			t.Errorf("NextSeq(%x)=%x want %x", c[0], got, c[1])
+		}
+	}
+}
+
+// Expected bytes come from electron/fiscalProtocol.js (buildFrame(0x20, CMD.SALE, ...)).
+func TestBuildFrameCyrillic(t *testing.T) {
+	data := CmdSaleData(Line{Name: "Хляб", TaxGroup: "Б", Price: 2, Quantity: 1})
+	want := []byte{
+		0x01, 0x35, 0x20, 0x31, 0xd5, 0xeb, 0xff, 0xe1, 0x09, 0xc1, 0x09, 0x32, 0x2e, 0x30, 0x30,
+		0x09, 0x31, 0x09, 0x30, 0x09, 0x09, 0x05, 0x30, 0x36, 0x34, 0x33, 0x03,
+	}
+	if got := BuildFrame(0x20, CmdSale, data); !bytes.Equal(got, want) {
+		t.Fatalf("got % x want % x", got, want)
+	}
+}
+
+// Expected strings are what Math.round(n*100)/100 .toFixed(2) and String(Math.round(n*1000)/1000)
+// give in node.
+func TestRoundingMatchesJS(t *testing.T) {
+	a, b := 0.1, 0.2
+	for _, c := range []struct {
+		n          float64
+		money, qty string
+	}{
+		{1.005, "1.00", "1.005"},
+		{a + b, "0.30", "0.3"},
+		{2.675, "2.68", "2.675"},
+		{1.0005, "1.00", "1.001"},
+		{2.6755, "2.68", "2.676"},
+		{1234567.891, "1234567.89", "1234567.891"},
+	} {
+		if got := CmdPayData("cash", c.n); got != "0\t"+c.money+"\t" {
+			t.Errorf("money(%v)=%q want %s", c.n, got, c.money)
+		}
+		if got := CmdSaleData(Line{Name: "X", TaxGroup: "Б", Quantity: c.n}); !strings.Contains(got, "\t0.00\t"+c.qty+"\t") {
+			t.Errorf("qty(%v)=%q want %s", c.n, got, c.qty)
+		}
+	}
+}
+
+func TestEmptyFirstFieldIsOk(t *testing.T) {
+	r := ParseResponse(reply(0x20, CmdReport, "\t"))
+	if r == nil || r.Fields[0] != "" || !IsOk(r) {
+		t.Fatalf("%+v", r)
+	}
+	if IsOk(ParseResponse(reply(0x20, CmdReport, "-1\t"))) {
+		t.Fatal("-1 is not ok")
+	}
+}

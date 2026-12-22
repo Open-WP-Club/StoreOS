@@ -19,7 +19,7 @@ type fakePort struct {
 }
 
 func newFake(respond func([]byte, int) []byte) *fakePort {
-	return &fakePort{rx: make(chan []byte, 16), respond: respond}
+	return &fakePort{rx: make(chan []byte, 64), respond: respond}
 }
 
 func (p *fakePort) Write(b []byte) (int, error) {
@@ -123,17 +123,97 @@ func TestNakResendsThenGivesUp(t *testing.T) {
 	}
 }
 
-func TestSynExtendsTimerThenTimeout(t *testing.T) {
-	p := newFake(func(f []byte, n int) []byte {
-		return append([]byte{SYN, SYN}, okReply(f, n)...)
+// later queues data on the port after d, like a device that is slow or busy.
+func (p *fakePort) later(d time.Duration, b []byte) {
+	go func() { time.Sleep(d); p.rx <- b }()
+}
+
+// Timeout 100ms: SYN at 60ms and 120ms, reply at 180ms. Only a deadline that moves with each SYN
+// survives to 180ms; without SYN handling the request times out at 100ms.
+func TestSynExtendsTimer(t *testing.T) {
+	const to = 100 * time.Millisecond
+	var p *fakePort
+	p = newFake(func(f []byte, n int) []byte {
+		p.later(6*to/10, []byte{SYN})
+		p.later(12*to/10, []byte{SYN})
+		p.later(18*to/10, okReply(f, n))
+		return nil
 	})
-	if err := NewDriver(p, Options{Timeout: 50 * time.Millisecond}).Report("Z"); err != nil {
+	if err := NewDriver(p, Options{Timeout: to}).Report("Z"); err != nil {
 		t.Fatal(err)
 	}
-	dead := newFake(func([]byte, int) []byte { return nil })
-	err := NewDriver(dead, Options{Timeout: 20 * time.Millisecond}).Report("Z")
+	if len(p.sent) != 1 {
+		t.Fatalf("SYN must not cause a resend, sent %d", len(p.sent))
+	}
+}
+
+func TestNoSynTimesOut(t *testing.T) {
+	const to = 100 * time.Millisecond
+	var p *fakePort
+	p = newFake(func(f []byte, n int) []byte {
+		p.later(18*to/10, okReply(f, n))
+		return nil
+	})
+	err := NewDriver(p, Options{Timeout: to}).Report("Z")
 	if err == nil || !strings.Contains(err.Error(), "timeout") {
 		t.Fatalf("err %v", err)
+	}
+}
+
+// A device that keeps answering SYN must not hold the request forever.
+func synStream(p *fakePort) {
+	for i := 1; i <= 40; i++ {
+		p.later(time.Duration(i)*15*time.Millisecond, []byte{SYN})
+	}
+}
+
+func TestSynStreamHitsAbsoluteCap(t *testing.T) {
+	var p *fakePort
+	p = newFake(func([]byte, int) []byte { synStream(p); return nil })
+	start := time.Now()
+	err := NewDriver(p, Options{Timeout: 50 * time.Millisecond, MaxTotal: 120 * time.Millisecond}).Report("X")
+	if err == nil || !strings.Contains(err.Error(), "timeout") {
+		t.Fatalf("err %v", err)
+	}
+	if el := time.Since(start); el > 400*time.Millisecond {
+		t.Fatalf("took %v", el)
+	}
+}
+
+func TestCapOnCloseIsAmbiguous(t *testing.T) {
+	var p *fakePort
+	p = newFake(func(f []byte, n int) []byte {
+		if f[3] == CmdClose {
+			synStream(p)
+			return nil
+		}
+		return okReply(f, n)
+	})
+	err := NewDriver(p, Options{Timeout: 50 * time.Millisecond, MaxTotal: 120 * time.Millisecond}).Sale(sale.lines, sale.pays)
+	var amb *AmbiguousError
+	if !errors.As(err, &amb) || !strings.Contains(err.Error(), "timeout") {
+		t.Fatalf("want ambiguous timeout, got %v", err)
+	}
+}
+
+func TestFirstSeqIs0x20(t *testing.T) {
+	p := newFake(okReply)
+	NewDriver(p, Options{}).Report("X")
+	if p.sent[0][2] != 0x20 {
+		t.Fatalf("first seq %x", p.sent[0][2])
+	}
+}
+
+func TestServiceClosesPortOnTimeoutAndNak(t *testing.T) {
+	dead := newFake(func([]byte, int) []byte { return nil })
+	s := &Service{Open: func(string, int) (Port, error) { return dead, nil }, Timeout: 20 * time.Millisecond}
+	if r := s.Report(map[string]any{"config": goodConfig()}); r.Success || !strings.Contains(r.Error, "timeout") || !dead.closed {
+		t.Fatalf("%+v closed=%v", r, dead.closed)
+	}
+	nak := newFake(func([]byte, int) []byte { return []byte{NAK} })
+	s = &Service{Open: func(string, int) (Port, error) { return nak, nil }}
+	if r := s.Report(map[string]any{"config": goodConfig()}); r.Success || !strings.Contains(r.Error, "NAK") || !nak.closed {
+		t.Fatalf("%+v closed=%v", r, nak.closed)
 	}
 }
 

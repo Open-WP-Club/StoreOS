@@ -123,7 +123,9 @@ func containsRune(s string, r rune) bool {
 // Service runs fiscal operations, one at a time. Open is injectable so tests never touch a port.
 type Service struct {
 	Open func(path string, baud int) (Port, error)
-	mu   sync.Mutex
+	// Timeout is the per-reply wait; zero means the driver default.
+	Timeout time.Duration
+	mu      sync.Mutex
 }
 
 func NewService() *Service { return &Service{Open: OpenSerial} }
@@ -134,6 +136,11 @@ func OpenSerial(path string, baud int) (Port, error) {
 		BaudRate: baud, DataBits: 8, Parity: serial.NoParity, StopBits: serial.OneStopBit,
 	})
 	if err != nil {
+		return nil, err
+	}
+	// Drop bytes left over from an earlier session so they are not read as this one's replies.
+	if err := p.ResetInputBuffer(); err != nil {
+		p.Close()
 		return nil, err
 	}
 	if err := p.SetReadTimeout(100 * time.Millisecond); err != nil {
@@ -157,7 +164,7 @@ func (s *Service) run(payload any, fn func(*Driver, Config) error) Result {
 		return Result{Error: err.Error()}
 	}
 	defer port.Close()
-	err = fn(NewDriver(port, Options{Operator: cfg.Operator, Password: cfg.Password}), cfg)
+	err = fn(NewDriver(port, Options{Operator: cfg.Operator, Password: cfg.Password, Timeout: s.Timeout}), cfg)
 	if err == nil {
 		return Result{Success: true}
 	}

@@ -7,6 +7,7 @@ import (
 	"log"
 	"os"
 	"sync"
+	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -47,13 +48,17 @@ type updateService struct {
 	emit    func(UpdateState)
 	run     func(func()) // go func(){...}() in production; synchronous in tests
 
+	// A hung request must end in an error state the user can retry from.
+	checkTimeout, downloadTimeout time.Duration
+
 	mu         sync.Mutex
 	state      UpdateState
 	restarting bool
 }
 
 func newUpdateService(engine updateEngine, current string, emit func(UpdateState)) *updateService {
-	s := &updateService{engine: engine, current: current, emit: emit, run: func(f func()) { go f() }}
+	s := &updateService{engine: engine, current: current, emit: emit, run: func(f func()) { go f() },
+		checkTimeout: 30 * time.Second, downloadTimeout: 30 * time.Minute}
 	s.state = UpdateState{Status: "idle", CurrentVersion: current}
 	if engine == nil {
 		s.state.Status = "disabled"
@@ -105,7 +110,9 @@ func (s *updateService) check() {
 		return
 	}
 	s.run(func() {
-		rel, err := s.engine.Check(context.Background())
+		ctx, cancel := context.WithTimeout(context.Background(), s.checkTimeout)
+		defer cancel()
+		rel, err := s.engine.Check(ctx)
 		switch {
 		case err != nil:
 			s.fail(err)
@@ -125,7 +132,9 @@ func (s *updateService) download() {
 		return
 	}
 	s.run(func() {
-		if err := s.engine.DownloadAndInstall(context.Background()); err != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), s.downloadTimeout)
+		defer cancel()
+		if err := s.engine.DownloadAndInstall(ctx); err != nil {
 			s.fail(err)
 			return
 		}
@@ -160,9 +169,8 @@ func (s *updateService) progress(p updater.Progress) {
 		return
 	}
 	s.state.Percent = int(p.Written * 100 / p.Total)
-	next := s.state
+	s.emit(s.state) // under the lock: a late event cannot land after "downloaded"
 	s.mu.Unlock()
-	s.emit(next)
 }
 
 func appVersion() string {

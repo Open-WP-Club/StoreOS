@@ -27,6 +27,8 @@ type Options struct {
 	Operator, Password string
 	Till               int
 	Timeout            time.Duration
+	// MaxTotal caps one request however many SYNs keep extending Timeout (default 60 s).
+	MaxTotal time.Duration
 }
 
 // Driver speaks the Datecs FP protocol over a Port. One request at a time; it is not safe for
@@ -51,23 +53,27 @@ func NewDriver(p Port, o Options) *Driver {
 	if o.Timeout == 0 {
 		o.Timeout = 3 * time.Second
 	}
+	if o.MaxTotal == 0 {
+		o.MaxTotal = 60 * time.Second
+	}
 	return &Driver{port: p, opt: o, seq: 0x1f}
 }
 
 // request is one exchange. NAK resends the frame (up to 3 times); SYN means "busy" and extends the
-// deadline. Wrong-sequence or corrupt frames are dropped and waiting continues.
+// deadline (up to MaxTotal overall). Wrong-sequence or corrupt frames are dropped and waiting continues.
 func (d *Driver) request(cmd byte, data string) (*Response, error) {
 	d.seq = NextSeq(d.seq)
 	frame := BuildFrame(d.seq, cmd, data)
 	d.buf = nil
 	tries := 0
 	deadline := time.Now().Add(d.opt.Timeout)
+	hardStop := time.Now().Add(d.opt.MaxTotal)
 	if _, err := d.port.Write(frame); err != nil {
 		return nil, err
 	}
 	chunk := make([]byte, 256)
 	for {
-		if time.Now().After(deadline) {
+		if now := time.Now(); now.After(deadline) || now.After(hardStop) {
 			return nil, errors.New("fiscal device timeout")
 		}
 		n, err := d.port.Read(chunk)
