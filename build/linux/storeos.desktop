@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=StoreOS - Built for WooCommerce
+Comment=Manage WooCommerce stores
+Exec=storeos
+Terminal=false
+Type=Application
+Icon=storeos
+Categories=Office;
+StartupWMClass=storeos

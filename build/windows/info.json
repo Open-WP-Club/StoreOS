@@ -1,0 +1,17 @@
+{
+	"fixed": {
+		"file_version": "__VERSION__",
+		"product_version": "__VERSION__"
+	},
+	"info": {
+		"0409": {
+			"FileVersion": "__VERSION__",
+			"ProductVersion": "__VERSION__",
+			"CompanyName": "Open-WP-Club",
+			"FileDescription": "StoreOS - Built for WooCommerce",
+			"LegalCopyright": "© OpenWPClub.com",
+			"ProductName": "StoreOS - Built for WooCommerce",
+			"Comments": ""
+		}
+	}
+}

@@ -1,5 +1,6 @@
 #!/bin/sh
-# Wails build/dev for macOS. ponytail: no Taskfile; Windows/Linux packaging comes with its own task.
+# Wails build/dev for macOS (the .app). Release packaging for all OSes: scripts/package.sh.
+# build honours GOARCH (arm64|amd64, default: this machine), APP_OUT (default bin) and SKIP_FRONTEND=1.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -17,12 +18,12 @@ case "${1:-build}" in
     FRONTEND_DEVSERVER_URL=http://localhost:5173 go run .
     ;;
   build)
-    app="bin/StoreOS - Built for WooCommerce.app"
+    app="${APP_OUT:-bin}/StoreOS - Built for WooCommerce.app"
     version=$(node -p 'require("./package.json").version')
-    pnpm exec vite build
+    [ "${SKIP_FRONTEND:-}" = 1 ] || pnpm exec vite build
     rm -rf "$app"
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-    MACOSX_DEPLOYMENT_TARGET=12.0 CGO_CFLAGS=-mmacosx-version-min=12.0 CGO_LDFLAGS=-mmacosx-version-min=12.0 \
+    CGO_ENABLED=1 MACOSX_DEPLOYMENT_TARGET=12.0 CGO_CFLAGS=-mmacosx-version-min=12.0 CGO_LDFLAGS=-mmacosx-version-min=12.0 \
       go build -tags production,devtools -trimpath -ldflags="-w -s" \
       -o "$app/Contents/MacOS/storeos" .
     cp build/darwin/Info.plist "$app/Contents/Info.plist"

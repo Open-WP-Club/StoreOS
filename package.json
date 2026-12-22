@@ -13,6 +13,7 @@
     "preview": "electron-vite preview",
     "wails:dev": "sh scripts/wails.sh dev",
     "wails:build": "sh scripts/wails.sh build",
+    "wails:package": "sh scripts/package.sh",
     "restart": "node restart-app.js",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -1,0 +1,34 @@
+# Wails release: packaging, assets, signing
+
+`scripts/package.sh darwin <arm64|amd64> | windows | linux` (`pnpm run wails:package ...`) writes to `release-wails/`.
+CI (`.github/workflows/wails-release.yml`) runs it per OS on a version tag and publishes the assets plus `SHA256SUMS`.
+
+## Asset names (what `updater.go` / `pkg/updater` look for)
+The GitHub provider picks the **first** asset whose lowercase name contains the platform (`darwin`/`windows`/`linux`) **and**
+the arch (`arm64`/`amd64`), skipping names containing `-installer.`, `.sig`, `.asc` and checksum files. So:
+
+| Asset | Role |
+|---|---|
+| `StoreOS-<v>-darwin-arm64.zip`, `...-darwin-amd64.zip` | update payload: the `.app` as the only top-level entry |
+| `StoreOS-<v>-windows-amd64.zip` | update payload: `storeos.exe` |
+| `StoreOS-<v>-linux-amd64.tar.gz` | update payload: the `storeos` binary |
+| `...-installer.dmg`, `...-installer.exe` (NSIS), `...-installer.AppImage`, `...-installer.deb` | first install only; never picked by the updater |
+| `SHA256SUMS` | `sha256sum` format (`<hex>  <name>`), covers every asset; without a line for the picked asset the updater refuses the update |
+
+The updater swaps the running executable, so it only works where that is writable: macOS (.app), Windows installed per user
+(the NSIS installer is per-user, `%LOCALAPPDATA%\Programs`, no UAC) or the zip. An AppImage or a `.deb` install cannot update itself in place: reinstall.
+Windows is amd64 only (the Electron builds also had ia32 and a portable exe); Linux is amd64 only; no `.rpm`.
+
+## Not done (needs credentials / a decision)
+- **macOS**: ad-hoc signed only. Developer ID signing and notarization need `CSC`-style secrets (an Apple Developer ID certificate,
+  `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`). The workflow has a commented placeholder; nothing is read today.
+- **Windows**: unsigned (SmartScreen warns). Needs an Authenticode certificate or Azure Trusted Signing; placeholder in the workflow.
+- **Update signature**: `Config.PublicKey` is not set in `updater.go`, so only the SHA-256 from the same release is checked
+  (integrity, not authenticity). To close that: generate an Ed25519 key pair yourself (`wails3 updater genkey`), keep the private
+  key in a CI secret, sign each asset in the release job, upload the `.sig` files and set `PublicKey` in `updater.go`. No key was
+  generated or committed; this is your decision.
+- Build-time downloads (third-party code): the WebView2 bootstrapper (Microsoft), linuxdeploy (for the AppImage, via `wails3 generate appimage`), `wails3` itself (pinned `v3.1.0`), NSIS from the runner image.
+
+## Untested
+Everything Windows and Linux in this pipeline has only been cross-compiled or built in CI, never run on a machine; see `docs/MANUAL_TEST.md`.
+macOS: both archs build, the arm64 `.app` from the zip starts, the dmg verifies; the x64 build was only built (this Mac is arm64).

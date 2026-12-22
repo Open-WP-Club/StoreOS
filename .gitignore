@@ -67,3 +67,10 @@ Thumbs.db
 *~
 .claude/worktrees/
 e2e/artifacts/
+
+# Wails release packaging
+release-wails/
+!build/windows/
+!build/linux/
+build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
+wails_*.syso
