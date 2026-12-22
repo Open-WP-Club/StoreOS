@@ -254,7 +254,7 @@ export const en = {
   'analytics.insightNotEnoughHistory':
     'Not enough order history in the cache to find stagnant products.',
   'analytics.insightNoteOrders':
-    'WooCommerce has no abandoned-cart data, so this uses order statuses: unpaid orders older than the limit, plus failed and on-hold orders from the last 7 days.',
+    'WooCommerce has no abandoned-cart data, so this uses order statuses: unpaid orders older than the limit, plus failed and on-hold orders. Only orders from the last 30 days are listed, newest first.',
   'analytics.insightNoteRefunds':
     'Approximation: counts orders that are refunded or have refunds and attributes all their items to the product.',
   'analytics.insightDetailStock': 'Stock: {0}',
@@ -530,7 +530,7 @@ export const bg: Record<keyof typeof en, string> = {
   'analytics.insightNotEnoughHistory':
     'Няма достатъчно история на поръчките в кеша, за да се намерят застояли продукти.',
   'analytics.insightNoteOrders':
-    'WooCommerce няма данни за изоставени колички, затова се ползват статусите: неплатени поръчки по-стари от прага, плюс неуспели и задържани от последните 7 дни.',
+    'WooCommerce няма данни за изоставени колички, затова се ползват статусите: неплатени поръчки по-стари от прага, плюс неуспели и задържани. Показват се само поръчките от последните 30 дни, най-новите първо.',
   'analytics.insightNoteRefunds':
     'Приближение: броят се поръчки със статус „върната“ или с връщания, и всички техни артикули се приписват на продукта.',
   'analytics.insightDetailStock': 'Наличност: {0}',

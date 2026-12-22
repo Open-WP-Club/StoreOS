@@ -344,6 +344,31 @@ const useAppSettings = create<AppSettingsStore>()(
       storage: createJSONStorage(() => createSecureStorage()),
       // Hydration happens before the language subscriber below exists, so push the saved language
       // to tx() here; otherwise a saved English UI starts in Bulgarian.
+      // Stored values are untrusted: a corrupt insights field must never reach the UI.
+      merge: (persisted, current) => {
+        const p = (
+          persisted && typeof persisted === 'object' ? persisted : {}
+        ) as Partial<AppSettingsState>;
+        const rawDismissed = p.dismissedInsights;
+        const dismissedInsights: Record<string, number> = {};
+        if (rawDismissed && typeof rawDismissed === 'object' && !Array.isArray(rawDismissed)) {
+          const horizon = Date.now() + DISMISS_MS;
+          for (const [k, v] of Object.entries(rawDismissed).slice(0, MAX_DISMISSALS)) {
+            // A timestamp beyond now + 7 days cannot come from dismissInsight: drop it.
+            if (typeof v === 'number' && Number.isFinite(v) && v <= horizon)
+              dismissedInsights[k] = v;
+          }
+        }
+        return {
+          ...current,
+          ...p,
+          insightThresholds: {
+            ...DEFAULT_INSIGHT_THRESHOLDS,
+            ...clampThresholds(p.insightThresholds),
+          },
+          dismissedInsights,
+        };
+      },
       onRehydrateStorage: () => (state) => {
         if (state) setCurrentLanguage(state.language);
       },

@@ -11,6 +11,8 @@ import { createMockProduct, createMockOrder, createMockLineItem } from '../../__
 import useAppSettings from '../../stores/appSettingsStore';
 import { createBackup, restoreBackup } from '../backup';
 
+const mkOrder = (o: Parameters<typeof createMockOrder>[0] = {}) =>
+  createMockOrder({ date_created_gmt: o.date_created, ...o });
 const DAY = 86_400_000;
 const NOW = Date.parse('2026-12-22T12:00:00Z');
 const ago = (ms: number): string => new Date(NOW - ms).toISOString();
@@ -21,7 +23,7 @@ const item = (productId: number, quantity = 1) =>
 describe('stagnantProducts', () => {
   it('returns null when order history is shorter than the window', () => {
     const p = createMockProduct({ date_created: ago(200 * DAY) });
-    const o = createMockOrder({ date_created: ago(10 * DAY), line_items: [item(999)] });
+    const o = mkOrder({ date_created: ago(10 * DAY), line_items: [item(999)] });
     expect(stagnantProducts([p], [o], 60, NOW)).toBeNull();
     expect(stagnantProducts([p], [], 60, NOW)).toBeNull();
   });
@@ -37,8 +39,8 @@ describe('stagnantProducts', () => {
     });
     const draft = createMockProduct({ id: 5, date_created: ago(100 * DAY), status: 'draft' });
     const orders = [
-      createMockOrder({ date_created: ago(90 * DAY), line_items: [item(99)] }),
-      createMockOrder({ date_created: ago(5 * DAY), status: 'completed', line_items: [item(3)] }),
+      mkOrder({ date_created: ago(90 * DAY), line_items: [item(99)] }),
+      mkOrder({ date_created: ago(5 * DAY), status: 'completed', line_items: [item(3)] }),
     ];
     const r = stagnantProducts([old, fresh, sold, oos, draft], orders, 60, NOW);
     expect(r?.map((p) => p.id)).toEqual([1]);
@@ -46,24 +48,45 @@ describe('stagnantProducts', () => {
 
   it('survives missing dates', () => {
     const p = createMockProduct({ id: 1, date_created: undefined as never });
-    const o = createMockOrder({ date_created: ago(90 * DAY) });
-    const bad = createMockOrder({ date_created: undefined as never });
+    const o = mkOrder({ date_created: ago(90 * DAY) });
+    const bad = mkOrder({ date_created: undefined as never });
     expect(stagnantProducts([p], [o, bad], 60, NOW)).toEqual([]);
   });
 });
 
 describe('ordersNeedingAttention', () => {
-  it('pending older than 24 h, failed and on-hold of the last 7 days', () => {
+  it('pending older than 24 h, failed and on-hold within 30 days, newest first', () => {
     const orders = [
-      createMockOrder({ id: 1, status: 'pending', date_created: ago(30 * 3600_000) }),
-      createMockOrder({ id: 2, status: 'pending', date_created: ago(2 * 3600_000) }),
-      createMockOrder({ id: 3, status: 'failed', date_created: ago(3 * DAY) }),
-      createMockOrder({ id: 4, status: 'failed', date_created: ago(9 * DAY) }),
-      createMockOrder({ id: 5, status: 'on-hold', date_created: ago(1 * DAY) }),
-      createMockOrder({ id: 6, status: 'completed', date_created: ago(1 * DAY) }),
-      createMockOrder({ id: 7, status: 'failed', date_created: undefined as never }),
+      mkOrder({ id: 1, status: 'pending', date_created: ago(30 * 3600_000) }),
+      mkOrder({ id: 2, status: 'pending', date_created: ago(2 * 3600_000) }),
+      mkOrder({ id: 3, status: 'failed', date_created: ago(3 * DAY) }),
+      mkOrder({ id: 4, status: 'failed', date_created: ago(9 * DAY) }),
+      mkOrder({ id: 5, status: 'on-hold', date_created: ago(1 * DAY) }),
+      mkOrder({ id: 6, status: 'completed', date_created: ago(1 * DAY) }),
+      mkOrder({ id: 7, status: 'failed', date_created: undefined as never }),
     ];
-    expect(ordersNeedingAttention(orders, 24, NOW).map((o) => o.id)).toEqual([1, 3, 5]);
+    expect(ordersNeedingAttention(orders, 24, NOW).map((o) => o.id)).toEqual([5, 1, 3, 4]);
+  });
+});
+
+describe('ordersNeedingAttention windows', () => {
+  it('ignores orders older than 30 days, keeps old on-hold within it, newest first', () => {
+    const orders = [
+      mkOrder({ id: 1, status: 'pending', date_created: ago(60 * DAY) }),
+      mkOrder({ id: 2, status: 'on-hold', date_created: ago(20 * DAY) }),
+      mkOrder({ id: 3, status: 'pending', date_created: ago(2 * DAY) }),
+      mkOrder({ id: 4, status: 'failed', date_created: ago(1 * DAY) }),
+    ];
+    expect(ordersNeedingAttention(orders, 24, NOW).map((o) => o.id)).toEqual([4, 3, 2]);
+  });
+  it('uses date_created_gmt for the hour threshold', () => {
+    // local time says 30 h ago (e.g. store UTC+8 stamped), GMT says only 2 h ago
+    const o = mkOrder({
+      status: 'pending',
+      date_created: ago(30 * 3600_000),
+      date_created_gmt: new Date(NOW - 2 * 3600_000).toISOString().replace('Z', ''),
+    });
+    expect(ordersNeedingAttention([o], 24, NOW)).toEqual([]);
   });
 });
 
@@ -101,7 +124,7 @@ describe('incompleteProducts', () => {
 describe('highRefundProducts', () => {
   const mk = (n: number, refunded: number, pid = 7) =>
     Array.from({ length: n }, (_, i) =>
-      createMockOrder({
+      mkOrder({
         status: i < refunded ? 'refunded' : 'completed',
         line_items: [item(pid), item(pid)],
       })
@@ -115,9 +138,29 @@ describe('highRefundProducts', () => {
   });
   it('counts non-empty refunds[] and an order once per product', () => {
     const orders = Array.from({ length: 3 }, () =>
-      createMockOrder({ line_items: [item(7), item(7)], refunds: [{ id: 1 } as never] })
+      mkOrder({ line_items: [item(7), item(7)], refunds: [{ id: 1 } as never] })
     );
     expect(highRefundProducts(orders, 3, 20)[0]).toMatchObject({ refunded: 3, total: 3 });
+  });
+});
+
+describe('computeInsights extras', () => {
+  const base = { lowStockThreshold: 5, thresholds: DEFAULT_INSIGHT_THRESHOLDS, now: NOW };
+  it('skips draft products in low stock', () => {
+    const d = createMockProduct({
+      status: 'draft',
+      stock_quantity: 1,
+      images: [{ id: 1 } as never],
+    });
+    expect(
+      computeInsights({ products: [d], orders: [], ...base }).some((i) => i.kind === 'lowStock')
+    ).toBe(false);
+  });
+  it('ignores product_id 0 line items in high refunds', () => {
+    const orders = Array.from({ length: 5 }, () =>
+      mkOrder({ status: 'refunded', line_items: [createMockLineItem({ product_id: 0 })] })
+    );
+    expect(highRefundProducts(orders, 3, 20)).toEqual([]);
   });
 });
 
@@ -132,7 +175,7 @@ describe('computeInsights', () => {
         date_created: ago(5 * DAY),
       })
     );
-    const orders = [createMockOrder({ status: 'failed', date_created: ago(DAY) })];
+    const orders = [mkOrder({ status: 'failed', date_created: ago(DAY) })];
     const r = computeInsights({ products, orders, ...base });
     const kinds = r.map((i) => i.kind);
     expect(kinds).toEqual(['lowStock', 'ordersAttention', 'stagnant', 'incomplete']);
@@ -156,7 +199,7 @@ describe('computeInsights', () => {
   it('is fast on large inputs', () => {
     const products = Array.from({ length: 5000 }, (_, i) => createMockProduct({ id: i + 1 }));
     const orders = Array.from({ length: 5000 }, (_, i) =>
-      createMockOrder({ date_created: ago((i % 100) * DAY), line_items: [item((i % 5000) + 1)] })
+      mkOrder({ date_created: ago((i % 100) * DAY), line_items: [item((i % 5000) + 1)] })
     );
     const t = Date.now();
     computeInsights({ products, orders, ...base });
@@ -198,6 +241,34 @@ describe('dismissals', () => {
     );
     useAppSettings.getState().dismissInsight('x', 'lowStock', NOW + 30 * DAY);
     expect(Object.keys(useAppSettings.getState().dismissedInsights)).toEqual(['x:lowStock']);
+  });
+});
+
+describe('rehydrate with garbage', () => {
+  it('sanitizes dismissedInsights and insightThresholds', async () => {
+    const opts = (
+      useAppSettings as unknown as {
+        persist: {
+          getOptions: () => { merge: (p: unknown, c: unknown) => Record<string, unknown> };
+        };
+      }
+    ).persist.getOptions();
+    const cur = useAppSettings.getState();
+    for (const bad of [null, 'x', 7, [], { a: 'b' }]) {
+      const m = opts.merge({ dismissedInsights: bad, insightThresholds: bad }, cur);
+      expect(m.insightThresholds).toEqual(DEFAULT_INSIGHT_THRESHOLDS);
+      expect(m.dismissedInsights).toEqual({});
+    }
+    const m = opts.merge(
+      {
+        dismissedInsights: { 'a:lowStock': 1e18, 'b:lowStock': Date.now() + 1000, c: 'x' },
+        insightThresholds: { stagnantDays: 90 },
+      },
+      cur
+    );
+    expect(Object.keys(m.dismissedInsights as object)).toEqual(['b:lowStock']);
+    expect(m.insightThresholds).toEqual({ ...DEFAULT_INSIGHT_THRESHOLDS, stagnantDays: 90 });
+    expect(opts.merge(undefined, cur).insightThresholds).toEqual(DEFAULT_INSIGHT_THRESHOLDS);
   });
 });
 

@@ -26,7 +26,7 @@ beforeEach(() => {
 describe('DashboardInsights', () => {
   it('shows one card per kind with count and up to 5 linked items', () => {
     renderWithRouter(<DashboardInsights products={lowProducts(8)} orders={[]} />);
-    const card = screen.getByRole('region', { name: 'Low stock' });
+    const card = screen.getByRole('article', { name: 'Low stock' });
     expect(within(card).getAllByRole('link')).toHaveLength(5);
     expect(within(card).getByText('8')).toBeInTheDocument();
     expect(within(card).getByRole('link', { name: /Low 0/ })).toHaveAttribute(
@@ -41,12 +41,12 @@ describe('DashboardInsights', () => {
       <DashboardInsights products={lowProducts(2)} orders={[]} />
     );
     fireEvent.click(screen.getByRole('button', { name: 'Hide "Low stock" for 7 days' }));
-    expect(screen.queryByRole('region', { name: 'Low stock' })).toBeNull();
+    expect(screen.queryByRole('article', { name: 'Low stock' })).toBeNull();
     expect(useAppSettings.getState().isInsightDismissed('s1', 'lowStock')).toBe(true);
     unmount();
     useStoreConfig.setState({ currentStoreId: 's2' });
     renderWithRouter(<DashboardInsights products={lowProducts(2)} orders={[]} />);
-    expect(screen.getByRole('region', { name: 'Low stock' })).toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Low stock' })).toBeInTheDocument();
   });
 
   it('renders nothing when there are no insights', () => {
@@ -63,7 +63,7 @@ describe('DashboardInsights', () => {
   it('does not stretch a note-only card to its neighbour’s height', () => {
     const p = createMockProduct({ stock_quantity: 1, images: [{ id: 1, src: 'x' } as never] });
     renderWithRouter(<DashboardInsights products={[p]} orders={[createMockOrder()]} />);
-    const stagnant = screen.getByRole('region', { name: 'Stagnant products' });
+    const stagnant = screen.getByRole('article', { name: 'Stagnant products' });
     expect(stagnant.parentElement).toHaveClass('items-start');
     expect(within(stagnant).queryByRole('list')).toBeNull();
   });
@@ -75,5 +75,11 @@ describe('DashboardInsights', () => {
     );
     expect(screen.getByText(new RegExp(evil.replace(/[()]/g, '\\$&')))).toBeInTheDocument();
     expect(container.querySelector('img')).toBeNull();
+  });
+
+  it('does not crash on a corrupt dismissedInsights', () => {
+    useAppSettings.setState({ dismissedInsights: null as never });
+    renderWithRouter(<DashboardInsights products={lowProducts(1)} orders={[]} />);
+    expect(screen.getByRole('article', { name: 'Low stock' })).toBeInTheDocument();
   });
 });

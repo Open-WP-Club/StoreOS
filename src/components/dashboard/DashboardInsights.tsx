@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Lightbulb, X } from 'lucide-react';
 import useAppSettings from '../../stores/appSettingsStore';
@@ -29,8 +29,9 @@ interface Props {
 const DashboardInsights = React.memo(function DashboardInsights({ products, orders }: Props) {
   const storeId = useStoreConfig((s) => s.currentStoreId) ?? '';
   const thresholds = useAppSettings((s) => s.insightThresholds);
-  const dismissed = useAppSettings((s) => s.dismissedInsights);
+  const dismissed = useAppSettings((s) => s.dismissedInsights) ?? {};
   const dismiss = useAppSettings((s) => s.dismissInsight);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const lowStockThreshold = useSettings((s) => s.lowStockThreshold);
 
   const insights = useMemo(
@@ -45,7 +46,12 @@ const DashboardInsights = React.memo(function DashboardInsights({ products, orde
     <section aria-labelledby="insights-heading" className="mb-6">
       <div className="flex items-center gap-2 mb-1">
         <Lightbulb className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
-        <h2 id="insights-heading" className="text-lg font-semibold text-gray-900 dark:text-white">
+        <h2
+          id="insights-heading"
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-lg font-semibold text-gray-900 dark:text-white outline-none"
+        >
           {tx('analytics.insightsTitle')}
         </h2>
       </div>
@@ -57,12 +63,7 @@ const DashboardInsights = React.memo(function DashboardInsights({ products, orde
         {visible.map((ins) => {
           const title = tx(TITLES[ins.kind] as never);
           return (
-            <article
-              key={ins.kind}
-              role="region"
-              aria-label={title}
-              className="card p-4 transition-colors"
-            >
+            <article key={ins.kind} aria-label={title} className="card p-4 transition-colors">
               <div
                 className={`flex items-start justify-between gap-2 ${ins.items.length > 0 ? 'mb-2' : 'mb-1'}`}
               >
@@ -81,7 +82,11 @@ const DashboardInsights = React.memo(function DashboardInsights({ products, orde
                   className="btn btn-icon btn-secondary"
                   title={tx('analytics.insightDismiss')}
                   aria-label={tx('analytics.insightDismissLabel', title)}
-                  onClick={() => dismiss(storeId, ins.kind)}
+                  onClick={() => {
+                    dismiss(storeId, ins.kind);
+                    // The button unmounts with its card; keep keyboard focus inside the section.
+                    headingRef.current?.focus();
+                  }}
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -92,6 +97,7 @@ const DashboardInsights = React.memo(function DashboardInsights({ products, orde
                     <li key={it.id} className="py-1.5 text-sm flex justify-between gap-3">
                       <Link
                         to={it.route}
+                        title={it.label}
                         className="text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 truncate"
                       >
                         {it.label}

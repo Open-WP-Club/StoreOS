@@ -1,6 +1,7 @@
 import { isLowStock } from './lowStock';
 import { salesByProduct } from './reorderReport';
-import { tx } from './i18n';
+import { tx, statusLabel } from './i18n';
+import { formatDate } from './dateTime';
 import type { WooCommerceOrder, WooCommerceProduct } from '../types';
 
 export type InsightKind =
@@ -34,7 +35,8 @@ export const DEFAULT_INSIGHT_THRESHOLDS: InsightThresholds = {
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
 const MAX_ITEMS = 5;
-const RECENT_DAYS = 7;
+/** Unpaid/failed/on-hold orders older than this are dead weight, not something to act on. */
+export const ATTENTION_MAX_DAYS = 30;
 const LIMITS: Record<keyof InsightThresholds, [number, number]> = {
   stagnantDays: [7, 365],
   pendingHours: [1, 720],
@@ -56,6 +58,15 @@ export function clampThresholds(v: unknown): Partial<InsightThresholds> {
 }
 
 const time = (s: unknown): number => (typeof s === 'string' ? Date.parse(s) : NaN);
+/** GMT timestamp when present (store-local `date_created` has no offset), else the local one. */
+const orderTime = (o: Pick<WooCommerceOrder, 'date_created' | 'date_created_gmt'>): number => {
+  const g = o.date_created_gmt;
+  if (typeof g === 'string' && g) {
+    const t = Date.parse(/(Z|[+-]\d\d:?\d\d)$/.test(g) ? g : `${g}Z`);
+    if (Number.isFinite(t)) return t;
+  }
+  return time(o.date_created);
+};
 const blank = (s: unknown): boolean =>
   typeof s !== 'string' ||
   s
@@ -91,13 +102,20 @@ export function ordersNeedingAttention(
   pendingHours: number,
   now: number
 ): WooCommerceOrder[] {
-  return orders.filter((o) => {
-    const t = time(o.date_created);
-    if (!Number.isFinite(t)) return false;
-    if (o.status === 'pending') return t <= now - pendingHours * HOUR;
-    if (o.status === 'failed' || o.status === 'on-hold') return t >= now - RECENT_DAYS * DAY;
-    return false;
-  });
+  const oldest = now - ATTENTION_MAX_DAYS * DAY;
+  const hits: Array<{ o: WooCommerceOrder; t: number }> = [];
+  for (const o of orders) {
+    const t = orderTime(o);
+    if (!Number.isFinite(t) || t < oldest) continue;
+    if (
+      (o.status === 'pending' && t <= now - pendingHours * HOUR) ||
+      o.status === 'failed' ||
+      o.status === 'on-hold'
+    )
+      hits.push({ o, t });
+  }
+  // Newest first, so the 5 listed are the ones still worth acting on.
+  return hits.sort((a, b) => b.t - a.t).map((h) => h.o);
 }
 
 export function incompleteProducts(
@@ -133,7 +151,7 @@ export function highRefundProducts(
     const isRefunded = o.status === 'refunded' || (o.refunds?.length ?? 0) > 0;
     const seen = new Set<number>();
     for (const li of o.line_items ?? []) {
-      if (seen.has(li.product_id)) continue;
+      if (!li.product_id || seen.has(li.product_id)) continue;
       seen.add(li.product_id);
       const s = stats.get(li.product_id) ?? { name: String(li.name ?? ''), refunded: 0, total: 0 };
       s.total++;
@@ -169,7 +187,7 @@ export function computeInsights(input: {
   const cap = <T>(a: T[], f: (x: T) => InsightItem): InsightItem[] => a.slice(0, MAX_ITEMS).map(f);
 
   const low = products
-    .filter((p) => isLowStock(p, lowStockThreshold))
+    .filter((p) => p.status !== 'draft' && isLowStock(p, lowStockThreshold))
     .sort((a, b) => (a.stock_quantity ?? 0) - (b.stock_quantity ?? 0));
   if (low.length)
     out.push({
