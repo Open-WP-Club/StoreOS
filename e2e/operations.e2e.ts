@@ -78,6 +78,16 @@ test('settings: language and theme persist, PIN locks the next launch', async ()
   await pins.nth(1).fill('2468');
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('button', { name: 'Disable PIN' })).toBeVisible();
+  // Secure-storage writes are async (hash, then encrypt): wait until the PIN is really on disk before
+  // "quitting", or a slow machine closes the browser first and the next launch starts unlocked.
+  await expect
+    .poll(async () => {
+      const raw = await page.evaluate(() => localStorage.getItem('woocommerce-app-settings'));
+      if (!raw?.startsWith('enc:v1:')) return false;
+      const st = JSON.parse(app.bridge.decrypt(raw.slice('enc:v1:'.length))).state;
+      return st.pinEnabled === true && !!st.pinCode && st.language === 'en';
+    })
+    .toBe(true);
   await app.close();
 
   const second = await launchApp(profile);
