@@ -12,6 +12,7 @@ import SettingsNotifications from '../components/settings/SettingsNotifications'
 import SettingsSecurity from '../components/settings/SettingsSecurity';
 import SettingsAutoBackup from '../components/settings/SettingsAutoBackup';
 import SettingsScheduledReports from '../components/settings/SettingsScheduledReports';
+import SettingsInsights from '../components/settings/SettingsInsights';
 import SettingsUpdates from '../components/settings/SettingsUpdates';
 import SettingsBackup from '../components/settings/SettingsBackup';
 
@@ -158,6 +159,8 @@ export default function SettingsPage(): ReactElement {
           setPinCode={setPinCode}
           setPinTimeout={setPinTimeout}
         />
+
+        <SettingsInsights />
 
         <SettingsScheduledReports language={language} />
 

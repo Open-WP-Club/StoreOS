@@ -12,6 +12,7 @@ import TopSellingDays from '../components/TopSellingDays';
 import OrderFunnel from '../components/OrderFunnel';
 import KPICard from '../components/KPICard';
 const OrderStatusDonut = lazy(() => import('../components/OrderStatusDonut'));
+import DashboardInsights from '../components/dashboard/DashboardInsights';
 import DashboardTodayPerformance from '../components/dashboard/DashboardTodayPerformance';
 import DashboardWeeklyStats from '../components/dashboard/DashboardWeeklyStats';
 import DashboardTopProducts from '../components/dashboard/DashboardTopProducts';
@@ -185,6 +186,8 @@ function Dashboard(): React.ReactElement {
           </button>
         }
       />
+
+      <DashboardInsights products={products} orders={orders} />
 
       <DashboardTodayPerformance dailyStats={dailyStats} formatCurrency={formatCurrency} />
 
