@@ -1,0 +1,472 @@
+package mcp
+
+import (
+	"crypto/rand"
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"io"
+	"log"
+	"math"
+	"mime"
+	"net"
+	"net/http"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
+// Host is the only address the server binds. It is not configurable on purpose.
+const Host = "127.0.0.1"
+
+// MaxBody caps one request body.
+const MaxBody = 256 << 10
+
+const (
+	maxConns        = 8
+	maxInFlight     = 4
+	lockoutFailures = 5 // this many bad tokens within lockoutWindow → every request 429 for lockoutWindow
+	lockoutWindow   = time.Minute
+	stopFailures    = 20 // bad tokens since Start → Stop("auth-failures")
+	ratePerSecond   = 1.0
+	rateBurst       = 20
+	idleCheckEvery  = 30 * time.Second
+	minTokenLen     = 32
+
+	readHeaderTimeout = 5 * time.Second
+	readTimeout       = 10 * time.Second
+	writeTimeout      = 120 * time.Second // a write waits for a confirmation dialog of up to 60 s
+	idleConnTimeout   = 30 * time.Second
+	maxHeaderBytes    = 16 << 10
+)
+
+type Options struct {
+	Version  string           // reported as serverInfo.version
+	Now      func() time.Time // nil = time.Now; tests inject a clock
+	OnStatus func(Status)     // called after Start and Stop, never with the lock held
+}
+
+type Status struct {
+	Running      bool
+	Port         int
+	Connections  int
+	StopReason   string
+	AuthFailures int
+}
+
+// lifetime is one Start…Stop lifetime.
+type lifetime struct {
+	srv   *http.Server
+	port  int
+	conns int
+	done  chan struct{}
+}
+
+type Server struct {
+	tools    ToolCaller
+	opts     Options
+	inFlight chan struct{}
+
+	mu            sync.Mutex
+	cur           *lifetime
+	running       bool
+	stopReason    string
+	authHash      [sha256.Size]byte // sha256("Bearer " + token); the token itself is not kept
+	idle          time.Duration
+	lastActive    time.Time
+	recentFails   []time.Time
+	totalFails    int
+	lockedUntil   time.Time
+	rateTokens    float64
+	rateUpdatedAt time.Time
+}
+
+func NewServer(tools ToolCaller, opts Options) *Server {
+	if opts.Now == nil {
+		opts.Now = time.Now
+	}
+	return &Server{tools: tools, opts: opts, inFlight: make(chan struct{}, maxInFlight)}
+}
+
+// NewToken returns 256 random bits, base64url without padding.
+func NewToken() (string, error) {
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		return "", errors.New("mcp: no randomness for a token")
+	}
+	return base64.RawURLEncoding.EncodeToString(b), nil
+}
+
+// Start listens on 127.0.0.1:port (0 = random) and returns the bound port.
+func (s *Server) Start(port int, token string, idle time.Duration) (int, error) {
+	if port != 0 && (port < 1024 || port > 65535) {
+		return 0, errors.New("mcp: port must be 0 or 1024-65535")
+	}
+	if len(token) < minTokenLen {
+		return 0, errors.New("mcp: token too short")
+	}
+	if idle <= 0 {
+		return 0, errors.New("mcp: idle timeout required")
+	}
+	s.mu.Lock()
+	if s.running {
+		s.mu.Unlock()
+		return 0, errors.New("mcp: already running")
+	}
+	s.mu.Unlock()
+
+	ln, err := net.Listen("tcp", net.JoinHostPort(Host, strconv.Itoa(port)))
+	if err != nil {
+		return 0, errors.New("mcp: could not listen on the port")
+	}
+	addr, ok := ln.Addr().(*net.TCPAddr)
+	if !ok || !addr.IP.Equal(net.IPv4(127, 0, 0, 1)) {
+		_ = ln.Close()
+		return 0, errors.New("mcp: not a loopback address")
+	}
+
+	rn := &lifetime{port: addr.Port, done: make(chan struct{})}
+	rn.srv = &http.Server{
+		Handler:           http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { s.handle(rn, w, r) }),
+		ReadHeaderTimeout: readHeaderTimeout,
+		ReadTimeout:       readTimeout,
+		WriteTimeout:      writeTimeout,
+		IdleTimeout:       idleConnTimeout,
+		MaxHeaderBytes:    maxHeaderBytes,
+		ErrorLog:          log.New(io.Discard, "", 0), // the package logs nothing
+		// "OPTIONS *" would otherwise be answered by net/http itself, past every check.
+		DisableGeneralOptionsHandler: true,
+		ConnState: func(_ net.Conn, st http.ConnState) {
+			s.mu.Lock()
+			defer s.mu.Unlock()
+			switch st {
+			case http.StateNew:
+				rn.conns++
+			case http.StateClosed, http.StateHijacked:
+				rn.conns--
+			}
+		},
+	}
+
+	s.mu.Lock()
+	if s.running { // lost a race with another Start
+		s.mu.Unlock()
+		_ = ln.Close()
+		return 0, errors.New("mcp: already running")
+	}
+	now := s.opts.Now()
+	s.cur, s.running, s.stopReason = rn, true, ""
+	s.authHash = sha256.Sum256([]byte("Bearer " + token))
+	s.idle, s.lastActive = idle, now
+	s.recentFails, s.totalFails, s.lockedUntil = nil, 0, time.Time{}
+	s.rateTokens, s.rateUpdatedAt = rateBurst, now
+	s.mu.Unlock()
+
+	go func() { _ = rn.srv.Serve(newLimitListener(ln, maxConns)) }()
+	go func() {
+		t := time.NewTicker(idleCheckEvery)
+		defer t.Stop()
+		for {
+			select {
+			case <-rn.done:
+				return
+			case <-t.C:
+				s.checkIdle()
+			}
+		}
+	}()
+	s.notify()
+	return rn.port, nil
+}
+
+// Stop is idempotent. It closes the listener and every connection.
+func (s *Server) Stop(reason string) {
+	if rn := s.markStopped(reason); rn != nil {
+		s.finishStop(rn)
+	}
+}
+
+// markStopped flips the state under the lock and returns the lifetime to tear down (nil if already stopped).
+func (s *Server) markStopped(reason string) *lifetime {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.running {
+		return nil
+	}
+	s.running, s.stopReason = false, reason
+	s.authHash = [sha256.Size]byte{}
+	return s.cur
+}
+
+func (s *Server) finishStop(rn *lifetime) {
+	close(rn.done)
+	_ = rn.srv.Close()
+	s.notify()
+}
+
+func (s *Server) Status() Status {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	st := Status{Running: s.running, StopReason: s.stopReason, AuthFailures: s.totalFails}
+	if s.cur != nil {
+		st.Port, st.Connections = s.cur.port, s.cur.conns
+	}
+	return st
+}
+
+func (s *Server) notify() {
+	if s.opts.OnStatus != nil {
+		s.opts.OnStatus(s.Status())
+	}
+}
+
+func (s *Server) checkIdle() {
+	s.mu.Lock()
+	expired := s.running && s.opts.Now().Sub(s.lastActive) > s.idle
+	s.mu.Unlock()
+	if expired {
+		s.Stop("idle")
+	}
+}
+
+func writeError(w http.ResponseWriter, code int, msg string) {
+	w.WriteHeader(code)
+	_, _ = w.Write([]byte(`{"error":"` + msg + `"}`))
+}
+
+func retryAfter(d time.Duration) string {
+	return strconv.Itoa(int(math.Max(1, math.Ceil(d.Seconds()))))
+}
+
+func (s *Server) handle(rn *lifetime, w http.ResponseWriter, r *http.Request) {
+	h := w.Header()
+	h.Set("Content-Type", "application/json")
+	h.Set("Cache-Control", "no-store")
+	h.Set("X-Content-Type-Options", "nosniff")
+	defer func() {
+		if recover() != nil {
+			writeError(w, http.StatusInternalServerError, "internal error")
+		}
+	}()
+
+	s.mu.Lock()
+	live := s.running && s.cur == rn
+	s.mu.Unlock()
+	if !live {
+		writeError(w, http.StatusServiceUnavailable, "stopped")
+		return
+	}
+	if r.URL.Path != "/mcp" || r.URL.RawPath != "" {
+		writeError(w, http.StatusNotFound, "not found")
+		return
+	}
+	port := strconv.Itoa(rn.port)
+	if r.Host != Host+":"+port && r.Host != "localhost:"+port {
+		writeError(w, http.StatusForbidden, "forbidden host")
+		return
+	}
+	// MCP clients never send these; browsers always do. Presence alone is enough, even "null".
+	for _, name := range []string{"Origin", "Sec-Fetch-Site", "Sec-Fetch-Mode"} {
+		if _, has := r.Header[name]; has {
+			writeError(w, http.StatusForbidden, "browser requests are not allowed")
+			return
+		}
+	}
+	if r.URL.RawQuery != "" || r.URL.ForceQuery {
+		writeError(w, http.StatusBadRequest, "query strings are not allowed")
+		return
+	}
+	if r.Method != http.MethodPost {
+		h.Set("Allow", http.MethodPost)
+		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+
+	now := s.opts.Now()
+	s.mu.Lock()
+	locked := now.Before(s.lockedUntil)
+	wait := s.lockedUntil.Sub(now)
+	s.mu.Unlock()
+	if locked {
+		h.Set("Retry-After", retryAfter(wait))
+		writeError(w, http.StatusTooManyRequests, "too many failed attempts")
+		return
+	}
+
+	if !s.authorized(r) {
+		stopping := s.authFailed(now)
+		h.Set("WWW-Authenticate", "Bearer")
+		writeError(w, http.StatusUnauthorized, "unauthorized")
+		if stopping != nil {
+			_ = http.NewResponseController(w).Flush()
+			s.finishStop(stopping)
+		}
+		return
+	}
+
+	if !s.takeRateToken(now) {
+		h.Set("Retry-After", "1")
+		writeError(w, http.StatusTooManyRequests, "rate limited")
+		return
+	}
+	if !jsonContentType(r.Header.Values("Content-Type")) {
+		writeError(w, http.StatusUnsupportedMediaType, "content type must be application/json")
+		return
+	}
+	if v, has := r.Header["Mcp-Protocol-Version"]; has && (len(v) != 1 || negotiate(v[0]) != v[0]) {
+		writeError(w, http.StatusBadRequest, "unsupported protocol version")
+		return
+	}
+	if r.ContentLength > MaxBody {
+		writeError(w, http.StatusRequestEntityTooLarge, "body too large")
+		return
+	}
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, MaxBody))
+	if err != nil {
+		var tooBig *http.MaxBytesError
+		if errors.As(err, &tooBig) {
+			writeError(w, http.StatusRequestEntityTooLarge, "body too large")
+		} else {
+			writeError(w, http.StatusBadRequest, "could not read body")
+		}
+		return
+	}
+	select {
+	case s.inFlight <- struct{}{}:
+		defer func() { <-s.inFlight }()
+	default:
+		h.Set("Retry-After", "1")
+		writeError(w, http.StatusServiceUnavailable, "busy")
+		return
+	}
+
+	resp := dispatch(r.Context(), body, s.tools, s.opts.Version)
+	s.mu.Lock()
+	s.lastActive = s.opts.Now()
+	s.mu.Unlock()
+	if resp == nil {
+		h.Del("Content-Type")
+		w.WriteHeader(http.StatusAccepted)
+		return
+	}
+	out, err := json.Marshal(resp)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "internal error")
+		return
+	}
+	_, _ = w.Write(out)
+}
+
+// authorized compares SHA-256 digests in constant time: equal length, no early exit.
+func (s *Server) authorized(r *http.Request) bool {
+	vals := r.Header.Values("Authorization")
+	if len(vals) != 1 {
+		return false
+	}
+	got := sha256.Sum256([]byte(vals[0]))
+	s.mu.Lock()
+	want := s.authHash
+	s.mu.Unlock()
+	return subtle.ConstantTimeCompare(got[:], want[:]) == 1
+}
+
+// authFailed records a bad token; it returns the lifetime to tear down once the stop threshold is hit.
+func (s *Server) authFailed(now time.Time) *lifetime {
+	s.mu.Lock()
+	s.totalFails++
+	kept := s.recentFails[:0]
+	for _, t := range s.recentFails {
+		if now.Sub(t) < lockoutWindow {
+			kept = append(kept, t)
+		}
+	}
+	s.recentFails = append(kept, now)
+	if len(s.recentFails) >= lockoutFailures {
+		s.lockedUntil = now.Add(lockoutWindow)
+		s.recentFails = nil
+	}
+	stop := s.totalFails >= stopFailures
+	s.mu.Unlock()
+	if stop {
+		return s.markStopped("auth-failures")
+	}
+	return nil
+}
+
+// takeRateToken is a token bucket: 60 per minute, burst 20.
+func (s *Server) takeRateToken(now time.Time) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if elapsed := now.Sub(s.rateUpdatedAt).Seconds(); elapsed > 0 {
+		s.rateTokens = math.Min(rateBurst, s.rateTokens+elapsed*ratePerSecond)
+	}
+	s.rateUpdatedAt = now
+	if s.rateTokens < 1 {
+		return false
+	}
+	s.rateTokens--
+	return true
+}
+
+// jsonContentType: exactly one header, application/json, optional charset=utf-8 and nothing else.
+func jsonContentType(vals []string) bool {
+	if len(vals) != 1 {
+		return false
+	}
+	mt, params, err := mime.ParseMediaType(vals[0])
+	if err != nil || mt != "application/json" {
+		return false
+	}
+	for k, v := range params {
+		if k != "charset" || !strings.EqualFold(v, "utf-8") {
+			return false
+		}
+	}
+	return true
+}
+
+// limitListener accepts at most n connections at once; the rest wait in the kernel backlog.
+type limitListener struct {
+	net.Listener
+	sem       chan struct{}
+	done      chan struct{}
+	closeOnce sync.Once
+}
+
+func newLimitListener(l net.Listener, n int) *limitListener {
+	return &limitListener{Listener: l, sem: make(chan struct{}, n), done: make(chan struct{})}
+}
+
+func (l *limitListener) Accept() (net.Conn, error) {
+	select {
+	case l.sem <- struct{}{}:
+	case <-l.done:
+		return nil, net.ErrClosed
+	}
+	c, err := l.Listener.Accept()
+	if err != nil {
+		<-l.sem
+		return nil, err
+	}
+	return &limitConn{Conn: c, release: func() { <-l.sem }}, nil
+}
+
+func (l *limitListener) Close() error {
+	l.closeOnce.Do(func() { close(l.done) })
+	return l.Listener.Close()
+}
+
+type limitConn struct {
+	net.Conn
+	once    sync.Once
+	release func()
+}
+
+func (c *limitConn) Close() error {
+	err := c.Conn.Close()
+	c.once.Do(c.release)
+	return err
+}
