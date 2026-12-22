@@ -350,10 +350,10 @@ export function usePOSProducts(
       if (isAppLocked()) return 'unknown';
       const storeId = currentStore?.id;
       // Everything goes through `pick` (variable -> variant picker, else add), so cache and API hits behave alike.
-      const done = (product: WooCommerceProduct): 'added' | 'picker' | 'unknown' => {
+      const done = (product: WooCommerceProduct): 'added' | 'picker' => {
         if (product.stock_status === 'outofstock') {
+          // The item is physically at the till: warn, but still sell it.
           toast.warning(tx('pos.outOfStockCode', product.name));
-          return 'unknown';
         }
         pick(product);
         if (product.type === 'variable' && (product.variations?.length ?? 0) > 0) return 'picker';

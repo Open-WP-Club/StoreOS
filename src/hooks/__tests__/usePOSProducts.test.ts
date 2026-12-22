@@ -465,15 +465,15 @@ describe('usePOSProducts', () => {
       expect(mockAddToCart).not.toHaveBeenCalled();
     });
 
-    it('an out-of-stock item found via the API is not added', async () => {
+    it('an out-of-stock item found via the API warns but is still added', async () => {
       const oos = createMockProduct({ id: 21, sku: 'OOS', stock_status: 'outofstock' });
       const { status } = await lookup('OOS', [], async () => ({
         success: true,
         data: [oos],
         headers: {},
       }));
-      expect(status).toBe('unknown');
-      expect(mockAddToCart).not.toHaveBeenCalled();
+      expect(status).toBe('added');
+      expect(mockAddToCart).toHaveBeenCalledWith(oos);
       expect(mockToast.warning).toHaveBeenCalled();
     });
 
