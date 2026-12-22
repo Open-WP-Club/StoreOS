@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { parseCSV, detectDelimiter, autoMapHeaders } from '../csvImport';
 import { CUSTOMER_IMPORT_FIELDS, computeCustomerImportDiff } from '../customerImport';
-import { convertToCSV } from '../csvExport';
 import type { WooCommerceCustomer } from '../../types';
 
 const cust = (o: Record<string, unknown>): WooCommerceCustomer =>
@@ -72,31 +71,23 @@ describe('customer import', () => {
     });
   });
 
-  it('rejects extremely long fields and undoes our own formula apostrophe', () => {
+  it('rejects extremely long fields', () => {
     const long = 'x'.repeat(500);
     expect(run(`email,city\na@b.bg,${long}\n`)[0]?.action).toBe('invalid');
+  });
+
+  it('never alters a value that starts with an apostrophe or has one after a separator', () => {
     expect(run("email,company\na@b.bg,'=Acme\n")[0]?.payload).toMatchObject({
-      billing: { company: '=Acme' },
+      billing: { company: "'=Acme" },
+    });
+    expect(run('email,company\na@b.bg,";\'-x"\n')[0]?.payload).toMatchObject({
+      billing: { company: ";'-x" },
     });
   });
 
-  it('undoes internal-separator neutralization from our export', () => {
-    expect(run('email,company\na@b.bg,"x;\'=1+1"\n')[0]?.payload).toMatchObject({
-      billing: { company: 'x;=1+1' },
-    });
-  });
-
-  it('round-trips exported composite cells through the importer', () => {
-    for (const company of ['x;"=1+1;', 'x;\u00a0=1+1', 'a\t@SUM(1)']) {
-      const csv = convertToCSV(
-        [{ email: 'a@b.bg', company }],
-        [
-          { key: 'email', label: 'email' },
-          { key: 'company', label: 'company' },
-        ]
-      );
-      expect(run(csv)[0]?.payload).toMatchObject({ billing: { company } });
-    }
+  it('numbers rows by data row, ignoring blank lines', () => {
+    const d = run('email\na@b.bg\n\n\nbad\n');
+    expect(d.map((r) => r.line)).toEqual([1, 2]);
   });
 
   it('flags every row when the email column is missing', () => {

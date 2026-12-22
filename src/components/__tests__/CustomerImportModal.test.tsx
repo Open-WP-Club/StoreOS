@@ -99,4 +99,22 @@ describe('CustomerImportModal', () => {
     expect(screen.getByText(/may email every new customer/)).toBeInTheDocument();
     expect(screen.getByText('Apply 0 changes')).toBeDisabled();
   });
+
+  it('retry after a partial failure resends only the failed rows', async () => {
+    batchCustomers.mockResolvedValueOnce({
+      success: true,
+      data: { create: [{ id: 9 }, { id: 0, error: { code: 'boom' } }] },
+    });
+    setup('email\na@x.bg\nb@x.bg\n');
+    await preview();
+    fireEvent.click(screen.getByLabelText('Create new customers'));
+    fireEvent.click(screen.getByText('Apply 2 changes'));
+    await screen.findByText('boom');
+    batchCustomers.mockResolvedValueOnce({ success: true, data: { create: [{ id: 10 }] } });
+    fireEvent.click(screen.getByText('Apply 1 changes'));
+    await waitFor(() => expect(batchCustomers).toHaveBeenCalledTimes(2));
+    expect(batchCustomers.mock.calls[1]?.[0].create).toEqual([
+      { email: 'b@x.bg', billing: { email: 'b@x.bg' } },
+    ]);
+  });
 });

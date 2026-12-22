@@ -54,6 +54,8 @@ export default function CustomerImportModal({
   const [allowCreate, setAllowCreate] = useState(false);
   const [loadingPct, setLoadingPct] = useState<number | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  // rows already written: a retry after a partial failure resends only the rest
+  const [doneRows, setDoneRows] = useState<Set<number>>(new Set());
   const [rowErrors, setRowErrors] = useState<Record<number, string>>({});
   const [error, setError] = useState('');
 
@@ -62,6 +64,8 @@ export default function CustomerImportModal({
     setRows(null);
     setStep('map');
     setRowErrors({});
+    setDoneRows(new Set());
+    setExisting(null);
     if (file.size > MAX_IMPORT_BYTES) {
       setError(tx('manage.ciTooBig', MAX_IMPORT_BYTES / 1024 / 1024));
       return;
@@ -119,7 +123,9 @@ export default function CustomerImportModal({
     rows && mapping && existing && step === 'preview'
       ? computeCustomerImportDiff(rows, mapping, existing, { allowCreate })
       : [];
-  const toRun = diff.filter((d) => d.action === 'create' || d.action === 'update');
+  const toRun = diff.filter(
+    (d) => (d.action === 'create' || d.action === 'update') && !doneRows.has(d.line)
+  );
   const count = (a: CustomerImportAction): number => diff.filter((d) => d.action === a).length;
 
   const run = async (): Promise<void> => {
@@ -128,6 +134,7 @@ export default function CustomerImportModal({
     const service = new WooCommerceService(store);
     const total = toRun.length;
     const errs: Record<number, string> = {};
+    const done = new Set(doneRows);
     let failed = 0;
     let created = 0;
     let updated = 0;
@@ -156,8 +163,11 @@ export default function CustomerImportModal({
           if (msg) {
             failed++;
             errs[r.line] = msg;
-          } else if (isCreate) created++;
-          else updated++;
+          } else {
+            done.add(r.line);
+            if (isCreate) created++;
+            else updated++;
+          }
         });
       };
       settle(creates, res.success ? (res.data.create as BatchItem[] | undefined) : undefined, true);
@@ -170,6 +180,7 @@ export default function CustomerImportModal({
     }
     setProgress(null);
     setRowErrors(errs);
+    setDoneRows(done);
     if (created + updated > 0) {
       void useCache.getState().clearCacheForType('customers');
       logActivity({

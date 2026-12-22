@@ -4,8 +4,11 @@ import type { WooCommerceOrder, WooCommerceCustomer } from '../types';
 import { tx } from './i18n';
 import { formatPrice } from './currency';
 
+/** Composite cells are built from parts; each part is neutralized (leading =,+,-,@, tab, CR) before joining. */
+const safePart = (t: string): string => (/^[=+\-@\t\r]/.test(t) ? `'${t}` : t);
+
 const itemsText = (_: unknown, o: WooCommerceOrder): string =>
-  (o.line_items ?? []).map((i) => `${i.name} x${i.quantity}`).join('; ');
+  (o.line_items ?? []).map((i) => safePart(`${i.name} x${i.quantity}`)).join(' | ');
 
 const shippingText = (_: unknown, o: WooCommerceOrder): string =>
   [
@@ -15,7 +18,8 @@ const shippingText = (_: unknown, o: WooCommerceOrder): string =>
     o.shipping?.postcode,
     o.shipping?.country,
   ]
-    .filter(Boolean)
+    .filter((p): p is string => !!p)
+    .map(safePart)
     .join(', ');
 
 export function orderExportColumns(): CSVColumn<WooCommerceOrder>[] {

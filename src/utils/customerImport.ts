@@ -43,7 +43,7 @@ export type CustomerColumnMapping = Record<CustomerField, number>;
 export type CustomerImportAction = 'create' | 'update' | 'unchanged' | 'invalid' | 'skipped';
 
 export interface CustomerImportRow {
-  /** 1-based line number (header = 1) */
+  /** 1-based data row number (blank lines are dropped by the parser, so not the physical line) */
   line: number;
   email: string;
   action: CustomerImportAction;
@@ -63,23 +63,6 @@ function validate(field: CustomerField, v: string): string | null {
   if (field === 'country' && !/^[A-Za-z]{2}$/.test(v)) return tx('manage.ciErrCountry');
   if (field === 'phone' && !PHONE.test(v)) return tx('manage.ciErrPhone');
   return null;
-}
-
-/** Inverse of the export's internal-separator neutralizer (single linear pass). */
-function undoInner(text: string): string {
-  let out = '';
-  let after = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i] as string;
-    if (after && c === "'" && /[=+\-@]/.test(text[i + 1] ?? '')) {
-      after = false;
-      continue;
-    }
-    if (c === ';' || c === '\t' || c === '\r' || c === '\n') after = true;
-    else if (!/[\s"]/.test(c)) after = false;
-    out += c;
-  }
-  return out;
 }
 
 const NAMES: CustomerField[] = ['first_name', 'last_name'];
@@ -106,15 +89,11 @@ export function computeCustomerImportDiff(
   const seen = new Map<string, number>();
   const cell = (r: string[], f: CustomerField): string => {
     // cap before any processing: over-long cells fail validation anyway
-    let v = mapping[f] >= 0 ? (r[mapping[f]] ?? '').slice(0, MAX_CELL + 1).trim() : '';
-    // undo the leading apostrophe our own export adds in front of =,+,-,@
-    if (/^'[=+\-@]/.test(v)) v = v.slice(1);
-    v = undoInner(v);
-    return v;
+    return mapping[f] >= 0 ? (r[mapping[f]] ?? '').slice(0, MAX_CELL + 1).trim() : '';
   };
 
   return rows.slice(1, MAX_IMPORT_ROWS + 1).map((r, i) => {
-    const line = i + 2;
+    const line = i + 1;
     const email = cell(r, 'email');
     const out: CustomerImportRow = {
       line,
