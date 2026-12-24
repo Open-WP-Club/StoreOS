@@ -1,8 +1,9 @@
 name: CI
 
+# Manual only: hosted minutes are metered. The same checks run locally with
+# `sh scripts/check.sh`, which posts the result as a comment on the commit.
 on:
-  pull_request:
-    branches: [main, master, develop]
+  workflow_dispatch:
 
 permissions:
   contents: read

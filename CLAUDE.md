@@ -295,7 +295,7 @@ pnpm run test:coverage    # vitest run --coverage (v8 provider)
 pnpm run test:e2e         # Playwright: `vite preview` of the web build in Chromium with e2e/fakeBridge.ts (not part of `test`;
                           # first run: pnpm exec playwright install chromium)
 go vet ./... && go test -race ./...   # the Go side (needs dist/)
-sh scripts/check.sh        # everything this machine can run, with timings + a `Local-checks:` line for the commit message (PR CI runs only web checks; per-OS Wails jobs run at release or via 'Wails (manual)')
+sh scripts/check.sh        # everything this machine can run, with timings + a `Local-checks:` line for the commit message (hosted CI is manual only and posts nothing; the per-OS Wails jobs run at release or via 'Wails (manual)')
 ```
 
 Coverage thresholds (see `config/vitest.config.ts`): branches 25%, functions 30%, lines 35%, statements 35%.
